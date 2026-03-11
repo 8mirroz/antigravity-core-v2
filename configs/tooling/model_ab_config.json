@@ -1,0 +1,40 @@
+{
+    "version": "2026-02-25",
+    "experiments": [
+        {
+            "id": "exp-builder-a-vs-kimi",
+            "description": "Compare DeepSeek V3 vs Kimi K2 for C3 implementation tasks",
+            "lane": "BUILDER_A",
+            "variants": [
+                {
+                    "alias": "$AGENT_MODEL_BUILDER_A",
+                    "weight": 0.5
+                },
+                {
+                    "alias": "moonshotai/kimi-k2-instruct",
+                    "weight": 0.5
+                }
+            ],
+            "applicable_task_types": [
+                "T2",
+                "T3"
+            ],
+            "applicable_complexities": [
+                "C3"
+            ],
+            "min_samples": 10,
+            "success_metric": "first_pass_success_rate",
+            "secondary_metrics": [
+                "avg_latency_seconds",
+                "token_efficiency"
+            ],
+            "status": "active"
+        }
+    ],
+    "global_policy": {
+        "max_active_experiments": 3,
+        "auto_promote_threshold": 0.85,
+        "auto_demote_threshold": 0.55,
+        "require_human_approval_for_promotion": true
+    }
+}

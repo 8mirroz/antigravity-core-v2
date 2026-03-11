@@ -1,0 +1,29 @@
+{
+  "TaskSpec": {
+    "task_id": "string",
+    "area": [
+      "ui",
+      "backend",
+      "infra",
+      "animation",
+      "tests"
+    ],
+    "risk": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "scope": [
+      "single_file",
+      "multi_file",
+      "system_wide"
+    ],
+    "complexity": [
+      "trivial",
+      "normal",
+      "hard"
+    ],
+    "requires_reasoning": true,
+    "requires_accuracy": true
+  }
+}

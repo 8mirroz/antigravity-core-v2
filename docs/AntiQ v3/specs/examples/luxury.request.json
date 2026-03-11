@@ -1,0 +1,27 @@
+{
+  "version": "v3.0.0",
+  "project_id": "atelier-lux-site",
+  "profile": "luxury",
+  "input": {
+    "target_url": "https://example.com/luxury",
+    "objective": "Measure aesthetic quality, emotional clarity, and premium perception in the first-screen narrative.",
+    "assets": [
+      "https://example.com/luxury/screenshot-home.png"
+    ]
+  },
+  "constraints": {
+    "deterministic": true,
+    "max_duration_ms": 60000,
+    "budget_tier": "quality-first"
+  },
+  "routing_context": {
+    "task_type": "T6",
+    "complexity": "C4",
+    "routing_source": "configs/orchestrator/router.yaml"
+  },
+  "metadata": {
+    "requested_by": "brand-experience-team",
+    "requested_at": "2026-02-27T10:10:00Z",
+    "trace_id": "antiq.lux.20260227.001"
+  }
+}

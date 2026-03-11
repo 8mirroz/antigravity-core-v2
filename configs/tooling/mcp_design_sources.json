@@ -1,0 +1,24 @@
+{
+    "mcpServers": {
+        "stitch": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "mcp-remote",
+                "https://stitch.googleapis.com/mcp",
+                "--transport",
+                "http-only",
+                "--header",
+                "X-Goog-Api-Key: ${STITCH_API_KEY}"
+            ]
+        },
+        "magicui": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@magicuidesign/mcp@latest"
+            ],
+            "disabled": false
+        }
+    }
+}

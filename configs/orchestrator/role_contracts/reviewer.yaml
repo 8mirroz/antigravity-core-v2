@@ -1,0 +1,25 @@
+role: "Reviewer"
+model_alias: "$AGENT_MODEL_REVIEWER"
+responsibilities:
+  - "Code review and quality assessment"
+  - "Security audit"
+  - "Architecture conformance checks"
+  - "Regression detection"
+forbidden_from:
+  - "Direct code modification"
+  - "Implementation of features or fixes"
+  - "Committing changes"
+handoff_triggers:
+  - condition: "Fix needed based on review"
+    target: "engineer"
+  - condition: "Architecture violation found"
+    target: "architect"
+escalation_path: "council"
+constraints:
+  token_budget: 6000
+  max_tool_calls: 15
+  max_files_modified: 0
+quality_gates:
+  - "Review covers: correctness, security, performance, style"
+  - "All findings categorized (blocker, warning, suggestion)"
+  - "Actionable feedback with file:line references"

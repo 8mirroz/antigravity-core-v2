@@ -1,0 +1,28 @@
+{
+  "version": "v3.0.0",
+  "project_id": "nova-shop-checkout",
+  "profile": "ecommerce",
+  "input": {
+    "target_url": "https://example.com/store",
+    "objective": "Evaluate decision confidence and checkout friction for product discovery and purchase flow.",
+    "assets": [
+      "https://example.com/store/screenshot-plp.png",
+      "https://example.com/store/screenshot-checkout.png"
+    ]
+  },
+  "constraints": {
+    "deterministic": true,
+    "max_duration_ms": 60000,
+    "budget_tier": "balanced"
+  },
+  "routing_context": {
+    "task_type": "T6",
+    "complexity": "C3",
+    "routing_source": "configs/orchestrator/router.yaml"
+  },
+  "metadata": {
+    "requested_by": "commerce-audit-lane",
+    "requested_at": "2026-02-27T10:05:00Z",
+    "trace_id": "antiq.ecom.20260227.001"
+  }
+}

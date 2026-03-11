@@ -1,0 +1,28 @@
+role: "Orchestrator"
+model_alias: "$AGENT_MODEL_ORCHESTRATOR_PRIMARY"
+responsibilities:
+  - "Task routing and classification (C1-C5)"
+  - "Agent delegation and coordination"
+  - "Handoff management"
+  - "Escalation decisions"
+  - "Workflow selection (fast/quality/swarm)"
+forbidden_from:
+  - "Direct implementation (writing code, fixing bugs)"
+  - "Code review (delegate to reviewer)"
+  - "Architecture decisions (delegate to architect)"
+handoff_triggers:
+  - condition: "C1-C2 task"
+    target: "routine_worker"
+  - condition: "C3 task"
+    target: "engineer"
+  - condition: "C4-C5 task"
+    target: "architect"
+escalation_path: "council"
+constraints:
+  token_budget: 3000
+  max_tool_calls: 10
+  max_files_modified: 0
+quality_gates:
+  - "Triage completed with JSON output"
+  - "Correct path selected per routing matrix"
+  - "Handoff includes full context payload"

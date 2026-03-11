@@ -1,0 +1,23 @@
+version: "2026-03-11"
+targets:
+  retrieval_p95_ms: 50
+  recall_at_10: 0.85
+  precision_at_10: 0.70
+  duplicate_write_rate: 0.02
+  stale_memory_decay_hours: 720
+classes:
+  working_memory:
+    ttl_seconds: 86400
+    recall_priority: high
+  episodic_memory:
+    ttl_seconds: 2592000
+    recall_priority: medium
+  stable_preference:
+    ttl_seconds: 0
+    recall_priority: high
+  active_goal:
+    ttl_seconds: 1209600
+    recall_priority: high
+  implicit_learning:
+    ttl_seconds: 7776000
+    recall_priority: low

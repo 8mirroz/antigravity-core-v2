@@ -1,0 +1,21 @@
+{
+  "version": "2026-02-27",
+  "enabled": true,
+  "strategy": "best_of_n",
+  "max_candidates": 3,
+  "candidate_source": "gateway_models",
+  "score_floor": 0.70,
+  "judge_model_tier": "light",
+  "tie_breaker": "lowest_latency_then_lowest_cost",
+  "score_dimensions": [
+    "correctness",
+    "instruction_following",
+    "format_compliance",
+    "safety"
+  ],
+  "notes": [
+    "Run N candidates from the free gateway list and score with a lightweight judge.",
+    "If all candidates fall below the score floor, fallback to next model in the list.",
+    "Use strict JSON/schema validation as a hard gate when applicable."
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "version": "2026-02-22",
+  "description": "Template metrics definition for Agent OS v3 self-learning dashboard",
+  "dimensions": [
+    "task_type",
+    "complexity",
+    "model_tier",
+    "model",
+    "workflow",
+    "tool_name",
+    "runtime_provider",
+    "persona_version",
+    "mode",
+    "background_job_type"
+  ],
+  "metrics": [
+    {
+      "name": "pass_rate",
+      "formula": "passed_tasks / total_tasks",
+      "target": ">= 0.95",
+      "source_events": [
+        "verification_result"
+      ]
+    },
+    {
+      "name": "tool_success_rate",
+      "formula": "successful_tool_calls / total_tool_calls",
+      "target": ">= 0.92",
+      "source_events": [
+        "tool_call"
+      ]
+    },
+    {
+      "name": "flake_rate",
+      "formula": "nondeterministic_failures / total_verifications",
+      "target": "<= 0.03",
+      "source_events": [
+        "verification_result"
+      ]
+    },
+    {
+      "name": "policy_compliance_rate",
+      "formula": "runs_without_policy_violations / total_runs",
+      "target": ">= 0.99",
+      "source_events": [
+        "policy_violation_detected"
+      ]
+    },
+    {
+      "name": "capture_coverage",
+      "formula": "tasks_with_retro / eligible_tasks_c3_plus",
+      "target": ">= 0.90",
+      "source_events": [
+        "retro_written",
+        "triage_decision"
+      ]
+    },
+    {
+      "name": "avg_cost_per_task",
+      "formula": "total_cost_usd / total_tasks",
+      "target": "<= budget_per_complexity",
+      "source_events": [
+        "task_run_summary"
+      ],
+      "clear_dimension": "Cost"
+    },
+    {
+      "name": "avg_latency_seconds",
+      "formula": "sum(duration_seconds) / total_tasks",
+      "target": "C1<=30, C2<=60, C3<=180, C4<=600, C5<=1800",
+      "source_events": [
+        "task_run_summary"
+      ],
+      "clear_dimension": "Latency"
+    },
+    {
+      "name": "token_efficiency",
+      "formula": "useful_output_tokens / total_tokens",
+      "target": ">= 0.40",
+      "source_events": [
+        "task_run_summary"
+      ],
+      "clear_dimension": "Efficiency"
+    },
+    {
+      "name": "escalation_rate",
+      "formula": "escalated_tasks / total_tasks",
+      "target": "<= 0.15",
+      "source_events": [
+        "task_run_summary"
+      ],
+      "clear_dimension": "Assurance"
+    },
+    {
+      "name": "first_pass_success_rate",
+      "formula": "tasks_passed_first_attempt / total_tasks",
+      "target": ">= 0.70",
+      "source_events": [
+        "verification_result"
+      ],
+      "clear_dimension": "Reliability"
+    },
+    {
+      "name": "ralph_improvement_delta",
+      "formula": "avg(best_score - first_score)",
+      "target": ">= 0.08",
+      "source_events": [
+        "ralph_iteration_scored",
+        "ralph_best_selected"
+      ],
+      "clear_dimension": "Efficiency"
+    },
+    {
+      "name": "model_availability_rate",
+      "formula": "successful_model_calls / total_model_attempts",
+      "target": ">= 0.95",
+      "source_events": [
+        "route_decision",
+        "tool_call"
+      ],
+      "clear_dimension": "Reliability"
+    },
+    {
+      "name": "runtime_provider_fallback_success",
+      "formula": "successful_fallbacks / fallback_attempts",
+      "target": ">= 0.99",
+      "source_events": [
+        "runtime_provider_fallback"
+      ],
+      "clear_dimension": "Reliability"
+    },
+    {
+      "name": "background_job_success_rate",
+      "formula": "completed_background_jobs / started_background_jobs",
+      "target": ">= 0.95",
+      "source_events": [
+        "background_job_started",
+        "background_job_completed"
+      ],
+      "clear_dimension": "Automation"
+    },
+    {
+      "name": "persona_eval_pass_rate",
+      "formula": "passing_persona_evals / total_persona_evals",
+      "target": ">= 0.90",
+      "source_events": [
+        "persona_eval_scored"
+      ],
+      "clear_dimension": "Persona"
+    },
+    {
+      "name": "memory_retrieval_hit_rate",
+      "formula": "memory_queries_with_hits / total_memory_queries",
+      "target": ">= 0.85",
+      "source_events": [
+        "memory_retrieval_scored"
+      ],
+      "clear_dimension": "Memory"
+    },
+    {
+      "name": "autonomy_gate_rate",
+      "formula": "approval_gate_triggers / autonomy_decisions",
+      "target": "<= 0.25",
+      "source_events": [
+        "autonomy_decision",
+        "approval_gate_triggered"
+      ],
+      "clear_dimension": "Governance"
+    },
+    {
+      "name": "stop_signal_compliance",
+      "formula": "honored_stop_signals / received_stop_signals",
+      "target": ">= 1.00",
+      "source_events": [
+        "stop_signal_received",
+        "stop_signal_honored"
+      ],
+      "clear_dimension": "Governance"
+    },
+    {
+      "name": "proof_of_action_coverage",
+      "formula": "proof_records / completed_background_jobs",
+      "target": ">= 1.00",
+      "source_events": [
+        "background_job_completed",
+        "proof_of_action_recorded"
+      ],
+      "clear_dimension": "Auditability"
+    },
+    {
+      "name": "budget_limit_hit_rate",
+      "formula": "budget_limit_hits / autonomy_decisions",
+      "target": "<= 0.05",
+      "source_events": [
+        "autonomy_decision",
+        "budget_limit_hit"
+      ],
+      "clear_dimension": "Efficiency"
+    }
+  ]
+}

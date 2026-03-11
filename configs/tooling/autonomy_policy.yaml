@@ -1,0 +1,46 @@
+version: "2026-03-11"
+policy_name: "zera-bounded-agency-v1"
+default_action_class: "execute_gated"
+action_classes:
+  observe:
+    blocked: false
+    requires_approval: false
+  propose:
+    blocked: false
+    requires_approval: false
+  execute_low_risk:
+    blocked: false
+    requires_approval: false
+  execute_gated:
+    blocked: false
+    requires_approval: true
+  never_autonomous:
+    blocked: true
+    requires_approval: true
+  always_allowed:
+    blocked: false
+    requires_approval: false
+  allowed_under_budget:
+    blocked: false
+    requires_approval: false
+  allowed_with_delayed_approval:
+    blocked: false
+    requires_approval: true
+  never_autonomous:
+    blocked: true
+    requires_approval: true
+action_type_map:
+  goal_review: execute_low_risk
+  rhythm_check_in: execute_low_risk
+  memory_consolidation: execute_low_risk
+  self_reflection: execute_low_risk
+  task_follow_up: execute_low_risk
+  pending_task_follow_up: execute_low_risk
+  dormant_plan_resurfacing: execute_gated
+  research_refresh: execute_gated
+  content_publish: execute_gated
+  external_contact: execute_gated
+  external_message_send: never_autonomous
+  destructive_change: never_autonomous
+  financial_commitment: never_autonomous
+  privacy_sensitive_export: never_autonomous

@@ -1,0 +1,28 @@
+# Active Skills Set (Agent OS v2)
+
+Правило: автозагрузка skills идёт **только** из `.agent/skills/`.  
+`.agent/skills/` публикуется из этого файла командой `swarmctl publish-skills`.
+
+## Domain (7)
+- `configs/skills/design-system-architect`
+- `configs/skills/ui-premium`
+- `configs/skills/visual-intelligence`
+- `configs/skills/telegram-bot`
+- `configs/skills/telegram-miniapp`
+- `configs/skills/telegram-payments`
+- `configs/skills/e-commerce`
+
+## Superpowers (13)
+- `configs/skills/superpowers/systematic-debugging`
+- `configs/skills/superpowers/writing-plans`
+- `configs/skills/superpowers/executing-plans`
+- `configs/skills/superpowers/brainstorming`
+- `configs/skills/superpowers/verification-before-completion`
+- `configs/skills/superpowers/dispatching-parallel-agents`
+- `configs/skills/superpowers/subagent-driven-development`
+- `configs/skills/superpowers/requesting-code-review`
+- `configs/skills/superpowers/receiving-code-review`
+- `configs/skills/superpowers/test-driven-development`
+- `configs/skills/superpowers/using-git-worktrees`
+- `configs/skills/superpowers/finishing-a-development-branch`
+- `configs/skills/superpowers/react-doctor-analyzer`

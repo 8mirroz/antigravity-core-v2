@@ -1,0 +1,16 @@
+{
+  "loop": [
+    "observe_repo",
+    "classify_task",
+    "route_model",
+    "execute",
+    "run_tests",
+    "analyze_result",
+    "repair_or_escalate"
+  ],
+  "repair_policy": {
+    "retry_worker": 3,
+    "retry_specialist": 2,
+    "then_supervisor": true
+  }
+}

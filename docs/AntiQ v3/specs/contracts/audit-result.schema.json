@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://antigravity.local/antiq/v3/audit-result.schema.json",
+  "title": "AuditResult",
+  "description": "Canonical result contract for AntiQ v3 MVP audits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "request_fingerprint",
+    "profile",
+    "scores",
+    "findings",
+    "recommendations",
+    "execution",
+    "determinism",
+    "artifacts"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^antiq-v3-[a-z0-9-]{8,64}$"
+    },
+    "request_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profile": {
+      "type": "string",
+      "enum": ["saas", "ecommerce", "luxury"]
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall", "dimensions"],
+      "properties": {
+        "overall": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dimensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "score"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 64
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "evidence",
+          "impact",
+          "fix",
+          "owner_role",
+          "acceptance_check"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "impact": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "owner_role": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "acceptance_check": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "priority", "action", "expected_outcome"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R-[0-9]{3}$"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 300
+          },
+          "expected_outcome": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routing_source",
+        "orchestration_path",
+        "model_tier",
+        "cost_estimate",
+        "duration_ms"
+      ],
+      "properties": {
+        "routing_source": {
+          "type": "string",
+          "enum": ["configs/orchestrator/router.yaml@v4.0"]
+        },
+        "orchestration_path": {
+          "type": "string",
+          "enum": ["Fast Path", "Quality Path", "Swarm Path"]
+        },
+        "model_tier": {
+          "type": "string",
+          "enum": ["free", "balanced", "quality"]
+        },
+        "cost_estimate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "determinism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["determinism_hash", "schema_version", "normalization_rules"],
+      "properties": {
+        "determinism_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^v3\\.[0-9]+\\.[0-9]+$"
+        },
+        "normalization_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result_path", "report_path"],
+      "properties": {
+        "result_path": {
+          "type": "string",
+          "pattern": "^logs/antiq-v3/runs/[a-z0-9-]+/result\\.json$"
+        },
+        "report_path": {
+          "type": "string",
+          "pattern": "^logs/antiq-v3/runs/[a-z0-9-]+/report\\.md$"
+        }
+      }
+    }
+  }
+}

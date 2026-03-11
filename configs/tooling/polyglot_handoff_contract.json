@@ -1,0 +1,105 @@
+{
+  "version": "2026-02-22",
+  "description": "Cross-language, cross-model handoff packet contract for Antigravity multi-agent orchestration.",
+  "required_fields": [
+    "packet_id",
+    "task",
+    "languages",
+    "lane",
+    "algorithm_kernel",
+    "source_patterns",
+    "constraints",
+    "deliverables",
+    "acceptance",
+    "benchmarks",
+    "handoff",
+    "trace_refs",
+    "memory_capture_targets"
+  ],
+  "schema": {
+    "packet_id": "string",
+    "task": {
+      "title": "string",
+      "objective": "string",
+      "task_type": "T1|T2|T3|T4|T5|T6|T7",
+      "complexity": "C1|C2|C3|C4|C5",
+      "normalized_problem": "string"
+    },
+    "languages": {
+      "operator_input": "string",
+      "handoff_language": "string",
+      "programming_language": "string|string[]",
+      "comments_language": "string",
+      "user_output_language": "string"
+    },
+    "lane": {
+      "lane_id": "string",
+      "lane_alias": "string",
+      "principle": "string",
+      "role": "architect|orchestrator|worker|reviewer",
+      "model_tier": "light|quality|reasoning|free",
+      "model_alias": "string"
+    },
+    "algorithm_kernel": {
+      "problem_decomposition": "string[]",
+      "invariants": "string[]",
+      "failure_modes": "string[]",
+      "decision_rationale": "string"
+    },
+    "source_patterns": [
+      {
+        "source_type": "repo|doc|ki|pattern|benchmark",
+        "title": "string",
+        "url_or_path": "string",
+        "reference": "string|null",
+        "copy_mode": "inspiration|adapted_pattern|interface_contract|test_strategy",
+        "license_review": "passed|needs_review|unknown",
+        "adaptation_notes": "string"
+      }
+    ],
+    "constraints": {
+      "speed_priority": "high|medium|low",
+      "cost_priority": "free-first|balanced|quality-first",
+      "stability_priority": "high|medium|low",
+      "must_use": "string[]",
+      "must_avoid": "string[]",
+      "budget_caps": {
+        "tokens": "int|null",
+        "time_seconds": "int|null"
+      }
+    },
+    "deliverables": {
+      "files_expected": "string[]",
+      "interfaces_expected": "string[]",
+      "tests_expected": "string[]",
+      "diff_spec_required": "bool"
+    },
+    "acceptance": {
+      "definition_of_done_refs": "string[]",
+      "verification_steps": "string[]",
+      "regression_checks": "string[]"
+    },
+    "benchmarks": {
+      "metrics": "string[]",
+      "targets": "object",
+      "baseline_refs": "string[]"
+    },
+    "handoff": {
+      "from_agent": "string",
+      "to_agent": "string",
+      "next_action": "string",
+      "blocking_questions": "string[]",
+      "artifacts_attached": "string[]"
+    },
+    "trace_refs": {
+      "trace_run_id": "string|null",
+      "event_ids": "string[]"
+    },
+    "memory_capture_targets": {
+      "build_library_candidate": "bool",
+      "repo_memory_priority_update": "bool",
+      "ki_capture": "bool",
+      "pattern_capture": "bool"
+    }
+  }
+}

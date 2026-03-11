@@ -1,0 +1,80 @@
+{
+  "run_id": "antiq-v3-20260227-saas-001",
+  "request_fingerprint": "61d99d6c69906cb6684f45d5f8fce48eb5a418f9243fbe1f6f772d4f9578f7fa",
+  "profile": "saas",
+  "scores": {
+    "overall": 78.4,
+    "dimensions": [
+      {
+        "name": "Hierarchy Clarity",
+        "score": 80.0
+      },
+      {
+        "name": "Signup Friction",
+        "score": 72.5
+      },
+      {
+        "name": "Feature Discoverability",
+        "score": 82.7
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Primary CTA competes with secondary actions",
+      "severity": "P1",
+      "evidence": "Hero section exposes two equally weighted actions with identical visual prominence.",
+      "impact": "Users delay first click, increasing time-to-understanding and reducing signup intent.",
+      "fix": "Promote one primary CTA and demote secondary actions using contrast and spacing hierarchy.",
+      "owner_role": "product-designer",
+      "acceptance_check": "In hero viewport, one CTA is visually dominant and receives at least 70 percent click share in test sessions."
+    },
+    {
+      "id": "F-002",
+      "title": "Signup form requests non-essential fields too early",
+      "severity": "P2",
+      "evidence": "Initial form asks company size and phone number before account creation.",
+      "impact": "Increased cognitive load raises drop-off risk during first conversion step.",
+      "fix": "Reduce first-step fields to email and password, defer enrichment to post-signup flow.",
+      "owner_role": "frontend-engineer",
+      "acceptance_check": "Initial signup form has maximum two required fields and completion rate improves in A/B test."
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "R-001",
+      "priority": "high",
+      "action": "Refactor hero information hierarchy and enforce single primary conversion path.",
+      "expected_outcome": "Faster first-action confidence and improved signup conversion readiness."
+    },
+    {
+      "id": "R-002",
+      "priority": "medium",
+      "action": "Streamline first-step signup and move profile enrichment after activation.",
+      "expected_outcome": "Reduced onboarding friction and lower abandonment in registration funnel."
+    }
+  ],
+  "execution": {
+    "routing_source": "configs/orchestrator/router.yaml@v4.0",
+    "orchestration_path": "Quality Path",
+    "model_tier": "free",
+    "cost_estimate": 0.02,
+    "duration_ms": 18350
+  },
+  "determinism": {
+    "determinism_hash": "e38a3fe2f7e625925edcc7484be194797de941cb89ac203a9d101de2c49e5a2b",
+    "schema_version": "v3.0.0",
+    "normalization_rules": [
+      "sort_findings_by_severity_then_id",
+      "sort_recommendations_by_priority_then_id",
+      "round_scores_to_single_decimal",
+      "canonical_json_sorted_keys",
+      "sha256_on_canonical_payload"
+    ]
+  },
+  "artifacts": {
+    "result_path": "logs/antiq-v3/runs/antiq-v3-20260227-saas-001/result.json",
+    "report_path": "logs/antiq-v3/runs/antiq-v3-20260227-saas-001/report.md"
+  }
+}

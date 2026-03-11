@@ -1,0 +1,315 @@
+{
+  "version": "2026-02-22",
+  "description": "Project bootstrap template catalog for guided architecture+stack generation from templates with user checkpoints.",
+  "selection_goals": [
+    "speed-to-first-running-version",
+    "free-first development workflow",
+    "stable admin/ops baseline",
+    "reusability via templates and memory"
+  ],
+  "source_priority": [
+    "existing project stack (if extending)",
+    "internal templates/",
+    "repos/skills app-builder templates",
+    "validated build-memory entries",
+    "local repo patterns"
+  ],
+  "template_sources": [
+    {
+      "id": "local-core-templates",
+      "path": "templates/",
+      "notes": [
+        "Next.js UI components",
+        "Design theme assets"
+      ]
+    },
+    {
+      "id": "antigravity-awesome-skills-app-builder",
+      "path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/",
+      "notes": [
+        "Project scaffolding archetypes and setup steps"
+      ]
+    }
+  ],
+  "archetypes": {
+    "web_fullstack": {
+      "aliases": [
+        "saas",
+        "webapp",
+        "dashboard",
+        "fullstack"
+      ],
+      "task_types": [
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "default_execution": "quality",
+      "template_candidates": [
+        {
+          "id": "nextjs-fullstack",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/nextjs-fullstack/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "framework": "Next.js",
+            "data": "Prisma + PostgreSQL",
+            "styling": "Tailwind"
+          },
+          "score_hints": {
+            "speed": 9,
+            "free_coverage": 9,
+            "stability": 8
+          }
+        },
+        {
+          "id": "nextjs-saas",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/nextjs-saas/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "framework": "Next.js",
+            "domain": "SaaS"
+          },
+          "score_hints": {
+            "speed": 8,
+            "free_coverage": 8,
+            "stability": 8
+          }
+        },
+        {
+          "id": "monorepo-turborepo",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/monorepo-turborepo/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "framework": "Turborepo + pnpm"
+          },
+          "score_hints": {
+            "speed": 7,
+            "free_coverage": 8,
+            "stability": 8
+          }
+        }
+      ],
+      "admin_baseline": [
+        "env management",
+        "DB migrations",
+        "healthcheck endpoint",
+        "logs",
+        "backup policy",
+        "deploy checklist"
+      ]
+    },
+    "api_service": {
+      "aliases": [
+        "api",
+        "backend",
+        "rest",
+        "service"
+      ],
+      "task_types": [
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "default_execution": "quality",
+      "template_candidates": [
+        {
+          "id": "python-fastapi",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/python-fastapi/TEMPLATE.md",
+          "stack": {
+            "language": "Python",
+            "framework": "FastAPI",
+            "orm": "SQLAlchemy",
+            "migrations": "Alembic"
+          },
+          "score_hints": {
+            "speed": 9,
+            "free_coverage": 9,
+            "stability": 8
+          }
+        },
+        {
+          "id": "express-api",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/express-api/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript/Node",
+            "framework": "Express"
+          },
+          "score_hints": {
+            "speed": 8,
+            "free_coverage": 9,
+            "stability": 7
+          }
+        }
+      ],
+      "admin_baseline": [
+        "env management",
+        "migrations",
+        "healthcheck",
+        "auth secret rotation",
+        "rate limiting",
+        "logging"
+      ]
+    },
+    "telegram_solution": {
+      "aliases": [
+        "telegram",
+        "bot",
+        "miniapp"
+      ],
+      "task_types": [
+        "T7",
+        "T3",
+        "T4"
+      ],
+      "default_execution": "polyglot",
+      "template_candidates": [
+        {
+          "id": "telegram-bot-ts-fast",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/express-api/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "bot": "grammY",
+            "api": "Express/Fastify"
+          },
+          "score_hints": {
+            "speed": 8,
+            "free_coverage": 9,
+            "stability": 7
+          },
+          "notes": [
+            "MiniApp/UI lane can use TS + Next.js templates"
+          ]
+        },
+        {
+          "id": "telegram-bot-py-fast",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/python-fastapi/TEMPLATE.md",
+          "stack": {
+            "language": "Python",
+            "bot": "aiogram",
+            "api": "FastAPI"
+          },
+          "score_hints": {
+            "speed": 8,
+            "free_coverage": 9,
+            "stability": 8
+          },
+          "notes": [
+            "Detect and report grammY vs aiogram policy conflict"
+          ]
+        }
+      ],
+      "admin_baseline": [
+        "webhook/polling mode",
+        "secrets rotation",
+        "payments/webhook safety",
+        "ops commands",
+        "logs"
+      ]
+    },
+    "cli_automation": {
+      "aliases": [
+        "cli",
+        "automation",
+        "tooling",
+        "ops script"
+      ],
+      "task_types": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "default_execution": "fast",
+      "template_candidates": [
+        {
+          "id": "cli-tool",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/cli-tool/TEMPLATE.md",
+          "stack": {
+            "language": "Node.js",
+            "framework": "Commander"
+          },
+          "score_hints": {
+            "speed": 9,
+            "free_coverage": 10,
+            "stability": 7
+          }
+        },
+        {
+          "id": "shell-glue",
+          "template_path": "configs/tooling/polyglot_execution_matrix.json#programming_language_lanes.shell_glue_ops",
+          "stack": {
+            "language": "Shell",
+            "style": "automation glue"
+          },
+          "score_hints": {
+            "speed": 10,
+            "free_coverage": 10,
+            "stability": 6
+          }
+        }
+      ],
+      "admin_baseline": [
+        "idempotency",
+        "dry-run mode",
+        "logs",
+        "cron/systemd notes"
+      ]
+    },
+    "content_docs_site": {
+      "aliases": [
+        "docs",
+        "blog",
+        "content",
+        "marketing site"
+      ],
+      "task_types": [
+        "T6",
+        "T3"
+      ],
+      "default_execution": "fast",
+      "template_candidates": [
+        {
+          "id": "astro-static",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/astro-static/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "framework": "Astro + MDX"
+          },
+          "score_hints": {
+            "speed": 9,
+            "free_coverage": 10,
+            "stability": 8
+          }
+        },
+        {
+          "id": "nextjs-static",
+          "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/nextjs-static/TEMPLATE.md",
+          "stack": {
+            "language": "TypeScript",
+            "framework": "Next.js static"
+          },
+          "score_hints": {
+            "speed": 8,
+            "free_coverage": 9,
+            "stability": 8
+          }
+        }
+      ],
+      "admin_baseline": [
+        "content workflow",
+        "build pipeline",
+        "preview deploy",
+        "analytics optional"
+      ]
+    }
+  },
+  "guided_phases": [
+    "discover",
+    "select-template",
+    "adr",
+    "scaffold",
+    "configure-env",
+    "run",
+    "admin-baseline",
+    "handoff-and-memory"
+  ]
+}

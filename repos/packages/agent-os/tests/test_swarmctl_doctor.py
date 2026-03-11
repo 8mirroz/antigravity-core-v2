@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import io
+import json
+import os
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[4]
+SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
+if str(SCRIPTS) not in os.sys.path:
+    os.sys.path.insert(0, str(SCRIPTS))
+
+import swarmctl
+
+
+class TestSwarmctlDoctor(unittest.TestCase):
+    def _write(self, path: Path, data: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data, encoding="utf-8")
+
+    def _build_min_repo(self, root: Path) -> None:
+        # Minimal files required by cmd_doctor.
+        self._write(
+            root / "configs/skills/ACTIVE_SKILLS.md",
+            "\n".join(
+                [
+                    "# Active Skills Set",
+                    "- `configs/skills/superpowers/systematic-debugging`",
+                ]
+            ),
+        )
+        self._write(root / "configs/skills/superpowers/systematic-debugging/SKILL.md", "# skill\n")
+
+        self._write(
+            root / "configs/orchestrator/router.yaml",
+            "\n".join(
+                [
+                    "routing:",
+                    "  tiers:",
+                    "    C1:",
+                    "      name: Simple",
+                    "    C2:",
+                    "      name: Simple",
+                    "    C3:",
+                    "      name: Standard",
+                    "    C4:",
+                    "      name: Advanced",
+                    "    C5:",
+                    "      name: Advanced",
+                ]
+            ),
+        )
+        self._write(
+            root / "configs/orchestrator/models.yaml",
+            "\n".join(
+                [
+                    "models:",
+                    "  AGENT_MODEL_C1_LIGHT:",
+                    "    provider_model: google/gemini-2.0-flash-exp:free",
+                ]
+            ),
+        )
+        self._write(
+            root / "configs/tooling/mcp_profiles.json",
+            json.dumps(
+                {
+                    "default_profile": "core",
+                    "profiles": {"core": {}},
+                    "routing": [{"task_type": ["T6"], "complexity": ["C3"], "profile": "core"}],
+                }
+            ),
+        )
+        self._write(
+            root / "configs/tooling/model_providers.json",
+            json.dumps({"provider_topology": "hybrid"}),
+        )
+        self._write(
+            root / "configs/tooling/model_routing.json",
+            json.dumps({"routing": []}),
+        )
+
+        skill_dir = root / ".agent/skills/systematic-debugging"
+        self._write(skill_dir / "SKILL.md", "# published skill\n")
+        manifest = {
+            "skills": [
+                {
+                    "name": "systematic-debugging",
+                    "sha256_tree": swarmctl.sha256_tree(skill_dir),
+                }
+            ]
+        }
+        self._write(root / ".agent/skills/.active_set_manifest.json", json.dumps(manifest))
+
+    def test_doctor_warn_only_returns_ok(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "ok"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "ok"}
+            ), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 0)
+            self.assertIn("OK: doctor passed", stdout.getvalue())
+            # OPENROUTER_API_KEY is intentionally absent in test env; this should be a warning, not a failure.
+            self.assertIn("WARN: Missing env var: OPENROUTER_API_KEY", stderr.getvalue())
+            self.assertNotIn("REMEDIATION:", stderr.getvalue())
+
+    def test_doctor_validator_error_emits_remediation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "warn"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "error"}
+            ), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 2)
+            err = stderr.getvalue()
+            self.assertIn("FAIL: Workflow/skill model alias validator: error", err)
+            self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json`", err)
+            self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json`", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

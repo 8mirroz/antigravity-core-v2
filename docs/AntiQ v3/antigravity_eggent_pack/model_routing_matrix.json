@@ -1,0 +1,93 @@
+{
+  "version": "2026.1",
+  "philosophy": "cheap models execute, strong models think",
+  "model_pools": {
+    "worker": {
+      "role": "execution",
+      "description": "mass code generation and edits",
+      "examples": [
+        "free-llm",
+        "local-7b",
+        "local-13b",
+        "deepseek-coder-6.7b",
+        "codellama"
+      ],
+      "allowed_tasks": [
+        "generate_component",
+        "write_css",
+        "refactor_small",
+        "write_tests",
+        "convert_types",
+        "documentation",
+        "data_transform",
+        "animation_variants",
+        "simple_bugfix"
+      ],
+      "forbidden": [
+        "architecture_decision",
+        "large_refactor",
+        "security_logic",
+        "performance_optimization"
+      ],
+      "retry_limit": 3
+    },
+    "specialist": {
+      "role": "problem_solver",
+      "description": "logic and medium debugging",
+      "examples": [
+        "qwen2.5-coder-32b",
+        "deepseek-coder-33b"
+      ],
+      "allowed_tasks": [
+        "async_bug",
+        "state_management",
+        "api_logic",
+        "race_condition",
+        "type_conflict",
+        "multi_file_fix"
+      ],
+      "triggered_by": [
+        "worker_retry_exceeded",
+        "test_failures",
+        "build_failure"
+      ],
+      "retry_limit": 2
+    },
+    "supervisor": {
+      "role": "architect",
+      "description": "planning and auditing only",
+      "examples": [
+        "gpt-4.x",
+        "claude-opus",
+        "top-tier"
+      ],
+      "allowed_tasks": [
+        "planning",
+        "system_design",
+        "audit",
+        "deep_debug",
+        "performance_strategy",
+        "security_review"
+      ],
+      "forbidden": [
+        "full_code_generation"
+      ],
+      "usage_policy": "strictly_on_escalation"
+    }
+  },
+  "escalation_rules": {
+    "to_specialist": [
+      "3_failed_attempts",
+      "tests_fail_2_times",
+      "compiler_error_persistent"
+    ],
+    "to_supervisor": [
+      "specialist_failed",
+      "architecture_conflict",
+      "task_complexity_high",
+      "unknown_error",
+      "security_related",
+      "performance_critical"
+    ]
+  }
+}

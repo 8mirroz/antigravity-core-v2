@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://antigravity.local/antiq/v3/audit-request.schema.json",
+  "title": "AuditRequest",
+  "description": "Canonical request contract for AntiQ v3 MVP audits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "project_id",
+    "profile",
+    "input",
+    "constraints",
+    "routing_context",
+    "metadata"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^v3\\.[0-9]+\\.[0-9]+$",
+      "examples": ["v3.0.0"]
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9._-]+$"
+    },
+    "profile": {
+      "type": "string",
+      "enum": ["saas", "ecommerce", "luxury"]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_url", "objective", "assets"],
+      "properties": {
+        "target_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "default": []
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deterministic", "max_duration_ms", "budget_tier"],
+      "properties": {
+        "deterministic": {
+          "type": "boolean",
+          "const": true
+        },
+        "max_duration_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 180000
+        },
+        "budget_tier": {
+          "type": "string",
+          "enum": ["free-first", "balanced", "quality-first"]
+        }
+      }
+    },
+    "routing_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_type", "complexity", "routing_source"],
+      "properties": {
+        "task_type": {
+          "type": "string",
+          "enum": ["T5", "T6"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["C1", "C2", "C3", "C4", "C5"]
+        },
+        "routing_source": {
+          "type": "string",
+          "enum": [
+            "configs/orchestrator/router.yaml",
+            "configs/orchestrator/models.yaml"
+          ]
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested_by", "requested_at", "trace_id"],
+      "properties": {
+        "requested_by": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._:-]+$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+# Completion Gates by Complexity Tier
+# Source of truth for Definition of Done (DoD) requirements
+# Referenced by: configs/orchestrator/router.yaml
+
+completion_gates:
+  C1:
+    name: "Trivial"
+    require_tests: false
+    require_retro: false
+    require_review: false
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+
+  C2:
+    name: "Simple"
+    require_tests: true
+    require_retro: false
+    require_review: false
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+
+  C3:
+    name: "Medium"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+    retro_path: "docs/ki/retro_{task_id}.md"
+    block_completion_until: "retro_written"
+
+  C4:
+    name: "Complex"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: true
+    require_human_audit: true
+    require_adr_update: false
+    require_council_review: false
+    retro_path: "docs/ki/retro_{task_id}.md"
+    pattern_path: "docs/patterns/"
+    block_completion_until: "retro_written AND pattern_extracted"
+
+  C5:
+    name: "Critical"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: true
+    require_human_audit: true
+    require_adr_update: true
+    require_council_review: true
+    retro_path: "docs/ki/retro_{task_id}.md"
+    pattern_path: "docs/patterns/"
+    block_completion_until: "all_gates_passed"

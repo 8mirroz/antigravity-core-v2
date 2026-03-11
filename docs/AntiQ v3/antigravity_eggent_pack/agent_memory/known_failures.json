@@ -1,0 +1,5 @@
+{
+  "NextJS hydration error": "often caused by server/client mismatch",
+  "React key warning": "list missing stable key",
+  "TS circular type": "import type required"
+}

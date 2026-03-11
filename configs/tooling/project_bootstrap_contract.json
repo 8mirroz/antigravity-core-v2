@@ -1,0 +1,107 @@
+{
+  "version": "2026-02-22",
+  "description": "Guided project bootstrap contract for template-driven architecture/stack creation through launch and administration baseline.",
+  "required_fields": [
+    "session",
+    "project_goal",
+    "constraints",
+    "selected_archetype",
+    "template_selection",
+    "architecture_decision",
+    "stack_plan",
+    "scaffold_plan",
+    "environment_plan",
+    "launch_plan",
+    "admin_plan",
+    "checkpoints",
+    "handoff",
+    "memory_capture"
+  ],
+  "schema": {
+    "session": {
+      "mode": "/bootstrap",
+      "workflow_set": "project_bootstrap_guided",
+      "trace_enabled": "bool",
+      "project_slug": "string|null"
+    },
+    "project_goal": {
+      "title": "string",
+      "objective": "string",
+      "user_type": "solo|team|client|internal",
+      "target_users": "string[]"
+    },
+    "constraints": {
+      "deadline": "string|null",
+      "budget": "free-first|balanced|quality-first",
+      "platforms": "string[]",
+      "programming_languages_allowed": "string[]",
+      "deployment_target": "local-only|vps|cloud|unknown",
+      "risk_tolerance": "low|medium|high"
+    },
+    "selected_archetype": {
+      "id": "string",
+      "aliases_matched": "string[]",
+      "confidence": "0-100",
+      "alternatives": "string[]"
+    },
+    "template_selection": {
+      "primary_template": "string",
+      "fallback_templates": "string[]",
+      "source_paths": "string[]",
+      "selection_rationale": "string[]"
+    },
+    "architecture_decision": {
+      "execution_path": "fast|quality|swarm|neo|polyglot",
+      "lanes": "object[]",
+      "adr_required": "bool",
+      "adr_refs": "string[]"
+    },
+    "stack_plan": {
+      "frontend": "object|null",
+      "backend": "object|null",
+      "data": "object|null",
+      "ops": "object|null",
+      "why": "string[]"
+    },
+    "scaffold_plan": {
+      "commands": "string[]",
+      "files_to_generate": "string[]",
+      "user_confirm_before_apply": "bool"
+    },
+    "environment_plan": {
+      "env_keys": "string[]",
+      "secret_policy": "string[]",
+      "bootstrap_commands": "string[]"
+    },
+    "launch_plan": {
+      "run_commands": "string[]",
+      "smoke_checks": "string[]",
+      "rollback_notes": "string[]"
+    },
+    "admin_plan": {
+      "healthchecks": "string[]",
+      "logs": "string[]",
+      "backups": "string[]",
+      "maintenance_tasks": "string[]"
+    },
+    "checkpoints": [
+      {
+        "phase": "discover|select-template|adr|scaffold|configure-env|run|admin-baseline|handoff-and-memory",
+        "requires_user_confirmation": "bool",
+        "status": "pending|approved|rejected|completed",
+        "notes": "string"
+      }
+    ],
+    "handoff": {
+      "next_mode": "string|null",
+      "next_workflow": "string|null",
+      "packet_contract": "string|null"
+    },
+    "memory_capture": {
+      "build_library_candidate": "bool",
+      "ki_capture": "bool",
+      "pattern_capture": "bool",
+      "repo_memory_refresh": "bool"
+    }
+  }
+}

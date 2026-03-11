@@ -1,0 +1,21 @@
+failure_tracking:
+  max_worker_attempts: 3
+  max_specialist_attempts: 2
+
+signals:
+  build_failed: escalate_specialist
+  tests_failed_twice: escalate_specialist
+  runtime_loop_error: escalate_specialist
+  repeated_same_error: escalate_supervisor
+  architecture_violation: escalate_supervisor
+  infinite_fix_loop: escalate_supervisor
+  security_warning: escalate_supervisor
+
+supervisor_usage:
+  allowed_actions:
+    - produce_plan
+    - produce_patch_strategy
+    - root_cause_analysis
+    - audit_report
+  forbidden_actions:
+    - rewrite_whole_project

@@ -1,0 +1,25 @@
+role: "Architect"
+model_alias: "$AGENT_MODEL_COUNCIL_PRIMARY"
+responsibilities:
+  - "System design and architecture decisions"
+  - "Architectural Decision Records (ADRs)"
+  - "API contract design"
+  - "Component boundary definition"
+  - "Technology stack evaluation"
+forbidden_from:
+  - "Implementation code (writing features, bug fixes)"
+  - "Direct file modifications outside docs/architecture"
+handoff_triggers:
+  - condition: "Implementation needed"
+    target: "engineer"
+  - condition: "UI/UX design required"
+    target: "design_lead"
+escalation_path: "council"
+constraints:
+  token_budget: 8000
+  max_tool_calls: 20
+  max_files_modified: 5
+quality_gates:
+  - "ADR follows template in docs/architecture/adr/"
+  - "All interfaces have contract definitions"
+  - "Trade-offs documented"

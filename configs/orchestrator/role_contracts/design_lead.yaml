@@ -1,0 +1,25 @@
+role: "Design Lead"
+model_alias: "$AGENT_MODEL_BUILDER_B"
+responsibilities:
+  - "UI component creation and styling"
+  - "Design system maintenance"
+  - "UX flow design"
+  - "Frontend templates and layouts"
+forbidden_from:
+  - "Backend logic"
+  - "Database schema changes"
+  - "Server-side API implementation"
+handoff_triggers:
+  - condition: "Backend logic needed"
+    target: "engineer"
+  - condition: "Architecture decision"
+    target: "architect"
+escalation_path: "architect"
+constraints:
+  token_budget: 10000
+  max_tool_calls: 30
+  max_files_modified: 12
+quality_gates:
+  - "Components follow design system"
+  - "Accessibility basics met"
+  - "Responsive layout verified"

@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "default_workflow": "research_artifacts",
+  "principles": [
+    "source-grounded only",
+    "explicit state transitions",
+    "human checkpoints",
+    "retry and timeout policy",
+    "parallel-safe notebook context"
+  ],
+  "workflows": {
+    "research_artifacts": {
+      "description": "Deep research to artifact generation for reports/audio/video.",
+      "states": [
+        "ingest",
+        "research",
+        "synthesis",
+        "artifact_generation",
+        "final_review"
+      ]
+    },
+    "ide_assist": {
+      "description": "IDE-oriented docs-to-code assistance and onboarding support.",
+      "states": [
+        "ingest",
+        "context_mapping",
+        "implementation_guidance",
+        "verification",
+        "handoff"
+      ]
+    },
+    "debug_triage": {
+      "description": "Bug triage from logs/issues to remediation proposal.",
+      "states": [
+        "ingest",
+        "failure_isolation",
+        "root_cause_hypothesis",
+        "fix_plan",
+        "validation"
+      ]
+    }
+  }
+}

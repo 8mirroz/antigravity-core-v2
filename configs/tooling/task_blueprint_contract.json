@@ -1,0 +1,128 @@
+{
+  "version": "2026-02-22",
+  "description": "Contract for task-specific architecture/stack/rules/skills/source/repo selection",
+  "required_fields": [
+    "task",
+    "classification",
+    "constraints",
+    "blueprints",
+    "selected",
+    "rules_to_load",
+    "skills_to_load",
+    "sources",
+    "repos",
+    "risks",
+    "action_plan"
+  ],
+  "schema": {
+    "task": {
+      "title": "string",
+      "objective": "string",
+      "project_slug": "string|null"
+    },
+    "classification": {
+      "task_type": "T1|T2|T3|T4|T5|T6|T7",
+      "complexity": "C1|C2|C3|C4|C5",
+      "path": "fast|quality|swarm|neo|polyglot"
+    },
+    "constraints": {
+      "speed_priority": "high|medium|low",
+      "cost_priority": "free-first|balanced|quality-first",
+      "risk_tolerance": "low|medium|high",
+      "must_use": "string[]",
+      "must_avoid": "string[]"
+    },
+    "blueprints": [
+      {
+        "name": "string",
+        "architecture": "string",
+        "stack": {
+          "language": "string",
+          "frameworks": "string[]",
+          "runtime": "string[]"
+        },
+        "execution_model": {
+          "planner": "string",
+          "orchestrator": "string",
+          "workers": "string[]",
+          "reviewer": "string|null",
+          "ralph_loop": {
+            "enabled": "bool",
+            "min_iterations": "int",
+            "max_iterations": "int"
+          }
+        },
+        "scores": {
+          "task_match": "0-10",
+          "speed": "0-10",
+          "free_coverage": "0-10",
+          "stability": "0-10",
+          "reusability": "0-10",
+          "operational_simplicity": "0-10",
+          "weighted_total": "0-100"
+        },
+        "assumptions": "string[]",
+        "tradeoffs": "string[]"
+      }
+    ],
+    "selected": {
+      "primary_blueprint": "string",
+      "fallback_blueprint": "string",
+      "selection_logic": "string"
+    },
+    "rules_to_load": {
+      "mandatory": "string[]",
+      "task_specific": "string[]",
+      "conflicts_detected": [
+        {
+          "source_a": "string",
+          "source_b": "string",
+          "description": "string",
+          "assumption_used": "string"
+        }
+      ]
+    },
+    "skills_to_load": {
+      "published": "string[]",
+      "optional": "string[]",
+      "missing_or_drift": "string[]"
+    },
+    "sources": {
+      "local_rules": "string[]",
+      "local_docs": "string[]",
+      "memory_indexes": "string[]",
+      "repos_scanned": "string[]",
+      "external": "string[]"
+    },
+    "repos": {
+      "primary_repo": {
+        "path": "string",
+        "compact_alias": "string",
+        "path_alias": "string",
+        "why": "string"
+      },
+      "supporting_repos": [
+        {
+          "path": "string",
+          "compact_alias": "string",
+          "path_alias": "string",
+          "why": "string"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "severity": "P0|P1|P2",
+        "risk": "string",
+        "mitigation": "string"
+      }
+    ],
+    "action_plan": [
+      {
+        "step": "string",
+        "owner_lane": "planner|orchestrator|worker|reviewer",
+        "verification": "string"
+      }
+    ]
+  }
+}

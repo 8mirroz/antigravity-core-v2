@@ -1,0 +1,427 @@
+{
+  "version": "2026-02-22",
+  "status": "v1",
+  "description": "Global polyglot orchestration matrix for Antigravity: multilingual prompts, multi-model roles, cross-language execution lanes, and self-optimization.",
+  "global_objective": {
+    "primary": "Maximize speed and free-cost coverage without losing architectural quality or stability.",
+    "secondary": [
+      "Promote reusable best solutions across projects",
+      "Enable cross-language handoffs between specialized agents",
+      "Continuously improve routing and workflow choices from evidence"
+    ]
+  },
+  "language_policy": {
+    "operator_languages": [
+      "ru",
+      "en"
+    ],
+    "system_analysis_language": "en_or_ru_compact",
+    "report_language_default": "ru",
+    "code_and_config_language": "project_native",
+    "translation_rules": [
+      "Preserve identifiers and code literals verbatim",
+      "Translate rationale and explanations for handoffs when target agent language differs",
+      "Store both original and normalized task text in handoff packets"
+    ]
+  },
+  "logical_model_roles": {
+    "architect_judge": {
+      "tier": "reasoning_or_quality",
+      "purpose": "Choose best architecture and resolve tradeoffs across languages/principles",
+      "cost_mode": "bounded",
+      "invoke_when": [
+        "C4-C5",
+        "architecture uncertainty",
+        "multiple viable stacks"
+      ]
+    },
+    "mid_orchestrator": {
+      "tier": "quality",
+      "purpose": "Coordinate free worker swarm, sequence lanes, enforce contracts and checkpoints",
+      "cost_mode": "default_for_polyglot",
+      "invoke_when": [
+        "/polyglot",
+        "/neo",
+        "parallel lanes > 2"
+      ]
+    },
+    "free_workers": {
+      "tier": "light_plus_free_reasoning_mix",
+      "purpose": "Implement lane-specific tasks quickly using free-first model routing",
+      "cost_mode": "preferred",
+      "invoke_when": [
+        "implementation",
+        "drafting",
+        "benchmarking",
+        "alternative generation"
+      ]
+    },
+    "reviewer_gate": {
+      "tier": "quality_or_reasoning",
+      "purpose": "Validate logic, regressions, and contract adherence before merge/handoff",
+      "cost_mode": "bounded",
+      "invoke_when": [
+        "cross-language handoff",
+        "security-sensitive changes",
+        "C3+"
+      ]
+    }
+  },
+  "engineering_principles": {
+    "imperative_fast_patch": {
+      "alias": "imp-fast",
+      "best_for": [
+        "bugfixes",
+        "small feature deltas",
+        "migration glue"
+      ],
+      "tradeoffs": [
+        "Can accumulate tech debt if overused"
+      ],
+      "default_for_complexity": [
+        "C1",
+        "C2"
+      ]
+    },
+    "modular_contract_first": {
+      "alias": "mod-contract",
+      "best_for": [
+        "multi-agent work",
+        "multi-repo changes",
+        "API integrations"
+      ],
+      "tradeoffs": [
+        "Higher upfront planning cost, lower integration risk"
+      ],
+      "default_for_complexity": [
+        "C3",
+        "C4",
+        "C5"
+      ]
+    },
+    "event_driven_pipeline": {
+      "alias": "evt-pipe",
+      "best_for": [
+        "automation",
+        "background jobs",
+        "agent orchestration"
+      ],
+      "tradeoffs": [
+        "Debugging requires trace discipline"
+      ],
+      "default_for_complexity": [
+        "C3",
+        "C4"
+      ]
+    },
+    "dataflow_benchmark_first": {
+      "alias": "df-bench",
+      "best_for": [
+        "performance tuning",
+        "comparative implementations",
+        "algorithm selection"
+      ],
+      "tradeoffs": [
+        "Needs metrics/traces to be effective"
+      ],
+      "default_for_complexity": [
+        "C3",
+        "C4",
+        "C5"
+      ]
+    }
+  },
+  "programming_language_lanes": {
+    "python_service_fast": {
+      "alias": "py-svc",
+      "languages": [
+        "python"
+      ],
+      "strengths": [
+        "fast iteration",
+        "rich tooling",
+        "research/data integration",
+        "automation scripts"
+      ],
+      "best_task_types": [
+        "T1",
+        "T3",
+        "T4",
+        "T5",
+        "T7"
+      ],
+      "best_principles": [
+        "imp-fast",
+        "mod-contract",
+        "evt-pipe"
+      ],
+      "speed_score": 9,
+      "free_model_friendliness": 9,
+      "stability_score": 8,
+      "handoff_requirements": [
+        "requirements/lock",
+        "cli commands",
+        "tests or smoke steps",
+        "sample inputs/outputs"
+      ],
+      "repo_domain_priority": [
+        "packages",
+        "mcp",
+        "skills"
+      ]
+    },
+    "typescript_product_ui": {
+      "alias": "ts-ui",
+      "languages": [
+        "typescript",
+        "css",
+        "html"
+      ],
+      "strengths": [
+        "UI/webapp velocity",
+        "shared types",
+        "frontend+backend contracts"
+      ],
+      "best_task_types": [
+        "T3",
+        "T4",
+        "T6",
+        "T7"
+      ],
+      "best_principles": [
+        "mod-contract",
+        "evt-pipe"
+      ],
+      "speed_score": 9,
+      "free_model_friendliness": 8,
+      "stability_score": 8,
+      "handoff_requirements": [
+        "type contracts",
+        "component states",
+        "acceptance flows",
+        "visual/test checklist"
+      ],
+      "repo_domain_priority": [
+        "packages",
+        "workflows",
+        "skills"
+      ]
+    },
+    "go_concurrency_backend": {
+      "alias": "go-conc",
+      "languages": [
+        "go"
+      ],
+      "strengths": [
+        "concurrency",
+        "single binary deploys",
+        "runtime simplicity"
+      ],
+      "best_task_types": [
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "best_principles": [
+        "mod-contract",
+        "evt-pipe",
+        "df-bench"
+      ],
+      "speed_score": 7,
+      "free_model_friendliness": 7,
+      "stability_score": 9,
+      "handoff_requirements": [
+        "interface contracts",
+        "benchmarks",
+        "concurrency invariants"
+      ],
+      "repo_domain_priority": [
+        "packages",
+        "mcp"
+      ]
+    },
+    "rust_perf_core": {
+      "alias": "rs-core",
+      "languages": [
+        "rust"
+      ],
+      "strengths": [
+        "performance",
+        "safety",
+        "core libraries"
+      ],
+      "best_task_types": [
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "best_principles": [
+        "mod-contract",
+        "df-bench"
+      ],
+      "speed_score": 5,
+      "free_model_friendliness": 5,
+      "stability_score": 9,
+      "handoff_requirements": [
+        "benchmark targets",
+        "unsafe policy",
+        "public API tests"
+      ],
+      "repo_domain_priority": [
+        "packages"
+      ]
+    },
+    "shell_glue_ops": {
+      "alias": "sh-glue",
+      "languages": [
+        "bash",
+        "zsh",
+        "make"
+      ],
+      "strengths": [
+        "automation glue",
+        "ops speed",
+        "developer ergonomics"
+      ],
+      "best_task_types": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "best_principles": [
+        "imp-fast",
+        "evt-pipe"
+      ],
+      "speed_score": 10,
+      "free_model_friendliness": 9,
+      "stability_score": 6,
+      "handoff_requirements": [
+        "idempotency notes",
+        "shell compatibility",
+        "dry-run path"
+      ],
+      "repo_domain_priority": [
+        "workflows",
+        "packages"
+      ]
+    }
+  },
+  "routing_rules": {
+    "use_single_language_first_if": [
+      "C1-C2 and no cross-runtime constraints",
+      "Existing project stack already matches task",
+      "Performance and interoperability are not primary constraints"
+    ],
+    "activate_polyglot_if": [
+      "User explicitly requests multi-language or best-of-stack comparison",
+      "C3+ with clear lane split (UI/backend/automation/data)",
+      "Need to reuse best known solutions from mixed-language research",
+      "Speed target requires parallel specialization lanes"
+    ],
+    "max_parallel_lanes_default": 3,
+    "max_parallel_lanes_hard_cap": 5,
+    "handoff_gate_required_for": [
+      "cross-language boundary",
+      "security-sensitive code",
+      "schema changes"
+    ]
+  },
+  "selection_scoring": {
+    "weights": {
+      "task_fit": 0.25,
+      "speed": 0.2,
+      "free_coverage": 0.2,
+      "stability": 0.15,
+      "reusability": 0.1,
+      "integration_simplicity": 0.1
+    },
+    "bonuses": [
+      "+0.05 if validated/gold build-memory entry exists for same task_type",
+      "+0.05 if repo aliases map directly to required domain and stack",
+      "+0.03 if lane can reuse existing project tests"
+    ],
+    "penalties": [
+      "-0.10 if no handoff contract or acceptance criteria",
+      "-0.08 if license/source evidence missing for copied pattern",
+      "-0.05 if lane exceeds token/budget caps without measurable gain"
+    ]
+  },
+  "research_copy_protocol": {
+    "name": "copy-adapt-verify",
+    "allowed": [
+      "architecture patterns",
+      "workflow algorithms",
+      "interface contracts",
+      "test strategies",
+      "short code idioms with attribution and adaptation"
+    ],
+    "required_checks": [
+      "license compatibility review",
+      "source link + commit/tag/date captured",
+      "adaptation notes (what changed and why)",
+      "security/sanitization review",
+      "verification or benchmark evidence"
+    ],
+    "forbidden": [
+      "verbatim large proprietary code blocks",
+      "copying secrets/credentials from examples",
+      "blind copy without tests or validation"
+    ]
+  },
+  "navigation_shortcuts": {
+    "lane_aliases": {
+      "P": "python_service_fast",
+      "TS": "typescript_product_ui",
+      "G": "go_concurrency_backend",
+      "R": "rust_perf_core",
+      "S": "shell_glue_ops"
+    },
+    "principle_aliases": {
+      "IF": "imperative_fast_patch",
+      "MC": "modular_contract_first",
+      "EP": "event_driven_pipeline",
+      "DB": "dataflow_benchmark_first"
+    },
+    "role_aliases": {
+      "AJ": "architect_judge",
+      "MO": "mid_orchestrator",
+      "FW": "free_workers",
+      "RG": "reviewer_gate"
+    },
+    "handoff_aliases": {
+      "K": "algorithm_kernel",
+      "SP": "source_patterns",
+      "AC": "acceptance_criteria",
+      "BM": "benchmark_metrics",
+      "NX": "next_agent"
+    }
+  },
+  "self_optimization_loop": {
+    "cycle": "task -> trace -> metrics -> memory capture -> promotion/demotion -> routing update proposal",
+    "inputs": [
+      "configs/tooling/trace_schema.json",
+      "configs/tooling/metrics_dashboard_template.json",
+      ".agent/memory/build-library/indexes/best_library_snapshot.json",
+      ".agent/memory/repos-catalog/indexes/repos_index.json"
+    ],
+    "promotion_thresholds": {
+      "candidate_to_validated": {
+        "min_runs": 3,
+        "min_pass_rate": 0.8,
+        "max_flake_rate": 0.2
+      },
+      "validated_to_gold": {
+        "min_runs": 7,
+        "min_pass_rate": 0.9,
+        "max_flake_rate": 0.1,
+        "requires_cross_project_success": true
+      }
+    },
+    "outputs": [
+      "build-memory updates",
+      "repo priority hints",
+      "workflow diff-spec proposals",
+      "polyglot routing improvement backlog"
+    ]
+  }
+}

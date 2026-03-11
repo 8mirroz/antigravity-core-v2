@@ -1,0 +1,39 @@
+{
+  "version": "2026-02-22",
+  "description": "Schema contract for Antigravity Build Memory Library entries",
+  "required_fields": [
+    "entry_id",
+    "scope",
+    "kind",
+    "title",
+    "summary",
+    "status",
+    "tags",
+    "settings",
+    "algorithm",
+    "scores",
+    "provenance"
+  ],
+  "field_constraints": {
+    "scope": ["global", "project"],
+    "kind": ["build", "combo", "algorithm", "playbook", "routing-profile"],
+    "status": ["candidate", "validated", "gold", "deprecated"],
+    "problem_types": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"],
+    "tiers": ["light", "quality", "reasoning"],
+    "cost_class": ["free", "low", "medium", "high"]
+  },
+  "score_weights_default": {
+    "effectiveness": 0.25,
+    "speed": 0.20,
+    "stability": 0.20,
+    "cost_efficiency": 0.15,
+    "maintainability": 0.10,
+    "reusability": 0.10
+  },
+  "notes": [
+    "Scores are normalized to 0.0-1.0",
+    "weighted_total may be computed automatically if omitted",
+    "confidence is evidence confidence, not weighted rank"
+  ]
+}
+

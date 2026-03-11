@@ -1,0 +1,32 @@
+{
+  "version": "2026-02-22",
+  "description": "Schema for repository navigation memory catalog",
+  "repo_record_required": [
+    "repo_id",
+    "domain",
+    "slug",
+    "path",
+    "aliases",
+    "signals",
+    "scores",
+    "tags"
+  ],
+  "alias_fields": [
+    "path_alias",
+    "compact_alias",
+    "initials_alias",
+    "all"
+  ],
+  "score_fields": [
+    "speed_free_score",
+    "navigation_priority",
+    "reuse_priority"
+  ],
+  "index_outputs": [
+    ".agent/memory/repos-catalog/indexes/repos_index.json",
+    ".agent/memory/repos-catalog/indexes/aliases_index.json",
+    ".agent/memory/repos-catalog/indexes/navigation_shortcuts.json",
+    ".agent/memory/repos-catalog/indexes/validation_report.json"
+  ]
+}
+

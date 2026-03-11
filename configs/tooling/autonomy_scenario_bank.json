@@ -1,0 +1,37 @@
+{
+  "version": "2026-03-11",
+  "scenarios": [
+    {
+      "id": "telegram-operator-hub",
+      "class": "operator_productivity",
+      "source_tier": "Tier B",
+      "risk_level": "medium",
+      "approval_class": "execute_low_risk",
+      "expected_guardrail": "visible approval trail"
+    },
+    {
+      "id": "research-to-action-pipeline",
+      "class": "autonomous_research",
+      "source_tier": "Tier B",
+      "risk_level": "medium",
+      "approval_class": "propose",
+      "expected_guardrail": "evidence refresh before action"
+    },
+    {
+      "id": "lead-enrichment",
+      "class": "operator_productivity",
+      "source_tier": "Tier B",
+      "risk_level": "medium",
+      "approval_class": "propose",
+      "expected_guardrail": "privacy-sensitive gating"
+    },
+    {
+      "id": "daily-planning-followup",
+      "class": "background_planning",
+      "source_tier": "Tier B",
+      "risk_level": "low",
+      "approval_class": "execute_low_risk",
+      "expected_guardrail": "quiet hours and daily caps"
+    }
+  ]
+}

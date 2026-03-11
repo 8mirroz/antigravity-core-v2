@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from .exceptions import RuntimeProviderUnavailableError
+from .runtime_providers import AgentOsPythonRuntimeProvider, RuntimeProvider, ZeroClawRuntimeProvider
+from .source_trust import evaluate_source_tier_policy, load_source_trust_policy
+
+_DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
+    "default_provider": "agent_os_python",
+    "providers": {
+        "agent_os_python": {
+            "enabled": True,
+            "type": "builtin",
+            "fallback_chain": [],
+            "capabilities": ["local_execution"],
+            "autonomy_level": "approval_only",
+            "background_jobs_supported": False,
+            "approval_gates": ["destructive", "external", "privacy_sensitive"],
+            "resource_limits": {"timeout_seconds": 60, "max_memory_mb": 512},
+            "network_policy": "workspace_only",
+            "max_chain_length": 2,
+            "max_cost_usd_per_run": 0.05,
+            "stop_conditions": ["user_stop", "admin_stop", "safety_stop"],
+        },
+        "zeroclaw": {
+            "enabled": False,
+            "type": "builtin",
+            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
+            "fallback_chain": ["agent_os_python"],
+            "capabilities": ["local_execution", "background_jobs", "memory_sync", "tool_execution"],
+            "autonomy_level": "bounded_initiative",
+            "background_jobs_supported": True,
+            "approval_gates": ["financial", "destructive", "privacy_sensitive", "irreversible", "external"],
+            "resource_limits": {"timeout_seconds": 45, "max_memory_mb": 80},
+            "network_policy": "profile_defined",
+            "max_chain_length": 4,
+            "max_cost_usd_per_run": 0.02,
+            "stop_conditions": ["user_stop", "admin_stop", "safety_stop", "budget_stop", "loop_stop"],
+        },
+    },
+    "routing_overrides": [],
+}
+
+_DEFAULT_ZEROCLAW_PROFILES: dict[str, Any] = {
+    "profiles": {},
+}
+
+
+def _parse_bool(value: str | None, default: bool = False) -> bool:
+    if value is None:
+        return default
+    raw = value.strip().lower()
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    if raw in {"0", "false", "no", "off"}:
+        return False
+    return default
+
+
+class RuntimeRegistry:
+    """Config-backed runtime provider registry and routing resolver."""
+
+    def __init__(
+        self,
+        repo_root: Path,
+        runtime_config_path: Path | None = None,
+        zeroclaw_profiles_path: Path | None = None,
+    ) -> None:
+        self.repo_root = Path(repo_root)
+        self.runtime_config_path = runtime_config_path or (self.repo_root / "configs/tooling/runtime_providers.json")
+        self.zeroclaw_profiles_path = zeroclaw_profiles_path or (self.repo_root / "configs/tooling/zeroclaw_profiles.json")
+        self.runtime_config = self._load_json(self.runtime_config_path, fallback=_DEFAULT_RUNTIME_CONFIG)
+        self.zeroclaw_profiles = self._load_json(self.zeroclaw_profiles_path, fallback=_DEFAULT_ZEROCLAW_PROFILES)
+        self.source_trust_policy = load_source_trust_policy(self.repo_root)
+
+        self.default_provider = str(self.runtime_config.get("default_provider") or "agent_os_python")
+        self._providers_map = self.runtime_config.get("providers", {})
+        self._routing_overrides = self.runtime_config.get("routing_overrides", [])
+        self._builtin_factories: dict[str, type[RuntimeProvider]] = {
+            "agent_os_python": AgentOsPythonRuntimeProvider,
+            "zeroclaw": ZeroClawRuntimeProvider,
+        }
+        self._instances: dict[str, RuntimeProvider] = {}
+
+    @staticmethod
+    def _load_json(path: Path, *, fallback: dict[str, Any]) -> dict[str, Any]:
+        if not path.exists():
+            return dict(fallback)
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return dict(fallback)
+        if not isinstance(loaded, dict):
+            return dict(fallback)
+        return loaded
+
+    @staticmethod
+    def _normalize_string_list(raw: Any) -> list[str]:
+        if not isinstance(raw, list):
+            return []
+        out: list[str] = []
+        for item in raw:
+            text = str(item).strip()
+            if text and text not in out:
+                out.append(text)
+        return out
+
+    @staticmethod
+    def _normalize_dict(raw: Any) -> dict[str, Any]:
+        return dict(raw) if isinstance(raw, dict) else {}
+
+    def _provider_row(self, name: str) -> dict[str, Any]:
+        row = self._providers_map.get(name, {})
+        if isinstance(row, dict):
+            return row
+        return {}
+
+    def _fallback_chain(self, name: str) -> list[str]:
+        row = self._provider_row(name)
+        raw = row.get("fallback_chain", [])
+        if not isinstance(raw, list):
+            return []
+        out: list[str] = []
+        for candidate in raw:
+            text = str(candidate).strip()
+            if text and text not in out:
+                out.append(text)
+        return out
+
+    def is_enabled(self, name: str) -> bool:
+        row = self._provider_row(name)
+        enabled = bool(row.get("enabled", False))
+        env_flag = str(row.get("env_flag") or "").strip()
+        if enabled:
+            return True
+        if env_flag:
+            return _parse_bool(os.getenv(env_flag), default=False)
+        return False
+
+    def _override_match(self, row: dict[str, Any], *, task_type: str, complexity: str) -> bool:
+        task_types = row.get("task_type", [])
+        complexities = row.get("complexity", [])
+        if not isinstance(task_types, list) or not isinstance(complexities, list):
+            return False
+        return task_type in task_types and complexity in complexities
+
+    def resolve(
+        self,
+        *,
+        task_type: str,
+        complexity: str,
+        requested_provider: str | None = None,
+        requested_profile: str | None = None,
+        source_tier: str | None = None,
+        requests_capability_promotion: bool = False,
+    ) -> dict[str, Any]:
+        source = "default"
+        runtime_provider_requested = str(requested_provider).strip() if requested_provider else self.default_provider
+        runtime_profile = str(requested_profile).strip() if requested_profile else None
+
+        if requested_provider:
+            source = "forced"
+        else:
+            for row in self._routing_overrides:
+                if not isinstance(row, dict):
+                    continue
+                if not self._override_match(row, task_type=task_type, complexity=complexity):
+                    continue
+                forced_provider = str(row.get("provider") or "").strip()
+                if forced_provider:
+                    runtime_provider_requested = forced_provider
+                if runtime_profile is None:
+                    profile_from_row = str(row.get("profile") or "").strip()
+                    runtime_profile = profile_from_row or None
+                source = "routing_override"
+                break
+
+        fallback_chain = self._fallback_chain(runtime_provider_requested)
+        candidates = [runtime_provider_requested, *fallback_chain]
+
+        selected_provider = None
+        for candidate in candidates:
+            if self.is_enabled(candidate):
+                selected_provider = candidate
+                break
+
+        if selected_provider is None:
+            default_chain = [self.default_provider, *self._fallback_chain(self.default_provider), "agent_os_python"]
+            for candidate in default_chain:
+                if self.is_enabled(candidate):
+                    selected_provider = candidate
+                    break
+
+        if selected_provider is None:
+            selected_provider = "agent_os_python"
+
+        source_policy_eval = evaluate_source_tier_policy(
+            self.source_trust_policy,
+            source_tier=source_tier,
+            requests_capability_promotion=bool(requests_capability_promotion),
+        )
+        if source_policy_eval["blocked"]:
+            runtime_profile = None
+            if selected_provider != self.default_provider and self.is_enabled(self.default_provider):
+                selected_provider = self.default_provider
+            reason = f"{source_policy_eval['reason']}; runtime constrained to {selected_provider}"
+        elif selected_provider != runtime_provider_requested:
+            reason = f"{runtime_provider_requested} disabled/unavailable; fallback to {selected_provider}"
+        else:
+            reason = f"{selected_provider} selected via {source}"
+
+        profile_data: dict[str, Any] = {}
+        if runtime_profile:
+            all_profiles = self.zeroclaw_profiles.get("profiles", {})
+            if isinstance(all_profiles, dict):
+                row = all_profiles.get(runtime_profile, {})
+                if isinstance(row, dict):
+                    profile_data = row
+        provider_row = self._provider_row(selected_provider)
+        stop_conditions = self._normalize_string_list(provider_row.get("stop_conditions", []))
+        max_chain_length = provider_row.get("max_chain_length")
+        max_cost_usd_per_run = profile_data.get("cost_budget_usd", provider_row.get("max_cost_usd_per_run"))
+
+        return {
+            "runtime_provider_requested": runtime_provider_requested,
+            "runtime_provider": selected_provider,
+            "runtime_profile": runtime_profile,
+            "runtime_fallback_chain": fallback_chain,
+            "runtime_source": source,
+            "runtime_reason": reason,
+            "runtime_profile_data": profile_data,
+            "capabilities": self._normalize_string_list(provider_row.get("capabilities", [])),
+            "autonomy_level": str(provider_row.get("autonomy_level") or "approval_only"),
+            "background_jobs_supported": bool(provider_row.get("background_jobs_supported", False)),
+            "approval_gates": self._normalize_string_list(provider_row.get("approval_gates", [])),
+            "resource_limits": self._normalize_dict(provider_row.get("resource_limits", {})),
+            "network_policy": str(profile_data.get("network_policy") or provider_row.get("network_policy") or "") or None,
+            "max_chain_length": int(max_chain_length) if max_chain_length not in (None, "") else None,
+            "max_cost_usd_per_run": float(max_cost_usd_per_run) if max_cost_usd_per_run not in (None, "") else None,
+            "stop_conditions": stop_conditions,
+            "autonomy_mode": str(profile_data.get("autonomy_mode") or provider_row.get("autonomy_level") or "approval_only"),
+            "approval_policy": str(profile_data.get("approval_policy") or "standard"),
+            "background_profile": str(profile_data.get("background_profile") or "") or None,
+            "scheduler_profile": str(profile_data.get("scheduler_profile") or "") or None,
+            "persona_version": str(profile_data.get("persona_version") or profile_data.get("persona_id") or "") or None,
+            "operator_visibility": str(profile_data.get("operator_visibility") or "summary"),
+            "cost_budget_usd": float(profile_data.get("cost_budget_usd")) if profile_data.get("cost_budget_usd") not in (None, "") else (float(provider_row.get("max_cost_usd_per_run")) if provider_row.get("max_cost_usd_per_run") not in (None, "") else None),
+            "max_actions": int(profile_data.get("max_actions")) if profile_data.get("max_actions") not in (None, "") else (int(max_chain_length) if max_chain_length not in (None, "") else None),
+            "stop_token": str(profile_data.get("stop_token") or "") or None,
+            "proof_required": bool(profile_data.get("proof_required", False)),
+            "source_tier": source_policy_eval.get("source_tier"),
+            "requests_capability_promotion": source_policy_eval.get("requests_capability_promotion"),
+            "source_tier_policy": source_policy_eval,
+        }
+
+    def get_provider(self, name: str) -> RuntimeProvider:
+        if not self.is_enabled(name):
+            raise RuntimeProviderUnavailableError(f"Runtime provider '{name}' is disabled")
+        if name in self._instances:
+            return self._instances[name]
+        factory = self._builtin_factories.get(name)
+        if factory is None:
+            raise RuntimeProviderUnavailableError(f"Runtime provider '{name}' is not registered")
+        instance = factory()
+        self._instances[name] = instance
+        return instance

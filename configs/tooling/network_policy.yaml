@@ -1,0 +1,13 @@
+version: "2026-03-11"
+policies:
+  telegram-webhook-only:
+    mode: "allowlist"
+    allow_hosts:
+      - "api.telegram.org"
+      - "localhost"
+  local-dev-restricted:
+    mode: "allowlist"
+    allow_hosts:
+      - "localhost"
+  no-external-network:
+    mode: "deny_all"

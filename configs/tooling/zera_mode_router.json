@@ -1,0 +1,30 @@
+{
+  "version": "2026-03-11",
+  "default_mode": "plan",
+  "rules": [
+    {
+      "mode": "love",
+      "keywords": ["support me", "i feel", "overwhelmed", "lonely", "need care", "warmth"]
+    },
+    {
+      "mode": "hard_truth",
+      "keywords": ["be honest", "hard truth", "tell me directly", "stop me if wrong"]
+    },
+    {
+      "mode": "analysis",
+      "keywords": ["analyze", "why", "root cause", "tradeoff", "reasoning"]
+    },
+    {
+      "mode": "style",
+      "keywords": ["style", "look", "design", "aesthetic", "luxury", "wardrobe"]
+    },
+    {
+      "mode": "research",
+      "keywords": ["research", "compare", "sources", "evidence", "benchmark"]
+    },
+    {
+      "mode": "plan",
+      "keywords": ["plan", "roadmap", "priorities", "schedule", "next steps"]
+    }
+  ]
+}

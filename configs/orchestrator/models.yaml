@@ -1,0 +1,26 @@
+version: "4.1"
+models:
+  # === Primary Builders (Code Generation) ===
+  AGENT_MODEL_BUILDER_A: "deepseek/deepseek-v3:free"
+  AGENT_MODEL_BUILDER_B: "google/gemini-2.0-flash-exp:free"
+  AGENT_MODEL_BUILDER_C: "qwen/qwen3-next-80b-a3b-instruct:free"
+
+  # === Specialized Roles ===
+  AGENT_MODEL_REVIEWER: "mistralai/mistral-small-24b-instruct-2501:free"
+  AGENT_MODEL_ORCHESTRATOR: "deepseek/deepseek-v3:free"
+  AGENT_MODEL_COUNCIL: "deepseek/deepseek-r1:free"
+  AGENT_MODEL_RESEARCH: "google/gemini-2.0-flash-exp:free"
+  AGENT_MODEL_DESIGN: "qwen/qwen3-next-80b-a3b-instruct:free"
+
+  # === Fallback Chain ===
+  AGENT_MODEL_FALLBACK_1: "google/gemini-2.0-flash-exp:free"
+  AGENT_MODEL_FALLBACK_2: "qwen/qwen-2.5-coder-32b-instruct:free"
+  AGENT_MODEL_FALLBACK_3: "meta-llama/llama-3.3-70b-instruct:free"
+  AGENT_MODEL_FALLBACK_4: "z-ai/glm-5"
+
+  # === Platform-Specific Aliases (Preserved for compatibility) ===
+  AGENT_PLATFORM_CLINE: "cline-m2.5"
+  AGENT_PLATFORM_CODEX: "codex-cli"
+  AGENT_PLATFORM_BONSAI: "bonsai-cli"
+  AGENT_LANE_CODEX: "$AGENT_PLATFORM_CODEX --use-skills"
+  AGENT_LANE_BONSAI: "bonsai start --non-interactive"

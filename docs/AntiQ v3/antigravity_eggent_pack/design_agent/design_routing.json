@@ -1,0 +1,6 @@
+{
+  "ui_component": "design_worker",
+  "layout_change": "design_supervisor",
+  "animation": "design_worker",
+  "design_system_change": "design_supervisor"
+}

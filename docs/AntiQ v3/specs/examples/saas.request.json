@@ -1,0 +1,27 @@
+{
+  "version": "v3.0.0",
+  "project_id": "acme-saas-dashboard",
+  "profile": "saas",
+  "input": {
+    "target_url": "https://example.com/saas",
+    "objective": "Assess onboarding clarity and conversion friction in a SaaS landing experience.",
+    "assets": [
+      "https://example.com/saas/screenshot-hero.png"
+    ]
+  },
+  "constraints": {
+    "deterministic": true,
+    "max_duration_ms": 45000,
+    "budget_tier": "free-first"
+  },
+  "routing_context": {
+    "task_type": "T6",
+    "complexity": "C3",
+    "routing_source": "configs/orchestrator/router.yaml"
+  },
+  "metadata": {
+    "requested_by": "ux-platform-team",
+    "requested_at": "2026-02-27T10:00:00Z",
+    "trace_id": "antiq.saas.20260227.001"
+  }
+}

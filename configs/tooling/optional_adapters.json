@@ -1,0 +1,33 @@
+{
+  "version": "2026-02-16",
+  "adapters": {
+    "autogen": {
+      "enabled": false,
+      "env_flag": "ENABLE_AUTOGEN_ADAPTER",
+      "when_used": "C4/C5 multi-agent scenarios only",
+      "when_not_used": "default code-edit and routine tasks",
+      "gate": "regression_uplift_gte_10_percent"
+    },
+    "gpt_engineer": {
+      "enabled": false,
+      "env_flag": "ENABLE_GPTE_ADAPTER",
+      "when_used": "benchmark and evaluation runs only",
+      "when_not_used": "default execution loop",
+      "gate": "benchmark_plan_active"
+    },
+    "letta": {
+      "enabled": false,
+      "env_flag": "ENABLE_LETTA_ADAPTER",
+      "when_used": "future memory pack after measured gain",
+      "when_not_used": "MVP runtime",
+      "gate": "recall_uplift_gte_10_percent_and_p95_lt_300ms"
+    },
+    "zeroclaw": {
+      "enabled": false,
+      "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
+      "when_used": "telegram and edge runtime workloads with strict resource limits",
+      "when_not_used": "default code-edit and deep integration tasks",
+      "gate": "runtime_contract_tests_green_and_fallback_verified"
+    }
+  }
+}

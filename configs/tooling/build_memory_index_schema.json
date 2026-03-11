@@ -1,0 +1,35 @@
+{
+  "version": "2026-02-22",
+  "description": "Generated index schema for Build Memory Library",
+  "indexes": {
+    "global_index": {
+      "path": ".agent/memory/build-library/indexes/global_index.json",
+      "contents": [
+        "generated_at",
+        "entries_count",
+        "top_ranked",
+        "by_kind",
+        "by_tag",
+        "entries"
+      ]
+    },
+    "projects_index": {
+      "path": ".agent/memory/build-library/indexes/projects_index.json",
+      "contents": [
+        "generated_at",
+        "projects",
+        "entries_count_total"
+      ]
+    },
+    "best_library_snapshot": {
+      "path": ".agent/memory/build-library/indexes/best_library_snapshot.json",
+      "contents": [
+        "generated_at",
+        "global_top",
+        "project_top",
+        "top_by_problem_type"
+      ]
+    }
+  }
+}
+

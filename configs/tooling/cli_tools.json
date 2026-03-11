@@ -1,0 +1,275 @@
+{
+  "version": "2026-03-11",
+  "description": "CLI Tools Integration for Antigravity Agent OS",
+  "cli_tools": {
+    "opencode": {
+      "path": "/Users/user/.opencode/bin/opencode",
+      "version": "1.2.21",
+      "status": "ready",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": false,
+        "mcp_support": true,
+        "git_integration": false
+      },
+      "commands": {
+        "run": "opencode run \"{prompt}\"",
+        "interactive": "opencode",
+        "attach": "opencode attach <url>",
+        "serve": "opencode serve"
+      },
+      "models": {
+        "default": "minimax-m2.5-free",
+        "supported_tiers": ["free", "light"]
+      },
+      "routing": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": false,
+        "C5": false
+      },
+      "workflow_mapping": {
+        "fast_path": "opencode-run",
+        "quality_path": null,
+        "swarm_path": null
+      }
+    },
+    "qwen": {
+      "path": "/Users/user/.nvm/versions/node/v24.13.0/bin/qwen",
+      "version": "0.12.0",
+      "status": "ready",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": true,
+        "mcp_support": true,
+        "git_integration": false
+      },
+      "commands": {
+        "run": "qwen -y \"{prompt}\"",
+        "interactive": "qwen",
+        "prompt_interactive": "qwen -i \"{prompt}\"",
+        "acp": "qwen --acp"
+      },
+      "models": {
+        "default": "qwen-2.5-coder",
+        "supported_tiers": ["free", "light", "quality"]
+      },
+      "routing": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": false
+      },
+      "workflow_mapping": {
+        "fast_path": "qwen-run",
+        "quality_path": "qwen-interactive",
+        "swarm_path": null
+      }
+    },
+    "codex": {
+      "path": "/usr/local/bin/codex",
+      "version": "0.98.0",
+      "status": "requires_auth",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": true,
+        "mcp_support": true,
+        "git_integration": true,
+        "syntax_verification": true
+      },
+      "requirements": [
+        "git_repository",
+        "openai_api_key"
+      ],
+      "commands": {
+        "exec": "codex exec --full-auto \"{prompt}\"",
+        "interactive": "codex",
+        "review": "codex review",
+        "resume": "codex resume --last"
+      },
+      "models": {
+        "default": "gpt-5.3-codex",
+        "supported_tiers": ["quality", "reasoning"]
+      },
+      "routing": {
+        "C1": false,
+        "C2": false,
+        "C3": true,
+        "C4": true,
+        "C5": true
+      },
+      "workflow_mapping": {
+        "fast_path": null,
+        "quality_path": "codex-exec",
+        "swarm_path": "codex-exec-review"
+      }
+    },
+    "kilo": {
+      "path": "/usr/local/bin/kilo",
+      "version": "0.26.1",
+      "status": "requires_config",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": true,
+        "mcp_support": false,
+        "git_integration": true,
+        "mode_system": true,
+        "parallel_branches": true
+      },
+      "requirements": [
+        "provider_config"
+      ],
+      "commands": {
+        "run": "kilo --auto --yolo \"{prompt}\"",
+        "mode": "kilo --auto --mode {mode} \"{prompt}\"",
+        "parallel": "kilo --auto --parallel \"{prompt}\"",
+        "json_io": "kilo --auto --json-io \"{prompt}\""
+      },
+      "modes": {
+        "architect": {
+          "description": "System design and planning",
+          "recommended_model": "arcee-ai/trinity-large:free"
+        },
+        "code": {
+          "description": "Implementation and refactoring",
+          "recommended_model": "minimax/minimax-m2.5:free"
+        },
+        "ask": {
+          "description": "Read-only codebase exploration",
+          "recommended_model": "google/gemini-2.0-flash-exp:free"
+        },
+        "debug": {
+          "description": "Deep bug investigation",
+          "recommended_model": "giga-potato-thinking:free"
+        },
+        "orchestrator": {
+          "description": "Task decomposition",
+          "recommended_model": "deepseek/deepseek-v3:free"
+        },
+        "review": {
+          "description": "Code review and audit",
+          "recommended_model": "giga-potato:free"
+        }
+      },
+      "routing": {
+        "C1": false,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": true
+      },
+      "workflow_mapping": {
+        "fast_path": null,
+        "quality_path": "kilo-mode-code",
+        "swarm_path": "kilo-mode-orchestrator"
+      }
+    },
+    "cline": {
+      "path": "/Users/user/.npm-global/bin/cline",
+      "version": "2.2.2",
+      "status": "requires_auth",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": true,
+        "mcp_support": false,
+        "git_integration": false,
+        "act_mode": true,
+        "plan_mode": true
+      },
+      "requirements": [
+        "cline_api_key"
+      ],
+      "commands": {
+        "run": "cline --yolo \"{prompt}\"",
+        "plan": "cline --plan \"{prompt}\"",
+        "act": "cline --act \"{prompt}\"",
+        "acp": "cline --acp"
+      },
+      "models": {
+        "default": "arcee-ai/trinity-large-preview:free",
+        "supported_tiers": ["free", "light", "quality"]
+      },
+      "routing": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": false,
+        "C5": false
+      },
+      "workflow_mapping": {
+        "fast_path": "cline-yolo",
+        "quality_path": "cline-plan",
+        "swarm_path": null
+      }
+    },
+    "bonsai": {
+      "path": "/Users/user/.npm-global/bin/bonsai",
+      "version": "0.4.3",
+      "status": "requires_config",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": false,
+        "mcp_support": false,
+        "git_integration": false
+      },
+      "requirements": [
+        "provider_config"
+      ],
+      "commands": {
+        "start": "bonsai start --non-interactive \"{prompt}\"",
+        "interactive": "bonsai start"
+      },
+      "models": {
+        "default": "configurable",
+        "supported_tiers": ["free", "light", "quality"]
+      },
+      "routing": {
+        "C1": true,
+        "C2": true,
+        "C3": false,
+        "C4": false,
+        "C5": false
+      },
+      "workflow_mapping": {
+        "fast_path": "bonsai-non-interactive",
+        "quality_path": null,
+        "swarm_path": null
+      }
+    }
+  },
+  "routing_matrix": {
+    "C1_trivial": {
+      "primary": "opencode",
+      "fallback": "qwen",
+      "premium": "cline"
+    },
+    "C2_simple": {
+      "primary": "qwen",
+      "fallback": "opencode",
+      "premium": "kilo"
+    },
+    "C3_medium": {
+      "primary": "qwen",
+      "fallback": "codex",
+      "premium": "kilo"
+    },
+    "C4_complex": {
+      "primary": "codex",
+      "fallback": "kilo",
+      "premium": "codex+review"
+    },
+    "C5_critical": {
+      "primary": "codex",
+      "fallback": "kilo-orchestrator",
+      "premium": "codex+review+council"
+    }
+  },
+  "setup_scripts": {
+    "check_all": "bash scripts/cli_tools_check.sh",
+    "setup_kilo": "bash scripts/setup_kilo.sh",
+    "setup_cline": "bash scripts/setup_cline.sh",
+    "setup_bonsai": "bash scripts/setup_bonsai.sh"
+  }
+}

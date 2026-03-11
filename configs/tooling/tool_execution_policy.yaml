@@ -1,0 +1,18 @@
+version: "2026-03-11"
+allowed_tools:
+  memory_read: "read_only"
+  memory_write: "workspace_only"
+  background_queue: "workspace_only"
+  goal_stack: "workspace_only"
+profiles:
+  companion-safe:
+    allowed_tools:
+      - memory_read
+      - memory_write
+      - background_queue
+      - goal_stack
+  operator-safe:
+    allowed_tools:
+      - memory_read
+      - background_queue
+      - goal_stack

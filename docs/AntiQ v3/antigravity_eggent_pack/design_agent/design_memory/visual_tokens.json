@@ -1,0 +1,26 @@
+{
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "radius": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "durations_ms": [
+    120,
+    240,
+    480
+  ],
+  "easing": [
+    "standard",
+    "decelerate",
+    "accelerate"
+  ]
+}

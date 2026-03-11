@@ -1,0 +1,63 @@
+{
+    "version": "2026.02.27",
+    "skills": [
+        {
+            "name": "UI_Audit_Skill",
+            "input": [
+                "component_tree",
+                "design_tokens"
+            ],
+            "output": [
+                "consistency_report",
+                "violations"
+            ],
+            "deterministic": true
+        },
+        {
+            "name": "Motion_Consistency_Skill",
+            "input": [
+                "animation_map"
+            ],
+            "output": [
+                "timing_conflicts",
+                "easing_conflicts"
+            ],
+            "deterministic": true
+        },
+        {
+            "name": "Reference_Analyzer_Skill",
+            "input": [
+                "reference_images"
+            ],
+            "output": [
+                "color_palette",
+                "spacing_scale",
+                "typography_scale"
+            ],
+            "deterministic": true
+        },
+        {
+            "name": "Performance_Inspector_Skill",
+            "input": [
+                "bundle_stats",
+                "webgl_metrics"
+            ],
+            "output": [
+                "performance_report",
+                "optimization_actions"
+            ],
+            "deterministic": true
+        },
+        {
+            "name": "Cost_Monitor_Skill",
+            "input": [
+                "model_usage_logs"
+            ],
+            "output": [
+                "cost_breakdown",
+                "routing_suggestions"
+            ],
+            "deterministic": true
+        }
+    ]
+}

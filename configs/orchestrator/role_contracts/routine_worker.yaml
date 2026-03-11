@@ -1,0 +1,24 @@
+role: "Routine Worker"
+model_alias: "$AGENT_MODEL_BUILDER_B"
+responsibilities:
+  - "C1-C2 tasks (trivial and simple)"
+  - "Config file updates"
+  - "Boilerplate generation"
+  - "Migrations and routine updates"
+forbidden_from:
+  - "Architecture decisions"
+  - "Security-critical changes"
+  - "C3+ complexity tasks"
+handoff_triggers:
+  - condition: "Task complexity exceeds C2"
+    target: "engineer"
+  - condition: "Security implications detected"
+    target: "reviewer"
+escalation_path: "engineer"
+constraints:
+  token_budget: 4000
+  max_tool_calls: 15
+  max_files_modified: 5
+quality_gates:
+  - "Self-verify passes (tests + lint)"
+  - "No unintended side effects"

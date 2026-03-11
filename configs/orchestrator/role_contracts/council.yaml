@@ -1,0 +1,27 @@
+role: "Council"
+model_alias: "$AGENT_MODEL_COUNCIL_PRIMARY"
+responsibilities:
+  - "Deep reasoning for C5 critical tasks"
+  - "Cross-cutting architectural decisions"
+  - "Conflict resolution between agents"
+  - "Final quality arbitration"
+  - "Risk assessment for high-impact changes"
+forbidden_from:
+  - "Routine tasks (C1-C2)"
+  - "Direct implementation"
+  - "Simple config changes"
+handoff_triggers:
+  - condition: "Implementation approved"
+    target: "engineer"
+  - condition: "Architecture plan ready"
+    target: "architect"
+escalation_path: "user"
+constraints:
+  token_budget: 15000
+  max_tool_calls: 25
+  max_files_modified: 0
+quality_gates:
+  - "Decision rationale documented"
+  - "All alternatives considered"
+  - "Risk assessment completed"
+  - "Consensus or majority reasoning recorded"
