@@ -20,6 +20,7 @@ from ..memory_store import MemoryStore
 from ..observability import emit_event
 from ..persona_eval import PersonaEvalSuite
 from ..persona_mode_router import PersonaModeRouter
+from ..reflection_policy import evaluate_reflection_payload
 from ..risk_classifier import RiskClassifier
 from ..security_policy import SecurityPolicy
 from ..stop_controller import StopController
@@ -96,7 +97,6 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
         meta = dict(output.meta or {})
         meta.setdefault("selected_mode", selected_mode)
         output.meta = meta
-        self._persist_memory_updates(repo_root=repo_root, agent_input=agent_input, output=output)
 
         self._emit_autonomy_and_background(
             repo_root=repo_root,
@@ -105,6 +105,7 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
             output=output,
             selected_mode=str(selected_mode or "plan"),
         )
+        self._persist_memory_updates(repo_root=repo_root, agent_input=agent_input, output=output)
 
         duration_ms = int(time.time() * 1000) - start_ms
         emit_event(
@@ -240,6 +241,7 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
         meta = output.meta if isinstance(output.meta, dict) else {}
         self._emit_persona_eval(repo_root=repo_root, agent_input=agent_input, route_decision=route_decision, output=output, selected_mode=selected_mode)
         persona_scope = str(route_decision.get("persona_id") or "global")
+        approvals = ApprovalEngine(repo_root)
         stop_controller = StopController(repo_root)
         if stop_controller.is_stopped(scope=persona_scope):
             self._emit_stop_signal_events(
@@ -252,22 +254,94 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
 
         reflection = meta.get("self_reflection")
         if isinstance(reflection, dict):
-            emit_event(
-                "self_reflection_written",
-                {
-                    "run_id": agent_input.run_id,
-                    "component": "eval",
-                    "status": "ok",
-                    "message": str(reflection.get("summary") or "Runtime self-reflection captured"),
-                    "runtime_provider": self.name,
-                    "persona_id": route_decision.get("persona_id"),
-                    "mode": selected_mode,
-                    "data": reflection,
-                },
-            )
+            reflection_result = evaluate_reflection_payload(repo_root, reflection, run_id=agent_input.run_id)
+            if reflection_result.valid:
+                if reflection_result.decision == "auto_apply_memory_tag" and isinstance(reflection_result.memory_update, dict):
+                    updates = meta.get("memory_updates", [])
+                    if not isinstance(updates, list):
+                        updates = []
+                    updates.append(reflection_result.memory_update)
+                    meta["memory_updates"] = updates
+                emit_event(
+                    "self_reflection_written",
+                    {
+                        "run_id": agent_input.run_id,
+                        "component": "eval",
+                        "status": "ok",
+                        "message": str(reflection.get("summary") or "Runtime self-reflection captured"),
+                        "runtime_provider": self.name,
+                        "persona_id": route_decision.get("persona_id"),
+                        "mode": selected_mode,
+                        "data": {
+                            **reflection,
+                            "schema_name": reflection_result.schema_name,
+                            "schema_version": reflection_result.schema_version,
+                            "decision": reflection_result.decision,
+                            "review_reasons": list(reflection_result.review_reasons),
+                            "memory_update_key": (
+                                str((reflection_result.memory_update or {}).get("key") or "")
+                                if reflection_result.decision == "auto_apply_memory_tag"
+                                else None
+                            ),
+                        },
+                    },
+                )
+                if reflection_result.decision == "review_required":
+                    bounded_action = reflection.get("bounded_action") if isinstance(reflection.get("bounded_action"), dict) else {}
+                    risk_assessment = reflection.get("risk_assessment") if isinstance(reflection.get("risk_assessment"), dict) else {}
+                    ticket = approvals.create_ticket(
+                        action_type=str(bounded_action.get("action_type") or "request_operator_review"),
+                        risk_class=str(risk_assessment.get("risk_level") or "unknown"),
+                        summary=str(reflection.get("summary") or "Self-reflection proposal"),
+                        run_id=agent_input.run_id,
+                        runtime_provider=self.name,
+                        persona_id=str(route_decision.get("persona_id") or "") or None,
+                        approval_policy=str(route_decision.get("approval_policy") or "") or None,
+                        proposal={
+                            "self_reflection": reflection,
+                            "reflection_policy": reflection_result.to_dict(),
+                        },
+                    )
+                    emit_event(
+                        "approval_gate_triggered",
+                        {
+                            "run_id": agent_input.run_id,
+                            "component": "policy",
+                            "status": "warn",
+                            "message": "Self-reflection proposal requires operator review",
+                            "runtime_provider": self.name,
+                            "persona_id": route_decision.get("persona_id"),
+                            "mode": selected_mode,
+                            "approval_policy": route_decision.get("approval_policy"),
+                            "approval_ticket_id": ticket.id,
+                            "risk_class": str(risk_assessment.get("risk_level") or "unknown"),
+                            "data": {
+                                "action_type": str(bounded_action.get("action_type") or "request_operator_review"),
+                                "proposal_title": str(reflection.get("summary") or "Self-reflection proposal"),
+                                "approval_ticket_id": ticket.id,
+                                "reflection_policy": reflection_result.to_dict(),
+                            },
+                        },
+                    )
+            else:
+                emit_event(
+                    "self_reflection_invalid",
+                    {
+                        "run_id": agent_input.run_id,
+                        "component": "eval",
+                        "status": "error",
+                        "message": "Self-reflection rejected by reflection policy",
+                        "runtime_provider": self.name,
+                        "persona_id": route_decision.get("persona_id"),
+                        "mode": selected_mode,
+                        "data": {
+                            "reflection_policy": reflection_result.to_dict(),
+                            "provided_fields": sorted(reflection.keys()),
+                        },
+                    },
+                )
 
         policy = AutonomyPolicyEngine(repo_root)
-        approvals = ApprovalEngine(repo_root)
         risk_classifier = RiskClassifier()
         loop_guard = LoopGuard(repo_root, budget_profile=str(route_decision.get("approval_policy") or route_decision.get("budget_profile") or ""))
         goal_stack = GoalStack(repo_root)

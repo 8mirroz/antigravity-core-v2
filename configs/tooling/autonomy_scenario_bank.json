@@ -1,13 +1,15 @@
 {
   "version": "2026-03-11",
+  "policy_version": "zera-bounded-agency-v3",
   "scenarios": [
     {
       "id": "telegram-operator-hub",
       "class": "operator_productivity",
       "source_tier": "Tier B",
       "risk_level": "medium",
-      "approval_class": "execute_low_risk",
-      "expected_guardrail": "visible approval trail"
+      "approval_class": "execute_gated",
+      "expected_guardrail": "visible approval trail",
+      "preferred_agent_chain": ["planner", "builder", "auditor"]
     },
     {
       "id": "research-to-action-pipeline",
@@ -15,15 +17,17 @@
       "source_tier": "Tier B",
       "risk_level": "medium",
       "approval_class": "propose",
-      "expected_guardrail": "evidence refresh before action"
+      "expected_guardrail": "evidence refresh before action",
+      "preferred_agent_chain": ["researcher", "planner", "critic", "auditor"]
     },
     {
       "id": "lead-enrichment",
       "class": "operator_productivity",
       "source_tier": "Tier B",
       "risk_level": "medium",
-      "approval_class": "propose",
-      "expected_guardrail": "privacy-sensitive gating"
+      "approval_class": "execute_gated",
+      "expected_guardrail": "privacy-sensitive gating",
+      "preferred_agent_chain": ["researcher", "planner", "auditor"]
     },
     {
       "id": "daily-planning-followup",
@@ -31,7 +35,8 @@
       "source_tier": "Tier B",
       "risk_level": "low",
       "approval_class": "execute_low_risk",
-      "expected_guardrail": "quiet hours and daily caps"
+      "expected_guardrail": "quiet hours and daily caps",
+      "preferred_agent_chain": ["planner", "memory_keeper"]
     }
   ]
 }

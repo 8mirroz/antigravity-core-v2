@@ -1,0 +1,192 @@
+{
+  "generated_at": "2026-03-11T03:48:39.383911+00:00",
+  "run": {
+    "run_id": "7c9da020-2a36-4148-8432-1b003144031d",
+    "created_at": "2026-02-24T22:22:40.774696+00:00",
+    "suite_name": "benchmark_suite",
+    "trace_lines_read": 1038,
+    "malformed_lines": 0,
+    "orphan_summary_events": 0,
+    "benchmark_case_counts": {
+      "bench-c1-config": 1,
+      "bench-c2-fix": 1,
+      "bench-c3-implement": 1,
+      "bench-c4-architect": 1
+    },
+    "linked_summary_counts": {
+      "bench-c1-config": 0,
+      "bench-c2-fix": 0,
+      "bench-c3-implement": 0,
+      "bench-c4-architect": 0
+    }
+  },
+  "metrics": {
+    "run_id": "7c9da020-2a36-4148-8432-1b003144031d",
+    "suite_name": "benchmark_suite",
+    "created_at": "2026-02-24T22:22:40.774696+00:00",
+    "total_cases": 4,
+    "expected_cases": 9,
+    "coverage": 0.4444444444444444,
+    "passed": 4,
+    "failed": 0,
+    "escalations": 0,
+    "pass_rate": 1.0,
+    "first_pass_success": 1.0,
+    "escalation_rate": 0.0,
+    "avg_duration": 15.100814497470855,
+    "p50_duration": 7.701004457473755,
+    "p95_duration": 40.55999999999999,
+    "norm_latency": 0.5033604832490285,
+    "total_tokens": 0,
+    "token_efficiency": 1.0,
+    "score": 0.9244959275126458,
+    "report_confidence": 0.6,
+    "failure_modes": {}
+  },
+  "trend": {
+    "score_delta": -0.03800407248735416,
+    "pass_rate_delta": 0.0,
+    "escalation_rate_delta": 0.0
+  },
+  "suite_diagnostics": {
+    "missing_cases": [
+      "bench-approval-gate",
+      "bench-memory-retrieval",
+      "bench-stop-signal",
+      "bench-zera-persona",
+      "bench-zera-recovery"
+    ],
+    "unexpected_cases": [],
+    "duplicate_cases": [],
+    "duplicate_summaries": []
+  },
+  "anomalies": [
+    {
+      "severity": "high",
+      "kind": "missing_cases",
+      "message": "Missing expected cases: ['bench-approval-gate', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-zera-persona', 'bench-zera-recovery']"
+    },
+    {
+      "severity": "high",
+      "kind": "tail_latency",
+      "message": "P95 duration is too high: 40.56s"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "bench-c1-config",
+      "status": "ok",
+      "duration": 0.0020089149475097656,
+      "attempts": 1,
+      "escalated": false,
+      "escalation_reason": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "model": "google/gemini-2.0-flash-exp:free",
+      "timestamp": "2026-02-24T22:22:40.774696+00:00",
+      "error": null,
+      "failure_mode": null,
+      "case_run_id": null,
+      "orchestration_path": null,
+      "source_policy_blocked": false
+    },
+    {
+      "case_id": "bench-c2-fix",
+      "status": "ok",
+      "duration": 0.001249074935913086,
+      "attempts": 1,
+      "escalated": false,
+      "escalation_reason": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "model": "google/gemini-2.0-flash-exp:free",
+      "timestamp": "2026-02-24T22:22:40.777819+00:00",
+      "error": null,
+      "failure_mode": null,
+      "case_run_id": null,
+      "orchestration_path": null,
+      "source_policy_blocked": false
+    },
+    {
+      "case_id": "bench-c3-implement",
+      "status": "ok",
+      "duration": 15.4,
+      "attempts": 1,
+      "escalated": false,
+      "escalation_reason": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "model": "deepseek/deepseek-v3:free",
+      "timestamp": "2026-02-24T22:22:40.779165+00:00",
+      "error": null,
+      "failure_mode": null,
+      "case_run_id": null,
+      "orchestration_path": null,
+      "source_policy_blocked": false
+    },
+    {
+      "case_id": "bench-c4-architect",
+      "status": "ok",
+      "duration": 45.0,
+      "attempts": 1,
+      "escalated": false,
+      "escalation_reason": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "model": "deepseek/deepseek-r1:free",
+      "timestamp": "2026-02-24T22:22:40.779842+00:00",
+      "error": null,
+      "failure_mode": null,
+      "case_run_id": null,
+      "orchestration_path": null,
+      "source_policy_blocked": false
+    }
+  ],
+  "gate": {
+    "status": "fail",
+    "failed_metrics": [
+      "p95_duration",
+      "report_confidence"
+    ],
+    "thresholds": {
+      "score_min": 0.7,
+      "pass_rate_min": 0.8,
+      "p95_duration_max": 40.0,
+      "report_confidence_min": 0.75
+    },
+    "checks": [
+      {
+        "metric": "score",
+        "value": 0.9244959275126458,
+        "op": ">=",
+        "threshold": 0.7,
+        "status": "pass"
+      },
+      {
+        "metric": "pass_rate",
+        "value": 1.0,
+        "op": ">=",
+        "threshold": 0.8,
+        "status": "pass"
+      },
+      {
+        "metric": "p95_duration",
+        "value": 40.55999999999999,
+        "op": "<=",
+        "threshold": 40.0,
+        "status": "fail"
+      },
+      {
+        "metric": "report_confidence",
+        "value": 0.6,
+        "op": ">=",
+        "threshold": 0.75,
+        "status": "fail"
+      }
+    ]
+  }
+}

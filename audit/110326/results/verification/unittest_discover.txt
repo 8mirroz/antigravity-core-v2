@@ -1,0 +1,49 @@
+..................................memU cloud backend init failed; falling back to jsonl backend (MEMU_FAIL_OPEN=true): ValueError: MEMU_API_KEY is required when MEMORY_BACKEND=memu_cloud
+..memU cloud search failed; returning local results only: RuntimeError: memU network error: search-down
+....memU cloud write failed; keeping local write (fail-open): RuntimeError: memU network error: boom
+............................................................
+----------------------------------------------------------------------
+Ran 100 tests in 3.527s
+
+OK
+{
+  "entry_id": "auto-run-123",
+  "scope": "global",
+  "kind": "build",
+  "title": "Auto-ingested memory for run run-123",
+  "summary": "Task type: T3, Complexity: C2. Generated automatically from trace.",
+  "status": "candidate",
+  "tags": [
+    "auto-ingested",
+    "T3"
+  ],
+  "problem_types": [
+    "T3"
+  ],
+  "models": [
+    "gpt-4"
+  ],
+  "settings": {},
+  "algorithm": {},
+  "evidence": {
+    "run_id": "run-123",
+    "complexity": "C2",
+    "duration_seconds": 45
+  },
+  "scores": {
+    "weighted_total": 0.5,
+    "confidence": 0.5
+  },
+  "provenance": {
+    "source": "auto_ingest",
+    "captured_at": "2026-03-10T22:27:57.749574+00:00",
+    "fingerprint": "8a5b1e9f061307d617925610f865ac1256645b7f65014953f4dc69388d788af0"
+  },
+  "trace_refs": [
+    "run-123"
+  ]
+}
+Registered entry: auto-run-123 at .agent/memory/build-library/global/entries/auto-run-123.json
+Rebuilt index. Status: ok
+Synced memory store. Written: 1
+Duplicate candidate detected for run_id run-123; skipping register

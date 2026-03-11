@@ -1,43 +1,167 @@
 {
-  "version": "2026-02-22",
-  "description": "Project bootstrap template catalog for guided architecture+stack generation from templates with user checkpoints.",
-  "selection_goals": [
+  "version": "2026-03-11",
+  "catalog_name": "project_bootstrap_template_catalog_v2",
+  "description": "Production-grade project bootstrap decision catalog for guided architecture, stack selection, scaffolding, operator checkpoints, and reusable build memory.",
+  "design_principles": [
     "speed-to-first-running-version",
     "free-first development workflow",
-    "stable admin/ops baseline",
-    "reusability via templates and memory"
+    "stable admin-and-ops baseline",
+    "template-reuse-over-custom-boilerplate",
+    "deterministic selection before generation",
+    "checkpointed autonomy",
+    "memory-backed iteration"
+  ],
+  "selection_goals": [
+    "fast first runnable version",
+    "lowest practical setup friction",
+    "stable admin and operations baseline",
+    "clear migration path from prototype to production",
+    "high reuse through templates and memory"
   ],
   "source_priority": [
-    "existing project stack (if extending)",
-    "internal templates/",
+    "existing project stack if extending",
+    "internal templates",
+    "validated template catalog entries",
     "repos/skills app-builder templates",
     "validated build-memory entries",
     "local repo patterns"
   ],
+  "selection_modes": {
+    "fast": {
+      "goal": "get running quickly with minimal choices",
+      "bias": [
+        "speed",
+        "free_coverage"
+      ]
+    },
+    "quality": {
+      "goal": "balanced production-ready start",
+      "bias": [
+        "stability",
+        "maintainability",
+        "ops_baseline"
+      ]
+    },
+    "polyglot": {
+      "goal": "pick best language lane per subsystem",
+      "bias": [
+        "task_fit",
+        "ops_clarity",
+        "interface_boundaries"
+      ]
+    },
+    "scale_ready": {
+      "goal": "optimize for future multi-app/team growth",
+      "bias": [
+        "monorepo_fit",
+        "shared_packages",
+        "ci_speed",
+        "deploy_separation"
+      ]
+    }
+  },
+  "global_policies": {
+    "require_user_checkpoint_for": [
+      "database_choice_change",
+      "auth_provider_selection",
+      "deployment_target_selection",
+      "monorepo_adoption",
+      "payment_stack_selection",
+      "external_service_lock_in"
+    ],
+    "auto_approve_for": [
+      "local_scaffold",
+      "lint_format_setup",
+      "healthcheck_setup",
+      "env_example_generation",
+      "docs_and_handoff_files"
+    ],
+    "never_autoselect_without_notice": [
+      "proprietary_paid_service_as_core_dependency",
+      "irreversible_repo_restructure",
+      "production_secret_values",
+      "live_database_connection"
+    ]
+  },
+  "fit_scoring": {
+    "weights": {
+      "speed": 0.20,
+      "free_coverage": 0.15,
+      "stability": 0.20,
+      "maintainability": 0.15,
+      "ops_baseline": 0.10,
+      "ecosystem_maturity": 0.10,
+      "template_reuse": 0.05,
+      "team_scaling_fit": 0.05
+    },
+    "selection_rule": "highest_weighted_score_that_passes_guardrails",
+    "tie_breakers": [
+      "prefer existing stack continuity",
+      "prefer fewer moving parts",
+      "prefer stronger admin baseline",
+      "prefer lower lock-in"
+    ]
+  },
   "template_sources": [
     {
       "id": "local-core-templates",
       "path": "templates/",
+      "priority": 1,
+      "trust_level": "high",
       "notes": [
-        "Next.js UI components",
-        "Design theme assets"
+        "local org-owned templates",
+        "preferred for consistency and internal conventions"
       ]
     },
     {
       "id": "antigravity-awesome-skills-app-builder",
       "path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/",
+      "priority": 2,
+      "trust_level": "medium_high",
       "notes": [
-        "Project scaffolding archetypes and setup steps"
+        "project scaffolding archetypes",
+        "good default starting points"
+      ]
+    },
+    {
+      "id": "build-memory",
+      "path": "memory/builds/",
+      "priority": 3,
+      "trust_level": "conditional",
+      "notes": [
+        "use only validated successful patterns",
+        "must not override fresher template guidance without compatibility check"
       ]
     }
   ],
+  "cross_cutting_baselines": {
+    "required_all_projects": [
+      "README with run steps",
+      "env.example",
+      "healthcheck or smoke-run command",
+      "lint and format commands",
+      "basic logs",
+      "error handling baseline",
+      "handoff notes",
+      "memory snapshot"
+    ],
+    "recommended_all_projects": [
+      "task runner aliases",
+      "pre-commit hooks",
+      "CI placeholder",
+      "deployment notes",
+      "architecture decision record"
+    ]
+  },
   "archetypes": {
     "web_fullstack": {
       "aliases": [
         "saas",
         "webapp",
         "dashboard",
-        "fullstack"
+        "fullstack",
+        "admin panel",
+        "portal"
       ],
       "task_types": [
         "T3",
@@ -45,35 +169,61 @@
         "T6"
       ],
       "default_execution": "quality",
+      "selection_rules": [
+        "prefer nextjs-fullstack for default production baseline",
+        "prefer nextjs-saas when billing, auth, and tenant flows are likely",
+        "prefer monorepo-turborepo only when multiple apps/packages are expected within 1-2 phases"
+      ],
       "template_candidates": [
         {
           "id": "nextjs-fullstack",
           "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/nextjs-fullstack/TEMPLATE.md",
           "stack": {
             "language": "TypeScript",
-            "framework": "Next.js",
+            "framework": "Next.js App Router",
             "data": "Prisma + PostgreSQL",
             "styling": "Tailwind"
           },
           "score_hints": {
             "speed": 9,
             "free_coverage": 9,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 9,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "fastest path to a modern fullstack app",
+            "strong current ecosystem fit",
+            "good template reuse"
+          ],
+          "guardrails": [
+            "avoid adding monorepo complexity unless package sharing is real",
+            "prefer App Router structure conventions"
+          ]
         },
         {
           "id": "nextjs-saas",
           "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/nextjs-saas/TEMPLATE.md",
           "stack": {
             "language": "TypeScript",
-            "framework": "Next.js",
+            "framework": "Next.js App Router",
             "domain": "SaaS"
           },
           "score_hints": {
             "speed": 8,
             "free_coverage": 8,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 8,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "best when auth, plans, roles, and account flows are near-certain"
+          ],
+          "guardrails": [
+            "do not overfit early prototype with unnecessary billing complexity"
+          ]
         },
         {
           "id": "monorepo-turborepo",
@@ -85,17 +235,33 @@
           "score_hints": {
             "speed": 7,
             "free_coverage": 8,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 9,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "excellent for shared packages, multi-app growth, and CI caching"
+          ],
+          "guardrails": [
+            "select only if package boundaries are already visible",
+            "require explicit checkpoint before adoption"
+          ]
         }
       ],
       "admin_baseline": [
         "env management",
         "DB migrations",
         "healthcheck endpoint",
-        "logs",
+        "structured logs",
         "backup policy",
-        "deploy checklist"
+        "deploy checklist",
+        "error page baseline",
+        "access control notes"
+      ],
+      "anti_patterns": [
+        "monorepo for a single tiny app with no shared packages",
+        "adding auth, billing, queues, and analytics before first runnable version"
       ]
     },
     "api_service": {
@@ -103,7 +269,8 @@
         "api",
         "backend",
         "rest",
-        "service"
+        "service",
+        "microservice"
       ],
       "task_types": [
         "T3",
@@ -111,6 +278,10 @@
         "T5"
       ],
       "default_execution": "quality",
+      "selection_rules": [
+        "prefer python-fastapi for fastest strong API baseline",
+        "prefer express-api only when Node ecosystem alignment is more important than backend ergonomics"
+      ],
       "template_candidates": [
         {
           "id": "python-fastapi",
@@ -119,13 +290,26 @@
             "language": "Python",
             "framework": "FastAPI",
             "orm": "SQLAlchemy",
-            "migrations": "Alembic"
+            "migrations": "Alembic",
+            "runtime": "fastapi run / uvicorn"
           },
           "score_hints": {
             "speed": 9,
             "free_coverage": 9,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 8,
+            "ops_baseline": 9,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "excellent API DX",
+            "clear production deployment path",
+            "strong async/service fit"
+          ],
+          "guardrails": [
+            "set worker/deployment baseline for non-trivial services",
+            "define migration path before large schema expansion"
+          ]
         },
         {
           "id": "express-api",
@@ -137,24 +321,41 @@
           "score_hints": {
             "speed": 8,
             "free_coverage": 9,
-            "stability": 7
-          }
+            "stability": 7,
+            "maintainability": 7,
+            "ops_baseline": 7,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "good fit when team is already deep in Node/TS"
+          ],
+          "guardrails": [
+            "require explicit runtime middleware checklist",
+            "do not select by habit if FastAPI better fits service work"
+          ]
         }
       ],
       "admin_baseline": [
         "env management",
         "migrations",
         "healthcheck",
-        "auth secret rotation",
+        "auth secret rotation notes",
         "rate limiting",
-        "logging"
+        "structured logging",
+        "worker/deployment note",
+        "OpenAPI exposure policy"
+      ],
+      "anti_patterns": [
+        "skipping migrations on any persistent service",
+        "using a full web monolith starter for a narrow API-only service"
       ]
     },
     "telegram_solution": {
       "aliases": [
         "telegram",
         "bot",
-        "miniapp"
+        "miniapp",
+        "telegram automation"
       ],
       "task_types": [
         "T7",
@@ -162,6 +363,11 @@
         "T4"
       ],
       "default_execution": "polyglot",
+      "selection_rules": [
+        "prefer aiogram + FastAPI when Python service logic is primary",
+        "prefer grammY + Express/Fastify when TS bot and web integration dominate",
+        "if MiniApp is substantial, pair bot lane with web_fullstack lane instead of forcing one template to do both"
+      ],
       "template_candidates": [
         {
           "id": "telegram-bot-ts-fast",
@@ -174,10 +380,13 @@
           "score_hints": {
             "speed": 8,
             "free_coverage": 9,
-            "stability": 7
+            "stability": 7,
+            "maintainability": 8,
+            "ops_baseline": 7,
+            "ecosystem_maturity": 8
           },
           "notes": [
-            "MiniApp/UI lane can use TS + Next.js templates"
+            "MiniApp/UI lane should be handled by Next.js web lane if UI becomes first-class"
           ]
         },
         {
@@ -191,19 +400,28 @@
           "score_hints": {
             "speed": 8,
             "free_coverage": 9,
-            "stability": 8
+            "stability": 8,
+            "maintainability": 8,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 8
           },
           "notes": [
-            "Detect and report grammY vs aiogram policy conflict"
+            "detect and report grammY vs aiogram policy conflict before scaffold"
           ]
         }
       ],
       "admin_baseline": [
-        "webhook/polling mode",
+        "webhook or polling mode decision",
         "secrets rotation",
-        "payments/webhook safety",
+        "payments and webhook safety",
         "ops commands",
-        "logs"
+        "logs",
+        "idempotent handler policy",
+        "retry safety for external callbacks"
+      ],
+      "anti_patterns": [
+        "mixing MiniApp frontend into bot service without clear boundaries",
+        "selecting both grammY and aiogram in one baseline without subsystem split"
       ]
     },
     "cli_automation": {
@@ -211,7 +429,8 @@
         "cli",
         "automation",
         "tooling",
-        "ops script"
+        "ops script",
+        "developer tool"
       ],
       "task_types": [
         "T1",
@@ -219,6 +438,10 @@
         "T4"
       ],
       "default_execution": "fast",
+      "selection_rules": [
+        "prefer shell-glue only for narrow glue automation",
+        "prefer cli-tool for reusable operator-facing tools"
+      ],
       "template_candidates": [
         {
           "id": "cli-tool",
@@ -230,7 +453,10 @@
           "score_hints": {
             "speed": 9,
             "free_coverage": 10,
-            "stability": 7
+            "stability": 7,
+            "maintainability": 8,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 9
           }
         },
         {
@@ -243,15 +469,28 @@
           "score_hints": {
             "speed": 10,
             "free_coverage": 10,
-            "stability": 6
-          }
+            "stability": 6,
+            "maintainability": 5,
+            "ops_baseline": 6,
+            "ecosystem_maturity": 9
+          },
+          "guardrails": [
+            "only for small, idempotent, low-complexity automation",
+            "must include dry-run mode"
+          ]
         }
       ],
       "admin_baseline": [
         "idempotency",
         "dry-run mode",
         "logs",
-        "cron/systemd notes"
+        "cron/systemd notes",
+        "exit code policy",
+        "retry policy"
+      ],
+      "anti_patterns": [
+        "building large stateful systems as shell glue",
+        "no dry-run for mutating automation"
       ]
     },
     "content_docs_site": {
@@ -259,26 +498,38 @@
         "docs",
         "blog",
         "content",
-        "marketing site"
+        "marketing site",
+        "documentation portal"
       ],
       "task_types": [
         "T6",
         "T3"
       ],
       "default_execution": "fast",
+      "selection_rules": [
+        "prefer astro-static for docs-heavy and content-structured projects",
+        "prefer nextjs-static when content site must live inside a broader Next.js product stack"
+      ],
       "template_candidates": [
         {
           "id": "astro-static",
           "template_path": "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/astro-static/TEMPLATE.md",
           "stack": {
             "language": "TypeScript",
-            "framework": "Astro + MDX"
+            "framework": "Astro + MDX",
+            "content_model": "content collections"
           },
           "score_hints": {
             "speed": 9,
             "free_coverage": 10,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 9,
+            "ops_baseline": 7,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "strong fit for docs/blog/content with typed content modeling"
+          ]
         },
         {
           "id": "nextjs-static",
@@ -290,26 +541,190 @@
           "score_hints": {
             "speed": 8,
             "free_coverage": 9,
-            "stability": 8
-          }
+            "stability": 8,
+            "maintainability": 8,
+            "ops_baseline": 8,
+            "ecosystem_maturity": 9
+          },
+          "strengths": [
+            "good when docs/marketing should share stack and components with app"
+          ]
         }
       ],
       "admin_baseline": [
         "content workflow",
         "build pipeline",
         "preview deploy",
-        "analytics optional"
+        "analytics optional",
+        "SEO metadata baseline",
+        "content validation"
+      ],
+      "anti_patterns": [
+        "using app-heavy fullstack starter for a simple docs site",
+        "untyped content sprawl when content collections would fit better"
       ]
     }
   },
+  "decision_engine": {
+    "input_fields": [
+      "project_goal",
+      "is_new_or_existing",
+      "expected_users",
+      "core_interfaces",
+      "needs_auth",
+      "needs_payments",
+      "needs_database",
+      "needs_admin_panel",
+      "needs_background_jobs",
+      "telegram_or_web_or_api_or_cli",
+      "team_language_preference",
+      "expected_scale",
+      "deploy_target_preference",
+      "must_be_free_first"
+    ],
+    "output_fields": [
+      "selected_archetype",
+      "selected_template",
+      "execution_mode",
+      "confidence_score",
+      "why_selected",
+      "checkpoint_requests",
+      "fallback_template",
+      "admin_baseline",
+      "scaffold_plan"
+    ],
+    "confidence_policy": {
+      "high": ">=0.80",
+      "medium": "0.60-0.79",
+      "low": "<0.60"
+    },
+    "low_confidence_behavior": [
+      "return top_2 candidates",
+      "surface decisive unknowns",
+      "avoid premature scaffold of deep dependencies"
+    ]
+  },
+  "conflict_detection": {
+    "rules": [
+      {
+        "id": "dual-telegram-framework-conflict",
+        "detect": [
+          "grammY",
+          "aiogram"
+        ],
+        "action": "warn_and_require_split_or_selection"
+      },
+      {
+        "id": "monorepo-too-early",
+        "detect": [
+          "single_app_only",
+          "no_shared_packages",
+          "monorepo_selected"
+        ],
+        "action": "downgrade_recommendation"
+      },
+      {
+        "id": "content-site-overbuilt",
+        "detect": [
+          "content_docs_site",
+          "fullstack_template_selected_without_reason"
+        ],
+        "action": "propose_astro_or_static_alternative"
+      },
+      {
+        "id": "api-service-overbuilt",
+        "detect": [
+          "api_service",
+          "web_fullstack_template_selected_without_ui_need"
+        ],
+        "action": "propose_fastapi_or_express_alternative"
+      }
+    ]
+  },
   "guided_phases": [
-    "discover",
-    "select-template",
-    "adr",
-    "scaffold",
-    "configure-env",
-    "run",
-    "admin-baseline",
-    "handoff-and-memory"
+    {
+      "id": "discover",
+      "outputs": [
+        "problem_frame",
+        "constraints",
+        "required_interfaces",
+        "stack_continuity_check"
+      ]
+    },
+    {
+      "id": "select-template",
+      "outputs": [
+        "archetype_choice",
+        "template_choice",
+        "fit_score",
+        "fallback_choice"
+      ]
+    },
+    {
+      "id": "adr",
+      "outputs": [
+        "architecture_decision_record",
+        "tradeoffs",
+        "deferred_decisions"
+      ]
+    },
+    {
+      "id": "scaffold",
+      "outputs": [
+        "repo_structure",
+        "baseline_commands",
+        "starter_modules"
+      ]
+    },
+    {
+      "id": "configure-env",
+      "outputs": [
+        "env.example",
+        "local_run_notes",
+        "service_dependency_notes"
+      ]
+    },
+    {
+      "id": "run",
+      "outputs": [
+        "first_successful_run",
+        "smoke_test_result",
+        "known_issues"
+      ]
+    },
+    {
+      "id": "admin-baseline",
+      "outputs": [
+        "healthcheck",
+        "logging",
+        "ops_notes",
+        "deploy_checklist"
+      ]
+    },
+    {
+      "id": "handoff-and-memory",
+      "outputs": [
+        "handoff_summary",
+        "memory_snapshot",
+        "next_steps"
+      ]
+    }
+  ],
+  "artifacts_to_generate": [
+    "README.md",
+    "ADR-0001-template-selection.md",
+    ".env.example",
+    "docs/runbook.md",
+    "docs/deploy-checklist.md",
+    "docs/handoff.md",
+    "memory/bootstrap_snapshot.json"
+  ],
+  "future_archetypes_queue": [
+    "mobile_app",
+    "browser_extension",
+    "agent_orchestrator",
+    "data_pipeline",
+    "desktop_app",
+    "ecommerce_storefront"
   ]
 }

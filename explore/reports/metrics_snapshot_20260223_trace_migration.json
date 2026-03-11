@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "generated_at": "2026-02-23T23:26:54.285980+00:00",
+  "trace_file": "/Users/user/antigravity-core/logs/agent_traces.jsonl",
+  "allow_legacy": true,
+  "normalization": {
+    "lines_total": 3,
+    "v2_rows": 0,
+    "legacy_rows": 3,
+    "invalid_rows": 0,
+    "events_emitted_after_normalization": 8,
+    "normalization_errors_count": 0
+  },
+  "event_counts": {
+    "ralph_iteration_scored": 2,
+    "retro_written": 3,
+    "task_run_summary": 3
+  },
+  "kpis": {
+    "pass_rate": {
+      "value": 1.0,
+      "numerator": 3,
+      "denominator": 3,
+      "source": "task_run_summary_fallback"
+    },
+    "tool_success_rate": {
+      "value": 1.0,
+      "numerator": 10,
+      "denominator": 10,
+      "source": "task_run_summary_fallback"
+    },
+    "capture_coverage": {
+      "value": 1.0,
+      "numerator": 3,
+      "denominator": 3,
+      "source": "retro_written + triage_decision/task_run_summary (C3+)"
+    },
+    "escalation_rate": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 3,
+      "source": "task_run_summary"
+    },
+    "policy_compliance_rate": {
+      "value": 1.0,
+      "numerator": 3,
+      "denominator": 3,
+      "source": "policy_violation_detected"
+    },
+    "ralph_best_of_n_uplift": {
+      "value": null,
+      "runs_with_multistep_ralph": 0,
+      "runs_with_any_ralph_signal": 2,
+      "source": "ralph_iteration_scored"
+    },
+    "flake_rate": {
+      "value": null,
+      "source": "verification_result",
+      "note": "Requires explicit nondeterministic/flake signal in verification_result.data"
+    }
+  },
+  "run_counters": {
+    "runs_seen": 3,
+    "runs_with_retro": 3,
+    "runs_eligible_capture_c3plus": 3,
+    "task_summary_total": 3,
+    "task_summary_success": 3,
+    "task_summary_fail": 0,
+    "task_summary_escalated": 0
+  },
+  "errors": [],
+  "dimensions": {
+    "task_type": {
+      "T3": 6,
+      "T4": 2
+    },
+    "complexity": {
+      "C3": 6,
+      "C4": 2
+    },
+    "model": {
+      "deepseek-v3-free": 2
+    },
+    "event_type": {
+      "ralph_iteration_scored": 2,
+      "retro_written": 3,
+      "task_run_summary": 3
+    },
+    "component": {
+      "agent": 3,
+      "ralph": 2,
+      "retro": 3
+    }
+  }
+}

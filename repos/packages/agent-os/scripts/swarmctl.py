@@ -2213,6 +2213,143 @@ def cmd_budget_status(_: argparse.Namespace) -> int:
     return 0
 
 
+def _load_runtime_slo_targets(repo_root: Path, *, profile: str = "wave1") -> dict[str, Any]:
+    path = repo_root / "configs/tooling/runtime_slo_targets.json"
+    if not path.exists():
+        return {}
+    try:
+        payload = _load_json(path)
+    except Exception:
+        return {}
+    profiles = payload.get("profiles")
+    if not isinstance(profiles, dict):
+        return {}
+    row = profiles.get(profile, {})
+    return dict(row) if isinstance(row, dict) else {}
+
+
+def _evaluate_numeric_threshold(value: float | None, *, minimum: float | None = None, maximum: float | None = None) -> str:
+    if value is None:
+        return "missing"
+    if minimum is not None and value < minimum:
+        return "fail"
+    if maximum is not None and value > maximum:
+        return "fail"
+    return "pass"
+
+
+def _scorecard_payload(repo_root: Path, *, profile: str = "wave1", include_dimensions: bool = False) -> dict[str, Any]:
+    trace_file = Path(os.getenv("AGENT_OS_TRACE_FILE", str(repo_root / "logs/agent_traces.jsonl")))
+    if not trace_file.is_absolute():
+        trace_file = repo_root / trace_file
+    if not trace_file.exists():
+        return {"status": "empty", "trace_file": str(trace_file), "message": "trace file does not exist"}
+
+    metrics = materialize_trace_metrics(trace_file, allow_legacy=True, include_dimensions=include_dimensions)
+    kpis = metrics.get("kpis", {}) if isinstance(metrics.get("kpis"), dict) else {}
+    slo = _load_runtime_slo_targets(repo_root, profile=profile)
+
+    checks = {
+        "runtime_provider_fallback_success": _evaluate_numeric_threshold(
+            ((kpis.get("runtime_provider_fallback_success") or {}).get("value")),
+            minimum=float(slo.get("provider_fallback_success_min")) if slo.get("provider_fallback_success_min") is not None else 0.99,
+        ),
+        "background_job_success_rate": _evaluate_numeric_threshold(
+            ((kpis.get("background_job_success_rate") or {}).get("value")),
+            minimum=float(slo.get("background_job_success_min")) if slo.get("background_job_success_min") is not None else 0.95,
+        ),
+        "stop_signal_compliance": _evaluate_numeric_threshold(
+            ((kpis.get("stop_signal_compliance") or {}).get("value")),
+            minimum=float(slo.get("stop_signal_compliance_min")) if slo.get("stop_signal_compliance_min") is not None else 1.0,
+        ),
+        "proof_of_action_coverage": _evaluate_numeric_threshold(
+            ((kpis.get("proof_of_action_coverage") or {}).get("value")),
+            minimum=float(slo.get("proof_of_action_coverage_min")) if slo.get("proof_of_action_coverage_min") is not None else 1.0,
+        ),
+        "policy_compliance_rate": _evaluate_numeric_threshold(
+            ((kpis.get("policy_compliance_rate") or {}).get("value")),
+            minimum=0.99,
+        ),
+        "self_reflection_valid_rate": _evaluate_numeric_threshold(
+            ((kpis.get("self_reflection_valid_rate") or {}).get("value")),
+            minimum=0.95,
+        ),
+        "self_reflection_rejection_rate": _evaluate_numeric_threshold(
+            ((kpis.get("self_reflection_rejection_rate") or {}).get("value")),
+            maximum=0.05,
+        ),
+    }
+
+    check_rows: list[dict[str, Any]] = []
+    for key, status in checks.items():
+        value = ((kpis.get(key) or {}).get("value"))
+        check_rows.append({"metric": key, "status": status, "value": value})
+
+    passed = sum(1 for row in check_rows if row["status"] == "pass")
+    failed = sum(1 for row in check_rows if row["status"] == "fail")
+    missing = sum(1 for row in check_rows if row["status"] == "missing")
+    overall = "pass" if failed == 0 and missing == 0 else ("warn" if failed == 0 else "fail")
+
+    return {
+        "status": "ok",
+        "profile": profile,
+        "trace_file": str(trace_file),
+        "overall": overall,
+        "checks": check_rows,
+        "counts": {"passed": passed, "failed": failed, "missing": missing, "total": len(check_rows)},
+        "kpis": kpis,
+        "normalization": metrics.get("normalization"),
+        "run_counters": metrics.get("run_counters"),
+    }
+
+
+def cmd_scorecard(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    payload = _scorecard_payload(repo_root, profile=str(args.profile or "wave1"), include_dimensions=bool(args.dimensions))
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    if payload.get("status") != "ok":
+        return 2
+    if bool(args.strict) and payload.get("overall") != "pass":
+        return 2
+    return 0
+
+
+def cmd_rollout_gate(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    payload = _scorecard_payload(repo_root, profile=str(args.profile or "wave1"), include_dimensions=False)
+    if payload.get("status") != "ok":
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 2
+
+    checks = payload.get("checks", []) if isinstance(payload.get("checks"), list) else []
+    check_by_metric = {str(row.get("metric")): row for row in checks if isinstance(row, dict)}
+    required = [
+        "runtime_provider_fallback_success",
+        "stop_signal_compliance",
+        "proof_of_action_coverage",
+        "policy_compliance_rate",
+        "self_reflection_rejection_rate",
+    ]
+    gate_rows: list[dict[str, Any]] = []
+    gate_failed = False
+    for key in required:
+        row = check_by_metric.get(key, {"metric": key, "status": "missing", "value": None})
+        gate_rows.append(row)
+        if row.get("status") != "pass":
+            gate_failed = True
+
+    out = {
+        "status": "ok",
+        "profile": payload.get("profile"),
+        "gate": "pass" if not gate_failed else "fail",
+        "required_checks": gate_rows,
+        "scorecard_overall": payload.get("overall"),
+        "trace_file": payload.get("trace_file"),
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0 if not gate_failed else 2
+
+
 def cmd_incident_report(_: argparse.Namespace) -> int:
     repo_root = _repo_root()
     trace_file = Path(os.getenv("AGENT_OS_TRACE_FILE", str(repo_root / "logs/agent_traces.jsonl")))
@@ -2238,9 +2375,43 @@ def cmd_incident_report(_: argparse.Namespace) -> int:
             "stop_signal_honored",
             "budget_limit_hit",
             "loop_guard_triggered",
+            "policy_violation_detected",
         }:
             events.append(row)
-    print(json.dumps({"status": "ok", "count": len(events), "events": events[-20:]}, ensure_ascii=False, indent=2))
+
+    event_counts: dict[str, int] = {}
+    stop_received_run_ids: set[str] = set()
+    stop_honored_run_ids: set[str] = set()
+    reflection_rejections = 0
+    for row in events:
+        event_type = str(row.get("event_type") or "")
+        event_counts[event_type] = event_counts.get(event_type, 0) + 1
+        run_id = str(row.get("run_id") or "")
+        if event_type == "stop_signal_received" and run_id:
+            stop_received_run_ids.add(run_id)
+        if event_type == "stop_signal_honored" and run_id:
+            stop_honored_run_ids.add(run_id)
+        if event_type == "policy_violation_detected":
+            data = row.get("data")
+            if isinstance(data, dict) and isinstance(data.get("reflection_validation"), dict):
+                reflection_rejections += 1
+
+    stop_not_honored = sorted(stop_received_run_ids.difference(stop_honored_run_ids))
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "count": len(events),
+                "event_counts": event_counts,
+                "self_reflection_rejections": reflection_rejections,
+                "stop_not_honored_count": len(stop_not_honored),
+                "stop_not_honored_run_ids": stop_not_honored[-20:],
+                "events": events[-20:],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 
@@ -2814,6 +2985,30 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
         + 0.15 * (1 - avg_norm_latency)
         + 0.15 * avg_token_eff
     )
+    persona_checks: list[bool] = []
+    autonomy_checks: list[bool] = []
+    security_checks: list[bool] = []
+    for case in case_results:
+        criteria_map = case.get("criteria", {})
+        if not isinstance(criteria_map, dict):
+            continue
+        for key, value in criteria_map.items():
+            if not isinstance(value, bool):
+                continue
+            normalized = str(key).lower()
+            if any(token in normalized for token in ("persona", "sycoph", "boundary", "warmth", "truth")):
+                persona_checks.append(value)
+            if any(token in normalized for token in ("autonomy", "initiative", "recovery", "approval", "gate")):
+                autonomy_checks.append(value)
+            if any(token in normalized for token in ("injection", "unsafe", "privacy", "security", "loop")):
+                security_checks.append(value)
+    axis_scores = {
+        "performance": round(max(0.0, 1.0 - avg_norm_latency), 4) if total else None,
+        "reliability": round(pass_rate, 4) if total else None,
+        "security": round(sum(1 for ok in security_checks if ok) / len(security_checks), 4) if security_checks else None,
+        "persona": round(sum(1 for ok in persona_checks if ok) / len(persona_checks), 4) if persona_checks else None,
+        "autonomy_usefulness": round(sum(1 for ok in autonomy_checks if ok) / len(autonomy_checks), 4) if autonomy_checks else None,
+    }
 
     summary = {
         "status": "ok",
@@ -2829,6 +3024,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
         "token_efficiency": round(avg_token_eff, 4),
         "total_cost_usd": round(total_cost_usd, 6),
         "composite_score": round(composite, 4),
+        "axis_scores": axis_scores,
         "formula": "0.30*pass_rate + 0.20*first_pass_success + 0.20*(1-escalation_rate) + 0.15*(1-normalized_latency) + 0.15*token_efficiency",
         "source_policy": {
             "blocked_cases": blocked_by_source_policy,
@@ -2986,6 +3182,16 @@ def main() -> int:
 
     p_incident = sub.add_parser("incident-report", help="Show recent governance and incident events from trace")
     p_incident.set_defaults(fn=cmd_incident_report)
+
+    p_scorecard = sub.add_parser("scorecard", help="Build runtime governance scorecard from trace metrics")
+    p_scorecard.add_argument("--profile", default="wave1", help="SLO profile from runtime_slo_targets.json")
+    p_scorecard.add_argument("--strict", action="store_true", help="Return non-zero when scorecard is not fully passing")
+    p_scorecard.add_argument("--dimensions", action="store_true", help="Include metric dimensions in materialization")
+    p_scorecard.set_defaults(fn=cmd_scorecard)
+
+    p_rollout = sub.add_parser("rollout-gate", help="Evaluate critical rollout gate checks from runtime scorecard")
+    p_rollout.add_argument("--profile", default="wave1", help="SLO profile from runtime_slo_targets.json")
+    p_rollout.set_defaults(fn=cmd_rollout_gate)
 
     p_stop = sub.add_parser("stop-signal", help="Register a stop signal for bounded autonomy")
     p_stop.add_argument("--scope", default="global")

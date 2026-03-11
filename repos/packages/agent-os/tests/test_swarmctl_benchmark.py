@@ -83,6 +83,8 @@ class TestSwarmctlBenchmark(unittest.TestCase):
             self.assertEqual(payload["cases_total"], 1)
             self.assertEqual(payload["cases_passed"], 1)
             self.assertEqual(payload["pass_rate"], 1.0)
+            self.assertIn("axis_scores", payload)
+            self.assertIsNotNone(payload["axis_scores"]["performance"])
             self.assertTrue(out_path.exists())
             written = json.loads(out_path.read_text(encoding="utf-8"))
             self.assertEqual(written["run_id"], payload["run_id"])

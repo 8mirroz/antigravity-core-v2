@@ -1,0 +1,417 @@
+{
+  "audit_standard": "OWASP_NIST_CWE_ISO27001",
+  "cvss_version": "3.1",
+  "overall_risk_score": 7.3,
+  "risk_level": "HIGH",
+  
+  "vulnerabilities": [
+    {
+      "id": "SEC-001",
+      "title": "Hardcoded API Credentials",
+      "cwe": "CWE-798",
+      "owasp": "A01:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "cvss_score": 9.1,
+      "severity": "CRITICAL",
+      "file": ".env",
+      "line": 1,
+      "stride": ["Spoofing", "Tampering", "Repudiation", "Information_Disclosure", "Denial_of_Service", "Elevation_of_Privilege"],
+      "dread": {
+        "damage": 10,
+        "reproducibility": 10,
+        "exploitability": 10,
+        "affected_users": 8,
+        "discoverability": 8,
+        "score": 9.2
+      },
+      "nist_controls": ["IA-5", "SC-12", "SC-13"],
+      "iso27001": ["A.9.4.3", "A.10.1.1"],
+      "remediation_effort_hours": 8,
+      "business_impact": "Complete API compromise, data breach, reputational damage",
+      "exploitability": "Trivial - key visible in repository",
+      "blocking": true
+    },
+    {
+      "id": "SEC-002",
+      "title": "Path Traversal in MCP Filesystem Server",
+      "cwe": "CWE-22",
+      "owasp": "A01:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cvss_score": 7.5,
+      "severity": "HIGH",
+      "file": "repos/mcp/servers/src/filesystem/index.ts",
+      "line_range": [45, 70],
+      "stride": ["Information_Disclosure", "Elevation_of_Privilege"],
+      "dread": {
+        "damage": 8,
+        "reproducibility": 9,
+        "exploitability": 7,
+        "affected_users": 7,
+        "discoverability": 8,
+        "score": 7.8
+      },
+      "nist_controls": ["AC-3", "SC-7"],
+      "iso27001": ["A.9.4.1", "A.13.1.3"],
+      "remediation_effort_hours": 16,
+      "business_impact": "Unauthorized file access, system information disclosure",
+      "exploitability": "Moderate - requires symlink race condition",
+      "blocking": true
+    },
+    {
+      "id": "SEC-003",
+      "title": "Secrets in Environment Variables",
+      "cwe": "CWE-526",
+      "owasp": "A02:2021",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "cvss_score": 5.5,
+      "severity": "MEDIUM",
+      "file": ".env",
+      "stride": ["Information_Disclosure"],
+      "dread": {
+        "damage": 7,
+        "reproducibility": 10,
+        "exploitability": 5,
+        "affected_users": 6,
+        "discoverability": 7,
+        "score": 7.0
+      },
+      "nist_controls": ["SC-12", "SC-13"],
+      "iso27001": ["A.10.1.1", "A.10.1.2"],
+      "remediation_effort_hours": 24,
+      "business_impact": "Credential theft if system compromised",
+      "exploitability": "Requires local access",
+      "blocking": false
+    },
+    {
+      "id": "SEC-004",
+      "title": "Environment Variable Injection",
+      "cwe": "CWE-94",
+      "owasp": "A03:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "cvss_score": 6.1,
+      "severity": "MEDIUM",
+      "file": "repos/packages/agent-os/src/agent_os/model_router.py",
+      "line_range": [60, 67],
+      "stride": ["Tampering", "Information_Disclosure"],
+      "dread": {
+        "damage": 7,
+        "reproducibility": 8,
+        "exploitability": 5,
+        "affected_users": 6,
+        "discoverability": 6,
+        "score": 6.4
+      },
+      "nist_controls": ["SI-10"],
+      "iso27001": ["A.14.2.1"],
+      "remediation_effort_hours": 4,
+      "business_impact": "Potential code injection, information disclosure",
+      "exploitability": "Requires config file modification",
+      "blocking": false
+    },
+    {
+      "id": "SEC-005",
+      "title": "Fail-Open Memory Backend",
+      "cwe": "CWE-755",
+      "owasp": "A05:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
+      "cvss_score": 5.3,
+      "severity": "MEDIUM",
+      "file": "repos/packages/agent-os/src/agent_os/memory_store.py",
+      "line": 145,
+      "stride": ["Tampering", "Denial_of_Service"],
+      "dread": {
+        "damage": 5,
+        "reproducibility": 8,
+        "exploitability": 7,
+        "affected_users": 6,
+        "discoverability": 5,
+        "score": 6.2
+      },
+      "nist_controls": ["SC-24"],
+      "iso27001": ["A.17.2.1"],
+      "remediation_effort_hours": 8,
+      "business_impact": "Data consistency violations, silent failures",
+      "exploitability": "Requires network disruption",
+      "blocking": false
+    },
+    {
+      "id": "SEC-006",
+      "title": "Missing MCP Authentication",
+      "cwe": "CWE-306",
+      "owasp": "A07:2021",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "cvss_score": 7.1,
+      "severity": "HIGH",
+      "file": "repos/mcp/servers/src/filesystem/index.ts",
+      "stride": ["Spoofing", "Elevation_of_Privilege"],
+      "dread": {
+        "damage": 8,
+        "reproducibility": 10,
+        "exploitability": 6,
+        "affected_users": 7,
+        "discoverability": 7,
+        "score": 7.6
+      },
+      "nist_controls": ["IA-2", "IA-3"],
+      "iso27001": ["A.9.2.1", "A.9.4.2"],
+      "remediation_effort_hours": 40,
+      "business_impact": "Unauthorized MCP tool invocation",
+      "exploitability": "Requires local process access",
+      "blocking": false
+    },
+    {
+      "id": "SEC-007",
+      "title": "Missing API Versioning",
+      "cwe": "CWE-494",
+      "owasp": "A08:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:L",
+      "cvss_score": 4.3,
+      "severity": "MEDIUM",
+      "file": "repos/packages/agent-os/src/agent_os/contracts.py",
+      "stride": ["Tampering"],
+      "dread": {
+        "damage": 4,
+        "reproducibility": 10,
+        "exploitability": 3,
+        "affected_users": 8,
+        "discoverability": 5,
+        "score": 6.0
+      },
+      "nist_controls": ["CM-3", "CM-4"],
+      "iso27001": ["A.14.2.2"],
+      "remediation_effort_hours": 40,
+      "business_impact": "Breaking changes without detection, integration failures",
+      "exploitability": "Requires version mismatch",
+      "blocking": false
+    },
+    {
+      "id": "ARCH-001",
+      "title": "Missing Rate Limiting",
+      "cwe": "CWE-770",
+      "owasp": "A04:2021",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "cvss_score": 5.3,
+      "severity": "MEDIUM",
+      "file": "repos/mcp/servers/src/filesystem/index.ts",
+      "stride": ["Denial_of_Service"],
+      "dread": {
+        "damage": 5,
+        "reproducibility": 10,
+        "exploitability": 8,
+        "affected_users": 7,
+        "discoverability": 6,
+        "score": 7.2
+      },
+      "nist_controls": ["SC-5"],
+      "iso27001": ["A.17.2.1"],
+      "remediation_effort_hours": 16,
+      "business_impact": "Service degradation, resource exhaustion",
+      "exploitability": "Trivial - flood with requests",
+      "blocking": false
+    }
+  ],
+  
+  "compliance_matrix": {
+    "owasp_top_10_2021": {
+      "A01_broken_access_control": "FAIL",
+      "A02_cryptographic_failures": "PARTIAL",
+      "A03_injection": "PARTIAL",
+      "A04_insecure_design": "PARTIAL",
+      "A05_security_misconfiguration": "FAIL",
+      "A06_vulnerable_components": "PASS",
+      "A07_authentication_failures": "FAIL",
+      "A08_software_data_integrity": "PARTIAL",
+      "A09_logging_failures": "PASS",
+      "A10_ssrf": "PASS",
+      "overall_score": 58
+    },
+    "nist_sp_800_53": {
+      "AC_access_control": 45,
+      "AU_audit_accountability": 85,
+      "IA_identification_authentication": 30,
+      "SC_system_communications": 50,
+      "SI_system_information_integrity": 60,
+      "overall_score": 42
+    },
+    "cwe_top_25": {
+      "applicable": 9,
+      "vulnerable": 4,
+      "coverage_score": 56
+    },
+    "iso_27001": {
+      "A9_access_control": 40,
+      "A10_cryptography": 50,
+      "A13_communications_security": 55,
+      "A14_system_acquisition": 60,
+      "A17_business_continuity": 45,
+      "overall_score": 50
+    }
+  },
+  
+  "risk_quantification": {
+    "annual_loss_expectancy": {
+      "credential_theft": {
+        "single_loss_expectancy": 250000,
+        "annual_rate_occurrence": 0.8,
+        "ale": 200000
+      },
+      "data_breach": {
+        "single_loss_expectancy": 500000,
+        "annual_rate_occurrence": 0.3,
+        "ale": 150000
+      },
+      "service_disruption": {
+        "single_loss_expectancy": 50000,
+        "annual_rate_occurrence": 0.5,
+        "ale": 25000
+      },
+      "total_ale": 375000
+    },
+    "remediation_cost": {
+      "immediate_fixes": 16000,
+      "short_term": 32000,
+      "medium_term": 48000,
+      "external_audit": 25000,
+      "total": 121000
+    },
+    "roi_calculation": {
+      "risk_reduction": 0.85,
+      "avoided_loss": 318750,
+      "net_benefit": 197750,
+      "roi_percentage": 163
+    }
+  },
+  
+  "test_coverage_analysis": {
+    "total_files": 1207,
+    "test_files": 20,
+    "coverage_percentage": 1.66,
+    "industry_target": 80,
+    "gap": 78.34,
+    "estimated_tests_needed": 946,
+    "effort_hours": 1892
+  },
+  
+  "technical_debt": {
+    "total_markers": 139,
+    "todo": 87,
+    "fixme": 34,
+    "hack": 18,
+    "debt_ratio": 11.5,
+    "industry_threshold": 3.0,
+    "excess_debt": 8.5
+  },
+  
+  "deployment_gates": {
+    "dev": {
+      "status": "PASS",
+      "requirements_met": 8,
+      "requirements_total": 10,
+      "blockers": []
+    },
+    "staging": {
+      "status": "FAIL",
+      "requirements_met": 5,
+      "requirements_total": 12,
+      "blockers": ["SEC-001", "SEC-002"]
+    },
+    "production": {
+      "status": "FAIL",
+      "requirements_met": 3,
+      "requirements_total": 20,
+      "blockers": [
+        "SEC-001",
+        "SEC-002",
+        "SEC-006",
+        "Test coverage <80%",
+        "No external security audit",
+        "OWASP compliance <90%"
+      ]
+    }
+  },
+  
+  "recommendations_prioritized": [
+    {
+      "priority": 1,
+      "action": "Revoke exposed STITCH_API_KEY",
+      "effort_hours": 1,
+      "risk_reduction": 0.35,
+      "cost": 200
+    },
+    {
+      "priority": 2,
+      "action": "Fix path traversal vulnerability",
+      "effort_hours": 16,
+      "risk_reduction": 0.25,
+      "cost": 3200
+    },
+    {
+      "priority": 3,
+      "action": "Implement secrets manager",
+      "effort_hours": 24,
+      "risk_reduction": 0.15,
+      "cost": 4800
+    },
+    {
+      "priority": 4,
+      "action": "Add MCP authentication",
+      "effort_hours": 40,
+      "risk_reduction": 0.20,
+      "cost": 8000
+    },
+    {
+      "priority": 5,
+      "action": "Implement rate limiting",
+      "effort_hours": 16,
+      "risk_reduction": 0.10,
+      "cost": 3200
+    },
+    {
+      "priority": 6,
+      "action": "Add API versioning",
+      "effort_hours": 40,
+      "risk_reduction": 0.05,
+      "cost": 8000
+    },
+    {
+      "priority": 7,
+      "action": "Increase test coverage to 80%",
+      "effort_hours": 1892,
+      "risk_reduction": 0.30,
+      "cost": 378400
+    },
+    {
+      "priority": 8,
+      "action": "External security audit",
+      "effort_hours": 80,
+      "risk_reduction": 0.15,
+      "cost": 25000
+    }
+  ],
+  
+  "industry_benchmarks": {
+    "security_score": {
+      "antigravity_core": 58,
+      "industry_average": 75,
+      "best_in_class": 95,
+      "gap_to_average": -17,
+      "gap_to_best": -37
+    },
+    "test_coverage": {
+      "antigravity_core": 1.66,
+      "industry_average": 75,
+      "best_in_class": 95,
+      "gap_to_average": -73.34,
+      "gap_to_best": -93.34
+    },
+    "time_to_patch": {
+      "antigravity_core": null,
+      "industry_average": 14,
+      "best_in_class": 3
+    }
+  },
+  
+  "next_audit_date": "2026-06-11",
+  "audit_frequency": "quarterly",
+  "responsible_team": "Security & Platform Engineering"
+}

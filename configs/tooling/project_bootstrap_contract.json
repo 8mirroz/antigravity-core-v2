@@ -1,34 +1,54 @@
 {
-  "version": "2026-02-22",
-  "description": "Guided project bootstrap contract for template-driven architecture/stack creation through launch and administration baseline.",
+  "version": "2026-03-11",
+  "contract_name": "project_bootstrap_guided_contract_v2",
+  "description": "Production-grade guided bootstrap contract for template-driven architecture, stack selection, scaffold execution, launch validation, admin baseline, and reusable memory capture.",
+  "design_goals": [
+    "deterministic bootstrap before generation",
+    "fast first runnable version",
+    "checkpointed autonomy",
+    "clean handoff between planning and execution",
+    "free-first but production-aware defaults",
+    "memory-backed repeatability"
+  ],
   "required_fields": [
     "session",
     "project_goal",
     "constraints",
     "selected_archetype",
     "template_selection",
+    "decision_trace",
     "architecture_decision",
     "stack_plan",
     "scaffold_plan",
     "environment_plan",
     "launch_plan",
     "admin_plan",
+    "quality_gates",
     "checkpoints",
+    "artifacts",
     "handoff",
-    "memory_capture"
+    "memory_capture",
+    "evolution_path"
   ],
   "schema": {
     "session": {
       "mode": "/bootstrap",
       "workflow_set": "project_bootstrap_guided",
       "trace_enabled": "bool",
-      "project_slug": "string|null"
+      "project_slug": "string|null",
+      "run_id": "string",
+      "operator_profile": "fast|balanced|quality|scale_ready",
+      "execution_mode": "fast|quality|swarm|neo|polyglot",
+      "existing_project": "bool",
+      "resume_from_phase": "string|null"
     },
     "project_goal": {
       "title": "string",
       "objective": "string",
       "user_type": "solo|team|client|internal",
-      "target_users": "string[]"
+      "target_users": "string[]",
+      "success_definition": "string[]",
+      "non_goals": "string[]"
     },
     "constraints": {
       "deadline": "string|null",
@@ -36,72 +56,141 @@
       "platforms": "string[]",
       "programming_languages_allowed": "string[]",
       "deployment_target": "local-only|vps|cloud|unknown",
-      "risk_tolerance": "low|medium|high"
+      "risk_tolerance": "low|medium|high",
+      "must_use_existing_stack": "bool",
+      "vendor_lock_in_tolerance": "low|medium|high",
+      "ops_maturity": "minimal|basic|managed"
     },
     "selected_archetype": {
       "id": "string",
       "aliases_matched": "string[]",
       "confidence": "0-100",
-      "alternatives": "string[]"
+      "alternatives": "string[]",
+      "selection_mode_used": "fast|quality|polyglot|scale_ready"
     },
     "template_selection": {
       "primary_template": "string",
       "fallback_templates": "string[]",
       "source_paths": "string[]",
-      "selection_rationale": "string[]"
+      "selection_rationale": "string[]",
+      "rejected_templates": [
+        {
+          "id": "string",
+          "reason": "string"
+        }
+      ]
+    },
+    "decision_trace": {
+      "fit_scores": [
+        {
+          "candidate_id": "string",
+          "score": "0-1",
+          "why": "string[]"
+        }
+      ],
+      "conflicts_detected": "string[]",
+      "unknowns": "string[]",
+      "confidence_band": "high|medium|low",
+      "why_this_over_alternatives": "string[]"
     },
     "architecture_decision": {
       "execution_path": "fast|quality|swarm|neo|polyglot",
       "lanes": "object[]",
       "adr_required": "bool",
-      "adr_refs": "string[]"
+      "adr_refs": "string[]",
+      "deferred_decisions": "string[]",
+      "boundary_notes": "string[]"
     },
     "stack_plan": {
       "frontend": "object|null",
       "backend": "object|null",
       "data": "object|null",
       "ops": "object|null",
-      "why": "string[]"
+      "integrations": "object[]",
+      "why": "string[]",
+      "tradeoffs": "string[]"
     },
     "scaffold_plan": {
       "commands": "string[]",
       "files_to_generate": "string[]",
-      "user_confirm_before_apply": "bool"
+      "repo_structure": "string[]",
+      "starter_modules": "string[]",
+      "user_confirm_before_apply": "bool",
+      "destructive_changes_expected": "bool"
     },
     "environment_plan": {
       "env_keys": "string[]",
+      "env_example_required": "bool",
       "secret_policy": "string[]",
-      "bootstrap_commands": "string[]"
+      "local_services_needed": "string[]",
+      "bootstrap_commands": "string[]",
+      "unsafe_values_forbidden": "bool"
     },
     "launch_plan": {
       "run_commands": "string[]",
       "smoke_checks": "string[]",
-      "rollback_notes": "string[]"
+      "success_signals": "string[]",
+      "rollback_notes": "string[]",
+      "known_risks": "string[]"
     },
     "admin_plan": {
       "healthchecks": "string[]",
       "logs": "string[]",
       "backups": "string[]",
-      "maintenance_tasks": "string[]"
+      "maintenance_tasks": "string[]",
+      "deploy_checklist": "string[]",
+      "incident_notes": "string[]"
+    },
+    "quality_gates": {
+      "required_before_run": "string[]",
+      "required_before_handoff": "string[]",
+      "required_before_prod_recommendation": "string[]"
     },
     "checkpoints": [
       {
         "phase": "discover|select-template|adr|scaffold|configure-env|run|admin-baseline|handoff-and-memory",
         "requires_user_confirmation": "bool",
         "status": "pending|approved|rejected|completed",
-        "notes": "string"
+        "notes": "string",
+        "blocking_reason": "string|null"
       }
     ],
+    "artifacts": {
+      "must_generate": "string[]",
+      "optional": "string[]",
+      "generated_status": [
+        {
+          "path": "string",
+          "status": "planned|generated|skipped",
+          "notes": "string"
+        }
+      ]
+    },
     "handoff": {
       "next_mode": "string|null",
       "next_workflow": "string|null",
-      "packet_contract": "string|null"
+      "packet_contract": "string|null",
+      "operator_summary": "string[]",
+      "open_questions": "string[]",
+      "recommended_next_step": "string"
     },
     "memory_capture": {
       "build_library_candidate": "bool",
       "ki_capture": "bool",
       "pattern_capture": "bool",
-      "repo_memory_refresh": "bool"
+      "repo_memory_refresh": "bool",
+      "snapshot_layers": {
+        "working": "bool",
+        "semantic": "bool",
+        "template_learning": "bool",
+        "anti_pattern_learning": "bool"
+      }
+    },
+    "evolution_path": {
+      "current_stage": "prototype|baseline|launchable|production_ready",
+      "next_possible_stages": "string[]",
+      "upgrade_triggers": "string[]",
+      "migration_notes": "string[]"
     }
   }
 }

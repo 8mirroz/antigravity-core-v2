@@ -1,0 +1,282 @@
+{
+  "session": {
+    "mode": "/bootstrap",
+    "workflow_set": "project_bootstrap_guided",
+    "trace_enabled": false,
+    "project_slug": null
+  },
+  "project_goal": {
+    "title": "Bootstrap: Новый проект: веб-приложение с API и админкой, нужен быстрый MVP",
+    "objective": "Новый проект: веб-приложение с API и админкой, нужен быстрый MVP",
+    "user_type": "internal",
+    "target_users": [
+      "founders"
+    ]
+  },
+  "constraints": {
+    "deadline": null,
+    "budget": "free-first",
+    "platforms": [
+      "web",
+      "api"
+    ],
+    "programming_languages_allowed": [],
+    "deployment_target": "vps",
+    "risk_tolerance": "medium"
+  },
+  "selected_archetype": {
+    "id": "api_service",
+    "aliases_matched": [
+      "api"
+    ],
+    "confidence": 100,
+    "alternatives": [
+      "web_fullstack",
+      "telegram_solution",
+      "cli_automation"
+    ]
+  },
+  "template_selection": {
+    "primary_template": "python-fastapi",
+    "fallback_templates": [
+      "express-api"
+    ],
+    "source_paths": [
+      "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/python-fastapi/TEMPLATE.md",
+      "repos/skills/antigravity-awesome-skills/skills/app-builder/templates/express-api/TEMPLATE.md"
+    ],
+    "selection_rationale": [
+      "platform_api_fit"
+    ]
+  },
+  "architecture_decision": {
+    "execution_path": "fast",
+    "lanes": [
+      {
+        "subtask": "main",
+        "lane": "single-stack",
+        "principle": "imp-fast",
+        "template_id": "python-fastapi"
+      }
+    ],
+    "adr_required": false,
+    "adr_refs": []
+  },
+  "stack_plan": {
+    "frontend": null,
+    "backend": {
+      "language": "Python",
+      "framework": "FastAPI",
+      "orm": "SQLAlchemy",
+      "migrations": "Alembic"
+    },
+    "data": null,
+    "ops": {
+      "deploy_target": "vps",
+      "free_first": true
+    },
+    "why": [
+      "template-first for speed",
+      "free-first scoring priority",
+      "guided checkpoints reduce wrong scaffolding"
+    ]
+  },
+  "scaffold_plan": {
+    "commands": [
+      "python -m venv venv",
+      "source venv/bin/activate",
+      "pip install fastapi uvicorn sqlalchemy alembic pydantic",
+      "alembic upgrade head",
+      "uvicorn app.main:app --reload"
+    ],
+    "files_to_generate": [
+      "project scaffold (template-based)",
+      ".env.example/.env",
+      "README/runbook drafts"
+    ],
+    "user_confirm_before_apply": true
+  },
+  "environment_plan": {
+    "env_keys": [
+      "APP_ENV",
+      "DATABASE_URL",
+      "JWT_SECRET_KEY"
+    ],
+    "secret_policy": [
+      "Do not print secret values",
+      "Use .env.example templates",
+      "Mask values in logs/reports as ***REDACTED***"
+    ],
+    "bootstrap_commands": [
+      "bash repos/packages/agent-os/scripts/bootstrap_env.sh"
+    ]
+  },
+  "launch_plan": {
+    "run_commands": [
+      "python -m venv .venv",
+      "source .venv/bin/activate",
+      "pip install -r requirements.txt",
+      "uvicorn app.main:app --reload"
+    ],
+    "smoke_checks": [
+      "App/service starts without crash",
+      "Healthcheck or root page responds",
+      "One critical user flow/path works"
+    ],
+    "rollback_notes": [
+      "Keep scaffold step atomic",
+      "Revert generated files or branch reset (manual approval)"
+    ]
+  },
+  "admin_plan": {
+    "healthchecks": [
+      "Define health endpoint/page",
+      "Document status check command"
+    ],
+    "logs": [
+      "App log path",
+      "Error log path",
+      "Rotation policy note"
+    ],
+    "backups": [
+      "env management",
+      "migrations",
+      "healthcheck",
+      "auth secret rotation",
+      "rate limiting",
+      "logging"
+    ],
+    "maintenance_tasks": [
+      "dependency updates",
+      "migration procedure",
+      "restart/rollback steps",
+      "secret rotation checklist"
+    ]
+  },
+  "checkpoints": [
+    {
+      "phase": "discover",
+      "requires_user_confirmation": false,
+      "status": "pending",
+      "notes": "Normalize goal and constraints"
+    },
+    {
+      "phase": "select-template",
+      "requires_user_confirmation": true,
+      "status": "pending",
+      "notes": "Approve primary+fallback template"
+    },
+    {
+      "phase": "adr",
+      "requires_user_confirmation": false,
+      "status": "pending",
+      "notes": "Approve architecture decision if non-trivial"
+    },
+    {
+      "phase": "scaffold",
+      "requires_user_confirmation": true,
+      "status": "pending",
+      "notes": "Review scaffold commands before execution"
+    },
+    {
+      "phase": "configure-env",
+      "requires_user_confirmation": true,
+      "status": "pending",
+      "notes": "Confirm env/deploy choices"
+    },
+    {
+      "phase": "run",
+      "requires_user_confirmation": true,
+      "status": "pending",
+      "notes": "Approve first-run result"
+    },
+    {
+      "phase": "admin-baseline",
+      "requires_user_confirmation": true,
+      "status": "pending",
+      "notes": "Approve admin runbook baseline"
+    },
+    {
+      "phase": "handoff-and-memory",
+      "requires_user_confirmation": false,
+      "status": "pending",
+      "notes": "Capture successful combo into memory"
+    }
+  ],
+  "handoff": {
+    "next_mode": null,
+    "next_workflow": null,
+    "packet_contract": null
+  },
+  "memory_capture": {
+    "build_library_candidate": true,
+    "ki_capture": true,
+    "pattern_capture": true,
+    "repo_memory_refresh": true
+  },
+  "routing_hints": {
+    "task_type": "T4",
+    "complexity": "C2",
+    "model_tier": "free",
+    "mcp_profile": "core"
+  },
+  "workflow_runtime": {
+    "set_name": "project_bootstrap_guided",
+    "sequence": [
+      "repo-memory-refresh.md",
+      "triage.md",
+      "task-blueprint-selection.md",
+      "project-bootstrap-guided.md",
+      "polyglot-autoevo-routing.md",
+      "drift-validator.md",
+      "swarm-review.md"
+    ],
+    "sequence_paths": [
+      ".agent/workflows/repo-memory-refresh.md",
+      ".agent/workflows/triage.md",
+      ".agent/workflows/task-blueprint-selection.md",
+      ".agent/workflows/project-bootstrap-guided.md",
+      ".agent/workflows/polyglot-autoevo-routing.md",
+      ".agent/workflows/drift-validator.md",
+      ".agent/workflows/swarm-review.md"
+    ],
+    "post_actions": [
+      "self-learning-retro.md",
+      "build-memory-capture.md"
+    ],
+    "post_action_paths": [
+      ".agent/workflows/self-learning-retro.md",
+      ".agent/workflows/build-memory-capture.md"
+    ]
+  },
+  "candidate_analysis": {
+    "archetype_ranked": [
+      {
+        "id": "api_service",
+        "score": 7
+      },
+      {
+        "id": "web_fullstack",
+        "score": 2
+      },
+      {
+        "id": "telegram_solution",
+        "score": 2
+      },
+      {
+        "id": "cli_automation",
+        "score": 2
+      },
+      {
+        "id": "content_docs_site",
+        "score": 0
+      }
+    ],
+    "template_primary_score": 14.15,
+    "template_fallback_scores": [
+      {
+        "express-api": 13.45
+      }
+    ]
+  }
+}

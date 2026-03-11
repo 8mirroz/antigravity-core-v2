@@ -1,5 +1,5 @@
 {
-  "version": "2026-02-22",
+  "version": "2026-03-11",
   "description": "Template metrics definition for Agent OS v3 self-learning dashboard",
   "dimensions": [
     "task_type",
@@ -196,6 +196,35 @@
         "budget_limit_hit"
       ],
       "clear_dimension": "Efficiency"
+    },
+    {
+      "name": "self_reflection_valid_rate",
+      "formula": "valid_self_reflections / total_self_reflection_attempts",
+      "target": ">= 0.95",
+      "source_events": [
+        "self_reflection_written",
+        "policy_violation_detected"
+      ],
+      "clear_dimension": "Persona"
+    },
+    {
+      "name": "self_reflection_rejection_rate",
+      "formula": "rejected_self_reflections / total_self_reflection_attempts",
+      "target": "<= 0.05",
+      "source_events": [
+        "self_reflection_written",
+        "policy_violation_detected"
+      ],
+      "clear_dimension": "Governance"
+    },
+    {
+      "name": "self_reflection_schema_coverage",
+      "formula": "self_reflections_with_schema_metadata / valid_self_reflections",
+      "target": ">= 1.00",
+      "source_events": [
+        "self_reflection_written"
+      ],
+      "clear_dimension": "Auditability"
     }
   ]
 }

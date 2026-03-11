@@ -1,0 +1,56 @@
+{
+  "run_id": "antiq-v3-<run-identifier>",
+  "request_fingerprint": "<sha256>",
+  "profile": "saas",
+  "scores": {
+    "overall": 0,
+    "dimensions": [
+      {
+        "name": "<dimension>",
+        "score": 0
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "<finding title>",
+      "severity": "P1",
+      "evidence": "<evidence>",
+      "impact": "<impact>",
+      "fix": "<fix>",
+      "owner_role": "<owner>",
+      "acceptance_check": "<verification condition>"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "R-001",
+      "priority": "high",
+      "action": "<action>",
+      "expected_outcome": "<expected outcome>"
+    }
+  ],
+  "execution": {
+    "routing_source": "configs/orchestrator/router.yaml@v4.0",
+    "orchestration_path": "Quality Path",
+    "model_tier": "free",
+    "cost_estimate": 0,
+    "duration_ms": 1
+  },
+  "determinism": {
+    "determinism_hash": "<sha256>",
+    "schema_version": "v3.0.0",
+    "normalization_rules": [
+      "sort_findings_by_severity_then_id",
+      "sort_recommendations_by_priority_then_id",
+      "round_scores_to_single_decimal",
+      "canonical_json_sorted_keys",
+      "sha256_on_canonical_payload"
+    ]
+  },
+  "artifacts": {
+    "result_path": "logs/antiq-v3/runs/<run-identifier>/result.json",
+    "report_path": "logs/antiq-v3/runs/<run-identifier>/report.md"
+  }
+}

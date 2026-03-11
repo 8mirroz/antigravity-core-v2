@@ -226,6 +226,9 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
     stop_signal_honored_total = 0
     proof_of_action_total = 0
     budget_limit_total = 0
+    self_reflection_written_total = 0
+    self_reflection_rejected_total = 0
+    self_reflection_with_schema_meta_total = 0
 
     ralph_scores_by_run: dict[str, list[float]] = defaultdict(list)
     dimensions: dict[str, Counter] = {
@@ -270,6 +273,8 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
 
         if event_type == "policy_violation_detected" and run_id:
             runs_with_policy_violation.add(run_id)
+            if isinstance(data.get("reflection_validation"), dict):
+                self_reflection_rejected_total += 1
 
         if event_type == "retro_written" and run_id:
             runs_with_retro.add(run_id)
@@ -348,6 +353,11 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
         if event_type == "budget_limit_hit":
             budget_limit_total += 1
 
+        if event_type == "self_reflection_written":
+            self_reflection_written_total += 1
+            if data.get("schema_version") and data.get("schema_name"):
+                self_reflection_with_schema_meta_total += 1
+
         if event_type == "ralph_iteration_scored":
             score = _as_float(data.get("weighted_total"))
             if score is None:
@@ -369,6 +379,7 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
 
     total_runs_for_compliance = len(runs_seen)
     compliant_runs = max(0, total_runs_for_compliance - len(runs_with_policy_violation))
+    self_reflection_total_attempts = self_reflection_written_total + self_reflection_rejected_total
 
     ralph_run_uplifts: list[float] = []
     for _, scores in ralph_scores_by_run.items():
@@ -480,6 +491,24 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
                 "denominator": autonomy_decision_total,
                 "source": "budget_limit_hit/autonomy_decision",
             },
+            "self_reflection_valid_rate": {
+                "value": _ratio(self_reflection_written_total, self_reflection_total_attempts),
+                "numerator": self_reflection_written_total,
+                "denominator": self_reflection_total_attempts,
+                "source": "self_reflection_written/policy_violation_detected(reflection_validation)",
+            },
+            "self_reflection_rejection_rate": {
+                "value": _ratio(self_reflection_rejected_total, self_reflection_total_attempts),
+                "numerator": self_reflection_rejected_total,
+                "denominator": self_reflection_total_attempts,
+                "source": "policy_violation_detected(reflection_validation)",
+            },
+            "self_reflection_schema_coverage": {
+                "value": _ratio(self_reflection_with_schema_meta_total, self_reflection_written_total),
+                "numerator": self_reflection_with_schema_meta_total,
+                "denominator": self_reflection_written_total,
+                "source": "self_reflection_written.data(schema_name,schema_version)",
+            },
         },
         "run_counters": {
             "runs_seen": len(runs_seen),
@@ -498,6 +527,8 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
             "stop_signal_received_total": stop_signal_received_total,
             "stop_signal_honored_total": stop_signal_honored_total,
             "proof_of_action_total": proof_of_action_total,
+            "self_reflection_written_total": self_reflection_written_total,
+            "self_reflection_rejected_total": self_reflection_rejected_total,
         },
         "errors": errors[:100],
     }

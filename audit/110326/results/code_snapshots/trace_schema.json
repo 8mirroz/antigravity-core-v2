@@ -1,0 +1,279 @@
+{
+  "version": "2026-02-23",
+  "schema_id": "agent_os_trace_event_v2",
+  "format": "jsonl",
+  "status": "canonical",
+  "description": "Unified Trace Event v2 schema for Agent OS runtime, memory, retro, eval, and ML telemetry",
+  "required_common_fields": [
+    "ts",
+    "run_id",
+    "event_type",
+    "level",
+    "component",
+    "data"
+  ],
+  "field_types": {
+    "ts": "string (ISO-8601 UTC)",
+    "run_id": "string (uuid or stable correlation id)",
+    "event_type": "string",
+    "level": "debug|info|warn|error",
+    "component": "triage|router|agent|tool|verifier|ralph|retro|policy|memory|eval|ml",
+    "task_type": "T1|T2|T3|T4|T5|T6|T7",
+    "complexity": "C1|C2|C3|C4|C5",
+    "model_tier": "free|light|quality|reasoning",
+    "model": "string",
+    "tool_name": "string",
+    "status": "ok|error|pass|fail|success|failure|escalated|completed",
+    "duration_ms": "int",
+    "message": "string",
+    "data": "object"
+  },
+  "event_types": {
+    "triage_decision": {
+      "required": [
+        "task_type",
+        "complexity",
+        "model_tier"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "route_decision": {
+      "required": [
+        "task_type",
+        "complexity",
+        "model_tier",
+        "model"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "bootstrap_plan_generated": {
+      "required": [
+        "task_type",
+        "complexity"
+      ],
+      "optional": [
+        "message",
+        "status"
+      ]
+    },
+    "agent_run_started": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "agent_run_completed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "tool_call": {
+      "required": [
+        "tool_name",
+        "status"
+      ],
+      "optional": [
+        "duration_ms",
+        "message"
+      ]
+    },
+    "verification_result": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "duration_ms",
+        "message",
+        "data.verification_status",
+        "data.reason",
+        "data.hallucination"
+      ]
+    },
+    "ralph_iteration_started": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "model",
+        "message"
+      ]
+    },
+    "ralph_iteration_scored": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "model",
+        "message"
+      ]
+    },
+    "ralph_stop_decision": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "ralph_best_selected": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "model",
+        "message"
+      ]
+    },
+    "retro_written": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "message"
+      ]
+    },
+    "build_memory_candidate_created": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "message"
+      ]
+    },
+    "build_memory_promoted": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message"
+      ]
+    },
+    "eval_run_completed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "model",
+        "message"
+      ]
+    },
+    "ml_train_run_completed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "model",
+        "message"
+      ]
+    },
+    "task_run_summary": {
+      "required": [
+        "task_type",
+        "complexity",
+        "status"
+      ],
+      "optional": [
+        "model",
+        "message",
+        "data.latency_breakdown_ms",
+        "data.token_usage",
+        "data.cost_estimate_usd",
+        "data.hallucination"
+      ]
+    },
+    "policy_violation_detected": {
+      "required": [
+        "status",
+        "message"
+      ],
+      "optional": []
+    },
+    "model_ab_test_decision": {
+      "required": [
+        "status",
+        "model"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "handoff_executed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "model",
+        "message",
+        "data"
+      ]
+    },
+    "sandbox_execution_result": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "duration_ms",
+        "message",
+        "data"
+      ]
+    },
+    "auto_evo_promotion": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "revenue_gate_check": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "benchmark_run_completed": {
+      "required": [
+        "status",
+        "model"
+      ],
+      "optional": [
+        "message",
+        "data",
+        "data.case_id",
+        "data.duration_seconds",
+        "data.cost_usd",
+        "data.token_total"
+      ]
+    }
+  },
+  "legacy_compat": {
+    "accepted_for_migration": true,
+    "legacy_envelope_patterns": [
+      "{schema_version, entry:{...}}",
+      "{ts:number, event_type, payload}"
+    ],
+    "migration_target": "Trace Event v2"
+  }
+}

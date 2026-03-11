@@ -206,8 +206,8 @@
     },
     "bonsai": {
       "path": "/Users/user/.npm-global/bin/bonsai",
-      "version": "0.4.3",
-      "status": "requires_config",
+      "version": "0.4.4",
+      "status": "ready",
       "capabilities": {
         "non_interactive": true,
         "auto_approve": false,
@@ -215,15 +215,17 @@
         "git_integration": false
       },
       "requirements": [
-        "provider_config"
+        "bonsai_login"
       ],
       "commands": {
-        "start": "bonsai start --non-interactive \"{prompt}\"",
-        "interactive": "bonsai start"
+        "run": "echo \"{prompt}\" | bonsai start --print",
+        "interactive": "bonsai start",
+        "login": "bonsai login",
+        "logout": "bonsai logout"
       },
       "models": {
-        "default": "configurable",
-        "supported_tiers": ["free", "light", "quality"]
+        "default": "claude-code (via npx)",
+        "supported_tiers": ["free", "light"]
       },
       "routing": {
         "C1": true,
@@ -233,7 +235,7 @@
         "C5": false
       },
       "workflow_mapping": {
-        "fast_path": "bonsai-non-interactive",
+        "fast_path": "bonsai-print",
         "quality_path": null,
         "swarm_path": null
       }

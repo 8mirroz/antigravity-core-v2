@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.env
+.DS_Store
+
+# Keep data directory but ignore results
+data/*.jsonl
+data/*.json
+data/*.csv

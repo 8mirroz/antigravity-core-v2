@@ -1,5 +1,6 @@
 {
-  "version": "2026-02-22",
+  "version": "2026-03-11",
+  "description": "MCP server profiles for Antigravity Agent OS",
   "allowlist": [
     "/Users/user/antigravity-core",
     "/Users/user/projects",
@@ -7,6 +8,7 @@
   ],
   "profiles": {
     "core": {
+      "description": "Default profile for general development tasks",
       "servers": [
         "filesystem",
         "github",
@@ -17,6 +19,7 @@
       ]
     },
     "research": {
+      "description": "Research and analysis tasks with thinking support",
       "servers": [
         "memory",
         "sequential-thinking",
@@ -25,6 +28,7 @@
       ]
     },
     "code-review": {
+      "description": "Code review with GitHub integration",
       "servers": [
         "filesystem",
         "github",
@@ -33,6 +37,7 @@
       ]
     },
     "ui-design": {
+      "description": "UI/UX design with design system access",
       "servers": [
         "filesystem",
         "memory",
@@ -42,6 +47,7 @@
       ]
     },
     "swarm": {
+      "description": "Multi-agent swarm coordination",
       "servers": [
         "filesystem",
         "github",
@@ -54,8 +60,56 @@
       ]
     },
     "data-scraping": {
+      "description": "Data collection and scraping tasks",
       "servers": [
         "filesystem",
+        "memory",
+        "context7"
+      ]
+    },
+    "config": {
+      "description": "Configuration and dependency management (T1)",
+      "servers": [
+        "filesystem",
+        "context7"
+      ]
+    },
+    "fix": {
+      "description": "Bug fixes and error resolution (T2)",
+      "servers": [
+        "filesystem",
+        "github",
+        "memory",
+        "context7",
+        "sequential-thinking"
+      ]
+    },
+    "implement": {
+      "description": "Feature implementation (T3)",
+      "servers": [
+        "filesystem",
+        "github",
+        "memory",
+        "context7",
+        "qwen-context"
+      ]
+    },
+    "architect": {
+      "description": "Architecture and system design (T4)",
+      "servers": [
+        "filesystem",
+        "github",
+        "memory",
+        "context7",
+        "sequential-thinking",
+        "mcp-antigravity-context"
+      ]
+    },
+    "telegram": {
+      "description": "Telegram bot and mini-app development (T7)",
+      "servers": [
+        "filesystem",
+        "github",
         "memory",
         "context7"
       ]
@@ -63,38 +117,74 @@
   },
   "routing": [
     {
-      "task_type": [
-        "T6"
-      ],
-      "complexity": [
-        "C1",
-        "C2",
-        "C3",
-        "C4",
-        "C5"
-      ],
-      "profile": "ui-design"
+      "task_type": ["T1"],
+      "complexity": ["C1", "C2"],
+      "profile": "config"
     },
     {
-      "task_type": [
-        "T5"
-      ],
-      "complexity": [
-        "C4",
-        "C5"
-      ],
+      "task_type": ["T1"],
+      "complexity": ["C3", "C4", "C5"],
+      "profile": "core"
+    },
+    {
+      "task_type": ["T2"],
+      "complexity": ["C1", "C2", "C3"],
+      "profile": "fix"
+    },
+    {
+      "task_type": ["T2"],
+      "complexity": ["C4", "C5"],
+      "profile": "code-review"
+    },
+    {
+      "task_type": ["T3"],
+      "complexity": ["C1", "C2"],
+      "profile": "implement"
+    },
+    {
+      "task_type": ["T3"],
+      "complexity": ["C3", "C4"],
+      "profile": "core"
+    },
+    {
+      "task_type": ["T3"],
+      "complexity": ["C5"],
+      "profile": "swarm"
+    },
+    {
+      "task_type": ["T4"],
+      "complexity": ["C1", "C2", "C3"],
+      "profile": "architect"
+    },
+    {
+      "task_type": ["T4"],
+      "complexity": ["C4", "C5"],
+      "profile": "swarm"
+    },
+    {
+      "task_type": ["T5"],
+      "complexity": ["C1", "C2", "C3"],
+      "profile": "research"
+    },
+    {
+      "task_type": ["T5"],
+      "complexity": ["C4", "C5"],
       "profile": "data-scraping"
     },
     {
-      "task_type": [
-        "T5"
-      ],
-      "complexity": [
-        "C1",
-        "C2",
-        "C3"
-      ],
-      "profile": "research"
+      "task_type": ["T6"],
+      "complexity": ["C1", "C2", "C3", "C4", "C5"],
+      "profile": "ui-design"
+    },
+    {
+      "task_type": ["T7"],
+      "complexity": ["C1", "C2", "C3"],
+      "profile": "telegram"
+    },
+    {
+      "task_type": ["T7"],
+      "complexity": ["C4", "C5"],
+      "profile": "swarm"
     }
   ],
   "default_profile": "core"

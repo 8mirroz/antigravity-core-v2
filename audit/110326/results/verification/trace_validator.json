@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "trace_file": "/Users/user/antigravity-core/logs/agent_traces.jsonl",
+  "schema_file": "/Users/user/antigravity-core/configs/tooling/trace_schema.json",
+  "lines_total": 17,
+  "v2_valid_count": 14,
+  "legacy_valid_count": 3,
+  "errors_count": 0,
+  "allow_legacy": true,
+  "errors": []
+}

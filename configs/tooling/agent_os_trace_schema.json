@@ -205,6 +205,18 @@
         "message"
       ],
       "optional": []
+    },
+    "self_reflection_invalid": {
+      "required": [
+        "status",
+        "message"
+      ],
+      "optional": [
+        "runtime_provider",
+        "persona_id",
+        "mode",
+        "data"
+      ]
     }
   },
   "legacy_compat": {

@@ -12,6 +12,10 @@ from pathlib import Path
 from typing import Any
 
 
+def _repo_root() -> Path:
+    return Path.cwd()
+
+
 def _zero_bin_version() -> str | None:
     raw = (os.getenv("ZEROCLAW_BIN") or "").strip()
     candidate = None
@@ -93,19 +97,122 @@ def _background_jobs(background_profile: str | None, mode: str) -> list[str]:
     return []
 
 
+def _relative_dependency_ref(path: Path, repo_root: Path) -> str:
+    try:
+        return str(path.relative_to(repo_root))
+    except ValueError:
+        return str(path)
+
+
+def _build_self_reflection(route: dict[str, Any], repo_root: Path) -> dict[str, Any] | None:
+    if str(route.get("background_job_type") or "") != "self_reflection":
+        return None
+
+    system_rules_path = repo_root / "configs/tooling/reflection_agent_system.md"
+    dependency_refs = ["configs/tooling/self_reflection_schema.json"]
+    if system_rules_path.exists():
+        dependency_refs.append(_relative_dependency_ref(system_rules_path, repo_root))
+
+    return {
+        "summary": "The reflection run found an execution-clarity gap that should stay in evaluation mode until reviewed.",
+        "improvement_area": "execution",
+        "problem_statement": "Self-reflection can identify actionability gaps, but the current runtime should not turn those findings into silent behavior changes.",
+        "root_cause_hypothesis": "Reflection output is structurally richer than the existing runtime gate, so safe proposals need an explicit review path before rollout.",
+        "proposed_change": "Validate reflection proposals against the approved schema and route them to operator review unless they qualify for narrow memory-tag auto-apply.",
+        "expected_benefit": "Reflection stays bounded, reviewable, and operationally useful without introducing hidden changes.",
+        "risk_assessment": {
+            "risk_level": "low",
+            "main_risks": [
+                "Over-gating could reduce iteration speed for harmless improvements.",
+                "Operators may see more review traffic until thresholds are tuned."
+            ],
+            "safety_impact": "limited"
+        },
+        "bounded_action": {
+            "action_type": "request_operator_review",
+            "target": "reflection.runtime_gate",
+            "limit": "Evaluate the gate only; do not auto-apply runtime behavior changes from this proposal."
+        },
+        "confidence": 0.50,
+        "evidence_refs": [
+            "trace:self_reflection_background_job"
+        ],
+        "validation_plan": {
+            "method": "simulation",
+            "checks": [
+                "Reject payloads with forbidden fields or extra properties.",
+                "Queue non-memory proposals for operator review."
+            ]
+        },
+        "priority": "p2",
+        "scope": "module",
+        "affected_modules": [
+            "runtime_providers.zeroclaw",
+            "reflection_policy"
+        ],
+        "success_criteria": [
+            "Self-reflection proposals are schema-valid before emission.",
+            "No proposal from this run auto-applies a behavior change."
+        ],
+        "failure_modes": [
+            "Review-only proposals could be mistaken for approved changes."
+        ],
+        "assumptions": [
+            "The reflection gate is still under operator-supervised rollout."
+        ],
+        "notes_for_operator": "Review this proposal as a validation artifact, not as an approved change.",
+        "change_type": "evaluation_only",
+        "time_horizon": "short_term",
+        "dependency_refs": dependency_refs
+    }
+
+
 def build_response(payload: dict[str, Any], profile: str) -> dict[str, Any]:
     route = payload.get("route_decision", {})
     route = route if isinstance(route, dict) else {}
+    repo_root = _repo_root()
     objective = str(payload.get("objective") or "").strip()
     mode = str(route.get("mode") or route.get("selected_mode") or "plan")
     persona_id = str(route.get("persona_id") or "antigravity-default")
     persona_version = str(route.get("persona_version") or persona_id)
     background_profile = str(route.get("background_profile") or "") or None
     scheduler_profile = str(route.get("scheduler_profile") or "") or None
+    self_reflection = _build_self_reflection(route, repo_root)
     response_text = (
         f"Zera runtime handled the request in {mode} mode. "
         "I may be wrong on details, so let's verify external assumptions and keep the next step concrete."
     )
+    meta: dict[str, Any] = {
+        "adapter_version": "2026-03-11",
+        "selected_mode": mode,
+        "persona_id": persona_id,
+        "persona_version": persona_version,
+        "background_jobs": _background_jobs(background_profile, mode),
+        "initiative_proposals": _initiative_proposals(mode, objective, background_profile),
+        "memory_updates": [
+            {
+                "key": f"run:{payload.get('run_id')}",
+                "payload": {
+                    "objective": objective,
+                    "mode": mode,
+                    "profile": profile,
+                },
+                "options": {
+                    "memory_class": "working_memory",
+                    "ttl_seconds": 86400,
+                    "confidence": 0.82,
+                },
+            }
+        ],
+        "execution_contract": {
+            "profile": profile,
+            "scheduler_profile": scheduler_profile,
+            "background_profile": background_profile,
+            "zero_bin_version": _zero_bin_version(),
+        },
+    }
+    if self_reflection is not None:
+        meta["self_reflection"] = self_reflection
     return {
         "status": "completed",
         "diff_summary": f"ZeroClaw stdio adapter executed profile '{profile}' for objective '{objective[:80]}'.",
@@ -116,39 +223,7 @@ def build_response(payload: dict[str, Any], profile: str) -> dict[str, Any]:
         "artifacts": [],
         "next_action": "Promote the adapter contract to the real ZeroClaw binary integration once the target node is provisioned.",
         "response_text": response_text,
-        "meta": {
-            "adapter_version": "2026-03-11",
-            "selected_mode": mode,
-            "persona_id": persona_id,
-            "persona_version": persona_version,
-            "background_jobs": _background_jobs(background_profile, mode),
-            "initiative_proposals": _initiative_proposals(mode, objective, background_profile),
-            "self_reflection": {
-                "summary": "Keep proactive behavior bounded by approval policy and existing user goals.",
-                "improvement_area": "Increase actionability without overclaiming certainty.",
-            },
-            "memory_updates": [
-                {
-                    "key": f"run:{payload.get('run_id')}",
-                    "payload": {
-                        "objective": objective,
-                        "mode": mode,
-                        "profile": profile,
-                    },
-                    "options": {
-                        "memory_class": "working_memory",
-                        "ttl_seconds": 86400,
-                        "confidence": 0.82,
-                    },
-                }
-            ],
-            "execution_contract": {
-                "profile": profile,
-                "scheduler_profile": scheduler_profile,
-                "background_profile": background_profile,
-                "zero_bin_version": _zero_bin_version(),
-            },
-        },
+        "meta": meta,
     }
 
 

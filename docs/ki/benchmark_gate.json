@@ -1,0 +1,43 @@
+{
+  "status": "fail",
+  "failed_metrics": [
+    "p95_duration",
+    "report_confidence"
+  ],
+  "thresholds": {
+    "score_min": 0.7,
+    "pass_rate_min": 0.8,
+    "p95_duration_max": 40.0,
+    "report_confidence_min": 0.75
+  },
+  "checks": [
+    {
+      "metric": "score",
+      "value": 0.9244959275126458,
+      "op": ">=",
+      "threshold": 0.7,
+      "status": "pass"
+    },
+    {
+      "metric": "pass_rate",
+      "value": 1.0,
+      "op": ">=",
+      "threshold": 0.8,
+      "status": "pass"
+    },
+    {
+      "metric": "p95_duration",
+      "value": 40.55999999999999,
+      "op": "<=",
+      "threshold": 40.0,
+      "status": "fail"
+    },
+    {
+      "metric": "report_confidence",
+      "value": 0.6,
+      "op": ">=",
+      "threshold": 0.75,
+      "status": "fail"
+    }
+  ]
+}

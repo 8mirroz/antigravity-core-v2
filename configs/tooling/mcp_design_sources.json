@@ -1,24 +1,157 @@
 {
-    "mcpServers": {
-        "stitch": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "mcp-remote",
-                "https://stitch.googleapis.com/mcp",
-                "--transport",
-                "http-only",
-                "--header",
-                "X-Goog-Api-Key: ${STITCH_API_KEY}"
-            ]
-        },
-        "magicui": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "@magicuidesign/mcp@latest"
-            ],
-            "disabled": false
-        }
+  "version": "2026-03-11",
+  "profile": "design-system-production",
+  "defaults": {
+    "transportPreference": "http",
+    "approvalMode": "gated-for-write",
+    "retryPolicy": {
+      "maxRetries": 2,
+      "backoff": "exponential"
+    },
+    "timeouts": {
+      "connectMs": 10000,
+      "requestMs": 120000
+    },
+    "logging": {
+      "level": "info",
+      "redactHeaders": true,
+      "redactEnv": true
     }
+  },
+  "mcpServers": {
+    "stitch_primary": {
+      "enabled": true,
+      "role": "layout-generation-and-ui-direction",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://stitch.googleapis.com/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "X-Goog-Api-Key: ${STITCH_API_KEY}"
+      ],
+      "env": {
+        "STITCH_MODE": "production"
+      },
+      "policy": {
+        "toolAccess": "restricted",
+        "allowedTasks": [
+          "wireframes",
+          "screen-structure",
+          "design-direction",
+          "frontend-scaffolding"
+        ],
+        "blockedTasks": [
+          "secret-handling",
+          "external-publishing",
+          "credential-management"
+        ]
+      }
+    },
+    "magic21st_variants": {
+      "enabled": true,
+      "role": "multi-variation-ui-generation",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@21st-dev/magic@latest"
+      ],
+      "env": {
+        "API_KEY": "${MAGIC21ST_API_KEY}",
+        "MAGIC_MODE": "production"
+      },
+      "policy": {
+        "toolAccess": "restricted",
+        "allowedTasks": [
+          "component-variants",
+          "hero-sections",
+          "landing-sections",
+          "design-exploration",
+          "animation-ideas"
+        ],
+        "blockedTasks": [
+          "repo-wide-destructive-edits",
+          "secret-handling"
+        ]
+      }
+    },
+    "magicui_components": {
+      "enabled": true,
+      "role": "component-library-and-implementation-primitives",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@magicuidesign/mcp@latest"
+      ],
+      "policy": {
+        "toolAccess": "restricted",
+        "allowedTasks": [
+          "component-insertion",
+          "animation-components",
+          "ui-pattern-reuse",
+          "design-system-assembly"
+        ],
+        "blockedTasks": [
+          "credential-management",
+          "external-publishing"
+        ]
+      }
+    }
+  },
+  "routing": {
+    "defaultFlow": [
+      "stitch_primary",
+      "magic21st_variants",
+      "magicui_components"
+    ],
+    "taskRoutes": {
+      "app-concept": [
+        "stitch_primary"
+      ],
+      "screen-redesign": [
+        "stitch_primary",
+        "magic21st_variants"
+      ],
+      "landing-page-variants": [
+        "magic21st_variants",
+        "magicui_components"
+      ],
+      "design-system-assembly": [
+        "magicui_components"
+      ],
+      "animation-upgrade": [
+        "magic21st_variants",
+        "magicui_components"
+      ],
+      "frontend-scaffold": [
+        "stitch_primary",
+        "magicui_components"
+      ]
+    }
+  },
+  "profiles": {
+    "safe_mode": {
+      "disable": [
+        "magic21st_variants"
+      ],
+      "useOnly": [
+        "stitch_primary",
+        "magicui_components"
+      ]
+    },
+    "exploration_mode": {
+      "useOnly": [
+        "stitch_primary",
+        "magic21st_variants",
+        "magicui_components"
+      ]
+    },
+    "implementation_mode": {
+      "useOnly": [
+        "magicui_components"
+      ]
+    }
+  }
 }

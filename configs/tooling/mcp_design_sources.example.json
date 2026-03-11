@@ -1,33 +1,89 @@
 {
+  "version": "2026-03-11",
+  "profile": "design-system-production",
+  "defaults": {
+    "transportPreference": "http",
+    "approvalMode": "gated-for-write",
+    "retryPolicy": {
+      "maxRetries": 2,
+      "backoff": "exponential"
+    },
+    "timeouts": {
+      "connectMs": 10000,
+      "requestMs": 120000
+    },
+    "logging": {
+      "level": "info",
+      "redactHeaders": true,
+      "redactEnv": true
+    }
+  },
   "mcpServers": {
-    "stitch": {
+    "stitch_primary": {
+      "enabled": true,
+      "role": "layout-generation-and-ui-direction",
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
         "https://stitch.googleapis.com/mcp",
+        "--transport",
+        "http-only",
         "--header",
-        "X-Goog-Api-Key: ${STITCH_API_KEY}"
-      ]
+        "X-Goog-Api-Key: YOUR_STITCH_API_KEY_HERE"
+      ],
+      "env": {
+        "STITCH_MODE": "production"
+      }
     },
-    "magic_21st": {
+    "magic21st_variants": {
+      "enabled": true,
+      "role": "multi-variation-ui-generation",
       "command": "npx",
       "args": [
         "-y",
         "@21st-dev/magic@latest"
       ],
       "env": {
-        "API_KEY": "${MAGIC21ST_API_KEY}"
+        "API_KEY": "YOUR_MAGIC21ST_API_KEY_HERE",
+        "MAGIC_MODE": "production"
       }
     },
-    "magic_ui": {
+    "magicui_components": {
+      "enabled": true,
+      "role": "component-library-and-implementation-primitives",
       "command": "npx",
       "args": [
         "-y",
-        "mcp-remote",
-        "https://magicui.design"
-      ],
-      "disabled": true
+        "@magicuidesign/mcp@latest"
+      ]
+    }
+  },
+  "routing": {
+    "defaultFlow": [
+      "stitch_primary",
+      "magic21st_variants",
+      "magicui_components"
+    ],
+    "taskRoutes": {
+      "app-concept": ["stitch_primary"],
+      "screen-redesign": ["stitch_primary", "magic21st_variants"],
+      "landing-page-variants": ["magic21st_variants", "magicui_components"],
+      "design-system-assembly": ["magicui_components"],
+      "animation-upgrade": ["magic21st_variants", "magicui_components"],
+      "frontend-scaffold": ["stitch_primary", "magicui_components"]
+    }
+  },
+  "profiles": {
+    "safe_mode": {
+      "disable": ["magic21st_variants"],
+      "useOnly": ["stitch_primary", "magicui_components"]
+    },
+    "exploration_mode": {
+      "useOnly": ["stitch_primary", "magic21st_variants", "magicui_components"]
+    },
+    "implementation_mode": {
+      "useOnly": ["magicui_components"]
     }
   }
 }

@@ -1,4 +1,4 @@
-.PHONY: install test lint clean
+.PHONY: install test lint clean benchmark-report benchmark-gate
 
 # Install all dependencies for Python and Node.js packages
 install:
@@ -15,6 +15,21 @@ test:
 	cd repos/packages/agent-os && (pytest || echo "No pytest found in agent-os")
 	@echo "Running Python tests (design-system)..."
 	cd repos/packages/design-system && (pytest || echo "No pytest found in design-system")
+
+# Generate benchmark analysis artifacts from trace logs
+benchmark-report:
+	@echo "Generating benchmark report..."
+	python3 configs/tooling/analyze_benchmark.py \
+		--config configs/tooling/benchmark_config.json \
+		--suite-manifest configs/tooling/benchmark_suite.json
+
+# Generate benchmark report and enforce gate thresholds
+benchmark-gate:
+	@echo "Generating benchmark gate..."
+	python3 configs/tooling/analyze_benchmark.py \
+		--config configs/tooling/benchmark_config.json \
+		--suite-manifest configs/tooling/benchmark_suite.json \
+		--strict
 
 # Clean build artifacts
 clean:

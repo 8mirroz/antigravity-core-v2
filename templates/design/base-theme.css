@@ -1,0 +1,26 @@
+:root {
+  --ag-color-primary: #2563eb;
+  --ag-color-secondary: #3b82f6;
+  --ag-color-accent: #f97316;
+  --ag-color-bg: #f8fafc;
+  --ag-color-text: #1e293b;
+
+  --ag-space-xs: 0.25rem;
+  --ag-space-sm: 0.5rem;
+  --ag-space-md: 1rem;
+  --ag-space-lg: 1.5rem;
+  --ag-space-xl: 2rem;
+
+  --ag-radius-sm: 0.25rem;
+  --ag-radius-md: 0.5rem;
+  --ag-radius-lg: 0.75rem;
+
+  --ag-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --ag-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --ag-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] {
+  --ag-color-bg: #020617;
+  --ag-color-text: #f8fafc;
+}

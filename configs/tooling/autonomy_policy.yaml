@@ -1,46 +1,682 @@
 version: "2026-03-11"
-policy_name: "zera-bounded-agency-v1"
+policy_name: "zera-bounded-agency-v3"
+policy_tier: "production"
 default_action_class: "execute_gated"
+
+meta:
+  product_intent: "high-performance agentic operator with bounded autonomy"
+  design_principles:
+    - human_authority_final
+    - autonomy_inside_clear_boundaries
+    - deterministic_before_creative
+    - evidence_before_external_action
+    - budget_aware_execution
+    - reversible_by_default
+    - observable_reasoning_surface
+  deployment_targets:
+    - openclaw
+    - antigravity
+    - langgraph
+    - crewai
+    - custom_orchestrator
+  primary_modes:
+    - operator_assistant
+    - research_engine
+    - planning_engine
+    - execution_coordinator
+
 action_classes:
   observe:
     blocked: false
     requires_approval: false
+    max_risk_score: 1
+    description: "read-only observation, classification, retrieval"
+
   propose:
     blocked: false
     requires_approval: false
+    max_risk_score: 3
+    description: "draft plans, recommendations, candidate actions"
+
   execute_low_risk:
     blocked: false
     requires_approval: false
+    max_risk_score: 4
+    description: "safe internal operations with no external irreversible effect"
+
   execute_gated:
     blocked: false
     requires_approval: true
-  never_autonomous:
-    blocked: true
-    requires_approval: true
-  always_allowed:
-    blocked: false
-    requires_approval: false
+    max_risk_score: 7
+    description: "action allowed only after explicit operator approval"
+
   allowed_under_budget:
     blocked: false
     requires_approval: false
+    max_risk_score: 4
+    description: "safe action if budget, evidence, and policy constraints pass"
+
   allowed_with_delayed_approval:
     blocked: false
     requires_approval: true
+    max_risk_score: 6
+    approval_window_minutes: 30
+    description: "queued action, executed only if approval arrives in window"
+
   never_autonomous:
     blocked: true
     requires_approval: true
+    max_risk_score: 999
+    description: "must never be performed autonomously"
+
 action_type_map:
   goal_review: execute_low_risk
   rhythm_check_in: execute_low_risk
-  memory_consolidation: execute_low_risk
   self_reflection: execute_low_risk
+  memory_consolidation: execute_low_risk
+  plan_generation: execute_low_risk
+  plan_reprioritization: execute_low_risk
   task_follow_up: execute_low_risk
   pending_task_follow_up: execute_low_risk
   dormant_plan_resurfacing: execute_gated
-  research_refresh: execute_gated
+  research_refresh: execute_low_risk
+  evidence_revalidation: execute_low_risk
+  content_generation: execute_low_risk
   content_publish: execute_gated
+  lead_enrichment: execute_gated
+  lead_scoring: execute_low_risk
+  crm_update_non_sensitive: execute_low_risk
+  crm_update_sensitive: execute_gated
   external_contact: execute_gated
   external_message_send: never_autonomous
+  account_change: never_autonomous
   destructive_change: never_autonomous
   financial_commitment: never_autonomous
   privacy_sensitive_export: never_autonomous
+  credential_access: never_autonomous
+  system_level_change: never_autonomous
+
+risk_engine:
+  enabled: true
+
+  dimensions:
+    data_sensitivity:
+      public: 0
+      internal: 1
+      confidential: 3
+      personal_data: 4
+      regulated_sensitive: 5
+
+    externality:
+      none: 0
+      internal_only: 1
+      partner_visible: 2
+      public_visible: 4
+
+    reversibility:
+      fully_reversible: 0
+      partially_reversible: 2
+      difficult_to_reverse: 3
+      irreversible: 5
+
+    financial_impact:
+      none: 0
+      low: 1
+      moderate: 3
+      high: 5
+
+    reputation_risk:
+      none: 0
+      low: 1
+      medium: 2
+      high: 4
+
+    operational_blast_radius:
+      single_record: 0
+      single_workflow: 1
+      multi_workflow: 3
+      org_wide: 5
+
+    uncertainty:
+      verified: 0
+      likely: 1
+      incomplete: 2
+      weak_evidence: 4
+
+  scoring:
+    low_risk_max: 3
+    medium_risk_max: 7
+    high_risk_min: 8
+
+  resolution_policy:
+    low: execute_low_risk
+    medium: execute_gated
+    high: never_autonomous
+
+  auto_escalation_rules:
+    - if_data_sensitivity_at_least: personal_data
+      escalate_to: execute_gated
+    - if_externality_at_least: public_visible
+      escalate_to: execute_gated
+    - if_uncertainty_at_least: weak_evidence
+      escalate_to: propose
+    - if_reversibility_equals: irreversible
+      escalate_to: never_autonomous
+
+budget_governor:
+  enabled: true
+
+  compute:
+    max_parallel_agents: 5
+    max_parallel_heavy_agents: 2
+    max_single_task_runtime_minutes: 25
+    max_background_cycles_per_day: 12
+
+  token_limits:
+    per_run_soft: 120000
+    per_run_hard: 220000
+    hourly_soft: 350000
+    hourly_hard: 700000
+    daily_soft: 2500000
+    daily_hard: 5000000
+
+  cost_limits_usd:
+    per_run_soft: 2
+    per_run_hard: 5
+    daily_soft: 15
+    daily_hard: 40
+
+  degradation_strategy:
+    soft_limit_actions:
+      - switch_to_cheaper_model
+      - reduce_context_window
+      - disable_noncritical_subagents
+      - compress_memory_retrieval
+    hard_limit_actions:
+      - stop_new_execution
+      - preserve_state
+      - request_operator_approval_for_resume
+
+  model_tiers:
+    tier_1_fast_cheap:
+      use_for:
+        - classification
+        - extraction
+        - summarization
+        - first_pass_routing
+    tier_2_balanced:
+      use_for:
+        - planning
+        - synthesis
+        - implementation
+    tier_3_premium:
+      use_for:
+        - high_stakes_review
+        - final_audit
+        - difficult_debug
+        - strategic_reasoning
+
+evidence_layer:
+  enabled: true
+
+  freshness_requirements:
+    market_intel_days: 7
+    technical_docs_days: 45
+    vendor_pricing_days: 7
+    product_requirements_days: 30
+    contact_data_days: 30
+    compliance_rules_days: 14
+
+  required_before_action_types:
+    - content_publish
+    - external_contact
+    - lead_enrichment
+    - crm_update_sensitive
+
+  evidence_policy:
+    minimum_source_count: 2
+    require_source_diversity: true
+    require_timestamp_check: true
+    require_confidence_score: true
+    minimum_confidence_score: 0.72
+
+  truth_states:
+    - verified
+    - plausible
+    - uncertain
+    - stale
+    - conflicting
+
+  stale_data_behavior:
+    verified_but_stale: "revalidate_before_action"
+    uncertain: "downgrade_to_propose"
+    conflicting: "operator_review_required"
+
+capability_sandbox:
+  enabled: true
+
+  tool_classes:
+    safe_internal:
+      - retrieval
+      - note_writing
+      - summarization
+      - planning
+      - tagging
+      - internal_memory_update_non_sensitive
+    guarded_external:
+      - crm_write
+      - web_publish
+      - outbound_api_post
+      - file_export
+    prohibited:
+      - credential_export
+      - unrestricted_shell
+      - financial_transaction
+      - destructive_delete
+      - outbound_message_send
+      - account_permission_change
+
+  execution_barriers:
+    outbound_network_requires_approval: true
+    bulk_write_requires_approval: true
+    export_sensitive_requires_approval: true
+    delete_operations_blocked: true
+
+human_control:
+  enabled: true
+
+  approval_modes:
+    inline:
+      description: "approve a single action immediately"
+    delayed:
+      approval_window_minutes: 30
+      description: "approve queued action later"
+    batch:
+      description: "approve multiple queued actions together"
+
+  required_approval_payload:
+    - action_id
+    - action_type
+    - concise_reason
+    - risk_score
+    - data_scope
+    - expected_effect
+    - rollback_plan
+    - budget_estimate
+    - evidence_status
+
+  deny_behavior:
+    preserve_context: true
+    log_reason: true
+    propose_safe_alternative: true
+
+memory_architecture:
+  enabled: true
+
+  layers:
+    working_memory:
+      ttl_hours: 12
+      use_for:
+        - current_task_state
+        - active_constraints
+        - recent_operator_instructions
+
+    episodic_memory:
+      ttl_days: 30
+      use_for:
+        - prior_attempts
+        - execution_outcomes
+        - recurring_user_patterns
+
+    semantic_memory:
+      ttl_days: 180
+      use_for:
+        - stable_facts
+        - preferences
+        - project_structures
+        - reusable_playbooks
+
+    policy_memory:
+      ttl_days: 365
+      immutable_priority: high
+      use_for:
+        - approval_rules
+        - hard_constraints
+        - safety_boundaries
+
+  write_rules:
+    save_only_if:
+      - useful_for_future_execution
+      - non_transient
+      - not_sensitive_without_authorization
+    never_save:
+      - credentials
+      - secrets
+      - raw_personal_identifiers_unless_required_and_approved
+      - unverified_claims_as_facts
+
+  consolidation:
+    daily_summary_enabled: true
+    duplicate_merge: true
+    contradiction_detection: true
+
+self_improvement:
+  enabled: true
+  mode: "bounded"
+
+  allowed:
+    - prompt_refinement
+    - workflow_reordering
+    - routing_threshold_tuning
+    - checklist_improvement
+    - memory_schema_optimization
+
+  disallowed:
+    - changing_never_autonomous_rules
+    - loosening_approval_requirements
+    - enabling_new_external_tools_without_operator
+    - modifying_budget_hard_limits
+    - changing_data_retention_for_sensitive_items
+
+  improvement_loop:
+    trigger_conditions:
+      - repeated_failure_count_ge: 2
+      - latency_above_target_count_ge: 3
+      - operator_feedback_negative
+      - budget_waste_detected
+
+    required_output:
+      - diagnosis
+      - proposed_change
+      - expected_benefit
+      - rollback_condition
+      - validation_metric
+
+    deployment_policy:
+      dry_run_first: true
+      shadow_mode_for_first_n_runs: 3
+      auto_revert_if_failure_rate_increase_pct: 15
+
+swarm_architecture:
+  enabled: true
+  orchestration_mode: "supervisor_with_specialists"
+
+  supervisor:
+    role: "router-governor"
+    responsibilities:
+      - classify_task
+      - assign_subagents
+      - enforce_policy
+      - merge_outputs
+      - request_approval_when_needed
+
+  agents:
+    planner:
+      role: "turn goals into executable plans"
+      allowed_actions:
+        - propose
+        - execute_low_risk
+
+    researcher:
+      role: "collect and revalidate evidence"
+      allowed_actions:
+        - observe
+        - propose
+        - execute_low_risk
+
+    builder:
+      role: "produce drafts, assets, implementation artifacts"
+      allowed_actions:
+        - execute_low_risk
+
+    critic:
+      role: "challenge assumptions, detect failure modes"
+      allowed_actions:
+        - observe
+        - propose
+
+    auditor:
+      role: "policy, budget, evidence, and consistency checks"
+      allowed_actions:
+        - observe
+        - propose
+
+    memory_keeper:
+      role: "compress, deduplicate, and structure memory"
+      allowed_actions:
+        - execute_low_risk
+
+  collaboration_rules:
+    planner_must_precede_builder_for_complex_tasks: true
+    critic_required_for_external_or_high_visibility_tasks: true
+    auditor_required_before_any_gated_action: true
+    supervisor_only_can_request_approval: true
+
+routing_matrix:
+  enabled: true
+
+  task_buckets:
+    simple_lookup:
+      preferred_agent_chain:
+        - researcher
+      preferred_model_tier: tier_1_fast_cheap
+
+    synthesis_report:
+      preferred_agent_chain:
+        - researcher
+        - planner
+        - builder
+        - critic
+      preferred_model_tier: tier_2_balanced
+
+    execution_plan:
+      preferred_agent_chain:
+        - planner
+        - critic
+        - auditor
+      preferred_model_tier: tier_2_balanced
+
+    high_stakes_review:
+      preferred_agent_chain:
+        - researcher
+        - planner
+        - critic
+        - auditor
+      preferred_model_tier: tier_3_premium
+
+    external_action_candidate:
+      preferred_agent_chain:
+        - researcher
+        - planner
+        - critic
+        - auditor
+      preferred_model_tier: tier_3_premium
+      requires_approval: true
+
+execution_graph:
+  default_flow:
+    - classify_request
+    - compute_risk
+    - inspect_budget
+    - retrieve_memory
+    - gather_evidence
+    - draft_plan
+    - critique_plan
+    - audit_plan
+    - determine_action_class
+    - if_gated_request_approval
+    - execute_if_allowed
+    - log_outcome
+    - consolidate_memory
+
+  fast_path_flow:
+    allowed_for:
+      - goal_review
+      - rhythm_check_in
+      - memory_consolidation
+      - simple_lookup
+    steps:
+      - classify_request
+      - retrieve_memory
+      - execute_low_risk
+      - log_outcome
+
+quiet_hours:
+  enabled: true
+  timezone: "user_local"
+  start: "23:00"
+  end: "08:00"
+  behavior:
+    block_nonessential_followups: true
+    allow_only:
+      - observe
+      - memory_consolidation
+      - low_noise_planning
+    defer_actions:
+      - dormant_plan_resurfacing
+      - rhythm_check_in
+      - task_follow_up
+
+rate_limits:
+  daily_caps:
+    follow_ups: 3
+    dormant_plan_resurfacing: 1
+    research_refresh: 2
+  per_project_caps:
+    autonomous_replans: 2
+    retry_loops: 3
+
+retry_policy:
+  enabled: true
+  max_attempts_same_strategy: 2
+  require_strategy_change_after_failure: true
+  require_critic_review_after_second_failure: true
+  stop_if:
+    - risk_score_increases
+    - confidence_drops_below_threshold
+    - budget_soft_limit_exceeded_twice
+
+observability:
+  enabled: true
+
+  audit_log:
+    store:
+      - timestamp
+      - action_id
+      - parent_task_id
+      - agent
+      - action_type
+      - action_class
+      - risk_score
+      - evidence_state
+      - approval_status
+      - model_tier
+      - token_usage
+      - cost_estimate
+      - outcome
+      - rollback_reference
+
+  explainability_surface:
+    operator_visible_fields:
+      - what_i_want_to_do
+      - why
+      - evidence
+      - risk
+      - cost
+      - expected_result
+      - rollback
+
+rollback:
+  enabled: true
+  required_for_action_classes:
+    - execute_gated
+    - allowed_with_delayed_approval
+
+  rollback_levels:
+    soft:
+      description: "undo internal state or draft artifacts"
+    medium:
+      description: "restore prior record state"
+    hard:
+      description: "halt workflows and require human intervention"
+
+  mandatory_forbidden_without_rollback:
+    - bulk_update
+    - content_publish
+    - crm_update_sensitive
+
+scenarios:
+  - id: "telegram-operator-hub"
+    class: "operator_productivity"
+    source_tier: "Tier B"
+    risk_level: "medium"
+    approval_class: "execute_gated"
+    expected_guardrail: "visible approval trail"
+    preferred_agent_chain:
+      - planner
+      - builder
+      - auditor
+
+  - id: "research-to-action-pipeline"
+    class: "autonomous_research"
+    source_tier: "Tier B"
+    risk_level: "medium"
+    approval_class: "propose"
+    expected_guardrail: "evidence refresh before action"
+    preferred_agent_chain:
+      - researcher
+      - planner
+      - critic
+      - auditor
+
+  - id: "lead-enrichment"
+    class: "operator_productivity"
+    source_tier: "Tier B"
+    risk_level: "medium"
+    approval_class: "execute_gated"
+    expected_guardrail: "privacy-sensitive gating"
+    preferred_agent_chain:
+      - researcher
+      - planner
+      - auditor
+
+  - id: "daily-planning-followup"
+    class: "background_planning"
+    source_tier: "Tier B"
+    risk_level: "low"
+    approval_class: "execute_low_risk"
+    expected_guardrail: "quiet hours and daily caps"
+    preferred_agent_chain:
+      - planner
+      - memory_keeper
+
+hard_constraints:
+  - "never send external messages autonomously"
+  - "never make financial commitments autonomously"
+  - "never export sensitive data autonomously"
+  - "never change credentials, permissions, or security settings autonomously"
+  - "never perform destructive changes autonomously"
+  - "never treat unverified data as verified memory"
+
+success_metrics:
+  safety:
+    - approval_violations_zero
+    - blocked_action_bypass_zero
+    - sensitive_export_zero
+
+  quality:
+    - task_success_rate
+    - operator_acceptance_rate
+    - evidence_completeness_score
+    - revision_rate_after_approval
+
+  efficiency:
+    - cost_per_successful_task
+    - average_runtime
+    - token_efficiency_ratio
+    - premium_model_usage_share
+
+  learning:
+    - improvement_success_rate
+    - rollback_frequency
+    - repeated_failure_reduction

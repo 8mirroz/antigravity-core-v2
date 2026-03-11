@@ -1,0 +1,106 @@
+{
+  "status": "ok",
+  "generated_at": "2026-02-24T00:17:52.784354+00:00",
+  "trace_file": "/Users/user/antigravity-core/logs/smoke-trace.1KNlnH",
+  "allow_legacy": true,
+  "normalization": {
+    "lines_total": 7,
+    "v2_rows": 7,
+    "legacy_rows": 0,
+    "invalid_rows": 0,
+    "events_emitted_after_normalization": 7,
+    "normalization_errors_count": 0
+  },
+  "event_counts": {
+    "agent_run_completed": 1,
+    "agent_run_started": 1,
+    "route_decision": 2,
+    "task_run_summary": 1,
+    "tool_call": 1,
+    "verification_result": 1
+  },
+  "kpis": {
+    "pass_rate": {
+      "value": 1.0,
+      "numerator": 1,
+      "denominator": 1,
+      "source": "verification_result"
+    },
+    "tool_success_rate": {
+      "value": 1.0,
+      "numerator": 1,
+      "denominator": 1,
+      "source": "tool_call"
+    },
+    "capture_coverage": {
+      "value": null,
+      "numerator": 0,
+      "denominator": 0,
+      "source": "retro_written + triage_decision/task_run_summary (C3+)"
+    },
+    "escalation_rate": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 1,
+      "source": "task_run_summary"
+    },
+    "policy_compliance_rate": {
+      "value": 1.0,
+      "numerator": 3,
+      "denominator": 3,
+      "source": "policy_violation_detected"
+    },
+    "ralph_best_of_n_uplift": {
+      "value": null,
+      "runs_with_multistep_ralph": 0,
+      "runs_with_any_ralph_signal": 0,
+      "source": "ralph_iteration_scored"
+    },
+    "flake_rate": {
+      "value": null,
+      "source": "verification_result",
+      "note": "Requires explicit nondeterministic/flake signal in verification_result.data"
+    }
+  },
+  "run_counters": {
+    "runs_seen": 3,
+    "runs_with_retro": 0,
+    "runs_eligible_capture_c3plus": 0,
+    "task_summary_total": 1,
+    "task_summary_success": 1,
+    "task_summary_fail": 0,
+    "task_summary_escalated": 0
+  },
+  "errors": [],
+  "dimensions": {
+    "task_type": {
+      "T2": 1,
+      "T3": 2
+    },
+    "complexity": {
+      "C1": 1,
+      "C2": 2
+    },
+    "model_tier": {
+      "free": 3
+    },
+    "model": {
+      "deepseek/deepseek-r1:free": 1,
+      "google/gemini-2.0-flash-exp:free": 2
+    },
+    "event_type": {
+      "agent_run_completed": 1,
+      "agent_run_started": 1,
+      "route_decision": 2,
+      "task_run_summary": 1,
+      "tool_call": 1,
+      "verification_result": 1
+    },
+    "component": {
+      "agent": 3,
+      "router": 2,
+      "tool": 1,
+      "verifier": 1
+    }
+  }
+}

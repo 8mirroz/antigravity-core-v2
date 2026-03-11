@@ -1,0 +1,57 @@
+name: Test Suite
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pytest pytest-cov pyyaml rank-bm25
+      - name: Security tests (gate)
+        run: cd repos/packages/agent-os && pytest tests/test_security.py -v
+      - name: Full test suite with coverage
+        run: cd repos/packages/agent-os && pytest tests/ --cov=src/agent_os --cov-report=term -v
+
+  typescript-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: cd repos/mcp/servers && npm install
+      - name: Filesystem tests
+        run: cd repos/mcp/servers/src/filesystem && npm test
+      - name: Everything tests
+        run: cd repos/mcp/servers/src/everything && npm test
+      - name: Memory tests
+        run: cd repos/mcp/servers/src/memory && npm test
+
+  config-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Validate configs
+        run: cd repos/packages/agent-os && pytest tests/test_config_validation.py -v
+      - name: Check for secrets in configs
+        run: |
+          if grep -rn -E '(password|secret|api_key)\s*[:=]\s*"[^$][^"]{3,}"' configs/; then
+            echo "::error::Potential secrets found in config files"
+            exit 1
+          fi
+          echo "No secrets detected in configs"

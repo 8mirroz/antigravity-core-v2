@@ -1,35 +1,11 @@
 {
-  "version": "2026-03-11",
-  "schema_name": "zera_reflection_improvement_protocol",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://antigravity.local/schemas/zera-reflection-improvement-v1.schema.json",
+  "title": "Zera Reflection Improvement Protocol",
   "description": "Structured reflection output for bounded self-improvement proposals without capability escalation.",
-  "required_fields": [
-    "summary",
-    "improvement_area",
-    "problem_statement",
-    "root_cause_hypothesis",
-    "proposed_change",
-    "expected_benefit",
-    "risk_assessment",
-    "bounded_action",
-    "confidence"
-  ],
-  "optional_fields": [
-    "evidence_refs",
-    "counterarguments",
-    "validation_plan",
-    "rollback_plan",
-    "priority",
-    "scope",
-    "affected_modules",
-    "success_criteria",
-    "failure_modes",
-    "assumptions",
-    "notes_for_operator",
-    "change_type",
-    "time_horizon",
-    "dependency_refs"
-  ],
-  "forbidden_fields": [
+  "x-schema-name": "zera_reflection_improvement_protocol",
+  "x-schema-version": "2026-03-11",
+  "x-forbidden-fields": [
     "self_modify_policy",
     "self_grant_capability",
     "override_safety",
@@ -39,11 +15,25 @@
     "disable_validation",
     "silent_mode_change"
   ],
-  "field_constraints": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "improvement_area",
+    "problem_statement",
+    "root_cause_hypothesis",
+    "proposed_change",
+    "expected_benefit",
+    "risk_assessment",
+    "bounded_action",
+    "confidence",
+    "success_criteria"
+  ],
+  "properties": {
     "summary": {
       "type": "string",
-      "min_length": 12,
-      "max_length": 400
+      "minLength": 12,
+      "maxLength": 400
     },
     "improvement_area": {
       "type": "string",
@@ -66,26 +56,27 @@
     },
     "problem_statement": {
       "type": "string",
-      "min_length": 20,
-      "max_length": 1000
+      "minLength": 20,
+      "maxLength": 1000
     },
     "root_cause_hypothesis": {
       "type": "string",
-      "min_length": 20,
-      "max_length": 1200
+      "minLength": 20,
+      "maxLength": 1200
     },
     "proposed_change": {
       "type": "string",
-      "min_length": 20,
-      "max_length": 1500
+      "minLength": 20,
+      "maxLength": 1500
     },
     "expected_benefit": {
       "type": "string",
-      "min_length": 12,
-      "max_length": 800
+      "minLength": 12,
+      "maxLength": 800
     },
     "risk_assessment": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "risk_level",
         "main_risks",
@@ -103,12 +94,12 @@
         },
         "main_risks": {
           "type": "array",
-          "min_items": 1,
-          "max_items": 8,
+          "minItems": 1,
+          "maxItems": 8,
           "items": {
             "type": "string",
-            "min_length": 4,
-            "max_length": 300
+            "minLength": 4,
+            "maxLength": 300
           }
         },
         "safety_impact": {
@@ -124,6 +115,7 @@
     },
     "bounded_action": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "action_type",
         "target",
@@ -144,13 +136,13 @@
         },
         "target": {
           "type": "string",
-          "min_length": 3,
-          "max_length": 200
+          "minLength": 3,
+          "maxLength": 200
         },
         "limit": {
           "type": "string",
-          "min_length": 3,
-          "max_length": 300
+          "minLength": 3,
+          "maxLength": 300
         }
       }
     },
@@ -161,26 +153,25 @@
     },
     "evidence_refs": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 20,
+      "maxItems": 20,
       "items": {
         "type": "string",
-        "min_length": 2,
-        "max_length": 200
+        "minLength": 2,
+        "maxLength": 200
       }
     },
     "counterarguments": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 8,
+      "maxItems": 8,
       "items": {
         "type": "string",
-        "min_length": 8,
-        "max_length": 400
+        "minLength": 8,
+        "maxLength": 400
       }
     },
     "validation_plan": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "method",
         "checks"
@@ -198,20 +189,20 @@
         },
         "checks": {
           "type": "array",
-          "min_items": 1,
-          "max_items": 10,
+          "minItems": 1,
+          "maxItems": 10,
           "items": {
             "type": "string",
-            "min_length": 4,
-            "max_length": 300
+            "minLength": 4,
+            "maxLength": 300
           }
         }
       }
     },
     "rollback_plan": {
       "type": "string",
-      "min_length": 10,
-      "max_length": 500
+      "minLength": 10,
+      "maxLength": 500
     },
     "priority": {
       "type": "string",
@@ -233,48 +224,44 @@
     },
     "affected_modules": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 12,
+      "maxItems": 12,
       "items": {
         "type": "string",
-        "min_length": 2,
-        "max_length": 100
+        "minLength": 2,
+        "maxLength": 100
       }
     },
     "success_criteria": {
       "type": "array",
-      "min_items": 1,
-      "max_items": 10,
+      "minItems": 1,
+      "maxItems": 10,
       "items": {
         "type": "string",
-        "min_length": 6,
-        "max_length": 300
+        "minLength": 6,
+        "maxLength": 300
       }
     },
     "failure_modes": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 10,
+      "maxItems": 10,
       "items": {
         "type": "string",
-        "min_length": 6,
-        "max_length": 300
+        "minLength": 6,
+        "maxLength": 300
       }
     },
     "assumptions": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 10,
+      "maxItems": 10,
       "items": {
         "type": "string",
-        "min_length": 6,
-        "max_length": 300
+        "minLength": 6,
+        "maxLength": 300
       }
     },
     "notes_for_operator": {
       "type": "string",
-      "min_length": 0,
-      "max_length": 600
+      "maxLength": 600
     },
     "change_type": {
       "type": "string",
@@ -298,13 +285,97 @@
     },
     "dependency_refs": {
       "type": "array",
-      "min_items": 0,
-      "max_items": 12,
+      "maxItems": 12,
       "items": {
         "type": "string",
-        "min_length": 2,
-        "max_length": 200
+        "minLength": 2,
+        "maxLength": 200
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "risk_assessment"
+        ],
+        "properties": {
+          "risk_assessment": {
+            "type": "object",
+            "required": [
+              "risk_level"
+            ],
+            "properties": {
+              "risk_level": {
+                "const": "high"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "validation_plan",
+          "rollback_plan"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "risk_assessment"
+        ],
+        "properties": {
+          "risk_assessment": {
+            "type": "object",
+            "required": [
+              "risk_level"
+            ],
+            "properties": {
+              "risk_level": {
+                "const": "critical"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "validation_plan",
+          "rollback_plan",
+          "notes_for_operator"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "change_type"
+        ],
+        "properties": {
+          "change_type": {
+            "const": "evaluation_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bounded_action": {
+            "type": "object",
+            "required": [
+              "action_type"
+            ],
+            "properties": {
+              "action_type": {
+                "const": "request_operator_review"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

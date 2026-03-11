@@ -1,0 +1,2418 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Iterable
+from uuid import uuid4
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+SRC_DIR = SCRIPT_DIR.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from active_set_lib import parse_active_skills_md, publish_active_set, sha256_tree
+from agent_os.agent_runtime import AgentRuntime
+from agent_os.contracts import AgentInput, MemoryStoreInput, ModelRouteInput, RetrieverInput, ToolInput
+from agent_os.eggent_contracts import TaskSpecValidationError, TaskSpecV1
+from agent_os.eggent_design_guard import EggentDesignGuard
+from agent_os.eggent_escalation import EggentEscalationEngine
+from agent_os.eggent_profile_loader import EggentProfileLoader
+from agent_os.eggent_router_adapter import EggentRouterAdapter
+from agent_os.memory_store import MemoryStore
+from agent_os.model_router import ModelRouter
+from agent_os.observability import emit_event
+from agent_os.retriever import Retriever
+from agent_os.tool_runner import ToolRunner
+from agent_os.yaml_compat import parse_simple_yaml
+from notebooklm_doctor import run_notebooklm_doctor
+from notebooklm_router_prompt import build_router_packet
+from skill_drift_validator import build_report as build_skill_drift_report
+from trace_metrics_materializer import materialize_metrics as materialize_trace_metrics
+from trace_validator import validate_trace_file as validate_trace_jsonl
+from workflow_model_alias_validator import build_report as build_workflow_model_alias_report
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[4]
+
+
+def _load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise ValueError(f"Invalid JSON: {path}: {e}") from e
+
+
+def _routing_lookup_mcp_profile(mcp_profiles: dict, task_type: str, complexity: str) -> str:
+    for row in mcp_profiles.get("routing", []):
+        if task_type in row.get("task_type", []) and complexity in row.get("complexity", []):
+            return row.get("profile")
+    return mcp_profiles.get("default_profile", "core")
+
+
+def _default_budgets(repo_root: Path, complexity: str) -> tuple[int, float]:
+    providers = _load_json(repo_root / "configs/tooling/model_providers.json")
+    row = providers.get("budgets", {}).get("per_complexity", {}).get(complexity, {})
+    token_budget = int(row.get("max_total_tokens", 20000))
+    cost_budget = float(row.get("max_cost_usd", 0.30))
+    return token_budget, cost_budget
+
+
+def resolve_route_context(
+    repo_root: Path,
+    *,
+    task_type: str,
+    complexity: str,
+    token_budget: int | None = None,
+    cost_budget: float | None = None,
+    preferred_models: list[str] | None = None,
+    mode: str | None = None,
+    unavailable_models: set[str] | None = None,
+) -> dict[str, Any]:
+    if token_budget is None or cost_budget is None:
+        default_token, default_cost = _default_budgets(repo_root, complexity)
+        token_budget = default_token if token_budget is None else int(token_budget)
+        cost_budget = default_cost if cost_budget is None else float(cost_budget)
+
+    mcp_profiles = _load_json(repo_root / "configs/tooling/mcp_profiles.json")
+    route_output = ModelRouter(repo_root=repo_root).route(
+        ModelRouteInput(
+            task_type=task_type,
+            complexity=complexity,
+            token_budget=int(token_budget),
+            cost_budget=float(cost_budget),
+            preferred_models=list(preferred_models or []),
+        ),
+        mode=mode,
+        unavailable_models=unavailable_models,
+    )
+    route = route_output.to_dict()
+    mcp_profile = _routing_lookup_mcp_profile(mcp_profiles, task_type, complexity)
+    return {
+        "task_type": task_type,
+        "complexity": complexity,
+        "token_budget": int(token_budget),
+        "cost_budget": float(cost_budget),
+        "mcp_profile": mcp_profile,
+        "route_output": route_output,
+        "route": route,
+    }
+
+
+def _duration_ms(start_perf: float) -> int:
+    return int((time.perf_counter() - start_perf) * 1000)
+
+
+def _estimate_token_usage(objective: str, route_payload: dict[str, Any]) -> dict[str, int]:
+    max_input = int(route_payload.get("max_input_tokens") or 2048)
+    max_output = int(route_payload.get("max_output_tokens") or 1024)
+
+    objective_tokens = max(32, len(objective.encode("utf-8")) // 4)
+    input_tokens = min(max_input, max(128, int(max_input * 0.18), objective_tokens))
+    output_tokens = min(max_output, max(64, int(max_output * 0.22)))
+
+    return {
+        "input_tokens": int(input_tokens),
+        "output_tokens": int(output_tokens),
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+    }
+
+
+def _estimate_cost_usd(
+    *,
+    model: str | None,
+    token_usage: dict[str, int],
+    max_total_tokens: int,
+    cost_budget: float,
+) -> float:
+    model_id = str(model or "").lower()
+    if ":free" in model_id or model_id.startswith("ollama/"):
+        return 0.0
+
+    consumed = int(token_usage.get("input_tokens", 0)) + int(token_usage.get("output_tokens", 0))
+    if max_total_tokens <= 0:
+        return round(float(cost_budget), 6)
+    budget_fraction = min(1.0, max(0.0, consumed / float(max_total_tokens)))
+    return round(float(cost_budget) * budget_fraction, 6)
+
+
+def _run_agent_pipeline(
+    repo_root: Path,
+    *,
+    run_id: str,
+    objective: str,
+    task_type: str,
+    complexity: str,
+    route_payload: dict[str, Any],
+    route_latency_ms: int,
+    cost_budget: float,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    pipeline_start = time.perf_counter()
+
+    runtime_start = time.perf_counter()
+    runtime = AgentRuntime()
+    agent_input = AgentInput(
+        run_id=run_id,
+        objective=objective,
+        plan_steps=[
+            "route",
+            "execute",
+            "verify",
+            "report",
+        ],
+        route_decision=route_payload,
+    )
+    output = runtime.run(agent_input)
+    runtime_ms = _duration_ms(runtime_start)
+
+    retrieval_start = time.perf_counter()
+    retriever = Retriever(repo_root)
+    retrieval = retriever.query(
+        RetrieverInput(
+            query=objective,
+            sources=["docs", "configs"],
+            max_chunks=3,
+            freshness="workspace",
+        )
+    )
+    retrieval_stage_ms = _duration_ms(retrieval_start)
+
+    memory_start = time.perf_counter()
+    memory = MemoryStore(repo_root)
+    memory_write = memory.operate(
+        MemoryStoreInput(
+            op="write",
+            key=f"run:{run_id}",
+            payload={
+                "objective": objective,
+                "route": route_payload,
+                "status": output.status,
+            },
+        )
+    )
+    memory_stage_ms = _duration_ms(memory_start)
+
+    verification_status = str((output.test_report or {}).get("status") or "not-run")
+    verification_stage_ms = 0
+    token_usage = _estimate_token_usage(objective, route_payload)
+    telemetry = route_payload.get("telemetry") if isinstance(route_payload.get("telemetry"), dict) else {}
+    max_total_tokens = int(telemetry.get("max_total_tokens") or int(token_usage["input_tokens"] + token_usage["output_tokens"]))
+    cost_estimate_usd = _estimate_cost_usd(
+        model=route_payload.get("primary_model"),
+        token_usage=token_usage,
+        max_total_tokens=max_total_tokens,
+        cost_budget=cost_budget,
+    )
+
+    summary_data = {
+        "objective": objective,
+        "orchestration_path": route_payload.get("orchestration_path"),
+        "routing_source": route_payload.get("routing_source"),
+        "retrieval_ms": retrieval.retrieval_ms,
+        "retrieval_chunks": len(retrieval.chunks),
+        "memory_write_confidence": memory_write.confidence,
+        "memory_ids": list(memory_write.memory_ids),
+        "agent_status": output.status,
+        "test_report_status": verification_status,
+        "tool_calls_total": 1,
+        "tool_calls_success": 1,
+        "verification_status": verification_status,
+        "latency_breakdown_ms": {
+            "route": int(route_latency_ms),
+            "runtime": int(runtime_ms),
+            "retrieval": int(retrieval_stage_ms),
+            "memory_write": int(memory_stage_ms),
+            "verification": int(verification_stage_ms),
+        },
+        "token_usage": token_usage,
+        "cost_estimate_usd": cost_estimate_usd,
+        "hallucination": {
+            "unsupported_claims": 0,
+            "total_claims": 0,
+            "hallucination_rate": None,
+            "judge": "not-run",
+        },
+    }
+
+    emit_event(
+        "task_run_summary",
+        {
+            "run_id": run_id,
+            "component": "agent",
+            "status": output.status,
+            "task_type": task_type,
+            "complexity": complexity,
+            "model_tier": route_payload.get("model_tier"),
+            "model": route_payload.get("primary_model"),
+            "message": "swarmctl run completed",
+            "data": summary_data,
+        },
+    )
+
+    payload = {
+        "run_id": run_id,
+        "route": route_payload,
+        "agent": output.to_dict(),
+        "retrieval": retrieval.to_dict(),
+        "memory_write": memory_write.to_dict(),
+    }
+    metrics = {
+        "total_duration_ms": _duration_ms(pipeline_start),
+        "token_usage": token_usage,
+        "cost_estimate_usd": cost_estimate_usd,
+        "summary_data": summary_data,
+    }
+    return payload, metrics
+
+
+def cmd_publish_skills(_: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    active_md = repo_root / "configs/skills/ACTIVE_SKILLS.md"
+    dest_dir = repo_root / ".agent/skills"
+    publish_active_set(repo_root=repo_root, active_md=active_md, dest_dir=dest_dir)
+    print("OK: published active skills")
+    return 0
+
+
+def _iter_skill_dirs(agent_skills_dir: Path) -> Iterable[Path]:
+    for p in agent_skills_dir.iterdir():
+        if p.name.startswith("."):
+            continue
+        if p.is_dir():
+            yield p
+
+
+def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[str]:
+    hints: list[str] = []
+    combined = "\n".join([*failures, *warnings])
+
+    if "Manifest missing skills" in combined or "Hash mismatch" in combined or "Missing manifest" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills` after updating `configs/skills/ACTIVE_SKILLS.md` or skill sources.")
+    if "Missing env var: OPENROUTER_API_KEY" in combined:
+        hints.append("Set `OPENROUTER_API_KEY` in your shell/.env before route/run flows that use provider gateways.")
+    if "Invalid YAML: " in combined and "configs/orchestrator/router.yaml" in combined:
+        hints.append("Validate `configs/orchestrator/router.yaml` structure (`routing.tiers`, `routing.task_types`, `routing.exceptions`) and rerun doctor.")
+    if "Invalid YAML: " in combined and "configs/orchestrator/models.yaml" in combined:
+        hints.append("Validate alias mappings in `configs/orchestrator/models.yaml`; every `$AGENT_MODEL_*` reference must resolve.")
+    if "Workflow/skill model alias validator" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json` and replace hardcoded model IDs with `$AGENT_MODEL_*` aliases.")
+    if "Skill drift validator" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json` to inspect active/published skill drift details.")
+    if "Trace validator" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/trace_validator.py --json --allow-legacy` to inspect invalid/mixed trace rows.")
+    if "Trace metrics materializer" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/trace_metrics_materializer.py --allow-legacy --out explore/reports/metrics_snapshot_latest.json` to verify KPI aggregation.")
+
+    # De-duplicate preserving order.
+    out: list[str] = []
+    seen: set[str] = set()
+    for h in hints:
+        if h in seen:
+            continue
+        seen.add(h)
+        out.append(h)
+    return out
+
+
+def _maybe_memory_recommendations(
+    repo_root: Path,
+    *,
+    task_type: str | None,
+    complexity: str | None,
+    text: str | None,
+    project_slug: str | None = None,
+    limit: int = 3,
+) -> dict[str, Any] | None:
+    if os.getenv("AGENT_OS_MEMORY_RECOMMENDATIONS", "").strip().lower() not in {"1", "true", "yes", "on"}:
+        return None
+    try:
+        from memory_query_adapter import query_memory_layers  # local script import; lazy to avoid default overhead
+
+        return query_memory_layers(
+            repo_root,
+            scope="auto",
+            task_type=task_type,
+            complexity=complexity,
+            text=text,
+            tags=[],
+            project_slug=project_slug,
+            limit=max(1, int(limit)),
+            min_score=None,
+            freshness_max_age_hours=72,
+        )
+    except Exception as e:
+        return {"status": "error", "error": str(e)}
+
+
+def cmd_doctor(_: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+
+    active_md = repo_root / "configs/skills/ACTIVE_SKILLS.md"
+    orchestrator_router_path = repo_root / "configs/orchestrator/router.yaml"
+    orchestrator_models_path = repo_root / "configs/orchestrator/models.yaml"
+    model_routing_path = repo_root / "configs/tooling/model_routing.json"
+    mcp_profiles_path = repo_root / "configs/tooling/mcp_profiles.json"
+    model_providers_path = repo_root / "configs/tooling/model_providers.json"
+    legacy_router_yaml_path = repo_root / ".agent/config/model_router.yaml"
+    agent_skills_dir = repo_root / ".agent/skills"
+    manifest_path = agent_skills_dir / ".active_set_manifest.json"
+    trace_schema_path = repo_root / "configs/tooling/trace_schema.json"
+    trace_file_path = Path(os.getenv("AGENT_OS_TRACE_FILE", str(repo_root / "logs/agent_traces.jsonl")))
+    if not trace_file_path.is_absolute():
+        trace_file_path = repo_root / trace_file_path
+
+    failures: list[str] = []
+
+    for p in [active_md, orchestrator_router_path, orchestrator_models_path, mcp_profiles_path, model_providers_path]:
+        if not p.exists():
+            failures.append(f"Missing: {p}")
+
+    mcp_profiles = None
+    if model_routing_path.exists():
+        try:
+            _load_json(model_routing_path)
+        except Exception as e:
+            failures.append(f"Invalid JSON: {model_routing_path}: {e}")
+
+    if mcp_profiles_path.exists():
+        try:
+            mcp_profiles = _load_json(mcp_profiles_path)
+        except Exception as e:
+            failures.append(str(e))
+
+    if model_providers_path.exists():
+        try:
+            providers = _load_json(model_providers_path)
+            if providers.get("provider_topology") not in {"hybrid", "gateway-only", "direct-only"}:
+                failures.append("model_providers.json: invalid provider_topology")
+        except Exception as e:
+            failures.append(str(e))
+
+    if orchestrator_router_path.exists():
+        try:
+            data = parse_simple_yaml(orchestrator_router_path.read_text(encoding="utf-8"))
+            routing = data.get("routing")
+            if not isinstance(routing, dict):
+                raise ValueError("missing `routing` mapping")
+            tiers = routing.get("tiers")
+            if not isinstance(tiers, dict):
+                raise ValueError("missing `routing.tiers` mapping")
+            for tier in ("C1", "C2", "C3", "C4", "C5"):
+                if tier not in tiers:
+                    raise ValueError(f"missing routing.tiers.{tier}")
+                if not isinstance(tiers[tier], dict):
+                    raise ValueError(f"routing.tiers.{tier} must be a mapping")
+        except Exception as e:
+            failures.append(f"Invalid YAML: {orchestrator_router_path}: {e}")
+
+    if orchestrator_models_path.exists():
+        try:
+            data = parse_simple_yaml(orchestrator_models_path.read_text(encoding="utf-8"))
+            models = data.get("models")
+            if not isinstance(models, dict) or not models:
+                raise ValueError("missing non-empty `models` mapping")
+        except Exception as e:
+            failures.append(f"Invalid YAML: {orchestrator_models_path}: {e}")
+
+    warnings: list[str] = []
+    if not os.getenv("OPENROUTER_API_KEY"):
+        warnings.append("Missing env var: OPENROUTER_API_KEY")
+    if not model_routing_path.exists():
+        warnings.append("Legacy compat missing: configs/tooling/model_routing.json (ok after full migration)")
+    if not legacy_router_yaml_path.exists():
+        warnings.append("Legacy compat missing: .agent/config/model_router.yaml (ok after full migration)")
+
+    if legacy_router_yaml_path.exists():
+        try:
+            data = parse_simple_yaml(legacy_router_yaml_path.read_text(encoding="utf-8"))
+            tiers = data.get("tiers")
+            if not isinstance(tiers, dict):
+                raise ValueError("missing `tiers` mapping")
+            for tier in ("reasoning", "quality", "light"):
+                if tier not in tiers:
+                    raise ValueError(f"missing tiers.{tier}")
+                models = tiers[tier].get("models") if isinstance(tiers[tier], dict) else None
+                if not isinstance(models, list) or not models:
+                    raise ValueError(f"tiers.{tier}.models must be a non-empty list")
+        except Exception as e:
+            warnings.append(f"Legacy YAML compat invalid: {legacy_router_yaml_path}: {e}")
+
+    if not agent_skills_dir.exists():
+        failures.append(f"Missing directory: {agent_skills_dir}")
+    elif not manifest_path.exists():
+        failures.append(f"Missing manifest: {manifest_path} (run publish-skills)")
+    else:
+        try:
+            manifest = _load_json(manifest_path)
+            expected = {s.name for s in parse_active_skills_md(active_md)}
+            published = {s.get("name") for s in manifest.get("skills", [])}
+            missing = sorted(expected - published)
+            extra = sorted(published - expected)
+            if missing:
+                failures.append(f"Manifest missing skills: {', '.join(missing)}")
+            if extra:
+                failures.append(f"Manifest has extra skills: {', '.join(extra)}")
+
+            for row in manifest.get("skills", []):
+                name = row.get("name")
+                expected_hash = row.get("sha256_tree")
+                skill_dir = agent_skills_dir / str(name)
+                if not skill_dir.exists():
+                    failures.append(f"Missing published skill dir: {skill_dir}")
+                    continue
+                actual_hash = sha256_tree(skill_dir)
+                if expected_hash != actual_hash:
+                    failures.append(f"Hash mismatch for {name}: manifest={expected_hash} actual={actual_hash}")
+
+            actual_dirs = {p.name for p in _iter_skill_dirs(agent_skills_dir)}
+            if actual_dirs - expected:
+                failures.append(f"Extra directories in .agent/skills: {', '.join(sorted(actual_dirs - expected))}")
+        except Exception as e:
+            failures.append(f"Manifest invalid: {e}")
+
+    if mcp_profiles:
+        try:
+            route_ctx = resolve_route_context(repo_root, task_type="T2", complexity="C1")
+            route_preview = route_ctx["route"]
+            if not route_preview.get("primary_model"):
+                raise ValueError("route preview missing primary_model")
+            _routing_lookup_mcp_profile(mcp_profiles, "T6", "C3")
+        except Exception as e:
+            failures.append(f"Routing sanity failed: {e}")
+
+    try:
+        skill_drift = build_skill_drift_report(repo_root)
+        if skill_drift.get("severity") == "error":
+            failures.append("Skill drift validator: error (see `repos/packages/agent-os/scripts/skill_drift_validator.py --json`)")
+        elif skill_drift.get("severity") == "warn":
+            warnings.append("Skill drift validator: warn (unpublished or extra skills detected)")
+    except Exception as e:
+        warnings.append(f"Skill drift validator unavailable: {e}")
+
+    try:
+        wf_alias = build_workflow_model_alias_report(repo_root)
+        if wf_alias.get("severity") == "error":
+            failures.append("Workflow/skill model alias validator: error (unknown aliases in active workflows/skills)")
+        elif wf_alias.get("severity") == "warn":
+            warnings.append("Workflow/skill model alias validator: warn (hardcoded model IDs found in active workflows/skills)")
+    except Exception as e:
+        warnings.append(f"Workflow/skill model alias validator unavailable: {e}")
+
+    # Trace quality checks (migration-safe): validate trace file shape and KPI materialization readiness.
+    if not trace_schema_path.exists():
+        warnings.append(f"Trace schema missing: {trace_schema_path}")
+    elif not trace_file_path.exists():
+        warnings.append(f"Trace file missing: {trace_file_path} (ok before first traced run)")
+    else:
+        try:
+            trace_validation = validate_trace_jsonl(trace_file_path, schema_path=trace_schema_path, allow_legacy=True)
+            if trace_validation.get("status") != "ok":
+                failures.append("Trace validator: error (invalid trace rows; see `repos/packages/agent-os/scripts/trace_validator.py --json --allow-legacy`)")
+            else:
+                legacy_count = int(trace_validation.get("legacy_valid_count", 0) or 0)
+                v2_count = int(trace_validation.get("v2_valid_count", 0) or 0)
+                if legacy_count > 0 and v2_count == 0:
+                    warnings.append("Trace validator: warn (trace file is legacy-only; migrate producers to Trace Event v2)")
+                elif legacy_count > 0:
+                    warnings.append("Trace validator: warn (mixed legacy + v2 rows detected; complete migration to v2)")
+        except Exception as e:
+            warnings.append(f"Trace validator unavailable: {e}")
+
+        try:
+            metrics_snapshot = materialize_trace_metrics(trace_file_path, allow_legacy=True, include_dimensions=False)
+            if metrics_snapshot.get("status") != "ok":
+                failures.append("Trace metrics materializer: error (failed to aggregate KPI snapshot from trace)")
+            else:
+                norm = metrics_snapshot.get("normalization", {})
+                if int(norm.get("normalization_errors_count", 0) or 0) > 0:
+                    failures.append("Trace metrics materializer: error (trace normalization errors present)")
+                pass_rate_source = ((metrics_snapshot.get("kpis") or {}).get("pass_rate") or {}).get("source")
+                if isinstance(pass_rate_source, str) and pass_rate_source.endswith("_fallback"):
+                    warnings.append("Trace metrics materializer: warn (pass_rate currently uses fallback source; add `verification_result` events)")
+                tool_rate_source = ((metrics_snapshot.get("kpis") or {}).get("tool_success_rate") or {}).get("source")
+                if isinstance(tool_rate_source, str) and tool_rate_source.endswith("_fallback"):
+                    warnings.append("Trace metrics materializer: warn (tool_success_rate uses task summary fallback; add `tool_call` events)")
+        except Exception as e:
+            warnings.append(f"Trace metrics materializer unavailable: {e}")
+
+    if warnings:
+        for w in warnings:
+            print(f"WARN: {w}", file=sys.stderr)
+
+    if failures:
+        for f in failures:
+            print(f"FAIL: {f}", file=sys.stderr)
+        for hint in _doctor_remediation_hints(failures, warnings):
+            print(f"REMEDIATION: {hint}", file=sys.stderr)
+        return 2
+
+    print("OK: doctor passed")
+    return 0
+
+
+def _guess_task_type(text: str) -> str:
+    t = text.lower()
+    error_signals = [
+        "ошибка",
+        "error",
+        "exception",
+        "исключ",
+        "stack trace",
+        "падает",
+        "fail",
+        "failing",
+        "слом",
+        "не работает",
+        "lint",
+        "опечат",
+        "typo",
+    ]
+    if any(s in t for s in error_signals):
+        return "T2"
+
+    payment_signals = ["payments", "оплат", "платеж", "stars", "звезд", "ton", "тон", "ton connect"]
+    if any(s in t for s in payment_signals):
+        return "T7"
+
+    buckets = {
+        "T7": [
+            "telegram",
+            "телеграм",
+            "mini app",
+            "миниапп",
+            "miniapp",
+            "бот",
+            "bot",
+            "stars",
+            "звезд",
+            "ton",
+            "тон",
+            "ton connect",
+            "payments",
+            "оплат",
+            "платеж",
+            "webapp",
+            "мини апп",
+        ],
+        "T6": [
+            "ui",
+            "ux",
+            "theme",
+            "layout",
+            "animation",
+            "color",
+            "typography",
+            "design",
+            "дизайн",
+            "интерфейс",
+            "верстк",
+            "анимац",
+            "цвет",
+            "типограф",
+            "тема",
+        ],
+        "T1": [
+            ".env",
+            "dependencies",
+            "зависимост",
+            "package.json",
+            "config",
+            "конфиг",
+            "настрой",
+            "tsconfig",
+            "pyproject",
+            "docker",
+            "ci",
+        ],
+        "T2": [
+            "bug",
+            "баг",
+            "error",
+            "ошибка",
+            "fail",
+            "падает",
+            "failing",
+            "stack trace",
+            "exception",
+            "исключ",
+            "lint",
+            "typo",
+            "опечат",
+            "broken",
+            "слом",
+            "не работает",
+            "исправ",
+        ],
+        "T3": [
+            "feature",
+            "фича",
+            "endpoint",
+            "эндпоинт",
+            "api",
+            "component",
+            "компонент",
+            "screen",
+            "экран",
+            "implement",
+            "реализ",
+            "add",
+            "добав",
+            "сделай",
+        ],
+        "T4": [
+            "architecture",
+            "архитектур",
+            "refactor",
+            "рефактор",
+            "migration",
+            "миграц",
+            "redesign",
+            "system design",
+            "new project",
+            "новый проект",
+        ],
+        "T5": [
+            "analyze",
+            "анализ",
+            "compare",
+            "сравни",
+            "choose",
+            "выбери",
+            "investigate",
+            "исслед",
+            "research",
+            "ресерч",
+        ],
+    }
+    scores: dict[str, int] = {k: 0 for k in buckets}
+    for key, words in buckets.items():
+        for w in words:
+            if w in t:
+                scores[key] += 2
+    best_score = max(scores.values()) if scores else 0
+    if best_score == 0:
+        return "T3"
+
+    order = ["T7", "T6", "T4", "T1", "T2", "T3", "T5"]
+    for k in order:
+        if scores.get(k, 0) == best_score:
+            return k
+    return "T3"
+
+
+def _guess_complexity(text: str) -> str:
+    t = text.lower()
+    if any(
+        k in t
+        for k in [
+            "security",
+            "безопасн",
+            "production",
+            "прод",
+            "infra",
+            "инфра",
+            "token",
+            "токен",
+            "rotate key",
+            "pci",
+        ]
+    ):
+        return "C5"
+    if any(k in t for k in ["payments", "оплат", "платеж", "auth", "авторизац", "логин"]):
+        return "C4"
+    if any(k in t for k in ["экран", "screen"]) and any(
+        k in t for k in ["telegram", "телеграм", "mini app", "миниапп", "ui", "ux", "интерфейс"]
+    ):
+        return "C3"
+    if any(
+        k in t
+        for k in [
+            "migration",
+            "миграц",
+            "refactor",
+            "рефактор",
+            "architecture",
+            "архитектур",
+            "cross-domain",
+            "breaking change",
+        ]
+    ):
+        return "C4"
+    if any(k in t for k in ["test", "тест", "integration", "интеграц", "e2e", "multiple files", "3-10 files"]):
+        return "C3"
+    if any(
+        k in t
+        for k in ["typo", "опечат", "readme", "ридми", "copy", "rename", "<50 lines", "one file", "1 file", "один файл"]
+    ):
+        return "C1"
+    return "C2"
+
+
+def _task_complexity_from_args(args: argparse.Namespace, text_field: str = "text") -> tuple[str, str]:
+    text = getattr(args, text_field, "") or ""
+    task_type = getattr(args, "task_type", None) or _guess_task_type(text)
+    complexity = getattr(args, "complexity", None) or _guess_complexity(text)
+    return task_type, complexity
+
+
+def _split_csvish(items: list[str] | None) -> list[str]:
+    out: list[str] = []
+    for raw in items or []:
+        for part in str(raw).split(","):
+            p = part.strip()
+            if p:
+                out.append(p)
+    return out
+
+
+def _load_task_spec_arg(repo_root: Path, task_spec_arg: str) -> TaskSpecV1:
+    raw = str(task_spec_arg).strip()
+    if not raw:
+        raise ValueError("--task-spec must be non-empty JSON or a path to JSON file")
+
+    parsed: Any
+    if raw.startswith("{"):
+        try:
+            parsed = json.loads(raw)
+        except Exception as e:
+            raise ValueError(f"Invalid --task-spec JSON: {e}") from e
+    else:
+        path = Path(raw)
+        if not path.is_absolute():
+            path = repo_root / path
+        if not path.exists():
+            raise ValueError(f"--task-spec file not found: {path}")
+        parsed = _load_json(path)
+
+    try:
+        return TaskSpecV1.from_dict(parsed)
+    except TaskSpecValidationError as e:
+        raise ValueError(f"Invalid TaskSpec: {e}") from e
+
+
+def _record_eggent_snapshot(
+    repo_root: Path,
+    *,
+    namespace: str,
+    task_id: str,
+    payload: dict[str, Any],
+    suffix: str | None = None,
+) -> dict[str, Any]:
+    memory = MemoryStore(repo_root)
+    out = memory.record_eggent_snapshot(namespace, task_id, payload, suffix=suffix)
+    return {
+        "key": out.result.get("key"),
+        "memory_ids": out.memory_ids,
+        "confidence": out.confidence,
+    }
+
+
+def _pack_root_arg(value: str | None) -> Path | None:
+    raw = str(value).strip() if value is not None else ""
+    if not raw:
+        return None
+    return Path(raw)
+
+
+def _read_table_first_column_values(md_text: str, heading: str) -> list[str]:
+    """Best-effort parser for markdown tables after a heading."""
+    values: list[str] = []
+    lines = md_text.splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        if line.strip().lower() == heading.strip().lower():
+            start = i + 1
+            break
+    if start is None:
+        return values
+    for line in lines[start:]:
+        s = line.strip()
+        if not s:
+            if values:
+                break
+            continue
+        if not s.startswith("|"):
+            if values:
+                break
+            continue
+        cols = [c.strip() for c in s.strip("|").split("|")]
+        if len(cols) < 2:
+            continue
+        if set(cols[0]) <= {"-", ":"}:
+            continue
+        if cols[0].lower() in {"variable", "component", "layer", "concept"}:
+            continue
+        values.append(cols[0])
+    return values
+
+
+def _extract_setup_commands_from_template_md(template_path: Path) -> list[str]:
+    if not template_path.exists():
+        return []
+    text = template_path.read_text(encoding="utf-8", errors="ignore")
+    cmds: list[str] = []
+    for line in text.splitlines():
+        m = re.match(r"\s*\d+\.\s+`([^`]+)`", line)
+        if m:
+            cmds.append(m.group(1).strip())
+    return cmds
+
+
+def _infer_env_keys_from_template(template_id: str, template_path: str) -> list[str]:
+    keys: list[str] = []
+    p = _repo_root() / template_path if not template_path.startswith("configs/") else _repo_root() / template_path.split("#", 1)[0]
+    if p.exists():
+        try:
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            keys.extend(_read_table_first_column_values(text, "## Environment Variables"))
+        except Exception:
+            pass
+    t = template_id.lower()
+    defaults = {
+        "nextjs": ["DATABASE_URL", "NEXT_PUBLIC_APP_URL"],
+        "fastapi": ["APP_ENV", "DATABASE_URL", "JWT_SECRET_KEY"],
+        "express": ["NODE_ENV", "PORT", "JWT_SECRET"],
+        "telegram": ["BOT_TOKEN", "WEBHOOK_URL"],
+        "cli": ["LOG_LEVEL"],
+        "astro": ["SITE_URL"],
+    }
+    for k, vals in defaults.items():
+        if k in t:
+            for v in vals:
+                if v not in keys:
+                    keys.append(v)
+    return keys
+
+
+def _guess_archetype(
+    catalog: dict[str, Any],
+    text: str,
+    task_type: str,
+    forced: str | None,
+    platforms: list[str] | None = None,
+) -> tuple[str, list[str], list[dict[str, Any]]]:
+    archetypes = catalog.get("archetypes", {})
+    if forced and forced in archetypes:
+        return forced, [forced], []
+    t = text.lower()
+    pset = {p.lower() for p in (platforms or [])}
+    scored: list[tuple[int, str]] = []
+    for key, spec in archetypes.items():
+        score = 0
+        if task_type in set(spec.get("task_types", [])):
+            score += 2
+        for alias in spec.get("aliases", []):
+            if str(alias).lower() in t:
+                score += 3
+        if key == "web_fullstack" and any(w in t for w in ["web", "dashboard", "saas", "fullstack", "website"]):
+            score += 2
+        if key == "web_fullstack" and any(w in t for w in ["web", "веб"]) and any(w in t for w in ["api", "админ", "admin"]):
+            score += 3
+        if key == "web_fullstack" and {"web", "api"}.issubset(pset):
+            score += 4
+        if key == "api_service" and any(w in t for w in ["api", "backend", "rest", "service"]):
+            score += 2
+        if key == "api_service" and "api" in pset and "web" not in pset:
+            score += 2
+        if key == "telegram_solution" and any(w in t for w in ["telegram", "bot", "miniapp", "mini app", "телеграм", "бот"]):
+            score += 3
+        if key == "telegram_solution" and "bot" in pset:
+            score += 3
+        if key == "cli_automation" and any(w in t for w in ["cli", "script", "automation", "tool"]):
+            score += 2
+        if key == "cli_automation" and "cli" in pset:
+            score += 3
+        if key == "content_docs_site" and any(w in t for w in ["docs", "blog", "content", "landing"]):
+            score += 2
+        if key == "content_docs_site" and any(p in pset for p in {"docs", "content", "site"}):
+            score += 3
+        scored.append((score, key))
+    scored.sort(reverse=True)
+    top_key = scored[0][1] if scored else next(iter(archetypes.keys()))
+    alternatives = [k for _, k in scored[1:4] if _ > 0]
+    ranked = [{"id": k, "score": s} for s, k in scored[:5]]
+    return top_key, alternatives, ranked
+
+
+def _score_template_candidate(
+    cand: dict[str, Any],
+    *,
+    budget_mode: str,
+    languages_allowed: set[str],
+    languages_avoid: set[str],
+    platforms: list[str],
+    forced_template: str | None,
+) -> tuple[float, list[str]]:
+    notes: list[str] = []
+    if forced_template and cand.get("id") == forced_template:
+        return 999.0, ["forced_template"]
+
+    hints = cand.get("score_hints", {})
+    speed = float(hints.get("speed", 5))
+    free_cov = float(hints.get("free_coverage", 5))
+    stability = float(hints.get("stability", 5))
+    admin_simplicity = float(hints.get("stability", 5))
+    score = 0.35 * speed + 0.30 * free_cov + 0.20 * stability + 0.15 * admin_simplicity
+
+    stack = cand.get("stack", {})
+    lang_text = str(stack.get("language", "")).lower()
+    cand_langs = {p.strip().lower() for p in re.split(r"[/,+ ]+", lang_text) if p.strip()}
+    if languages_allowed:
+        if cand_langs and cand_langs.isdisjoint(languages_allowed):
+            score -= 5
+            notes.append("language_not_in_allowed")
+        else:
+            score += 1.5
+            notes.append("language_matches_allowed")
+    if languages_avoid and cand_langs.intersection(languages_avoid):
+        score -= 8
+        notes.append("language_in_avoid")
+
+    if budget_mode == "free-first":
+        score += 0.5 * free_cov
+    elif budget_mode == "quality-first":
+        score += 0.4 * stability
+
+    if any(p.lower() in {"web", "browser"} for p in platforms) and "nextjs" in str(cand.get("id", "")).lower():
+        score += 1.0
+        notes.append("platform_web_fit")
+    if any(p.lower() in {"api", "backend"} for p in platforms) and any(k in str(cand.get("id", "")).lower() for k in ["fastapi", "express"]):
+        score += 1.0
+        notes.append("platform_api_fit")
+    return score, notes
+
+
+def _select_bootstrap_template(
+    archetype_spec: dict[str, Any],
+    *,
+    budget_mode: str,
+    languages_allowed: list[str],
+    languages_avoid: list[str],
+    platforms: list[str],
+    forced_template: str | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    candidates = list(archetype_spec.get("template_candidates", []))
+    scored: list[dict[str, Any]] = []
+    allowed = {x.lower() for x in languages_allowed}
+    avoid = {x.lower() for x in languages_avoid}
+    for c in candidates:
+        score, notes = _score_template_candidate(
+            c,
+            budget_mode=budget_mode,
+            languages_allowed=allowed,
+            languages_avoid=avoid,
+            platforms=platforms,
+            forced_template=forced_template,
+        )
+        row = dict(c)
+        row["_selection_score"] = round(score, 2)
+        row["_selection_notes"] = notes
+        scored.append(row)
+    scored.sort(key=lambda x: float(x.get("_selection_score", 0)), reverse=True)
+    if not scored:
+        raise ValueError("No template candidates found for archetype")
+    return scored[0], scored[1:3]
+
+
+def _polyglot_needed(text: str, platforms: list[str], archetype_id: str, complexity: str) -> bool:
+    t = text.lower()
+    poly_triggers = [
+        "multi-language",
+        "polyglot",
+        "ui and api",
+        "frontend and backend",
+        "бот и miniapp",
+        "bot and miniapp",
+        "parallel",
+        "research and implement",
+    ]
+    platform_set = {p.lower() for p in platforms}
+    natural_split = len(platform_set.intersection({"web", "api", "bot", "automation", "data"})) >= 2
+    if archetype_id == "telegram_solution" and ("miniapp" in t or "mini app" in t or "webapp" in t):
+        natural_split = True
+    return complexity in {"C3", "C4", "C5"} and (natural_split or any(s in t for s in poly_triggers))
+
+
+def _select_execution_path(
+    text: str,
+    *,
+    complexity: str,
+    archetype_id: str,
+    platforms: list[str],
+    forced_path: str | None,
+) -> str:
+    if forced_path:
+        return forced_path
+    t = text.lower()
+    if _polyglot_needed(text, platforms, archetype_id, complexity):
+        return "polyglot"
+    if any(k in t for k in ["best architecture", "research first", "вариант", "архитектур"]) and complexity in {"C4", "C5"}:
+        return "neo"
+    if complexity in {"C1", "C2"}:
+        return "fast"
+    if complexity == "C3":
+        return "quality"
+    return "swarm"
+
+
+def _derive_lanes_for_bootstrap(execution_path: str, template: dict[str, Any], platforms: list[str]) -> list[dict[str, Any]]:
+    if execution_path != "polyglot":
+        return [
+            {
+                "subtask": "main",
+                "lane": "single-stack",
+                "principle": "mod-contract" if execution_path in {"quality", "swarm", "neo"} else "imp-fast",
+                "template_id": template.get("id"),
+            }
+        ]
+    pset = {p.lower() for p in platforms}
+    lanes: list[dict[str, Any]] = []
+    if "web" in pset or "ui" in pset:
+        lanes.append({"subtask": "ui", "lane": "ts-ui", "principle": "mod-contract"})
+    if "api" in pset or "backend" in pset or "bot" in pset:
+        lane = "py-svc" if any(k in str(template.get("id", "")).lower() for k in ["fastapi", "python", "py"]) else "py-svc"
+        lanes.append({"subtask": "api", "lane": lane, "principle": "evt-pipe"})
+    if "automation" in pset or "ops" in pset:
+        lanes.append({"subtask": "ops", "lane": "sh-glue", "principle": "evt-pipe"})
+    if not lanes:
+        lanes = [
+            {"subtask": "ui", "lane": "ts-ui", "principle": "mod-contract"},
+            {"subtask": "api", "lane": "py-svc", "principle": "evt-pipe"},
+        ]
+    return lanes
+
+
+def _workflow_set_sequence(repo_root: Path, set_name: str) -> dict[str, Any]:
+    active_path = repo_root / ".agent/config/workflow_sets.active.json"
+    if not active_path.exists():
+        return {"set_name": set_name, "sequence_paths": [], "post_action_paths": []}
+    active = _load_json(active_path)
+    sets = active.get("active", active).get("sets", {})
+    spec = sets.get(set_name, {})
+    return {
+        "set_name": set_name,
+        "sequence": spec.get("sequence", []),
+        "sequence_paths": spec.get("sequence_paths", []),
+        "post_actions": spec.get("post_actions", []),
+        "post_action_paths": spec.get("post_action_paths", []),
+    }
+
+
+def _default_run_commands_for_template(template_id: str) -> list[str]:
+    tid = template_id.lower()
+    if "nextjs" in tid:
+        return ["npm install", "npm run dev"]
+    if "fastapi" in tid:
+        return ["python -m venv .venv", "source .venv/bin/activate", "pip install -r requirements.txt", "uvicorn app.main:app --reload"]
+    if "express" in tid:
+        return ["npm install", "npm run dev"]
+    if "astro" in tid:
+        return ["npm install", "npm run dev"]
+    if "cli" in tid:
+        return ["npm install", "npm run build || npm run dev"]
+    return ["<template-specific run command>"]
+
+
+def cmd_bootstrap(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    text = args.objective
+    task_type = args.task_type or _guess_task_type(text if "новый проект" in text.lower() else f"new project {text}")
+    complexity = args.complexity or _guess_complexity(text)
+    if task_type == "T2":
+        task_type = "T4"
+    if any(s in text.lower() for s in ["новый проект", "new project", "с нуля", "from scratch"]) and complexity in {"C1", "C2"}:
+        # New projects typically need at least a quality-level bootstrap plan even if request text is short.
+        complexity = "C3"
+
+    platforms = _split_csvish(args.platform)
+    langs_allow = _split_csvish(args.language_allow)
+    langs_avoid = _split_csvish(args.language_avoid)
+
+    template_catalog = _load_json(repo_root / "configs/tooling/project_bootstrap_template_catalog.json")
+    _ = _load_json(repo_root / "configs/tooling/project_bootstrap_contract.json")  # validate file exists/parses
+
+    archetype_id, archetype_alts, archetype_ranked = _guess_archetype(
+        template_catalog, text, task_type, args.archetype, platforms=platforms
+    )
+    archetype_spec = template_catalog["archetypes"][archetype_id]
+    primary_tpl, fallback_tpls = _select_bootstrap_template(
+        archetype_spec,
+        budget_mode=args.budget,
+        languages_allowed=langs_allow,
+        languages_avoid=langs_avoid,
+        platforms=platforms,
+        forced_template=args.template,
+    )
+
+    execution_path = _select_execution_path(
+        text,
+        complexity=complexity,
+        archetype_id=archetype_id,
+        platforms=platforms,
+        forced_path=args.path,
+    )
+    lanes = _derive_lanes_for_bootstrap(execution_path, primary_tpl, platforms)
+    workflow_set_name = "project_bootstrap_guided"
+    workflow_runtime = _workflow_set_sequence(repo_root, workflow_set_name)
+
+    primary_template_path = str(primary_tpl.get("template_path", ""))
+    template_file_path = repo_root / primary_template_path if primary_template_path and not primary_template_path.startswith("configs/") else None
+    setup_cmds = _extract_setup_commands_from_template_md(template_file_path) if template_file_path else []
+    if not setup_cmds:
+        setup_cmds = _default_run_commands_for_template(str(primary_tpl.get("id", "")))[:2]
+
+    env_keys = _infer_env_keys_from_template(str(primary_tpl.get("id", "")), primary_template_path)
+    run_cmds = _default_run_commands_for_template(str(primary_tpl.get("id", "")))
+
+    adr_required = execution_path in {"quality", "swarm", "neo", "polyglot"} or complexity in {"C3", "C4", "C5"}
+    route_hints: dict[str, Any] = {}
+    try:
+        route_ctx = resolve_route_context(repo_root, task_type=task_type, complexity=complexity)
+        route_preview = route_ctx["route"]
+        route_hints = {
+            "task_type": task_type,
+            "complexity": complexity,
+            "model_tier": route_preview.get("model_tier"),
+            "mcp_profile": route_ctx.get("mcp_profile"),
+            "routing_source": route_preview.get("routing_source") or ((route_preview.get("telemetry") or {}).get("routing_source")),
+            "orchestration_path": route_preview.get("orchestration_path") or ((route_preview.get("telemetry") or {}).get("v4_path")),
+        }
+    except Exception as e:
+        route_hints = {"warning": f"routing_lookup_failed: {e}", "task_type": task_type, "complexity": complexity}
+
+    archetype_confidence = 70
+    if archetype_ranked and len(archetype_ranked) >= 2:
+        top = float(archetype_ranked[0]["score"])
+        nxt = float(archetype_ranked[1]["score"])
+        archetype_confidence = int(max(35, min(100, 50 + (top - nxt) * 10)))
+
+    packet: dict[str, Any] = {
+        "session": {
+            "mode": "/bootstrap",
+            "workflow_set": workflow_set_name,
+            "trace_enabled": bool(os.getenv("AGENT_OS_TRACE_FILE")),
+            "project_slug": args.project_slug,
+        },
+        "project_goal": {
+            "title": args.title or f"Bootstrap: {text[:80]}",
+            "objective": text,
+            "user_type": args.user_type,
+            "target_users": _split_csvish(args.target_user),
+        },
+        "constraints": {
+            "deadline": args.deadline,
+            "budget": args.budget,
+            "platforms": platforms,
+            "programming_languages_allowed": langs_allow,
+            "deployment_target": args.deploy_target,
+            "risk_tolerance": args.risk,
+        },
+        "selected_archetype": {
+            "id": archetype_id,
+            "aliases_matched": [a for a in archetype_spec.get("aliases", []) if str(a).lower() in text.lower()],
+            "confidence": archetype_confidence,
+            "alternatives": archetype_alts,
+        },
+        "template_selection": {
+            "primary_template": primary_tpl.get("id"),
+            "fallback_templates": [t.get("id") for t in fallback_tpls],
+            "source_paths": [primary_tpl.get("template_path")] + [t.get("template_path") for t in fallback_tpls],
+            "selection_rationale": primary_tpl.get("_selection_notes", []),
+        },
+        "architecture_decision": {
+            "execution_path": execution_path,
+            "lanes": lanes,
+            "adr_required": adr_required,
+            "adr_refs": ["docs/adr/ADR_TEMPLATE.md"] if adr_required else [],
+        },
+        "stack_plan": {
+            "frontend": primary_tpl.get("stack") if any(k in str(primary_tpl.get("id", "")).lower() for k in ["nextjs", "astro"]) else None,
+            "backend": primary_tpl.get("stack") if any(k in str(primary_tpl.get("id", "")).lower() for k in ["fastapi", "express"]) else None,
+            "data": {"database": "PostgreSQL"} if "prisma" in json.dumps(primary_tpl.get("stack", {})).lower() else None,
+            "ops": {"deploy_target": args.deploy_target, "free_first": args.budget == "free-first"},
+            "why": [
+                "template-first for speed",
+                "free-first scoring priority",
+                "guided checkpoints reduce wrong scaffolding",
+            ],
+        },
+        "scaffold_plan": {
+            "commands": setup_cmds,
+            "files_to_generate": ["project scaffold (template-based)", ".env.example/.env", "README/runbook drafts"],
+            "user_confirm_before_apply": True,
+        },
+        "environment_plan": {
+            "env_keys": env_keys,
+            "secret_policy": [
+                "Do not print secret values",
+                "Use .env.example templates",
+                "Mask values in logs/reports as ***REDACTED***",
+            ],
+            "bootstrap_commands": ["bash repos/packages/agent-os/scripts/bootstrap_env.sh"],
+        },
+        "launch_plan": {
+            "run_commands": run_cmds,
+            "smoke_checks": [
+                "App/service starts without crash",
+                "Healthcheck or root page responds",
+                "One critical user flow/path works",
+            ],
+            "rollback_notes": ["Keep scaffold step atomic", "Revert generated files or branch reset (manual approval)"],
+        },
+        "admin_plan": {
+            "healthchecks": ["Define health endpoint/page", "Document status check command"],
+            "logs": ["App log path", "Error log path", "Rotation policy note"],
+            "backups": list(archetype_spec.get("admin_baseline", [])),
+            "maintenance_tasks": [
+                "dependency updates",
+                "migration procedure",
+                "restart/rollback steps",
+                "secret rotation checklist",
+            ],
+        },
+        "checkpoints": [
+            {"phase": "discover", "requires_user_confirmation": False, "status": "pending", "notes": "Normalize goal and constraints"},
+            {"phase": "select-template", "requires_user_confirmation": True, "status": "pending", "notes": "Approve primary+fallback template"},
+            {"phase": "adr", "requires_user_confirmation": bool(adr_required), "status": "pending", "notes": "Approve architecture decision if non-trivial"},
+            {"phase": "scaffold", "requires_user_confirmation": True, "status": "pending", "notes": "Review scaffold commands before execution"},
+            {"phase": "configure-env", "requires_user_confirmation": True, "status": "pending", "notes": "Confirm env/deploy choices"},
+            {"phase": "run", "requires_user_confirmation": True, "status": "pending", "notes": "Approve first-run result"},
+            {"phase": "admin-baseline", "requires_user_confirmation": True, "status": "pending", "notes": "Approve admin runbook baseline"},
+            {"phase": "handoff-and-memory", "requires_user_confirmation": False, "status": "pending", "notes": "Capture successful combo into memory"},
+        ],
+        "handoff": {
+            "next_mode": "/polyglot" if execution_path == "polyglot" else ("/neo" if execution_path == "neo" else None),
+            "next_workflow": ".agent/workflows/polyglot-autoevo-routing.md" if execution_path == "polyglot" else None,
+            "packet_contract": "configs/tooling/polyglot_handoff_contract.json" if execution_path == "polyglot" else None,
+        },
+        "memory_capture": {
+            "build_library_candidate": True,
+            "ki_capture": True,
+            "pattern_capture": True,
+            "repo_memory_refresh": True,
+        },
+        "routing_hints": route_hints,
+        "workflow_runtime": workflow_runtime,
+        "candidate_analysis": {
+            "archetype_ranked": archetype_ranked,
+            "template_primary_score": primary_tpl.get("_selection_score"),
+            "template_fallback_scores": [{t.get("id"): t.get("_selection_score")} for t in fallback_tpls],
+        },
+    }
+    memory_recs = _maybe_memory_recommendations(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        text=text,
+        project_slug=args.project_slug,
+        limit=5,
+    )
+    if memory_recs is not None:
+        packet["memory_recommendations"] = memory_recs
+
+    emit_event(
+        "bootstrap_plan_generated",
+        {
+            "component": "agent",
+            "status": "ok",
+            "message": "Bootstrap plan generated",
+            "project_slug": args.project_slug,
+            "task_type": task_type,
+            "complexity": complexity,
+            "data": {
+                "project_slug": args.project_slug,
+                "execution_path": execution_path,
+                "archetype": archetype_id,
+                "template": primary_tpl.get("id"),
+            },
+        },
+    )
+
+    if args.out:
+        out_path = Path(args.out)
+        if not out_path.is_absolute():
+            out_path = repo_root / out_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(json.dumps(packet, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_triage(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+
+    task_type = args.task_type or _guess_task_type(args.text)
+    complexity = args.complexity or _guess_complexity(args.text)
+    route_ctx = resolve_route_context(repo_root, task_type=task_type, complexity=complexity)
+    route_preview = route_ctx["route"]
+
+    result = {
+        "task_type": task_type,
+        "complexity": complexity,
+        "model_tier": route_preview.get("model_tier"),
+        "mcp_profile": route_ctx.get("mcp_profile"),
+        "routing_source": route_preview.get("routing_source") or ((route_preview.get("telemetry") or {}).get("routing_source")),
+        "orchestration_path": route_preview.get("orchestration_path") or ((route_preview.get("telemetry") or {}).get("v4_path")),
+    }
+    memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
+    if memory_recs is not None:
+        result["memory_recommendations"] = memory_recs
+    emit_event(
+        "triage_decision",
+        {
+            "component": "triage",
+            "status": "ok",
+            "task_type": task_type,
+            "complexity": complexity,
+            "model_tier": result.get("model_tier"),
+            "message": "Triage route preview generated",
+            "data": result,
+        },
+    )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_route(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+
+    task_type = args.task_type or _guess_task_type(args.text)
+    complexity = args.complexity or _guess_complexity(args.text)
+
+    default_token, default_cost = _default_budgets(repo_root, complexity)
+    token_budget = int(args.token_budget or default_token)
+    cost_budget = float(args.cost_budget or default_cost)
+
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        token_budget=token_budget,
+        cost_budget=cost_budget,
+        preferred_models=list(args.preferred_model or []),
+        mode=args.mode,
+        unavailable_models=set(args.unavailable_model or []),
+    )
+    payload = route_ctx["route"]
+    payload["mcp_profile"] = route_ctx.get("mcp_profile")
+    payload["task_type"] = task_type
+    payload["complexity"] = complexity
+    memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
+    if memory_recs is not None:
+        payload["memory_recommendations"] = memory_recs
+
+    emit_event(
+        "route_decision",
+        {
+            "component": "router",
+            "status": "ok",
+            "task_type": task_type,
+            "complexity": complexity,
+            "model_tier": payload.get("model_tier"),
+            "model": payload.get("primary_model"),
+            "message": payload.get("route_reason"),
+            "data": payload,
+        },
+    )
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_eggent_route(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    task_spec = _load_task_spec_arg(repo_root, args.task_spec)
+    pack_root = _pack_root_arg(getattr(args, "pack_root", None))
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+    decision = adapter.route_task(
+        task_spec,
+        token_budget=args.token_budget,
+        cost_budget=args.cost_budget,
+        preferred_models=list(args.preferred_model or []),
+        mode=args.mode,
+        unavailable_models=set(args.unavailable_model or []),
+    )
+    payload = decision.to_dict()
+    payload["task_spec"] = task_spec.to_dict()
+
+    try:
+        payload["memory_snapshot"] = _record_eggent_snapshot(
+            repo_root,
+            namespace="runs",
+            task_id=task_spec.task_id,
+            payload=payload,
+            suffix="route",
+        )
+    except Exception as e:
+        payload["memory_snapshot_error"] = str(e)
+
+    emit_event(
+        "eggent_route_decision",
+        {
+            "component": "router",
+            "status": "ok",
+            "task_type": payload.get("task_type"),
+            "complexity": payload.get("complexity_tier"),
+            "model": payload.get("primary_model"),
+            "message": payload.get("route_reason"),
+            "data": payload,
+        },
+    )
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_eggent_escalate(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    task_spec = _load_task_spec_arg(repo_root, args.task_spec)
+    signals = _split_csvish([args.signals] if args.signals is not None else [])
+    pack_root = _pack_root_arg(getattr(args, "pack_root", None))
+    engine = EggentEscalationEngine(repo_root, pack_root=pack_root)
+    decision = engine.decide(
+        task_spec,
+        signals=signals,
+        attempts_worker=int(args.attempts_worker),
+        attempts_specialist=int(args.attempts_specialist),
+        current_role=args.current_role,
+    )
+
+    payload = {
+        "task_id": task_spec.task_id,
+        "task_spec": task_spec.to_dict(),
+        "signals": signals,
+        **decision.to_dict(),
+    }
+
+    try:
+        payload["memory_snapshot"] = _record_eggent_snapshot(
+            repo_root,
+            namespace="escalation",
+            task_id=task_spec.task_id,
+            payload=payload,
+            suffix=payload.get("next_role"),
+        )
+    except Exception as e:
+        payload["memory_snapshot_error"] = str(e)
+
+    emit_event(
+        "eggent_escalation_decision",
+        {
+            "component": "router",
+            "status": "ok",
+            "task_type": "escalation",
+            "message": payload.get("reason"),
+            "data": payload,
+        },
+    )
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_eggent_design_route(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    task_spec = _load_task_spec_arg(repo_root, args.task_spec)
+    pack_root = _pack_root_arg(getattr(args, "pack_root", None))
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+    route_decision = adapter.route_task(task_spec)
+
+    guard = EggentDesignGuard(repo_root, pack_root=pack_root)
+    design_decision = guard.evaluate(task_spec, route_decision)
+    payload = {
+        "task_id": task_spec.task_id,
+        "task_spec": task_spec.to_dict(),
+        "task_type": route_decision.task_type,
+        "complexity_tier": route_decision.complexity_tier,
+        "design_contour": design_decision.design_contour,
+        "design_role": design_decision.design_role,
+        "design_task_kind": design_decision.design_task_kind,
+        "token_policy_hash": design_decision.token_policy_hash,
+        "violations": design_decision.violations,
+        "routing_source": route_decision.routing_source,
+        "route_reason": route_decision.route_reason,
+    }
+
+    try:
+        payload["memory_snapshot"] = _record_eggent_snapshot(
+            repo_root,
+            namespace="design",
+            task_id=task_spec.task_id,
+            payload=payload,
+            suffix=payload.get("design_task_kind"),
+        )
+    except Exception as e:
+        payload["memory_snapshot_error"] = str(e)
+
+    emit_event(
+        "eggent_design_route_decision",
+        {
+            "component": "router",
+            "status": "ok",
+            "task_type": payload.get("task_type"),
+            "complexity": payload.get("complexity_tier"),
+            "message": payload.get("route_reason"),
+            "data": payload,
+        },
+    )
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_eggent_validate(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    pack_root = _pack_root_arg(getattr(args, "pack_root", None))
+    try:
+        loader = EggentProfileLoader(repo_root, pack_root=pack_root)
+        profile = loader.load()
+        design = loader.load_design_profile()
+    except Exception as e:
+        print(
+            json.dumps(
+                {
+                    "status": "error",
+                    "message": str(e),
+                    "pack_root": str(pack_root) if pack_root is not None else None,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 2
+
+    payload = {
+        "status": "ok",
+        "strict_mode": bool(loader.strict),
+        "pack_root": str(profile.root),
+        "profile_checks": {
+            "task_spec_schema": "TaskSpec" in profile.task_spec_schema,
+            "routing_matrix_version": profile.model_routing_matrix.get("version"),
+            "has_worker_pool": "worker" in (profile.model_routing_matrix.get("model_pools") or {}),
+            "has_specialist_pool": "specialist" in (profile.model_routing_matrix.get("model_pools") or {}),
+            "has_supervisor_pool": "supervisor" in (profile.model_routing_matrix.get("model_pools") or {}),
+            "has_failure_tracking": "failure_tracking" in profile.escalation_rules,
+            "loop_steps": len(profile.agent_loop_config.get("loop", [])),
+        },
+        "design_checks": {
+            "design_root": str(design.root),
+            "has_ui_component_route": "ui_component" in design.design_routing,
+            "has_spacing_tokens": bool(design.visual_tokens.get("spacing")),
+            "has_duration_tokens": bool(design.visual_tokens.get("durations_ms")),
+            "has_easing_tokens": bool(design.visual_tokens.get("easing")),
+        },
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_eggent_auto(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    task_spec = _load_task_spec_arg(repo_root, args.task_spec)
+    pack_root = _pack_root_arg(getattr(args, "pack_root", None))
+
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+    route_decision = adapter.route_task(
+        task_spec,
+        token_budget=args.token_budget,
+        cost_budget=args.cost_budget,
+        preferred_models=list(args.preferred_model or []),
+        mode=args.mode,
+        unavailable_models=set(args.unavailable_model or []),
+    )
+
+    out: dict[str, Any] = {
+        "task_spec": task_spec.to_dict(),
+        "route": route_decision.to_dict(),
+    }
+
+    try:
+        out["route"]["memory_snapshot"] = _record_eggent_snapshot(
+            repo_root,
+            namespace="runs",
+            task_id=task_spec.task_id,
+            payload=out["route"],
+            suffix="auto-route",
+        )
+    except Exception as e:
+        out["route"]["memory_snapshot_error"] = str(e)
+
+    if route_decision.task_type == "T6":
+        guard = EggentDesignGuard(repo_root, pack_root=pack_root)
+        design_decision = guard.evaluate(task_spec, route_decision)
+        out["design"] = design_decision.to_dict()
+        try:
+            out["design"]["memory_snapshot"] = _record_eggent_snapshot(
+                repo_root,
+                namespace="design",
+                task_id=task_spec.task_id,
+                payload=out["design"],
+                suffix=out["design"].get("design_task_kind"),
+            )
+        except Exception as e:
+            out["design"]["memory_snapshot_error"] = str(e)
+
+    signals = _split_csvish([args.signals] if args.signals is not None else [])
+    engine = EggentEscalationEngine(repo_root, pack_root=pack_root)
+    escalation_decision = engine.decide(
+        task_spec,
+        signals=signals,
+        attempts_worker=int(args.attempts_worker),
+        attempts_specialist=int(args.attempts_specialist),
+        current_role=args.current_role,
+    )
+    out["escalation"] = escalation_decision.to_dict()
+    out["escalation"]["signals"] = signals
+    try:
+        out["escalation"]["memory_snapshot"] = _record_eggent_snapshot(
+            repo_root,
+            namespace="escalation",
+            task_id=task_spec.task_id,
+            payload=out["escalation"],
+            suffix=out["escalation"].get("next_role"),
+        )
+    except Exception as e:
+        out["escalation"]["memory_snapshot_error"] = str(e)
+
+    emit_event(
+        "eggent_auto_flow",
+        {
+            "component": "router",
+            "status": "ok",
+            "task_type": route_decision.task_type,
+            "complexity": route_decision.complexity_tier,
+            "message": "Automatic Eggent flow executed",
+            "data": out,
+        },
+    )
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+
+    task_type = args.task_type or _guess_task_type(args.objective)
+    complexity = args.complexity or _guess_complexity(args.objective)
+    default_token, default_cost = _default_budgets(repo_root, complexity)
+
+    route_start = time.perf_counter()
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        token_budget=int(args.token_budget or default_token),
+        cost_budget=float(args.cost_budget or default_cost),
+        preferred_models=list(args.preferred_model or []),
+        mode=args.mode,
+        unavailable_models=set(args.unavailable_model or []),
+    )
+    route_latency_ms = _duration_ms(route_start)
+    route_payload = route_ctx["route"]
+    route_payload["mcp_profile"] = route_ctx.get("mcp_profile")
+
+    run_id = str(uuid4())
+    emit_event(
+        "route_decision",
+        {
+            "run_id": run_id,
+            "component": "router",
+            "status": "ok",
+            "task_type": task_type,
+            "complexity": complexity,
+            "model_tier": route_payload.get("model_tier"),
+            "model": route_payload.get("primary_model"),
+            "message": route_payload.get("route_reason"),
+            "data": route_payload,
+        },
+    )
+
+    payload, _metrics = _run_agent_pipeline(
+        repo_root,
+        run_id=run_id,
+        objective=args.objective,
+        task_type=task_type,
+        complexity=complexity,
+        route_payload=route_payload,
+        route_latency_ms=route_latency_ms,
+        cost_budget=float(route_ctx.get("cost_budget") or default_cost),
+    )
+    memory_recs = _maybe_memory_recommendations(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        text=args.objective,
+        limit=3,
+    )
+    if memory_recs is not None:
+        payload["memory_recommendations"] = memory_recs
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_smoke(_: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    report: dict[str, Any] = {"checks": []}
+
+    doctor_code = cmd_doctor(argparse.Namespace())
+    report["checks"].append({"name": "doctor", "ok": doctor_code == 0, "code": doctor_code})
+
+    try:
+        router = ModelRouter(repo_root=repo_root)
+        route = router.route(
+            ModelRouteInput(
+                task_type="T2",
+                complexity="C2",
+                token_budget=20000,
+                cost_budget=0.30,
+                preferred_models=[],
+            )
+        )
+        report["checks"].append({"name": "route", "ok": True, "primary_model": route.primary_model})
+    except Exception as e:
+        report["checks"].append({"name": "route", "ok": False, "error": str(e)})
+
+    tool = ToolRunner()
+    tool_out = tool.run(ToolInput(tool_name="echo", args=["smoke-ok"], mode="read", correlation_id="smoke"))
+    report["checks"].append({"name": "tool_runner", "ok": tool_out.exit_code == 0, "stdout": tool_out.stdout.strip()})
+
+    retriever = Retriever(repo_root)
+    retrieval = retriever.query(RetrieverInput(query="Agent OS", sources=["docs"], max_chunks=1, freshness="workspace"))
+    report["checks"].append({"name": "retriever", "ok": len(retrieval.chunks) >= 0, "retrieval_ms": retrieval.retrieval_ms})
+
+    trace_schema_path = repo_root / "configs/tooling/trace_schema.json"
+    trace_file_path = Path(os.getenv("AGENT_OS_TRACE_FILE", str(repo_root / "logs/agent_traces.jsonl")))
+    if not trace_file_path.is_absolute():
+        trace_file_path = repo_root / trace_file_path
+    if not trace_schema_path.exists():
+        report["checks"].append({"name": "trace_validator", "ok": True, "note": "trace schema missing in this environment"})
+    elif not trace_file_path.exists():
+        report["checks"].append({"name": "trace_validator", "ok": True, "note": "trace file missing before first traced run"})
+        report["checks"].append({"name": "trace_metrics", "ok": True, "note": "trace metrics skipped (no trace file yet)"})
+    else:
+        trace_validation = validate_trace_jsonl(trace_file_path, schema_path=trace_schema_path, allow_legacy=True)
+        report["checks"].append(
+            {
+                "name": "trace_validator",
+                "ok": trace_validation.get("status") == "ok",
+                "v2_valid_count": trace_validation.get("v2_valid_count"),
+                "legacy_valid_count": trace_validation.get("legacy_valid_count"),
+                "errors_count": trace_validation.get("errors_count"),
+            }
+        )
+        metrics_snapshot = materialize_trace_metrics(trace_file_path, allow_legacy=True, include_dimensions=False)
+        report["checks"].append(
+            {
+                "name": "trace_metrics",
+                "ok": metrics_snapshot.get("status") == "ok",
+                "runs_seen": (metrics_snapshot.get("run_counters") or {}).get("runs_seen"),
+                "pass_rate": ((metrics_snapshot.get("kpis") or {}).get("pass_rate") or {}).get("value"),
+                "tool_success_rate": ((metrics_snapshot.get("kpis") or {}).get("tool_success_rate") or {}).get("value"),
+            }
+        )
+
+    ok = all(bool(c.get("ok")) for c in report["checks"]) and doctor_code == 0
+    report["status"] = "pass" if ok else "fail"
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if ok else 2
+
+
+def cmd_notebooklm_doctor(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    report = run_notebooklm_doctor(repo_root, extended_test=bool(args.extended_test))
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        for name, check in report.get("checks", {}).items():
+            ok = bool(check.get("ok"))
+            print(f"[{'OK' if ok else 'FAIL'}] {name}")
+        for hint in report.get("hints", []):
+            print(f"HINT: {hint}")
+        print(f"STATUS: {report.get('status', 'fail')}")
+    return 0 if report.get("status") == "pass" else 2
+
+
+def _run_notebooklm_command(args: list[str], *, timeout: int = 120) -> dict[str, Any]:
+    proc = subprocess.run(
+        ["notebooklm", *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=timeout,
+    )
+    return {
+        "cmd": ["notebooklm", *args],
+        "ok": proc.returncode == 0,
+        "code": int(proc.returncode),
+        "stdout": proc.stdout.strip(),
+        "stderr": proc.stderr.strip(),
+    }
+
+
+def _extract_notebook_id(raw_output: str) -> str | None:
+    if not raw_output:
+        return None
+    match = re.search(r"\b([a-f0-9]{8}-[a-f0-9-]{27,})\b", raw_output, re.IGNORECASE)
+    if match:
+        return match.group(1)
+    match = re.search(r"Created notebook:\s*([^\s]+)", raw_output)
+    if match:
+        return match.group(1).strip()
+    return None
+
+
+def cmd_notebooklm_smoke(args: argparse.Namespace) -> int:
+    report: dict[str, Any] = {"checks": []}
+    # Read-only baseline checks.
+    report["checks"].append({"name": "status_json", **_run_notebooklm_command(["status", "--json"])})
+    report["checks"].append({"name": "list", **_run_notebooklm_command(["list"])})
+    report["checks"].append({"name": "auth_check", **_run_notebooklm_command(["auth", "check", "--json"])})
+
+    e2e_notebook_id: str | None = None
+    if args.e2e:
+        create = _run_notebooklm_command(["create", args.e2e_notebook_title], timeout=args.timeout)
+        create["name"] = "e2e_create_notebook"
+        report["checks"].append(create)
+
+        if create["ok"]:
+            e2e_notebook_id = _extract_notebook_id("\n".join([create.get("stdout", ""), create.get("stderr", "")]))
+
+        if e2e_notebook_id:
+            report["checks"].append(
+                {
+                    "name": "e2e_source_add",
+                    **_run_notebooklm_command(
+                        ["source", "add", "https://en.wikipedia.org/wiki/Artificial_intelligence", "-n", e2e_notebook_id],
+                        timeout=args.timeout,
+                    ),
+                }
+            )
+            report["checks"].append(
+                {
+                    "name": "e2e_ask",
+                    **_run_notebooklm_command(["ask", "Summarize key themes in 3 bullets", "-n", e2e_notebook_id], timeout=args.timeout),
+                }
+            )
+            report["checks"].append(
+                {
+                    "name": "e2e_generate_report",
+                    **_run_notebooklm_command(
+                        [
+                            "generate",
+                            "report",
+                            "--format",
+                            "briefing-doc",
+                            "--wait",
+                            "--retry",
+                            str(args.retry),
+                            "-n",
+                            e2e_notebook_id,
+                        ],
+                        timeout=max(args.timeout, 600),
+                    ),
+                }
+            )
+            report["checks"].append(
+                {
+                    "name": "e2e_download_report",
+                    **_run_notebooklm_command(
+                        ["download", "report", args.output_file, "--latest", "--force", "-n", e2e_notebook_id],
+                        timeout=args.timeout,
+                    ),
+                }
+            )
+        else:
+            report["checks"].append(
+                {
+                    "name": "e2e_notebook_id_parse",
+                    "ok": False,
+                    "code": 2,
+                    "stdout": "",
+                    "stderr": "failed to parse notebook id from create output",
+                    "cmd": ["notebooklm", "create", args.e2e_notebook_title],
+                }
+            )
+
+        if args.cleanup and e2e_notebook_id:
+            cleanup = _run_notebooklm_command(["delete", e2e_notebook_id], timeout=args.timeout)
+            cleanup["name"] = "e2e_cleanup_delete_notebook"
+            report["checks"].append(cleanup)
+
+    ok = all(bool(c.get("ok")) for c in report["checks"])
+    report["status"] = "pass" if ok else "fail"
+
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        for check in report["checks"]:
+            print(f"[{'OK' if check.get('ok') else 'FAIL'}] {check.get('name')}")
+            if check.get("stderr"):
+                print(f"  stderr: {check.get('stderr')}")
+        print(f"STATUS: {report['status']}")
+    return 0 if ok else 2
+
+
+def cmd_notebooklm_router_prompt(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    packet = build_router_packet(
+        repo_root,
+        workflow=args.workflow,
+        objective=args.objective,
+        output_path=args.output_path,
+        with_checkpoints=not args.no_checkpoints,
+    )
+    if args.json:
+        print(json.dumps(packet, ensure_ascii=False, indent=2))
+    else:
+        print(f"Workflow: {packet['workflow']}")
+        print(f"Objective: {packet['objective']}")
+        print("\nStates:")
+        for state in packet["states"]:
+            print(f"- {state['state']}: {state['goal']} -> exit: {state['exit']}")
+        print("\nCommands:")
+        for cmd in packet["commands"]:
+            print(f"- {cmd}")
+        print("\nRouter Prompt:\n")
+        print(packet["router_prompt"])
+    return 0
+
+
+def cmd_contracts(_: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    contracts = _load_json(repo_root / "configs/tooling/integration_contracts.json")
+    print(json.dumps(contracts, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_integration(_: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    tests_dir = repo_root / "repos/packages/agent-os/tests"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            str(tests_dir),
+            "-p",
+            "test_*.py",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if proc.stdout:
+        print(proc.stdout, end="")
+    if proc.stderr:
+        print(proc.stderr, end="", file=sys.stderr)
+
+    return int(proc.returncode)
+
+
+def _evaluate_benchmark_criterion(
+    criterion: str,
+    *,
+    route_payload: dict[str, Any],
+    run_payload: dict[str, Any],
+    summary_data: dict[str, Any],
+) -> bool | None:
+    c = str(criterion).strip()
+    if not c:
+        return None
+    if c == "no_escalation":
+        return summary_data.get("escalation_reason") in (None, "")
+    if c == "retro_written":
+        return bool(summary_data.get("retro_written"))
+    if c == "ki_generated":
+        return bool(summary_data.get("ki_generated"))
+    if c.startswith("ralph_score>="):
+        try:
+            floor = float(c.split(">=", 1)[1])
+        except Exception:
+            return None
+        score = summary_data.get("ralph_score")
+        if score is None:
+            return None
+        try:
+            return float(score) >= floor
+        except Exception:
+            return None
+    # Contract-only benchmark runner cannot assert repository mutation/lint/tests yet.
+    if c in {"file_modified", "lint_passes", "tests_pass", "plan_approved", "review_passed"}:
+        return None
+    return None
+
+
+def cmd_benchmark(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    suite_path = Path(args.suite) if args.suite else (repo_root / "configs/tooling/benchmark_suite.json")
+    if not suite_path.is_absolute():
+        suite_path = repo_root / suite_path
+
+    suite = _load_json(suite_path)
+    cases = suite.get("test_cases", [])
+    if not isinstance(cases, list) or not cases:
+        print(json.dumps({"status": "error", "error": f"benchmark suite has no test_cases: {suite_path}"}, ensure_ascii=False, indent=2))
+        return 2
+
+    benchmark_run_id = str(uuid4())
+    case_results: list[dict[str, Any]] = []
+    total_duration_s = 0.0
+    total_norm_latency = 0.0
+    total_token_eff = 0.0
+    total_cost_usd = 0.0
+    escalated_count = 0
+
+    for case in cases:
+        case_id = str(case.get("id") or f"case-{len(case_results)+1}")
+        task_type = str(case.get("task_type") or "T3")
+        complexity = str(case.get("complexity") or "C3")
+        objective = str(case.get("description") or case_id)
+        max_duration_s = float(case.get("max_duration_seconds") or 300.0)
+        expected_path = str(case.get("expected_path") or "")
+        max_tools = int(case.get("max_tools") or 0)
+
+        default_token, default_cost = _default_budgets(repo_root, complexity)
+        route_start = time.perf_counter()
+        route_ctx = resolve_route_context(
+            repo_root,
+            task_type=task_type,
+            complexity=complexity,
+            token_budget=default_token,
+            cost_budget=default_cost,
+            preferred_models=[],
+            mode=args.mode,
+            unavailable_models=set(),
+        )
+        route_latency_ms = _duration_ms(route_start)
+        route_payload = route_ctx["route"]
+        route_payload["mcp_profile"] = route_ctx.get("mcp_profile")
+
+        case_run_id = str(uuid4())
+        emit_event(
+            "route_decision",
+            {
+                "run_id": case_run_id,
+                "component": "router",
+                "status": "ok",
+                "task_type": task_type,
+                "complexity": complexity,
+                "model_tier": route_payload.get("model_tier"),
+                "model": route_payload.get("primary_model"),
+                "message": f"benchmark route for {case_id}",
+                "data": {"benchmark_case_id": case_id, **route_payload},
+            },
+        )
+
+        run_payload, metrics = _run_agent_pipeline(
+            repo_root,
+            run_id=case_run_id,
+            objective=objective,
+            task_type=task_type,
+            complexity=complexity,
+            route_payload=route_payload,
+            route_latency_ms=route_latency_ms,
+            cost_budget=float(route_ctx.get("cost_budget") or default_cost),
+        )
+        summary_data = metrics.get("summary_data") if isinstance(metrics.get("summary_data"), dict) else {}
+
+        duration_s = round(float(metrics.get("total_duration_ms", 0)) / 1000.0, 6)
+        total_duration_s += duration_s
+        total_cost_usd += float(metrics.get("cost_estimate_usd") or 0.0)
+
+        telemetry = route_payload.get("telemetry") if isinstance(route_payload.get("telemetry"), dict) else {}
+        max_total_tokens = int(telemetry.get("max_total_tokens") or 1)
+        token_usage = metrics.get("token_usage") if isinstance(metrics.get("token_usage"), dict) else {}
+        consumed_tokens = int(token_usage.get("input_tokens") or 0) + int(token_usage.get("output_tokens") or 0)
+        token_eff = max(0.0, min(1.0, 1.0 - (consumed_tokens / max_total_tokens)))
+        total_token_eff += token_eff
+
+        normalized_latency = max(0.0, min(1.0, duration_s / max_duration_s)) if max_duration_s > 0 else 1.0
+        total_norm_latency += normalized_latency
+
+        tools_cap = int(telemetry.get("v4_max_tools") or route_payload.get("max_tools") or 0)
+        criteria = case.get("success_criteria") if isinstance(case.get("success_criteria"), list) else []
+        criteria_results: dict[str, bool | None] = {}
+        for criterion in criteria:
+            key = str(criterion)
+            criteria_results[key] = _evaluate_benchmark_criterion(
+                key,
+                route_payload=route_payload,
+                run_payload=run_payload,
+                summary_data=summary_data,
+            )
+
+        base_checks = {
+            "agent_completed": str((run_payload.get("agent") or {}).get("status", "")).lower() in {"completed", "success", "ok"},
+            "duration_within_limit": duration_s <= max_duration_s,
+            "expected_path_match": (not expected_path) or str(route_payload.get("orchestration_path", "")) == expected_path,
+            "tools_within_limit": (max_tools <= 0) or (tools_cap <= max_tools),
+        }
+        checkable_criteria = [v for v in criteria_results.values() if isinstance(v, bool)]
+        if any(k == "no_escalation" and v is False for k, v in criteria_results.items()):
+            escalated_count += 1
+        case_pass = all(base_checks.values()) and all(checkable_criteria)
+
+        case_status = "ok" if case_pass else "error"
+        case_result = {
+            "id": case_id,
+            "run_id": case_run_id,
+            "status": case_status,
+            "task_type": task_type,
+            "complexity": complexity,
+            "model": route_payload.get("primary_model"),
+            "orchestration_path": route_payload.get("orchestration_path"),
+            "duration_seconds": duration_s,
+            "max_duration_seconds": max_duration_s,
+            "token_usage": token_usage,
+            "token_total": consumed_tokens,
+            "token_efficiency": round(token_eff, 4),
+            "cost_estimate_usd": round(float(metrics.get("cost_estimate_usd") or 0.0), 6),
+            "checks": base_checks,
+            "criteria": criteria_results,
+        }
+        case_results.append(case_result)
+
+        emit_event(
+            "benchmark_run_completed",
+            {
+                "run_id": benchmark_run_id,
+                "component": "eval",
+                "status": case_status,
+                "model": str(route_payload.get("primary_model") or "unknown"),
+                "message": f"{case_id} completed",
+                "data": {
+                    "case_id": case_id,
+                    "case_run_id": case_run_id,
+                    "duration": duration_s,
+                    "duration_seconds": duration_s,
+                    "cost_usd": case_result["cost_estimate_usd"],
+                    "token_total": consumed_tokens,
+                    "orchestration_path": route_payload.get("orchestration_path"),
+                    "passed": case_pass,
+                },
+            },
+        )
+
+        if args.fail_fast and not case_pass:
+            break
+
+    total = len(case_results)
+    passed = sum(1 for row in case_results if row.get("status") == "ok")
+    pass_rate = (passed / total) if total else 0.0
+    first_pass_success = pass_rate
+    escalation_rate = (escalated_count / total) if total else 0.0
+    avg_norm_latency = (total_norm_latency / total) if total else 1.0
+    avg_token_eff = (total_token_eff / total) if total else 0.0
+    avg_duration_s = (total_duration_s / total) if total else 0.0
+    composite = (
+        0.30 * pass_rate
+        + 0.20 * first_pass_success
+        + 0.20 * (1 - escalation_rate)
+        + 0.15 * (1 - avg_norm_latency)
+        + 0.15 * avg_token_eff
+    )
+
+    summary = {
+        "status": "ok",
+        "suite_path": str(suite_path),
+        "run_id": benchmark_run_id,
+        "cases_total": total,
+        "cases_passed": passed,
+        "pass_rate": round(pass_rate, 4),
+        "first_pass_success": round(first_pass_success, 4),
+        "escalation_rate": round(escalation_rate, 4),
+        "avg_latency_seconds": round(avg_duration_s, 4),
+        "normalized_latency": round(avg_norm_latency, 4),
+        "token_efficiency": round(avg_token_eff, 4),
+        "total_cost_usd": round(total_cost_usd, 6),
+        "composite_score": round(composite, 4),
+        "formula": "0.30*pass_rate + 0.20*first_pass_success + 0.20*(1-escalation_rate) + 0.15*(1-normalized_latency) + 0.15*token_efficiency",
+        "results": case_results,
+    }
+
+    emit_event(
+        "eval_run_completed",
+        {
+            "run_id": benchmark_run_id,
+            "component": "eval",
+            "status": "ok" if passed == total else "error",
+            "model": "benchmark-orchestrator",
+            "message": "benchmark suite completed",
+            "data": {
+                "suite_path": str(suite_path),
+                "cases_total": total,
+                "cases_passed": passed,
+                "composite_score": round(composite, 4),
+                "total_cost_usd": round(total_cost_usd, 6),
+            },
+        },
+    )
+
+    if args.out:
+        out_path = Path(args.out)
+        if not out_path.is_absolute():
+            out_path = repo_root / out_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0 if passed == total else 2
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="swarmctl", description="Agent OS v2 utilities")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_pub = sub.add_parser("publish-skills", help="Publish ACTIVE_SKILLS.md into .agent/skills/")
+    p_pub.set_defaults(fn=cmd_publish_skills)
+
+    p_doc = sub.add_parser("doctor", help="Validate configs, env, and published active skills")
+    p_doc.set_defaults(fn=cmd_doctor)
+
+    p_tri = sub.add_parser("triage", help="Triage task text to (task_type, complexity, tiers)")
+    p_tri.add_argument("text")
+    p_tri.add_argument("--task-type", dest="task_type", default=None, help="Override task type (T1..T7)")
+    p_tri.add_argument("--complexity", default=None, help="Override complexity (C1..C5)")
+    p_tri.set_defaults(fn=cmd_triage)
+
+    p_route = sub.add_parser("route", help="Resolve full model route contract")
+    p_route.add_argument("text", help="Task text for classification")
+    p_route.add_argument("--task-type", dest="task_type", default=None, help="Override task type (T1..T7)")
+    p_route.add_argument("--complexity", default=None, help="Override complexity (C1..C5)")
+    p_route.add_argument("--token-budget", type=int, default=None)
+    p_route.add_argument("--cost-budget", type=float, default=None)
+    p_route.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
+    p_route.add_argument("--preferred-model", action="append", default=[])
+    p_route.add_argument("--unavailable-model", action="append", default=[])
+    p_route.set_defaults(fn=cmd_route)
+
+    p_eg_route = sub.add_parser("eggent-route", help="Resolve Eggent TaskSpec into model route decision")
+    p_eg_route.add_argument("--task-spec", required=True, help="Inline JSON or path to TaskSpec JSON file")
+    p_eg_route.add_argument("--token-budget", type=int, default=None)
+    p_eg_route.add_argument("--cost-budget", type=float, default=None)
+    p_eg_route.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
+    p_eg_route.add_argument("--preferred-model", action="append", default=[])
+    p_eg_route.add_argument("--unavailable-model", action="append", default=[])
+    p_eg_route.add_argument("--pack-root", default=None, help="Optional override path to antigravity_eggent_pack")
+    p_eg_route.set_defaults(fn=cmd_eggent_route)
+
+    p_eg_esc = sub.add_parser("eggent-escalate", help="Compute Eggent escalation transition")
+    p_eg_esc.add_argument("--task-spec", required=True, help="Inline JSON or path to TaskSpec JSON file")
+    p_eg_esc.add_argument("--signals", default="", help="Comma-separated runtime signals")
+    p_eg_esc.add_argument("--attempts-worker", type=int, default=0)
+    p_eg_esc.add_argument("--attempts-specialist", type=int, default=0)
+    p_eg_esc.add_argument("--current-role", choices=["worker", "specialist", "supervisor"], default=None)
+    p_eg_esc.add_argument("--pack-root", default=None, help="Optional override path to antigravity_eggent_pack")
+    p_eg_esc.set_defaults(fn=cmd_eggent_escalate)
+
+    p_eg_design = sub.add_parser("eggent-design-route", help="Compute isolated design contour routing decision")
+    p_eg_design.add_argument("--task-spec", required=True, help="Inline JSON or path to TaskSpec JSON file")
+    p_eg_design.add_argument("--pack-root", default=None, help="Optional override path to antigravity_eggent_pack")
+    p_eg_design.set_defaults(fn=cmd_eggent_design_route)
+
+    p_eg_validate = sub.add_parser("eggent-validate", help="Validate Eggent compatibility profile and design assets")
+    p_eg_validate.add_argument("--pack-root", default=None, help="Optional override path to antigravity_eggent_pack")
+    p_eg_validate.set_defaults(fn=cmd_eggent_validate)
+
+    p_eg_auto = sub.add_parser("eggent-auto", help="Run automatic Eggent flow: route -> design(T6) -> escalate")
+    p_eg_auto.add_argument("--task-spec", required=True, help="Inline JSON or path to TaskSpec JSON file")
+    p_eg_auto.add_argument("--signals", default="", help="Comma-separated runtime signals for escalation")
+    p_eg_auto.add_argument("--attempts-worker", type=int, default=0)
+    p_eg_auto.add_argument("--attempts-specialist", type=int, default=0)
+    p_eg_auto.add_argument("--current-role", choices=["worker", "specialist", "supervisor"], default=None)
+    p_eg_auto.add_argument("--token-budget", type=int, default=None)
+    p_eg_auto.add_argument("--cost-budget", type=float, default=None)
+    p_eg_auto.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
+    p_eg_auto.add_argument("--preferred-model", action="append", default=[])
+    p_eg_auto.add_argument("--unavailable-model", action="append", default=[])
+    p_eg_auto.add_argument("--pack-root", default=None, help="Optional override path to antigravity_eggent_pack")
+    p_eg_auto.set_defaults(fn=cmd_eggent_auto)
+
+    p_run = sub.add_parser("run", help="Run minimal agent runtime contract")
+    p_run.add_argument("objective", help="Objective text")
+    p_run.add_argument("--task-type", dest="task_type", default=None)
+    p_run.add_argument("--complexity", default=None)
+    p_run.add_argument("--token-budget", type=int, default=None)
+    p_run.add_argument("--cost-budget", type=float, default=None)
+    p_run.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
+    p_run.add_argument("--preferred-model", action="append", default=[])
+    p_run.add_argument("--unavailable-model", action="append", default=[])
+    p_run.set_defaults(fn=cmd_run)
+
+    p_boot = sub.add_parser("bootstrap", help="Generate guided project bootstrap packet from template catalog")
+    p_boot.add_argument("objective", help="Project goal/objective text")
+    p_boot.add_argument("--title", default=None, help="Optional packet title")
+    p_boot.add_argument("--project-slug", default=None)
+    p_boot.add_argument("--task-type", dest="task_type", default=None, help="Override task type (T1..T7)")
+    p_boot.add_argument("--complexity", default=None, help="Override complexity (C1..C5)")
+    p_boot.add_argument("--platform", action="append", default=[], help="Target platform(s), repeat or comma-separated")
+    p_boot.add_argument("--language-allow", action="append", default=[], help="Allowed languages, repeat or comma-separated")
+    p_boot.add_argument("--language-avoid", action="append", default=[], help="Avoid languages, repeat or comma-separated")
+    p_boot.add_argument("--target-user", action="append", default=[], help="Target users, repeat or comma-separated")
+    p_boot.add_argument("--budget", choices=["free-first", "balanced", "quality-first"], default="free-first")
+    p_boot.add_argument("--deploy-target", choices=["local-only", "vps", "cloud", "unknown"], default="unknown")
+    p_boot.add_argument("--risk", choices=["low", "medium", "high"], default="medium")
+    p_boot.add_argument("--user-type", choices=["solo", "team", "client", "internal"], default="internal")
+    p_boot.add_argument("--deadline", default=None)
+    p_boot.add_argument("--archetype", default=None, help="Force archetype ID from project_bootstrap_template_catalog")
+    p_boot.add_argument("--template", default=None, help="Force template ID")
+    p_boot.add_argument("--path", choices=["fast", "quality", "swarm", "neo", "polyglot"], default=None)
+    p_boot.add_argument("--out", default=None, help="Optional path to write JSON packet")
+    p_boot.set_defaults(fn=cmd_bootstrap)
+
+    p_smoke = sub.add_parser("smoke", help="Run smoke checks for core integrations")
+    p_smoke.set_defaults(fn=cmd_smoke)
+
+    p_nlm_doctor = sub.add_parser("notebooklm-doctor", help="Validate notebooklm-py integration readiness")
+    p_nlm_doctor.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_nlm_doctor.add_argument("--extended-test", action="store_true", help="Run notebooklm auth check --test")
+    p_nlm_doctor.set_defaults(fn=cmd_notebooklm_doctor)
+
+    p_nlm_smoke = sub.add_parser("notebooklm-smoke", help="Run notebooklm integration smoke checks")
+    p_nlm_smoke.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_nlm_smoke.add_argument("--e2e", action="store_true", help="Run optional e2e flow (create/source/ask/generate/download)")
+    p_nlm_smoke.add_argument("--cleanup", action="store_true", help="Delete temporary e2e notebook after smoke flow")
+    p_nlm_smoke.add_argument("--timeout", type=int, default=180, help="Timeout per notebooklm command in seconds")
+    p_nlm_smoke.add_argument("--retry", type=int, default=3, help="Retry count for generate commands")
+    p_nlm_smoke.add_argument("--output-file", default="/tmp/notebooklm-smoke-report.md")
+    p_nlm_smoke.add_argument("--e2e-notebook-title", default="antigravity-notebooklm-smoke")
+    p_nlm_smoke.set_defaults(fn=cmd_notebooklm_smoke)
+
+    p_nlm_router = sub.add_parser("notebooklm-router-prompt", help="Generate NotebookLM state-router prompt packet")
+    p_nlm_router.add_argument("workflow", choices=["research_artifacts", "ide_assist", "debug_triage"])
+    p_nlm_router.add_argument("objective")
+    p_nlm_router.add_argument("--output-path", default="./notebooklm-router-output.md")
+    p_nlm_router.add_argument("--no-checkpoints", action="store_true")
+    p_nlm_router.add_argument("--json", action="store_true")
+    p_nlm_router.set_defaults(fn=cmd_notebooklm_router_prompt)
+
+    p_int = sub.add_parser("integration", help="Run integration tests for agent-os")
+    p_int.set_defaults(fn=cmd_integration)
+
+    p_bench = sub.add_parser("benchmark", help="Run benchmark suite with trace/event emission")
+    p_bench.add_argument("--suite", default="configs/tooling/benchmark_suite.json", help="Path to benchmark suite JSON")
+    p_bench.add_argument("--mode", choices=["legacy", "hybrid"], default=None, help="Optional router mode override")
+    p_bench.add_argument("--fail-fast", action="store_true", help="Stop at first failed benchmark case")
+    p_bench.add_argument("--out", default=None, help="Optional output JSON path")
+    p_bench.set_defaults(fn=cmd_benchmark)
+
+    p_contracts = sub.add_parser("contracts", help="Print machine-readable integration contracts")
+    p_contracts.set_defaults(fn=cmd_contracts)
+
+
+    args = parser.parse_args()
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

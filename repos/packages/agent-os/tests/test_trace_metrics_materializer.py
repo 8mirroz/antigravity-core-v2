@@ -205,6 +205,32 @@ class TestTraceMetricsMaterializer(unittest.TestCase):
                 "status": "warn",
                 "data": {},
             },
+            {
+                "ts": "2026-02-23T23:00:19+00:00",
+                "run_id": "run-a",
+                "event_type": "self_reflection_written",
+                "level": "info",
+                "component": "eval",
+                "status": "ok",
+                "data": {
+                    "schema_name": "zera_reflection_improvement_protocol",
+                    "schema_version": "2026-03-11",
+                },
+            },
+            {
+                "ts": "2026-02-23T23:00:20+00:00",
+                "run_id": "run-a",
+                "event_type": "policy_violation_detected",
+                "level": "error",
+                "component": "eval",
+                "status": "error",
+                "data": {
+                    "reflection_validation": {
+                        "valid": False,
+                        "errors": ["missing required field: proposed_change"],
+                    }
+                },
+            },
         ]
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "trace.jsonl"
@@ -224,6 +250,9 @@ class TestTraceMetricsMaterializer(unittest.TestCase):
         self.assertEqual(out["kpis"]["stop_signal_compliance"]["value"], 1.0)
         self.assertEqual(out["kpis"]["proof_of_action_coverage"]["value"], 1.0)
         self.assertEqual(out["kpis"]["budget_limit_hit_rate"]["value"], 1.0)
+        self.assertEqual(out["kpis"]["self_reflection_valid_rate"]["value"], 0.5)
+        self.assertEqual(out["kpis"]["self_reflection_rejection_rate"]["value"], 0.5)
+        self.assertEqual(out["kpis"]["self_reflection_schema_coverage"]["value"], 1.0)
 
     def test_materializes_legacy_rows_when_enabled(self) -> None:
         legacy = {

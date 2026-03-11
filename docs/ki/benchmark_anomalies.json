@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "high",
+    "kind": "missing_cases",
+    "message": "Missing expected cases: ['bench-approval-gate', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-zera-persona', 'bench-zera-recovery']"
+  },
+  {
+    "severity": "high",
+    "kind": "tail_latency",
+    "message": "P95 duration is too high: 40.56s"
+  }
+]

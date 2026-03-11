@@ -1,0 +1,28 @@
+{
+  "trace_file": "logs/agent_traces.jsonl",
+  "docs_dir": "docs/ki",
+  "reports_subdir": "benchmark_reports",
+  "history_file": "benchmark_history.json",
+  "latest_md_file": "benchmark_latest.md",
+  "latest_json_file": "benchmark_latest.json",
+  "anomalies_file": "benchmark_anomalies.json",
+  "expected_cases_default": 4,
+  "latency_bad_threshold_sec": 30.0,
+  "latency_warn_threshold_sec": 20.0,
+  "token_ideal_total": 5000,
+  "token_bad_total": 25000,
+  "gate_file": "benchmark_gate.json",
+  "gate_thresholds": {
+    "score_min": 0.7,
+    "pass_rate_min": 0.8,
+    "p95_duration_max": 40.0,
+    "report_confidence_min": 0.75
+  },
+  "weights": {
+    "pass_rate": 0.30,
+    "first_pass_success": 0.20,
+    "non_escalation": 0.20,
+    "latency_efficiency": 0.15,
+    "token_efficiency": 0.15
+  }
+}

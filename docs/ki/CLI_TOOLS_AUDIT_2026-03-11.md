@@ -1,7 +1,7 @@
 # CLI Tools Audit Report
 
-**Date:** 2026-03-11  
-**Author:** Agent OS v2  
+**Date:** 2026-03-11
+**Author:** Agent OS v2
 **Status:** Complete
 
 ---
@@ -17,7 +17,7 @@ Tested **6 AI CLI tools** with identical task: _"Create a Python factorial funct
 | **codex** | 0.98.0 | ✅ **PASS** | Created file + syntax verified |
 | **cline** | 2.2.2 | ⚠️ **AUTH_REQUIRED** | Needs authentication |
 | **kilo** | 0.26.1 | ⚠️ **CONFIG_REQUIRED** | Needs provider setup |
-| **bonsai** | 0.4.3 | ⚠️ **CONFIG_REQUIRED** | Needs provider setup |
+| **bonsai** | 0.4.4 | ✅ **PASS** | Works with stdin + --print |
 
 ---
 
@@ -174,24 +174,48 @@ kilo --auto --yolo "Create a Python factorial function"
 
 ---
 
-### 6. Bonsai ⚠️ CONFIG_REQUIRED
+### 6. Bonsai ✅ PASS
 
-**Installation:** Pre-installed (`npm i -g @bonsai-ai/cli@0.4.3`)
+**Installation:** Updated to v0.4.4 (`npm i -g @bonsai-ai/cli@latest`)
 
 **Test Command:**
 ```bash
-bonsai start --non-interactive "Create a Python factorial function"
+echo "Create a Python factorial function" | bonsai start --print
+```
+
+**Authentication:**
+```bash
+bonsai login
+# Opens browser, enter code shown in terminal
+# Code expires in 5 minutes
 ```
 
 **Result:**
 ```
-A new version of @bonsai-ai/cli is available: 0.4.4
-Error: (exit code 1)
+┌  🌱 Bonsai Start
+│
+└  Starting @bonsai-ai/claude-code with Bonsai
+
+def factorial(n: int) -> int:
+    """Calculate the factorial of a non-negative integer."""
+    if n < 0:
+        raise ValueError("Factorial is not defined for negative numbers")
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
 ```
 
-**Setup Required:** Provider configuration (likely API keys).
+**Output Quality:**
+- ✅ Type hints (`int` → `int`)
+- ✅ Docstring
+- ✅ Error handling (ValueError)
+- ✅ Iterative implementation
 
-**Verdict:** **Not Tested** — Requires provider setup.
+**Model Used:** Claude Code (via npx)
+
+**Verdict:** **Production Ready** — Works after login. Uses Claude Code backend.
+Requires stdin for non-interactive mode: `echo "<prompt>" | bonsai start --print`
 
 ---
 
@@ -199,16 +223,19 @@ Error: (exit code 1)
 
 | Feature | opencode | qwen | codex | cline | kilo | bonsai |
 |---------|----------|------|-------|-------|------|--------|
-| **Works Out-of-Box** | ✅ | ✅ | ⚠️¹ | ❌ | ❌ | ❌ |
+| **Works Out-of-Box** | ✅ | ✅ | ⚠️¹ | ❌ | ❌ | ⚠️⁴ |
 | **Free Models** | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ |
 | **Auto-Approve Flag** | N/A | `-y` | `--full-auto` | `--yolo` | `--yolo` | N/A |
 | **Syntax Verification** | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | **Mode System** | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | **Git Integration** | ❌ | ❌ | ✅² | ❌ | ✅ | ❌ |
 | **MCP Support** | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **Stdin Required** | ❌ | ❌ | ❌ | ❌ | ❌ | ✅³ |
 
-¹ Requires Git repo  
+¹ Requires Git repo
 ² Requires `git init`
+³ Requires `echo "<prompt>" | bonsai start --print`
+⁴ Requires `bonsai login`
 
 ---
 
@@ -244,7 +271,12 @@ Error: (exit code 1)
    - Git integration
    - Requires OpenAI key
 
-4. **kilo** — **Advanced Mode System**
+4. **bonsai** — **Claude Models**
+   - Uses Claude Code backend
+   - Good for C1-C2 tasks
+   - Requires login (`bonsai login`)
+
+5. **kilo** — **Advanced Mode System**
    - Architect/Code/Debug modes
    - Parallel branch execution
    - Worth configuring for complex tasks
