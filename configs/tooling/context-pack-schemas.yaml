@@ -1,0 +1,114 @@
+version: "2026-03-11"
+artifact: "context-pack-schemas"
+status: "baseline-first-draft"
+
+packs:
+  repo_slice_pack:
+    fields:
+      - relevant_files
+      - changed_interfaces
+      - local_dependencies
+      - suspicious_regions
+    token_cap: 260
+    preferred_sources:
+      - repository
+      - repo_memory_catalog
+
+  error_signature_pack:
+    fields:
+      - normalized_error
+      - likely_causes
+      - known_fixes
+      - matching_patterns
+      - verification_commands
+    token_cap: 180
+    preferred_sources:
+      - logs
+      - retros
+      - pattern_library
+
+  architecture_pack:
+    fields:
+      - affected_systems
+      - boundaries
+      - upstream_dependencies
+      - downstream_dependencies
+      - constraints
+      - risk_notes
+    token_cap: 280
+    preferred_sources:
+      - ADR
+      - PRD
+      - repository
+
+  verification_pack:
+    fields:
+      - required_checks
+      - smoke_tests
+      - contract_guards
+      - rollback_notes
+    token_cap: 160
+    preferred_sources:
+      - tests
+      - CI_logs
+      - release_checklists
+
+  task_execution_pack:
+    fields:
+      - task_goal
+      - active_constraints
+      - target_files
+      - output_requirements
+    token_cap: 140
+    preferred_sources:
+      - user_request
+      - active_plan
+
+compression_policy:
+  grade_a_lossless_structural:
+    apply_to:
+      - security
+      - infra
+      - migrations
+    preserve:
+      - exact_thresholds
+      - rollback_notes
+  grade_b_selective:
+    apply_to:
+      - bug_fixing
+      - architecture_planning
+      - feature_delivery
+    preserve:
+      - constraints
+      - interfaces
+      - verification
+  grade_c_aggressive:
+    apply_to:
+      - ideation
+      - exploratory_brainstorming
+    preserve:
+      - problem_frame
+      - decision_request
+
+selection_rules:
+  default:
+    include:
+      - task_execution_pack
+      - verification_pack
+  on_bugfix:
+    include:
+      - error_signature_pack
+      - repo_slice_pack
+  on_architecture_change:
+    include:
+      - architecture_pack
+      - repo_slice_pack
+      - verification_pack
+  on_high_ambiguity:
+    include:
+      - architecture_pack
+      - error_signature_pack
+
+related_source_of_truth:
+  - "./repo_memory_catalog_schema.json"
+  - "./memory_evaluation.yaml"

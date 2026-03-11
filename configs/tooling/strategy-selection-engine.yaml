@@ -1,0 +1,81 @@
+version: "2026-03-11"
+artifact: "strategy-selection-engine"
+status: "baseline-first-draft"
+
+features:
+  context_features:
+    - task_type
+    - complexity
+    - ambiguity
+    - novelty
+    - blast_radius
+    - reversibility
+    - known_pattern_match
+    - verification_cost
+    - external_dependency_risk
+
+strategy_families:
+  direct_patch:
+    strengths:
+      - speed
+      - minimal_diff
+    weaknesses:
+      - low_novelty_tolerance
+  pattern_apply:
+    strengths:
+      - reuse
+      - low_token_cost
+    weaknesses:
+      - pattern_library_dependency
+  plan_then_patch:
+    strengths:
+      - rollback_safety
+      - interface_awareness
+    weaknesses:
+      - higher_upfront_cost
+  research_then_plan:
+    strengths:
+      - external_dependency_resolution
+      - ambiguity_reduction
+    weaknesses:
+      - latency
+  critic_first:
+    strengths:
+      - confidence_correction
+      - risk_control
+    weaknesses:
+      - overkill_on_small_tasks
+  swarm_debug:
+    strengths:
+      - parallel_hypothesis_generation
+      - high_ambiguity_coverage
+    weaknesses:
+      - token_cost
+      - coordination_overhead
+
+expected_value:
+  formula: "success_prob * safety_weight - token_cost_weight - time_cost_weight - overengineering_penalty"
+  weights:
+    success_prob: 0.45
+    safety_weight: 0.25
+    token_cost_weight: 0.12
+    time_cost_weight: 0.08
+    overengineering_penalty: 0.10
+
+tie_breakers:
+  ordered:
+    - higher_rollback_safety
+    - lower_token_cost
+    - lower_context_requirement
+    - lower_handoff_complexity
+
+fallbacks:
+  low_budget: "pattern_apply_or_direct_patch"
+  unknown_expected_value: "plan_then_patch"
+  unsafe_candidate: "critic_first_or_propose"
+  low_gain_swarm: "self_refusal_to_single_agent_path"
+
+related_source_of_truth:
+  - "./runtime_benchmark_matrix.json"
+  - "./persona_eval_suite.json"
+  - "./budget_policy.yaml"

@@ -1,0 +1,96 @@
+version: "2026-03-11"
+artifact: "strategy-genome-library"
+status: "baseline-first-draft"
+
+strategies:
+  - id: direct_patch
+    genome: direct_minimal
+    best_when: "low ambiguity, low blast radius, reversible edit"
+    anti_patterns:
+      - "novel architecture changes"
+      - "unknown external dependency failures"
+  - id: pattern_apply
+    genome: signature_reuse
+    best_when: "known pattern match with stable verification bundle"
+    anti_patterns:
+      - "stale signature library"
+  - id: plan_then_patch
+    genome: interface_preserving
+    best_when: "multi-file task with moderate risk and known interfaces"
+    anti_patterns:
+      - "tiny single-file fixes"
+  - id: research_then_plan
+    genome: dependency_aware
+    best_when: "unclear external/library behavior or version mismatch"
+    anti_patterns:
+      - "internal-only low-entropy bugfix"
+  - id: critic_first
+    genome: calibration_guarded
+    best_when: "high confidence plus high novelty or public interface change"
+    anti_patterns:
+      - "low-risk reversible patches"
+  - id: swarm_debug
+    genome: parallel_hypothesis
+    best_when: "high ambiguity, high blast radius, repeated failed retries"
+    anti_patterns:
+      - "cheap known fix path"
+
+genomes:
+  direct_minimal:
+    search_depth: low
+    patch_scope: narrow
+    verification_intensity: lite
+    refactor_tolerance: low
+    novelty_bias: low
+    dependency_caution: medium
+  signature_reuse:
+    search_depth: low
+    patch_scope: narrow
+    verification_intensity: standard
+    refactor_tolerance: low
+    novelty_bias: low
+    dependency_caution: medium
+  interface_preserving:
+    search_depth: medium
+    patch_scope: medium
+    verification_intensity: standard
+    refactor_tolerance: medium
+    novelty_bias: medium
+    dependency_caution: medium
+  dependency_aware:
+    search_depth: high
+    patch_scope: medium
+    verification_intensity: standard
+    refactor_tolerance: low
+    novelty_bias: medium
+    dependency_caution: high
+  calibration_guarded:
+    search_depth: medium
+    patch_scope: narrow
+    verification_intensity: strict
+    refactor_tolerance: low
+    novelty_bias: medium
+    dependency_caution: high
+  parallel_hypothesis:
+    search_depth: high
+    patch_scope: broad
+    verification_intensity: strict
+    refactor_tolerance: medium
+    novelty_bias: high
+    dependency_caution: high
+
+best_when:
+  direct_minimal:
+    ambiguity_max: 0.35
+    blast_radius_max: 0.35
+  interface_preserving:
+    ambiguity_max: 0.70
+    blast_radius_max: 0.70
+  parallel_hypothesis:
+    ambiguity_min: 0.71
+    blast_radius_min: 0.71
+
+anti_patterns:
+  - "swarm_debug on C1-C2 tasks"
+  - "critic_first before low-risk patch"
+  - "research_then_plan when pattern_apply already passes verification"

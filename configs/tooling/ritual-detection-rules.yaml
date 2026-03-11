@@ -1,0 +1,34 @@
+version: "2026-03-11"
+artifact: "ritual-detection-rules"
+status: "baseline-first-draft"
+
+signals:
+  - activation_rate
+  - decision_change_rate
+  - avg_token_cost
+  - quality_gain
+  - safety_gain
+
+thresholds:
+  low_value_ritual:
+    activation_rate_min: 0.50
+    decision_change_rate_max: 0.10
+    quality_gain_max: 0.02
+    safety_gain_max: 0.01
+  medium_value_watch:
+    activation_rate_min: 0.35
+    decision_change_rate_max: 0.20
+    quality_gain_max: 0.05
+
+verdict_actions:
+  low_value_ritual: disable_for_low_risk_tasks
+  medium_value_watch: make_conditional
+  high_value: keep
+
+examples:
+  - item: critic_slot_before_low_risk_patch
+    expected_verdict: disable_for_low_risk_tasks
+  - item: generic_research_step
+    expected_verdict: make_conditional
+  - item: verbose_decision_memo_on_small_tasks
+    expected_verdict: disable_for_low_risk_tasks

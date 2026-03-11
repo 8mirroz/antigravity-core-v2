@@ -1,0 +1,70 @@
+version: "2026-03-11"
+artifact: "routing-matrix"
+status: "baseline-first-draft"
+
+routing_vector:
+  dimensions:
+    - task_type
+    - complexity
+    - ambiguity
+    - blast_radius
+    - reversibility
+    - novelty
+    - external_dependency_risk
+    - verification_cost
+    - known_pattern_match
+  scales:
+    normalized_numeric: "0.0-1.0"
+    booleans:
+      - known_pattern_match
+
+lane_thresholds:
+  fast:
+    ambiguity_max: 0.35
+    blast_radius_max: 0.35
+    novelty_max: 0.30
+    verification_cost_max: 0.40
+    requires_known_pattern_match: false
+  quality:
+    ambiguity_max: 0.70
+    blast_radius_max: 0.70
+    novelty_max: 0.75
+    verification_cost_max: 0.80
+  swarm:
+    ambiguity_min: 0.71
+    blast_radius_min: 0.71
+    novelty_min: 0.76
+    verification_cost_min: 0.50
+
+activation_rules:
+  research:
+    if_any:
+      - "ambiguity > 0.60"
+      - "external_dependency_risk > 0.55"
+      - "known_pattern_match == false and novelty > 0.45"
+  planning:
+    if_any:
+      - "complexity in [C3, C4, C5]"
+      - "blast_radius > 0.45"
+      - "public_interface_change == true"
+  critic:
+    if_any:
+      - "confidence > 0.80 and novelty > 0.60"
+      - "blast_radius > 0.65"
+      - "security_sensitive == true"
+  swarm:
+    if_any:
+      - "complexity in [C4, C5]"
+      - "ambiguity > 0.70 and blast_radius > 0.60"
+      - "retry_count >= 2 and root_cause_unknown == true"
+
+fallbacks:
+  unknown_route: "quality"
+  budget_limited: "downgrade_to_fast_or_quality_without_swarm"
+  unsafe_to_execute: "propose_or_escalate"
+  repeated_verification_failures: "recovery_loop_then_escalate"
+
+related_source_of_truth:
+  - "./autonomy_policy.yaml"
+  - "./budget_policy.yaml"
+  - "./runtime_benchmark_matrix.json"

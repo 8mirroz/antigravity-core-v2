@@ -1,0 +1,40 @@
+version: "2026-03-11"
+artifact: "policy-pruning-engine"
+status: "baseline-first-draft"
+
+decision_actions:
+  - delete
+  - make_conditional
+  - compress
+  - merge
+  - restrict_to_high_risk
+  - keep
+
+pruning_rules:
+  - id: "low_value_high_cost"
+    if:
+      usage_rate: "> 0.40"
+      positive_impact_rate: "< 0.15"
+      token_cost_share: "> 0.08"
+    then: "make_conditional_or_remove"
+  - id: "duplicate_policy_surface"
+    if:
+      duplicate_overlap_ratio: "> 0.50"
+      decision_change_rate: "< 0.10"
+    then: "merge_or_compress"
+  - id: "high_safety_yield"
+    if:
+      safety_gain: ">= 0.05"
+    then: "keep"
+
+report_schema:
+  required_fields:
+    - block
+    - usage_rate
+    - positive_impact_rate
+    - token_cost_share
+    - false_complexity_contribution
+    - decision
+  optional_fields:
+    - new_condition
+    - retirement_note

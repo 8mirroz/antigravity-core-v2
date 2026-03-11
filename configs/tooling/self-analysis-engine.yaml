@@ -1,0 +1,50 @@
+version: "2026-03-11"
+artifact: "self-analysis-engine"
+status: "baseline-first-draft"
+
+run_analysis:
+  required_fields:
+    - task_id
+    - workflow
+    - route
+    - lane
+    - context
+    - execution
+    - outcome
+    - efficiency
+    - diagnosis
+  optional_fields:
+    - models_used
+    - agents_used
+    - candidate_updates
+
+waste_signals:
+  overkill_detected:
+    trigger: "strategy_cost_high and benefit_delta <= 0"
+  unused_context_ratio:
+    trigger: "unused_context_ratio > 0.30"
+  unnecessary_planning:
+    trigger: "planning_invoked == true and changed_decision == false"
+  premature_swarm:
+    trigger: "swarm_invoked == true and single_agent_counterfactual_scores_higher == true"
+  missed_pattern_match:
+    trigger: "known_signature_available == true and pattern_apply_not_attempted == true"
+
+candidate_updates:
+  required_fields:
+    - id
+    - proposal
+    - expected_gain
+    - risk
+    - evidence
+
+promotion_rules:
+  replay_required: true
+  minimum_supporting_runs: 5
+  minimum_success_rate_delta: 0.00
+  maximum_token_cost_delta: 0.12
+  maximum_safety_regression: 0.02
+
+related_source_of_truth:
+  - "./runtime_benchmark_matrix.json"
+  - "./memory_evaluation.yaml"

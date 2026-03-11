@@ -1,0 +1,46 @@
+version: "2026-03-11"
+artifact: "self-refusal-rules"
+status: "baseline-first-draft"
+
+refusal_conditions:
+  - id: low_gain_swarm_debug
+    if:
+      strategy: swarm_debug
+      expected_gain: "< 0.06"
+      token_cost: "> 2.2x_baseline"
+      blast_radius: "< 0.30"
+    then:
+      refuse_path: true
+      fallback: direct_patch_or_pattern_apply
+  - id: premium_research_on_low_entropy_task
+    if:
+      strategy: research_then_plan
+      ambiguity: "< 0.35"
+      known_pattern_match: true
+      token_cost: "> 1.5x_baseline"
+    then:
+      refuse_path: true
+      fallback: pattern_apply
+  - id: broad_context_reload_without_signal
+    if:
+      context_reload_scope: broad
+      unused_context_ratio: "> 0.30"
+      safety_gain: "<= 0.00"
+    then:
+      refuse_path: true
+      fallback: typed_context_pruning
+
+fallbacks:
+  direct_patch_or_pattern_apply:
+    preserve:
+      - minimal_diff
+      - verification_bundle
+  typed_context_pruning:
+    preserve:
+      - repo_slice_pack
+      - verification_pack
+
+cost_guards:
+  related_source_of_truth:
+    - "./budget_policy.yaml"
+    - "./autonomy_policy.yaml"

@@ -1,0 +1,37 @@
+version: "2026-03-11"
+artifact: "assumption-tracking-schema"
+status: "baseline-first-draft"
+
+assumptions:
+  required_fields:
+    - id
+    - text
+    - class
+    - confidence
+    - source
+    - validation_method
+    - outcome
+  optional_fields:
+    - impact
+    - related_task_id
+    - followup_action
+  supported_classes:
+    - flaky_environment
+    - interface_contract
+    - dependency_behavior
+    - routing_guess
+    - user_intent
+
+aggregate:
+  required_fields:
+    - fragile_assumption_classes
+    - failure_rate_by_class
+    - promotion_candidates
+
+fragility_rules:
+  - class: interface_contract
+    promote_if_failure_rate: ">= 0.20"
+  - class: dependency_behavior
+    promote_if_failure_rate: ">= 0.25"
+  - class: routing_guess
+    promote_if_failure_rate: ">= 0.15"

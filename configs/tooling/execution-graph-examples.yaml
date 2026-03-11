@@ -1,0 +1,121 @@
+version: "2026-03-11"
+artifact: "execution-graph-examples"
+status: "baseline-first-draft"
+
+node_schema:
+  required_fields:
+    - id
+    - purpose
+    - on_success
+    - on_failure
+  optional_fields:
+    - inputs
+    - outputs
+    - gate
+    - notes
+
+graphs:
+  low_entropy_bugfix:
+    start: classify
+    nodes:
+      - id: classify
+        purpose: "Classify task and check for known pattern match."
+        on_success: match_pattern
+        on_failure: escalate
+      - id: match_pattern
+        purpose: "Apply error signature or known-fix pattern."
+        on_success: execute
+        on_failure: plan
+      - id: execute
+        purpose: "Perform minimal reversible change."
+        on_success: verify
+        on_failure: recovery_loop
+      - id: verify
+        purpose: "Run lite or standard verification."
+        on_success: analyze_run
+        on_failure: recovery_loop
+      - id: analyze_run
+        purpose: "Capture efficiency and waste signals."
+        on_success: distill_learning
+        on_failure: complete
+      - id: distill_learning
+        purpose: "Distill reusable fix pattern."
+        on_success: complete
+        on_failure: complete
+
+  architecture_change:
+    start: classify
+    nodes:
+      - id: classify
+        purpose: "Identify architecture impact and constraints."
+        on_success: plan
+        on_failure: escalate
+      - id: plan
+        purpose: "Produce verified plan with rollback notes."
+        on_success: counterfactual_check
+        on_failure: escalate
+      - id: counterfactual_check
+        purpose: "Evaluate alternative architectures and tradeoffs."
+        on_success: execute
+        on_failure: revise_plan
+      - id: execute
+        purpose: "Apply approved architecture-aligned change set."
+        on_success: verify
+        on_failure: recovery_loop
+      - id: verify
+        purpose: "Run strict verification."
+        on_success: analyze_run
+        on_failure: recovery_loop
+
+  recurring_error_signature:
+    start: classify
+    nodes:
+      - id: classify
+        purpose: "Normalize recurring error signature."
+        on_success: signature_reuse
+        on_failure: research
+      - id: signature_reuse
+        purpose: "Reuse stored fix and verification bundle."
+        on_success: execute
+        on_failure: research
+      - id: research
+        purpose: "Refresh external knowledge only if signature reuse fails."
+        on_success: plan
+        on_failure: escalate
+      - id: plan
+        purpose: "Adapt fix to current repo conditions."
+        on_success: execute
+        on_failure: escalate
+
+  ambiguous_multi_file_failure:
+    start: classify
+    nodes:
+      - id: classify
+        purpose: "Assess ambiguity and blast radius."
+        on_success: swarm_research
+        on_failure: escalate
+      - id: swarm_research
+        purpose: "Gather independent hypotheses across failure surfaces."
+        on_success: condensed_findings
+        on_failure: escalate
+      - id: condensed_findings
+        purpose: "Reduce findings into a single execution plan."
+        on_success: execute
+        on_failure: revise_plan
+      - id: execute
+        purpose: "Apply scoped changes."
+        on_success: verify
+        on_failure: recovery_loop
+      - id: recovery_loop
+        purpose: "Retry with mutated strategy or escalate."
+        on_success: execute
+        on_failure: escalate
+
+transition_rules:
+  complete_terminal_states:
+    - complete
+    - distill_learning
+  escalation_conditions:
+    - "retry_exhausted == true"
+    - "unsafe_to_execute == true"
+    - "root_cause_unknown == true and ambiguity > 0.80"

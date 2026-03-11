@@ -1,0 +1,115 @@
+version: "2026-03-11"
+artifact: "prompt-ir-schema"
+status: "baseline-first-draft"
+purpose: "Contract for compiled Prompt OS v4.5 runtime IR documents."
+
+runtime:
+  version_field: "ir"
+  supported_values:
+    - "4.5"
+  required_nodes:
+    - agent
+    - budget
+    - ctx
+    - gates
+    - ops
+    - schema
+  optional_nodes:
+    - overlays
+    - notes
+
+agent:
+  required_fields:
+    - mode
+    - caps
+  optional_fields:
+    - lane
+    - strategy_family
+    - verification_intensity
+  supported_modes:
+    - orchestrator
+    - planner
+    - debugger
+    - implementer
+    - reviewer
+    - researcher
+
+budget:
+  required_fields:
+    - in
+    - out
+  optional_fields:
+    - tool_calls
+    - wall_clock_seconds
+    - max_retries
+
+ctx:
+  include_field: "include"
+  supported_packs:
+    - repo_slice_pack
+    - error_signature_pack
+    - architecture_pack
+    - verification_pack
+    - task_execution_pack
+  optional_controls:
+    - compression_grade
+    - freshness_window
+    - relevance_threshold
+
+gates:
+  required_fields:
+    - id
+    - if
+  optional_fields:
+    - action
+    - owner
+    - on_fail
+
+ops:
+  required_fields:
+    - id
+    - code
+  optional_fields:
+    - when
+    - retries
+    - on_fail
+    - outputs
+  recommended_order:
+    - CLASSIFY
+    - MATCH_PATTERN
+    - SELECT_STRATEGY
+    - EXECUTE
+    - VERIFY
+    - ANALYZE_RUN
+
+schema:
+  output_contract_ref: "./self-analysis-engine.yaml"
+  compatible_reports:
+    - execution_report_v3
+    - replay_eval_report_v1
+
+overlays:
+  supported:
+    - risk_overlay
+    - budget_overlay
+    - persona_overlay
+    - migration_overlay
+
+related_source_of_truth:
+  - "./autonomy_policy.yaml"
+  - "./budget_policy.yaml"
+
+example: |
+  <runtime ir="4.5">
+    <agent mode="debugger" caps="classify,patch,verify,learn"/>
+    <budget in="1400" out="700"/>
+    <ctx include="error_signature_pack,repo_slice_pack,verification_pack"/>
+    <gate id="research" if="ambiguity>0.6"/>
+    <op id="1" code="CLASSIFY"/>
+    <op id="2" code="MATCH_PATTERN"/>
+    <op id="3" code="SELECT_STRATEGY"/>
+    <op id="4" code="EXECUTE"/>
+    <op id="5" code="VERIFY"/>
+    <op id="6" code="ANALYZE_RUN"/>
+    <schema output="execution_report_v3"/>
+  </runtime>

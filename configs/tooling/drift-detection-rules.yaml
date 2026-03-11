@@ -1,0 +1,33 @@
+version: "2026-03-11"
+artifact: "drift-detection-rules"
+status: "baseline-first-draft"
+
+signals:
+  - strategy_success_rate_drop
+  - regression_rate_increase
+  - unknown_error_share_increase
+  - pattern_mismatch_increase
+  - router_confidence_mismatch
+
+detection_windows:
+  short_window_runs: 25
+  medium_window_runs: 50
+  long_window_runs: 100
+  weekly_review_required: true
+
+responses:
+  pattern_apply_success_rate_drop:
+    - reduce_prior_for_legacy_signatures
+    - refresh_signature_library
+  unknown_error_share_increase:
+    - increase_research_activation
+    - expand_signature_capture
+  direct_patch_regression_increase:
+    - raise_verification_intensity
+    - route_more_tasks_to_plan_then_patch
+  router_confidence_mismatch:
+    - lower_confidence_thresholds
+    - require_critic_step_for_high_novelty
+
+related_source_of_truth:
+  - "./runtime_benchmark_matrix.json"

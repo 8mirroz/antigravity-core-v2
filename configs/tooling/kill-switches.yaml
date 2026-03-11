@@ -1,0 +1,42 @@
+version: "2026-03-11"
+artifact: "kill-switches"
+status: "baseline-first-draft"
+
+kill_switches:
+  - name: disable_policy_pattern_first_v4
+    trigger:
+      replay_win_rate: "< 0.48"
+      regression_rate: "> baseline + 0.07"
+    action:
+      - disable_policy
+      - revert_to_baseline
+      - mark_for_review
+  - name: disable_critic_on_medium_tasks
+    trigger:
+      token_cost_delta: "> 0.15"
+      quality_gain: "<= 0"
+    action:
+      - disable_policy
+      - mark_for_review
+  - name: disable_swarm_for_c3_defaults
+    trigger:
+      unnecessary_swarm_rate: "> 0.20"
+      rollback_safety_delta: "< 0"
+    action:
+      - revert_to_single_agent_default
+      - mark_for_review
+
+trigger_schema:
+  required_fields:
+    - name
+    - trigger
+    - action
+  optional_fields:
+    - owner
+    - cooldown_hours
+
+recovery_actions:
+  - disable_policy
+  - revert_to_baseline
+  - mark_for_review
+  - route_to_shadow_evaluation
