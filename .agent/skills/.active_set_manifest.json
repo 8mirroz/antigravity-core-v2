@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-02-23T22:55:15.256062+00:00",
+  "generated_at": "2026-04-07T20:51:18.900985+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -44,6 +44,12 @@
       "source": "configs/skills/e-commerce",
       "dest": ".agent/skills/e-commerce",
       "sha256_tree": "3592e21e4f7b1726b97bc02779d24c68771fac674eed3352e2e777c3497b2bab"
+    },
+    {
+      "name": "memfree-engine",
+      "source": "configs/skills/memfree-engine",
+      "dest": ".agent/skills/memfree-engine",
+      "sha256_tree": "af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16"
     },
     {
       "name": "systematic-debugging",
@@ -122,6 +128,12 @@
       "source": "configs/skills/superpowers/react-doctor-analyzer",
       "dest": ".agent/skills/react-doctor-analyzer",
       "sha256_tree": "09adc367034cd8b26ba8a249e600fb7ccf766f9e48ed20d8a2e94eca1e5837ed"
+    },
+    {
+      "name": "claude-code-patterns",
+      "source": "configs/skills/superpowers/claude-code-patterns",
+      "dest": ".agent/skills/claude-code-patterns",
+      "sha256_tree": "b88fc0ad88a8f667d69eafa0beb1a31f78bdb06fc434ca1fdda679191ef6286f"
     }
   ]
 }

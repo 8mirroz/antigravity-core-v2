@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "artifact": "readiness-score",
+  "description": "Схема оценки готовности агента к сессии",
+
+  "score_fields": {
+    "workspace_score": {
+      "type": "integer",
+      "range": [0, 25],
+      "components": ["ws_structure", "ws_router", "ws_goal_stack"]
+    },
+    "memory_score": {
+      "type": "integer",
+      "range": [0, 40],
+      "components": ["mem_recent", "mem_index", "mem_pattern_hit"]
+    },
+    "context_score": {
+      "type": "integer",
+      "range": [0, 35],
+      "components": ["ctx_ki_loaded", "ctx_no_conflict"]
+    },
+    "total_score": {
+      "type": "integer",
+      "range": [0, 100],
+      "formula": "workspace_score + memory_score + context_score"
+    }
+  },
+
+  "readiness_tier": {
+    "type": "string",
+    "enum": ["R1", "R2", "R3", "R4", "R5"],
+    "derived_from": "total_score"
+  },
+
+  "recommended_action": {
+    "type": "string",
+    "enum": [
+      "direct_start",
+      "quick_context_check",
+      "load_ki_then_start",
+      "clarify_with_user",
+      "stop_and_diagnose"
+    ]
+  },
+
+  "blocking_issues": {
+    "type": "array",
+    "items": {
+      "id": "string",
+      "severity": "critical | high | medium",
+      "description": "string",
+      "resolution": "string"
+    }
+  },
+
+  "context_recommendations": {
+    "type": "array",
+    "items": {
+      "file": "string",
+      "relevance_score": "float",
+      "reason": "string"
+    },
+    "max_items": 8
+  },
+
+  "strategy_recommendation": {
+    "type": "string",
+    "enum": [
+      "direct_patch",
+      "pattern_apply",
+      "plan_then_patch",
+      "research_then_plan",
+      "critic_first",
+      "swarm_debug"
+    ]
+  },
+
+  "example": {
+    "workspace_score": 25,
+    "memory_score": 35,
+    "context_score": 30,
+    "total_score": 90,
+    "readiness_tier": "R5",
+    "recommended_action": "direct_start",
+    "blocking_issues": [],
+    "context_recommendations": [
+      {
+        "file": "docs/ki/SKILLS_AND_RULES_AUDIT_2026-03-11.md",
+        "relevance_score": 0.87,
+        "reason": "task involves skill configuration"
+      }
+    ],
+    "strategy_recommendation": "pattern_apply"
+  }
+}

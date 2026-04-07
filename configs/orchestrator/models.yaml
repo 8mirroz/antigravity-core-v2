@@ -1,26 +1,36 @@
 version: "4.1"
 models:
   # === Primary Builders (Code Generation) ===
-  AGENT_MODEL_BUILDER_A: "deepseek/deepseek-v3:free"
-  AGENT_MODEL_BUILDER_B: "google/gemini-2.0-flash-exp:free"
-  AGENT_MODEL_BUILDER_C: "qwen/qwen3-next-80b-a3b-instruct:free"
+  AGENT_MODEL_BUILDER_A: "openrouter/qwen/qwen3.6-plus-preview:free"
+  AGENT_MODEL_BUILDER_B: "openrouter/qwen/qwen3.6-plus:free"
+  AGENT_MODEL_BUILDER_C: "openrouter/qwen/qwen3-coder-next"
 
   # === Specialized Roles ===
-  AGENT_MODEL_REVIEWER: "mistralai/mistral-small-24b-instruct-2501:free"
-  AGENT_MODEL_ORCHESTRATOR: "deepseek/deepseek-v3:free"
-  AGENT_MODEL_COUNCIL: "deepseek/deepseek-r1:free"
-  AGENT_MODEL_RESEARCH: "google/gemini-2.0-flash-exp:free"
-  AGENT_MODEL_DESIGN: "qwen/qwen3-next-80b-a3b-instruct:free"
+  AGENT_MODEL_REVIEWER: "openrouter/qwen/qwen3.6-plus-preview:free"
+  AGENT_MODEL_ORCHESTRATOR: "openrouter/qwen/qwen3.6-plus-preview:free"
+  AGENT_MODEL_ORCHESTRATOR_PRIMARY: "$AGENT_MODEL_ORCHESTRATOR"
+  AGENT_MODEL_COUNCIL: "openrouter/qwen/qwen3.5-plus-02-15"
+  AGENT_MODEL_COUNCIL_PRIMARY: "$AGENT_MODEL_COUNCIL"
+  AGENT_MODEL_RESEARCH: "openrouter/qwen/qwen3.6-plus-preview:free"
+  AGENT_MODEL_DESIGN: "openrouter/qwen/qwen3.6-plus-preview:free"
 
   # === Fallback Chain ===
-  AGENT_MODEL_FALLBACK_1: "google/gemini-2.0-flash-exp:free"
-  AGENT_MODEL_FALLBACK_2: "qwen/qwen-2.5-coder-32b-instruct:free"
-  AGENT_MODEL_FALLBACK_3: "meta-llama/llama-3.3-70b-instruct:free"
-  AGENT_MODEL_FALLBACK_4: "z-ai/glm-5"
+  AGENT_MODEL_FALLBACK_1: "openrouter/qwen/qwen3.5-plus-02-15"
+  AGENT_MODEL_FALLBACK_2: "openrouter/qwen/qwen3-coder-next"
+  AGENT_MODEL_FALLBACK_3: "deepseek/deepseek-v3:free"
+  AGENT_MODEL_FALLBACK_4: "google/gemini-2.0-flash-exp:free"
+
+  # === Legacy Workflow Alias Compatibility ===
+  AGENT_MODEL_FAST: "$AGENT_MODEL_BUILDER_A"
+  AGENT_MODEL_FAST_ALT: "$AGENT_MODEL_BUILDER_B"
+  AGENT_MODEL_QUALITY: "$AGENT_MODEL_REVIEWER"
+  AGENT_MODEL_QUALITY_ALT: "$AGENT_MODEL_RESEARCH"
+  AGENT_MODEL_REASONING: "$AGENT_MODEL_COUNCIL"
+  AGENT_MODEL_REVIEW: "$AGENT_MODEL_REVIEWER"
 
   # === Platform-Specific Aliases (Preserved for compatibility) ===
   AGENT_PLATFORM_CLINE: "cline-m2.5"
   AGENT_PLATFORM_CODEX: "codex-cli"
-  AGENT_PLATFORM_BONSAI: "bonsai-cli"
+  AGENT_PLATFORM_KIRO: "kiro-cli"
   AGENT_LANE_CODEX: "$AGENT_PLATFORM_CODEX --use-skills"
-  AGENT_LANE_BONSAI: "bonsai start --non-interactive"
+  AGENT_LANE_KIRO: "/Users/user/.local/bin/kiro-cli chat --no-interactive"

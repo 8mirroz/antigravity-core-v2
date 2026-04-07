@@ -1,26 +1,137 @@
+/* Antigravity Design Tokens v2.0 — Dark-First, Glassmorphism */
+/* Inspired by: shadcn/ui, Radix, Linear, Vercel, Resend design systems */
+
 :root {
-  --ag-color-primary: #2563eb;
-  --ag-color-secondary: #3b82f6;
-  --ag-color-accent: #f97316;
-  --ag-color-bg: #f8fafc;
-  --ag-color-text: #1e293b;
+  /* ── Color Palette ─────────────────────────────────────────────────────── */
+  --ag-color-primary:        #6366f1;   /* indigo-500 */
+  --ag-color-primary-hover:  #4f46e5;   /* indigo-600 */
+  --ag-color-primary-muted:  #6366f120;
 
-  --ag-space-xs: 0.25rem;
-  --ag-space-sm: 0.5rem;
-  --ag-space-md: 1rem;
-  --ag-space-lg: 1.5rem;
-  --ag-space-xl: 2rem;
+  --ag-color-secondary:      #8b5cf6;   /* violet-500 */
+  --ag-color-accent:         #f97316;   /* orange-500 */
+  --ag-color-success:        #22c55e;   /* green-500 */
+  --ag-color-warning:        #eab308;   /* yellow-500 */
+  --ag-color-danger:         #ef4444;   /* red-500 */
 
-  --ag-radius-sm: 0.25rem;
-  --ag-radius-md: 0.5rem;
-  --ag-radius-lg: 0.75rem;
+  /* ── Surfaces (Dark) ───────────────────────────────────────────────────── */
+  --ag-bg-base:              #09090b;   /* zinc-950 */
+  --ag-bg-surface:           #18181b;   /* zinc-900 */
+  --ag-bg-elevated:          #27272a;   /* zinc-800 */
+  --ag-bg-overlay:           #3f3f46;   /* zinc-700 */
 
-  --ag-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --ag-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --ag-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
+  /* ── Glass ─────────────────────────────────────────────────────────────── */
+  --ag-glass-bg:             rgba(24, 24, 27, 0.72);
+  --ag-glass-border:         rgba(255, 255, 255, 0.08);
+  --ag-glass-blur:           16px;
+  --ag-glass-highlight:      rgba(255, 255, 255, 0.04);
+
+  /* ── Text ──────────────────────────────────────────────────────────────── */
+  --ag-text-primary:         #fafafa;   /* zinc-50 */
+  --ag-text-secondary:       #a1a1aa;   /* zinc-400 */
+  --ag-text-muted:           #52525b;   /* zinc-600 */
+  --ag-text-inverse:         #09090b;
+
+  /* ── Borders ───────────────────────────────────────────────────────────── */
+  --ag-border:               rgba(255, 255, 255, 0.08);
+  --ag-border-strong:        rgba(255, 255, 255, 0.16);
+  --ag-border-focus:         #6366f1;
+
+  /* ── Spacing ───────────────────────────────────────────────────────────── */
+  --ag-space-1:  0.25rem;
+  --ag-space-2:  0.5rem;
+  --ag-space-3:  0.75rem;
+  --ag-space-4:  1rem;
+  --ag-space-5:  1.25rem;
+  --ag-space-6:  1.5rem;
+  --ag-space-8:  2rem;
+  --ag-space-10: 2.5rem;
+  --ag-space-12: 3rem;
+  --ag-space-16: 4rem;
+
+  /* ── Radius ────────────────────────────────────────────────────────────── */
+  --ag-radius-sm:   0.25rem;
+  --ag-radius-md:   0.5rem;
+  --ag-radius-lg:   0.75rem;
+  --ag-radius-xl:   1rem;
+  --ag-radius-2xl:  1.5rem;
+  --ag-radius-full: 9999px;
+
+  /* ── Shadows ───────────────────────────────────────────────────────────── */
+  --ag-shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.4);
+  --ag-shadow-md:   0 4px 12px rgba(0, 0, 0, 0.5);
+  --ag-shadow-lg:   0 8px 32px rgba(0, 0, 0, 0.6);
+  --ag-shadow-xl:   0 20px 60px rgba(0, 0, 0, 0.7);
+  --ag-shadow-glow: 0 0 24px rgba(99, 102, 241, 0.35);
+
+  /* ── Typography ────────────────────────────────────────────────────────── */
+  --ag-font-sans:  "Inter", "Outfit", system-ui, sans-serif;
+  --ag-font-mono:  "JetBrains Mono", "Fira Code", monospace;
+
+  --ag-text-xs:   0.75rem;
+  --ag-text-sm:   0.875rem;
+  --ag-text-base: 1rem;
+  --ag-text-lg:   1.125rem;
+  --ag-text-xl:   1.25rem;
+  --ag-text-2xl:  1.5rem;
+  --ag-text-3xl:  1.875rem;
+  --ag-text-4xl:  2.25rem;
+
+  --ag-leading-tight:  1.25;
+  --ag-leading-normal: 1.5;
+  --ag-leading-relaxed: 1.75;
+
+  /* ── Motion ────────────────────────────────────────────────────────────── */
+  --ag-duration-fast:   100ms;
+  --ag-duration-base:   200ms;
+  --ag-duration-slow:   400ms;
+  --ag-ease-out:        cubic-bezier(0.16, 1, 0.3, 1);
+  --ag-ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Z-index ───────────────────────────────────────────────────────────── */
+  --ag-z-base:    0;
+  --ag-z-raised:  10;
+  --ag-z-overlay: 100;
+  --ag-z-modal:   200;
+  --ag-z-toast:   300;
+  --ag-z-tooltip: 400;
 }
 
-[data-theme="dark"] {
-  --ag-color-bg: #020617;
-  --ag-color-text: #f8fafc;
+/* ── Light Mode Override ──────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --ag-bg-base:       #ffffff;
+  --ag-bg-surface:    #f4f4f5;
+  --ag-bg-elevated:   #e4e4e7;
+  --ag-bg-overlay:    #d4d4d8;
+
+  --ag-glass-bg:      rgba(255, 255, 255, 0.72);
+  --ag-glass-border:  rgba(0, 0, 0, 0.08);
+  --ag-glass-highlight: rgba(0, 0, 0, 0.02);
+
+  --ag-text-primary:  #09090b;
+  --ag-text-secondary:#52525b;
+  --ag-text-muted:    #a1a1aa;
+  --ag-text-inverse:  #fafafa;
+
+  --ag-border:        rgba(0, 0, 0, 0.08);
+  --ag-border-strong: rgba(0, 0, 0, 0.16);
+
+  --ag-shadow-sm:     0 1px 2px rgba(0, 0, 0, 0.06);
+  --ag-shadow-md:     0 4px 12px rgba(0, 0, 0, 0.10);
+  --ag-shadow-lg:     0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Utility Classes ──────────────────────────────────────────────────────── */
+.ag-glass {
+  background: var(--ag-glass-bg);
+  backdrop-filter: blur(var(--ag-glass-blur));
+  -webkit-backdrop-filter: blur(var(--ag-glass-blur));
+  border: 1px solid var(--ag-glass-border);
+}
+
+.ag-glow {
+  box-shadow: var(--ag-shadow-glow);
+}
+
+.ag-transition {
+  transition: all var(--ag-duration-base) var(--ag-ease-out);
 }

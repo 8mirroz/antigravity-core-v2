@@ -6,7 +6,7 @@
 
 - **Unified Router** — 5-tier task classification (C1–C5) with model routing
 - **MCP Servers** — Model Context Protocol servers for filesystem, memory, and search
-- **Workflow Engine** — 31 workflow files for automated task execution
+- **Workflow Engine** — 40 workflow files for automated task execution
 - **Agent Memory** — BM25-indexed semantic retrieval system
 - **Design System** — Premium UI component library
 - **Role Contracts** — 7 YAML-defined agent roles with explicit responsibilities
@@ -68,7 +68,7 @@ antigravity-core/
 │   ├── memory/                 # BM25 memory store (memory.jsonl)
 │   ├── skills/                 # Published skills (from configs/skills/)
 │   ├── templates/compressed/   # Prompt templates T1–T7
-│   └── workflows/              # 31 workflow files
+│   └── workflows/              # 40 workflow files
 ├── docs/                       # Documentation & knowledge
 │   ├── adr/                    # Architecture Decision Records (5 ADRs)
 │   ├── ki/                     # Knowledge Items (system docs, retrospectives)
@@ -140,7 +140,7 @@ python3 repos/packages/agent-os/scripts/swarmctl.py doctor
 
 ### Workflow Execution
 
-Workflows are defined in `.agent/workflows/` (31 files). Execution is handled by the Agent OS runtime based on task routing decisions.
+Workflows are defined in `.agent/workflows/` (40 files). Execution is handled by the Agent OS runtime based on task routing decisions.
 
 ---
 
@@ -306,10 +306,10 @@ Antigravity Core integrates **6 AI CLI tools** for task execution:
 |-----|---------|--------|----------|
 | **opencode** | 1.2.21 | ✅ Ready | C1-C3, fast path |
 | **qwen** | 0.12.0 | ✅ Ready | C1-C4, best quality |
-| **codex** | 0.98.0 | ⚠️ Auth Required | C3-C5, syntax verification |
+| **codex** | 0.106.0 | ✅ Ready | C3-C5, syntax verification |
 | **kilo** | 0.26.1 | ⚠️ Config Required | C2-C5, mode-based |
-| **cline** | 2.2.2 | ⚠️ Auth Required | C2-C3, plan/act modes |
-| **bonsai** | 0.4.3 | ⚠️ Config Required | C1-C2, simple tasks |
+| **cline** | 2.2.2 | ✅ Ready | C2-C3, plan/act modes |
+| **kiro-cli** | 1.29.5 | ✅ Ready | C1-C5, model pinning + MCP |
 
 ### Quick Start
 
@@ -320,7 +320,7 @@ bash scripts/cli_tools_check.sh
 # Setup required CLIs
 bash scripts/setup_kilo.sh    # Provider selection
 bash scripts/setup_cline.sh   # Authentication
-bash scripts/setup_bonsai.sh  # Configuration
+/Users/user/.local/bin/kiro-cli setup  # Kiro components
 ```
 
 ### Usage Examples
@@ -343,11 +343,11 @@ kilo --auto --mode code "Create a Python function..."
 
 | Tier | Primary | Fallback | Premium |
 |------|---------|----------|---------|
-| C1 | opencode | qwen | — |
-| C2 | qwen | opencode | kilo (code) |
-| C3 | qwen | codex | kilo (code+review) |
-| C4 | codex | kilo (orchestrator) | codex+review |
-| C5 | codex | kilo (full cycle) | codex+review+council |
+| C1 | qwen | opencode | kiro (worker) |
+| C2 | qwen | kiro | kilo (code) |
+| C3 | qwen | kiro | codex |
+| C4 | qwen | codex | kiro (supervisor) |
+| C5 | qwen | codex | kiro (supervisor)+codex-review |
 
 ### Related Documentation
 

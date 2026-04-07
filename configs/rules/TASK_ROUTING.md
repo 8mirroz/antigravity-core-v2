@@ -18,6 +18,7 @@
 | **ARCHITECT** | T4 | new project, refactoring, migration, system design |
 | **RESEARCH** | T5 | analyze, compare, choose stack, investigate |
 | **DESIGN** | T6 | ui, ux, animation, theme, color, layout |
+| **ASSET_GEN** | T8 | icon, logo, banner, photopea, graphics, asset |
 | **TELEGRAM** | T7 | bot, mini app, payments, ton, stars, webapp |
 
 ### Step 2: Assess Complexity
@@ -53,7 +54,8 @@
 | **IMPLEMENT** | — | `executing-plans`, `writing-plans`, `verification-before-completion`, `react-doctor-analyzer` |
 | **ARCHITECT** | — | `writing-plans`, `dispatching-parallel-agents`, `subagent-driven-development` |
 | **RESEARCH** | — | `brainstorming` |
-| **DESIGN** | `ui-premium`, `design-system-architect`, `visual-intelligence` | `verification-before-completion` |
+| **DESIGN** | `ui-premium`, `design-system-architect`, `visual-intelligence` | `verification-before-completion`, `photopea-automation` |
+| **ASSET_GEN** | `photopea-automation` | `visual-intelligence`, `generate-image` |
 | **TELEGRAM** | `telegram-bot`, `telegram-miniapp` | `telegram-payments`, `e-commerce`, `verification-before-completion` |
 
 ### Cross-Cutting Optional External Skills (HF / ML)
@@ -76,6 +78,24 @@ These skills are **not** in the default active set and require temporary activat
 | TRL / fine-tuning on HF Jobs | `hugging-face-model-trainer` |
 | Papers on Hugging Face Hub | `hugging-face-paper-publisher` |
 | Experiment metrics / dashboards | `hugging-face-trackio` |
+
+### Cross-Cutting Optional External Resources (Awesome Claude Code)
+
+For Claude Code configuration/meta-workflow tasks, use the optional external pack from
+`configs/skills/packs/awesome-claude-code-pack.md`.
+
+Trigger hints (examples): `claude` CLI setup, slash-command patterns, CLAUDE.md structure,
+hook strategy, Claude-centric review/PR automation.
+
+These resources are **not** in the default active set and are used as reference snippets/templates.
+
+| Task Signal | Optional External Resources |
+|---|---|
+| Need reliable CLAUDE.md structure | `resources/claude.md-files/*/CLAUDE.md` |
+| Need slash-command patterns | `resources/slash-commands/*/*.md` |
+| Need workflow snippets (design review, docs flow) | `resources/workflows-knowledge-guides/*` |
+| Need official Claude GitHub Actions examples | `resources/official-documentation/Claude-Code-GitHub-Actions/*.yml` |
+| Need broad ecosystem lookup by category/license/activity | `THE_RESOURCES_TABLE.csv` |
 
 ---
 

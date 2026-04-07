@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "artifact": "efficiency-dashboard",
+  "description": "Дашборд эффективности агентной системы — реальные метрики vs цели",
+  "period": "rolling_7d",
+
+  "readiness": {
+    "avg_score": null,
+    "tier_distribution": { "R5": 0, "R4": 0, "R3": 0, "R2": 0, "R1": 0 },
+    "target_avg": 75,
+    "trend": "stable"
+  },
+
+  "execution": {
+    "total_sessions": 0,
+    "first_pass_success_rate": null,
+    "target_first_pass": 0.80,
+    "rollback_rate": null,
+    "target_rollback": 0.05,
+    "avg_tokens_by_tier": {
+      "C1": null, "C2": null, "C3": null, "C4": null, "C5": null
+    },
+    "token_targets": {
+      "C1": 2000, "C2": 5000, "C3": 12000, "C4": 25000, "C5": 50000
+    }
+  },
+
+  "patterns": {
+    "pattern_match_rate": null,
+    "target_match_rate": 0.50,
+    "top_patterns": [],
+    "missed_pattern_opportunities": 0
+  },
+
+  "context": {
+    "avg_utilization": null,
+    "target_utilization": 0.65,
+    "avg_files_loaded": null,
+    "unnecessary_context_events": 0
+  },
+
+  "strategy": {
+    "distribution": {
+      "direct_patch": 0,
+      "pattern_apply": 0,
+      "plan_then_patch": 0,
+      "research_then_plan": 0,
+      "critic_first": 0,
+      "swarm_debug": 0
+    },
+    "false_swarm_rate": null,
+    "target_false_swarm": 0.05
+  },
+
+  "memory": {
+    "total_entries": 0,
+    "index_freshness_days": null,
+    "avg_retrieval_score": null,
+    "target_retrieval_score": 0.60
+  },
+
+  "alerts": [
+    {
+      "id": "ALT-001",
+      "condition": "first_pass_success_rate < 0.70",
+      "severity": "high",
+      "action": "Review recent failures, update pattern library"
+    },
+    {
+      "id": "ALT-002",
+      "condition": "pattern_match_rate < 0.35",
+      "severity": "medium",
+      "action": "Expand pattern library with recent successful tasks"
+    },
+    {
+      "id": "ALT-003",
+      "condition": "avg_readiness_score < 60",
+      "severity": "high",
+      "action": "Rebuild memory index, update KI documents"
+    },
+    {
+      "id": "ALT-004",
+      "condition": "false_swarm_rate > 0.10",
+      "severity": "medium",
+      "action": "Tighten swarm_guard thresholds in session-bootstrap.yaml"
+    }
+  ]
+}

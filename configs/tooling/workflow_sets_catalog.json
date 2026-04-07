@@ -1,5 +1,5 @@
 {
-  "version": "2026-02-24",
+  "version": "2026-04-07",
   "description": "Comprehensive global catalog including all core and specialized Antigravity workflows",
   "selection_policy": {
     "priority_order": [
@@ -85,6 +85,33 @@
         "declarative agent workflows",
         "safe outputs and automation guardrails",
         "project coordination workflows"
+      ]
+    },
+    {
+      "id": "princeton-nlp/SWE-agent",
+      "url": "https://github.com/princeton-nlp/SWE-agent",
+      "pattern_imported": [
+        "agent-computer interface design",
+        "structured observation-action loops",
+        "file editing with verification"
+      ]
+    },
+    {
+      "id": "crewAIInc/crewAI",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "pattern_imported": [
+        "role-based multi-agent crews",
+        "task delegation with memory",
+        "sequential and parallel process modes"
+      ]
+    },
+    {
+      "id": "Significant-Gravitas/AutoGPT",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT",
+      "pattern_imported": [
+        "self-improvement loop",
+        "goal decomposition with memory",
+        "plugin-based tool extensibility"
       ]
     }
   ],
@@ -558,6 +585,41 @@
         "style": "documentation lookup",
         "core_loop": "list workflows -> show descriptions"
       }
+    },
+    "adaptation_bootstrap": {
+      "goal": "Calibrate agent readiness and context before any session",
+      "when_to_apply": [
+        "Start of every session (automatic preflight)",
+        "Readiness tier R3 or below",
+        "After memory index rebuild"
+      ],
+      "sequence": [
+        "templates/adaptation/workflows/context-calibration.md"
+      ],
+      "post_actions": [
+        "templates/adaptation/workflows/retro-capture.md"
+      ],
+      "algorithm": {
+        "style": "readiness scan + context pruning + pattern match",
+        "core_loop": "scan -> calibrate -> strategy_select -> execute -> retro",
+        "ralph_loop": "disabled"
+      }
+    },
+    "adaptation_self_improve": {
+      "goal": "Improve adaptation system based on accumulated session data",
+      "when_to_apply": [
+        "Every 10 completed sessions",
+        "first_pass_success_rate < 0.70",
+        "Manual trigger: /adapt-improve"
+      ],
+      "sequence": [
+        "templates/adaptation/workflows/self-improvement-loop.md"
+      ],
+      "algorithm": {
+        "style": "bounded self-improvement with shadow validation",
+        "core_loop": "collect -> diagnose -> propose -> apply(low_risk) -> validate -> retro",
+        "ralph_loop": "disabled"
+      }
     }
   },
   "presets": {
@@ -626,9 +688,12 @@
         "/challenge": "architectural_challenge",
         "/drift": "drift_validation",
         "/task-blueprint": "task_blueprint_selection",
-        "/infa": "system_info"
+        "/infa": "system_info",
+        "/adapt": "adaptation_bootstrap",
+        "/adapt-improve": "adaptation_self_improve"
       },
       "always_run_preflight": [
+        "adaptation_bootstrap",
         "repo-memory-refresh",
         "drift-validator"
       ],

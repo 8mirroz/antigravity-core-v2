@@ -1,0 +1,195 @@
+version: "1.0"
+artifact: "session-bootstrap"
+description: "Протокол инициализации сессии агента — адаптация контекста и стратегии"
+
+# ─── ФАЗА 1: READINESS SCAN ───────────────────────────────────────────────────
+readiness_scan:
+  checks:
+    workspace:
+      - id: "ws_structure"
+        verify: "configs/rules/WORKSPACE_STANDARD.md exists"
+        weight: 10
+      - id: "ws_router"
+        verify: "configs/orchestrator/router.yaml exists"
+        weight: 10
+      - id: "ws_goal_stack"
+        verify: ".agent/memory/goal-stack.json readable"
+        weight: 5
+
+    memory:
+      - id: "mem_recent"
+        verify: "memory.jsonl modified within 7 days"
+        weight: 10
+        fail_penalty: -10
+      - id: "mem_index"
+        verify: ".agent/memory/indexes/ populated"
+        weight: 10
+      - id: "mem_skill_index"
+        verify: ".agent/memory/skill_index.json readable"
+        weight: 10
+      - id: "mem_solutions"
+        verify: ".agent/memory/solutions/index.yaml readable"
+        weight: 5
+      - id: "mem_pattern_hit"
+        verify: "BM25 returns score >= 0.6 for current task"
+        weight: 20
+
+    context:
+      - id: "ctx_ki_loaded"
+        verify: "relevant docs/ki/ file identified"
+        weight: 15
+      - id: "ctx_no_conflict"
+        verify: "no conflicting rules detected"
+        weight: 25
+        fail_penalty: -25
+
+  scoring:
+    max_score: 100
+    tiers:
+      R5: { min: 90, action: "direct_start" }
+      R4: { min: 75, action: "quick_context_check" }
+      R3: { min: 55, action: "load_ki_then_start" }
+      R2: { min: 35, action: "clarify_with_user" }
+      R1: { min: 0,  action: "stop_and_diagnose" }
+
+# ─── ФАЗА 2: CONTEXT CALIBRATION ─────────────────────────────────────────────
+context_calibration:
+  task_signals:
+    complexity_indicators:
+      high: ["migration", "refactor", "architecture", "security", "payments"]
+      medium: ["feature", "api", "component", "integration"]
+      low: ["fix", "style", "config", "docs", "rename"]
+
+    risk_indicators:
+      critical: ["production", "database", "auth", "secrets", "deploy"]
+      elevated: ["external_api", "webhook", "background_job"]
+      normal: ["ui", "local", "sandbox", "template"]
+
+  context_budget:
+    C1: { max_files: 3,  max_ki: 1, max_patterns: 1 }
+    C2: { max_files: 8,  max_ki: 2, max_patterns: 2 }
+    C3: { max_files: 15, max_ki: 3, max_patterns: 3 }
+    C4: { max_files: 25, max_ki: 5, max_patterns: 5 }
+    C5: { max_files: 40, max_ki: 8, max_patterns: 8 }
+
+  pruning_rules:
+    - trigger: "unused_context_ratio > 0.30"
+      action: "drop_lowest_relevance_files"
+    - trigger: "token_budget_80pct_consumed"
+      action: "compress_context_to_summaries"
+    - trigger: "task_scope_changed"
+      action: "full_context_reload"
+
+# ─── ФАЗА 3: STRATEGY SELECTION ──────────────────────────────────────────────
+strategy_selection:
+  decision_matrix:
+    - condition: "known_pattern_match AND complexity <= C2"
+      strategy: "pattern_apply"
+      expected_token_saving: "40%"
+
+    - condition: "complexity == C1 AND blast_radius == low"
+      strategy: "direct_patch"
+      expected_token_saving: "60%"
+
+    - condition: "complexity == C3 AND reversibility == high"
+      strategy: "plan_then_patch"
+      expected_token_saving: "20%"
+
+    - condition: "ambiguity > 0.7 OR external_dependency_unknown"
+      strategy: "research_then_plan"
+      expected_token_saving: "-10%"  # стоит дороже, но снижает риск
+
+    - condition: "complexity >= C4 OR blast_radius == critical"
+      strategy: "critic_first"
+      expected_token_saving: "0%"
+
+    - condition: "complexity == C5 AND multiple_hypotheses_needed"
+      strategy: "swarm_debug"
+      expected_token_saving: "-30%"  # оправдано только для C5
+
+  swarm_guard:
+    enabled: true
+    block_swarm_if: "complexity <= C3 AND single_agent_viable == true"
+    override_requires: "explicit_user_approval"
+
+# ─── ФАЗА 4: EXECUTION MONITOR ───────────────────────────────────────────────
+execution_monitor:
+  checkpoints:
+    every_n_tool_calls: 5
+    checks:
+      - "goal_drift_score < 0.3"
+      - "unused_context_ratio < 0.4"
+      - "token_budget_remaining > 0.2"
+
+  auto_corrections:
+    goal_drift:
+      trigger: "goal_drift_score >= 0.3"
+      action: "re-read task description, realign"
+    context_bloat:
+      trigger: "unused_context_ratio >= 0.4"
+      action: "prune context, keep top-5 relevant files"
+    budget_warning:
+      trigger: "token_budget_remaining <= 0.2"
+      action: "switch to minimal-output mode, prioritize completion"
+
+  error_handling:
+    on_tool_failure:
+      max_retries: 2
+      fallback: "apply systematic-debugging skill"
+    on_ambiguity:
+      action: "surface to user with 2-3 concrete options"
+    on_conflict:
+      action: "cite conflicting rules, ask for resolution"
+
+# ─── ФАЗА 5: RETRO CAPTURE ───────────────────────────────────────────────────
+retro_capture:
+  always_capture:
+    - task_type
+    - complexity_tier
+    - strategy_used
+    - success: true/false
+    - tokens_used
+    - duration_ms
+    - pattern_matched: true/false
+    - skill_used: string|null
+    - solution_reused: string|null   # SOL-id если использовали готовое решение
+
+  capture_on_success:
+    - pattern_signature
+    - reusable_snippets
+    - ki_updates
+    - new_solution_candidate: true/false
+
+  capture_on_failure:
+    - failure_mode
+    - root_cause
+    - prevention_rule
+    - skill_gap: true/false          # нужен новый/обновлённый скилл?
+
+  storage:
+    primary: ".agent/memory/memory.jsonl"
+    patterns: ".agent/memory/patterns/"
+    solutions: ".agent/memory/solutions/"
+    skill_metrics: ".agent/memory/skill_store_metrics.jsonl"
+    index_rebuild_threshold: 0.20
+
+  self_improvement_check:
+    enabled: true
+    check_every_n_sessions: 10
+    trigger_if_success_rate_below: 0.70
+    skill_store_config: "configs/tooling/skill_store.yaml"
+
+# ─── МЕТРИКИ ЭФФЕКТИВНОСТИ ───────────────────────────────────────────────────
+efficiency_targets:
+  first_pass_success_rate: 0.80
+  pattern_match_rate: 0.50
+  context_utilization: 0.65
+  rollback_rate: 0.05
+  avg_readiness_score: 75
+
+  per_complexity:
+    C1: { max_tokens: 2000,  max_duration_ms: 30000  }
+    C2: { max_tokens: 5000,  max_duration_ms: 90000  }
+    C3: { max_tokens: 12000, max_duration_ms: 300000 }
+    C4: { max_tokens: 25000, max_duration_ms: 600000 }
+    C5: { max_tokens: 50000, max_duration_ms: 1200000 }

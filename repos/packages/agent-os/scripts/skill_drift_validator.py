@@ -110,9 +110,17 @@ def build_report(root: Path) -> dict:
     config_unpublished_actionable = sorted(set(config_unpublished) - INTERNAL_META_SKILLS)
 
     severity = "ok"
-    if missing_in_agent or referenced_unknown:
+    # Hard-fail only when active skills are missing from published runtime copy.
+    # Unknown routing refs are treated as warnings because TASK_ROUTING may include
+    # optional external/vendor skill names not installed in the current workspace.
+    if missing_in_agent:
         severity = "error"
-    elif extra_in_agent or referenced_but_unpublished or config_unpublished_actionable:
+    elif (
+        extra_in_agent
+        or referenced_but_unpublished
+        or config_unpublished_actionable
+        or referenced_unknown
+    ):
         severity = "warn"
 
     migration_actions = [

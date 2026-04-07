@@ -1,7 +1,7 @@
 {
-  "version_pin": "0.3.3",
-  "python_bin": "python3.12",
-  "install_extras": "browser",
+  "version_pin": "0.3.4",
+  "python_bin": "python3",
+  "install_extras": "browser,cookies",
   "default_retry": 3,
   "default_timeout": 300,
   "research_mode_default": "deep",

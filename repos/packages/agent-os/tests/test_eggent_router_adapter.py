@@ -101,6 +101,21 @@ class TestEggentRouterAdapter(unittest.TestCase):
         with self.assertRaises(BudgetExceededError):
             self.adapter.route_task(spec, token_budget=1, cost_budget=0.00001)
 
+    def test_adapter_passes_complexity_to_unified_router(self) -> None:
+        spec = {
+            "task_id": "complexity-pass-1",
+            "area": "backend",
+            "risk": "medium",
+            "scope": "multi_file",
+            "complexity": "normal",
+            "requires_reasoning": False,
+            "requires_accuracy": True,
+        }
+        decision = self.adapter.route_task(spec)
+        self.assertEqual(decision.complexity_tier, "C3")
+        router_meta = (decision.telemetry or {}).get("router_telemetry", {})
+        self.assertEqual(router_meta.get("v4_tier_name"), "Medium")
+
 
 class TestEggentRouteCli(unittest.TestCase):
     def _run_cli(self, spec: dict[str, object]) -> dict[str, object]:

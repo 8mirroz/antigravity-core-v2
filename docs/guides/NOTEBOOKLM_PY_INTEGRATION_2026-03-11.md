@@ -69,8 +69,9 @@ python3 repos/packages/agent-os/scripts/swarmctl.py notebooklm-smoke \
 
 ## 5. Best Configs (baseline)
 
-- Pin version: `notebooklm-py==0.3.3`.
+- Pin version: `notebooklm-py==0.3.5`.
 - Python lane: `python3.12`.
+- Install extras: `browser,cookies` (includes `rookiepy` for browser session capture).
 - Reliability:
   - use `--retry 3..5` on `generate *` commands;
   - use deep research in non-blocking mode for agent workflows.
@@ -148,17 +149,25 @@ notebooklm list
 
 ## 8. Troubleshooting Quick Reference
 
-1. Auth failures:
+1. Auth failures / Browser session capture:
 ```bash
+# New in 0.3.5: login via browser cookies (Chrome/Firefox/etc)
+notebooklm login --browser-cookies chrome
 notebooklm auth check
-notebooklm auth check --test
 ```
-If cookies expired, rerun `notebooklm login`.
+If cookies expired, rerun login.
 
-2. Browser profile reset:
+1.1. Profile Management:
 ```bash
-rm -rf "${NOTEBOOKLM_HOME:-$HOME/.notebooklm}/browser_profile"
-notebooklm login
+# List and switch profiles
+notebooklm profile list
+notebooklm profile switch "work"
+```
+
+2. Browser profile reset / Internal Doctor:
+```bash
+# Use internal doctor for auto-fixes
+notebooklm doctor --fix
 ```
 
 3. Rate limits / RPC throttle:

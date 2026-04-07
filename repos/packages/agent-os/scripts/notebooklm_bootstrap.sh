@@ -20,7 +20,14 @@ VERSION_PIN="$(python3 - <<'PY'
 import json
 from pathlib import Path
 cfg = json.loads(Path('configs/tooling/notebooklm_integration.json').read_text(encoding='utf-8'))
-print(cfg.get('version_pin', '0.3.3'))
+print(cfg.get('version_pin', '0.3.5'))
+PY
+)"
+EXTRAS="$(python3 - <<'PY'
+import json
+from pathlib import Path
+cfg = json.loads(Path('configs/tooling/notebooklm_integration.json').read_text(encoding='utf-8'))
+print(cfg.get('install_extras', 'browser,cookies'))
 PY
 )"
 
@@ -31,9 +38,9 @@ if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
   exit 2
 fi
 
-echo "[1/4] Installing notebooklm-py[browser]==$VERSION_PIN with $PYTHON_BIN"
+echo "[1/4] Installing notebooklm-py[$EXTRAS]==$VERSION_PIN with $PYTHON_BIN"
 set +e
-"$PYTHON_BIN" -m pip install --upgrade "notebooklm-py[browser]==$VERSION_PIN"
+"$PYTHON_BIN" -m pip install --upgrade "notebooklm-py[$EXTRAS]==$VERSION_PIN"
 PIP_INSTALL_CODE=$?
 set -e
 
@@ -42,7 +49,7 @@ if [[ $PIP_INSTALL_CODE -ne 0 ]]; then
   VENV_DIR="$HOME/.antigravity/venvs/notebooklm-py-$VERSION_PIN"
   "$PYTHON_BIN" -m venv "$VENV_DIR"
   PIP_PROXY='' "$VENV_DIR/bin/python" -m pip install --upgrade pip
-  PIP_PROXY='' "$VENV_DIR/bin/python" -m pip install --proxy '' "notebooklm-py[browser]==$VERSION_PIN"
+  PIP_PROXY='' "$VENV_DIR/bin/python" -m pip install --proxy '' "notebooklm-py[$EXTRAS]==$VERSION_PIN"
   PIP_PROXY='' "$VENV_DIR/bin/python" -m playwright install chromium
   mkdir -p "$HOME/.local/bin"
   ln -sf "$VENV_DIR/bin/notebooklm" "$HOME/.local/bin/notebooklm"

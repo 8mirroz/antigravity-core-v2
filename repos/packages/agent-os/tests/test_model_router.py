@@ -22,6 +22,10 @@ class TestModelRouter(unittest.TestCase):
         out = self.unified_router.route("T1", "C2")
         self.assertEqual(out["model_tier"], "worker")
         self.assertIn("primary_model", out)
+        self.assertEqual(out["routing_source"], "v4")
+        self.assertIn("orchestration_path", out)
+        self.assertIn("telemetry", out)
+        self.assertIn("max_total_tokens", out["telemetry"])
 
     def test_budget_guard_blocks_excess(self) -> None:
         with self.assertRaises(BudgetExceededError):

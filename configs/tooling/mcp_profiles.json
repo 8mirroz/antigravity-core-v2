@@ -1,11 +1,35 @@
 {
-  "version": "2026-03-11",
-  "description": "MCP server profiles for Antigravity Agent OS",
+  "version": "2026-07-obsidian",
+  "description": "MCP server profiles for Antigravity Agent OS + Obsidian memory layer",
   "allowlist": [
     "/Users/user/antigravity-core",
     "/Users/user/projects",
-    "/Users/user/lab"
+    "/Users/user/lab",
+    "${VAULT_PATH}"
   ],
+  "obsidian_servers": {
+    "obsidian-disk": {
+      "description": "Disk-based vault access (no Obsidian required, headless-safe)",
+      "command": "npx",
+      "args": ["-y", "mcp-obsidian"],
+      "env": { "VAULT_PATH": "${VAULT_PATH}" }
+    },
+    "obsidian-semantic": {
+      "description": "Semantic search via Smart Connections embeddings (read-only)",
+      "command": "node",
+      "args": ["${SMART_CONNECTIONS_MCP_PATH}/dist/index.js"],
+      "env": { "VAULT_PATH": "${VAULT_PATH}" }
+    },
+    "obsidian-memory": {
+      "description": "Agent memory write-back as Markdown with wikilinks",
+      "command": "npx",
+      "args": ["-y", "obsidian-memory-mcp"],
+      "env": {
+        "VAULT_PATH": "${VAULT_PATH}",
+        "MEMORY_DIR": "memory"
+      }
+    }
+  },
   "profiles": {
     "core": {
       "description": "Default profile for general development tasks",
@@ -19,12 +43,24 @@
       ]
     },
     "research": {
-      "description": "Research and analysis tasks with thinking support",
+      "description": "Research and analysis tasks with semantic vault search",
       "servers": [
         "memory",
         "sequential-thinking",
         "context7",
-        "perplexity-ask"
+        "perplexity-ask",
+        "obsidian-semantic",
+        "obsidian-disk"
+      ]
+    },
+    "knowledge": {
+      "description": "Deep knowledge retrieval — semantic search over vault (T5/C3+)",
+      "servers": [
+        "memory",
+        "obsidian-semantic",
+        "obsidian-disk",
+        "sequential-thinking",
+        "context7"
       ]
     },
     "code-review": {
@@ -47,7 +83,7 @@
       ]
     },
     "swarm": {
-      "description": "Multi-agent swarm coordination",
+      "description": "Multi-agent swarm coordination with full memory access",
       "servers": [
         "filesystem",
         "github",
@@ -56,7 +92,10 @@
         "qwen-context",
         "sequential-thinking",
         "openrouter",
-        "mcp-antigravity-context"
+        "mcp-antigravity-context",
+        "obsidian-semantic",
+        "obsidian-memory",
+        "obsidian-disk"
       ]
     },
     "data-scraping": {
@@ -95,14 +134,16 @@
       ]
     },
     "architect": {
-      "description": "Architecture and system design (T4)",
+      "description": "Architecture and system design (T4) with vault memory",
       "servers": [
         "filesystem",
         "github",
         "memory",
         "context7",
         "sequential-thinking",
-        "mcp-antigravity-context"
+        "mcp-antigravity-context",
+        "obsidian-semantic",
+        "obsidian-memory"
       ]
     },
     "telegram": {
@@ -163,13 +204,13 @@
     },
     {
       "task_type": ["T5"],
-      "complexity": ["C1", "C2", "C3"],
+      "complexity": ["C1", "C2"],
       "profile": "research"
     },
     {
       "task_type": ["T5"],
-      "complexity": ["C4", "C5"],
-      "profile": "data-scraping"
+      "complexity": ["C3", "C4", "C5"],
+      "profile": "knowledge"
     },
     {
       "task_type": ["T6"],

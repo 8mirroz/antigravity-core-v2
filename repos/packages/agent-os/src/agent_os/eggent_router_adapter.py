@@ -59,12 +59,15 @@ class EggentRouterAdapter:
 
         route_output_dict = self.model_router.route(
             routing_topic=mapped.task_type,
+            complexity_or_context=mapped.complexity_tier,
             context={
                 "token_budget": int(token_budget) if token_budget is not None else int(budget_token),
                 "cost_budget": float(cost_budget) if cost_budget is not None else float(budget_cost),
                 "preferred_models": list(preferred_models or []),
                 "mode": mode,
                 "unavailable_models": list(unavailable_models or []),
+                "complexity": mapped.complexity_tier,
+                "execution_channel": "api_router",
             }
         )
         # Convert dict response to ModelRouteOutput for downstream compatibility
@@ -76,12 +79,13 @@ class EggentRouterAdapter:
             primary_model=route_output_dict["primary_model"],
             fallback_chain=route_output_dict["fallback_chain"],
             route_reason=route_output_dict["route_reason"],
-            # Fill mandatory but missing fields with defaults for backward-compat
-            max_input_tokens=0,
-            max_output_tokens=0,
-            provider_topology="hybrid",
-            routing_source="v4",
-            telemetry={}
+            # Fill mandatory fields with v4 route payload (or safe defaults).
+            max_input_tokens=int(route_output_dict.get("max_input_tokens", 0)),
+            max_output_tokens=int(route_output_dict.get("max_output_tokens", 0)),
+            provider_topology=str(route_output_dict.get("provider_topology", "hybrid")),
+            routing_source=str(route_output_dict.get("routing_source", "v4")),
+            orchestration_path=str(route_output_dict.get("orchestration_path", "")) or None,
+            telemetry=dict(route_output_dict.get("telemetry", {})) if isinstance(route_output_dict.get("telemetry"), dict) else {},
         )
 
         route_reason_parts = list(mapped.reasons)

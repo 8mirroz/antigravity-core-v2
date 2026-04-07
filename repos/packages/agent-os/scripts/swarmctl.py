@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -32,7 +33,7 @@ from agent_os.eggent_profile_loader import EggentProfileLoader
 from agent_os.eggent_router_adapter import EggentRouterAdapter
 from agent_os.goal_stack import GoalStack
 from agent_os.memory_store import MemoryStore
-from agent_os.model_router import ModelRouter
+from agent_os.model_router import ModelRouter, UnifiedRouter
 from agent_os.observability import emit_event
 from agent_os.retriever import Retriever
 from agent_os.runtime_registry import RuntimeRegistry
@@ -63,6 +64,25 @@ def _load_json(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception as e:
         raise ValueError(f"Invalid JSON: {path}: {e}") from e
+
+
+def _env_var_present(repo_root: Path, key: str) -> bool:
+    if os.getenv(key):
+        return True
+    for candidate in (repo_root / ".env", repo_root / ".env.local"):
+        if not candidate.exists():
+            continue
+        try:
+            for raw in candidate.read_text(encoding="utf-8").splitlines():
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                if k.strip() == key and v.strip():
+                    return True
+        except Exception:
+            continue
+    return False
 
 
 def _routing_lookup_mcp_profile(mcp_profiles: dict, task_type: str, complexity: str) -> str:
@@ -148,6 +168,7 @@ def resolve_route_context(
     runtime_profile: str | None = None,
     source_tier: str | None = None,
     requests_capability_promotion: bool = False,
+    execution_channel: str | None = None,
 ) -> dict[str, Any]:
     if token_budget is None or cost_budget is None:
         default_token, default_cost = _default_budgets(repo_root, complexity)
@@ -155,32 +176,34 @@ def resolve_route_context(
         cost_budget = default_cost if cost_budget is None else float(cost_budget)
 
     mcp_profiles = _load_json(repo_root / "configs/tooling/mcp_profiles.json")
-    router = ModelRouter(repo_root=repo_root)
-    route_input = ModelRouteInput(
-        task_type=task_type,
-        complexity=complexity,
-        token_budget=int(token_budget),
-        cost_budget=float(cost_budget),
-        preferred_models=list(preferred_models or []),
-    )
     try:
-        route_output = router.route(
-            route_input,
-            mode=mode,
-            unavailable_models=unavailable_models,
-        )
+        router: Any = UnifiedRouter(repo_root=repo_root)
+    except Exception:
+        router = ModelRouter(repo_root=repo_root)
+    normalized_channel = str(execution_channel or "").strip()
+    if normalized_channel.lower() == "auto":
+        normalized_channel = ""
+    requested_channel = normalized_channel or None
+    degraded_reason: str | None = None
+    if normalized_channel == "cli_qwen" and shutil.which("qwen") is None:
+        normalized_channel = "api_router"
+        degraded_reason = "qwen_cli_unavailable"
+
+    route_context = {
+        "complexity": complexity,
+        "token_budget": int(token_budget),
+        "cost_budget": float(cost_budget),
+        "preferred_models": list(preferred_models or []),
+        "mode": mode,
+        "unavailable_models": list(unavailable_models or []),
+        "execution_channel": normalized_channel or None,
+    }
+
+    try:
+        route_output = router.route(task_type, complexity, context=route_context)
     except TypeError:
-        # Compatibility with simplified router variants that alias ModelRouter to UnifiedRouter.
-        parent_route = getattr(router.__class__.__mro__[1], "route", None)
-        if callable(parent_route):
-            route_output = parent_route(
-                router,
-                route_input,
-                mode=mode,
-                unavailable_models=unavailable_models,
-            )
-        else:
-            route_output = router.route(task_type, complexity, {})
+        # Compatibility for routers that expect context as the second positional argument.
+        route_output = router.route(task_type, route_context)
     runtime_decision = RuntimeRegistry(repo_root).resolve(
         task_type=task_type,
         complexity=complexity,
@@ -198,6 +221,15 @@ def resolve_route_context(
         route_output.requests_capability_promotion = bool(requests_capability_promotion)
 
     route = dict(route_output) if isinstance(route_output, dict) else route_output.to_dict()
+    if degraded_reason:
+        telemetry = route.get("telemetry")
+        if isinstance(telemetry, dict):
+            telemetry["execution_channel_requested"] = requested_channel
+            telemetry["execution_channel_effective"] = normalized_channel
+            telemetry["execution_channel_degraded_reason"] = degraded_reason
+        route["execution_channel_requested"] = requested_channel
+        route["execution_channel_effective"] = normalized_channel
+        route["execution_channel_degraded_reason"] = degraded_reason
     mcp_profile = _routing_lookup_mcp_profile(mcp_profiles, task_type, complexity)
     return {
         "task_type": task_type,
@@ -405,6 +437,10 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
         hints.append("Run `python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills` after updating `configs/skills/ACTIVE_SKILLS.md` or skill sources.")
     if "Missing env var: OPENROUTER_API_KEY" in combined:
         hints.append("Set `OPENROUTER_API_KEY` in your shell/.env before route/run flows that use provider gateways.")
+    if "Qwen CLI not found in PATH" in combined:
+        hints.append("Install/repair Qwen CLI: `npm i -g @qwen-code/qwen-code@latest` and ensure `qwen` is available in PATH.")
+    if "Qwen CLI not authenticated" in combined:
+        hints.append("Authenticate Qwen CLI: `qwen auth qwen-oauth`.")
     if "Invalid YAML: " in combined and "configs/orchestrator/router.yaml" in combined:
         hints.append("Validate `configs/orchestrator/router.yaml` structure (`routing.tiers`, `routing.task_types`, `routing.exceptions`) and rerun doctor.")
     if "Invalid YAML: " in combined and "configs/orchestrator/models.yaml" in combined:
@@ -530,8 +566,23 @@ def cmd_doctor(_: argparse.Namespace) -> int:
             failures.append(f"Invalid YAML: {orchestrator_models_path}: {e}")
 
     warnings: list[str] = []
-    if not os.getenv("OPENROUTER_API_KEY"):
+    if not _env_var_present(repo_root, "OPENROUTER_API_KEY"):
         warnings.append("Missing env var: OPENROUTER_API_KEY")
+    if shutil.which("qwen") is None:
+        warnings.append("Qwen CLI not found in PATH (cli_qwen channel will auto-fallback to api_router)")
+    else:
+        try:
+            auth = subprocess.run(
+                ["qwen", "auth", "status"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=8,
+            )
+            if auth.returncode != 0:
+                warnings.append("Qwen CLI not authenticated (cli_qwen channel may fail; run `qwen auth qwen-oauth`)")
+        except Exception:
+            warnings.append("Qwen CLI auth check unavailable")
     if not model_routing_path.exists():
         warnings.append("Legacy compat missing: configs/tooling/model_routing.json (ok after full migration)")
     if not legacy_router_yaml_path.exists():
@@ -1282,7 +1333,12 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
     adr_required = execution_path in {"quality", "swarm", "neo", "polyglot"} or complexity in {"C3", "C4", "C5"}
     route_hints: dict[str, Any] = {}
     try:
-        route_ctx = resolve_route_context(repo_root, task_type=task_type, complexity=complexity)
+        route_ctx = resolve_route_context(
+            repo_root,
+            task_type=task_type,
+            complexity=complexity,
+            execution_channel=getattr(args, "execution_channel", None),
+        )
         route_preview = route_ctx["route"]
         route_hints = {
             "task_type": task_type,
@@ -1459,7 +1515,12 @@ def cmd_triage(args: argparse.Namespace) -> int:
 
     task_type = args.task_type or _guess_task_type(args.text)
     complexity = args.complexity or _guess_complexity(args.text)
-    route_ctx = resolve_route_context(repo_root, task_type=task_type, complexity=complexity)
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        execution_channel=getattr(args, "execution_channel", None),
+    )
     route_preview = route_ctx["route"]
 
     result = {
@@ -1516,6 +1577,7 @@ def cmd_route(args: argparse.Namespace) -> int:
         runtime_profile=args.runtime_profile,
         source_tier=args.source_tier,
         requests_capability_promotion=bool(args.request_capability_promotion),
+        execution_channel=getattr(args, "execution_channel", None),
     )
     payload = route_ctx["route"]
     payload["mcp_profile"] = route_ctx.get("mcp_profile")
@@ -1850,6 +1912,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         runtime_profile=args.runtime_profile,
         source_tier=args.source_tier,
         requests_capability_promotion=bool(args.request_capability_promotion),
+        execution_channel=getattr(args, "execution_channel", None),
     )
     route_latency_ms = _duration_ms(route_start)
     route_payload = route_ctx["route"]
@@ -2851,6 +2914,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
             unavailable_models=set(),
             source_tier=source_eval["source_tier"],
             requests_capability_promotion=source_eval["requests_capability_promotion"],
+            execution_channel=getattr(args, "execution_channel", None),
         )
         route_latency_ms = _duration_ms(route_start)
         route_payload = route_ctx["route"]
@@ -3076,6 +3140,12 @@ def main() -> int:
     p_tri.add_argument("text")
     p_tri.add_argument("--task-type", dest="task_type", default=None, help="Override task type (T1..T7)")
     p_tri.add_argument("--complexity", default=None, help="Override complexity (C1..C5)")
+    p_tri.add_argument(
+        "--execution-channel",
+        choices=["auto", "cli_qwen", "api_router"],
+        default="auto",
+        help="Transport channel hint for model routing",
+    )
     p_tri.set_defaults(fn=cmd_triage)
 
     p_route = sub.add_parser("route", help="Resolve full model route contract")
@@ -3091,6 +3161,12 @@ def main() -> int:
     p_route.add_argument("--runtime-profile", default=None, help="Runtime profile override")
     p_route.add_argument("--source-tier", default=None, help="Source trust tier override (Tier A|Tier B|Tier C)")
     p_route.add_argument("--request-capability-promotion", action="store_true", help="Mark route as requesting capability promotion")
+    p_route.add_argument(
+        "--execution-channel",
+        choices=["auto", "cli_qwen", "api_router"],
+        default="auto",
+        help="Transport channel hint for model routing",
+    )
     p_route.set_defaults(fn=cmd_route)
 
     p_eg_route = sub.add_parser("eggent-route", help="Resolve Eggent TaskSpec into model route decision")
@@ -3148,6 +3224,12 @@ def main() -> int:
     p_run.add_argument("--runtime-profile", default=None, help="Runtime profile override")
     p_run.add_argument("--source-tier", default=None, help="Source trust tier override (Tier A|Tier B|Tier C)")
     p_run.add_argument("--request-capability-promotion", action="store_true", help="Mark run as requesting capability promotion")
+    p_run.add_argument(
+        "--execution-channel",
+        choices=["auto", "cli_qwen", "api_router"],
+        default="auto",
+        help="Transport channel hint for model routing",
+    )
     p_run.set_defaults(fn=cmd_run)
 
     p_bg = sub.add_parser("background-daemon", help="Drain queued background jobs for ZeroClaw/Zera")
@@ -3225,6 +3307,12 @@ def main() -> int:
     p_boot.add_argument("--archetype", default=None, help="Force archetype ID from project_bootstrap_template_catalog")
     p_boot.add_argument("--template", default=None, help="Force template ID")
     p_boot.add_argument("--path", choices=["fast", "quality", "swarm", "neo", "polyglot"], default=None)
+    p_boot.add_argument(
+        "--execution-channel",
+        choices=["auto", "cli_qwen", "api_router"],
+        default="auto",
+        help="Transport channel hint for model routing",
+    )
     p_boot.add_argument("--out", default=None, help="Optional path to write JSON packet")
     p_boot.set_defaults(fn=cmd_bootstrap)
 
@@ -3260,6 +3348,12 @@ def main() -> int:
     p_bench = sub.add_parser("benchmark", help="Run benchmark suite with trace/event emission")
     p_bench.add_argument("--suite", default="configs/tooling/benchmark_suite.json", help="Path to benchmark suite JSON")
     p_bench.add_argument("--mode", choices=["legacy", "hybrid"], default=None, help="Optional router mode override")
+    p_bench.add_argument(
+        "--execution-channel",
+        choices=["auto", "cli_qwen", "api_router"],
+        default="auto",
+        help="Transport channel hint for model routing",
+    )
     p_bench.add_argument("--fail-fast", action="store_true", help="Stop at first failed benchmark case")
     p_bench.add_argument("--out", default=None, help="Optional output JSON path")
     p_bench.set_defaults(fn=cmd_benchmark)

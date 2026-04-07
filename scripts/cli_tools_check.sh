@@ -24,10 +24,27 @@ check_cli() {
         version=$($version_cmd 2>&1 | head -1)
         printf "${GREEN}✅ %s installed${NC}\n" "$name"
         printf "   Version: %s\n" "$version"
-        ((PASS++))
+        ((PASS+=1))
     else
         printf "${RED}❌ %s not found${NC}\n" "$name"
-        ((FAIL++))
+        ((FAIL+=1))
+    fi
+}
+
+check_qwen_cli() {
+    printf "\n=== Checking Qwen ===\n"
+    if command -v qwen &> /dev/null; then
+        local qwen_path
+        qwen_path="$(command -v qwen)"
+        local version
+        version="$(qwen --version 2>&1 | head -1)"
+        printf "${GREEN}✅ Qwen installed${NC}\n"
+        printf "   Path: %s\n" "$qwen_path"
+        printf "   Version: %s\n" "$version"
+        ((PASS+=1))
+    else
+        printf "${RED}❌ Qwen not found${NC}\n"
+        ((FAIL+=1))
     fi
 }
 
@@ -41,7 +58,7 @@ check_auth() {
         printf "${GREEN}✅ %s authenticated${NC}\n" "$name"
     else
         printf "${YELLOW}⚠️  %s requires authentication${NC}\n" "$name"
-        ((WARN++))
+        ((WARN+=1))
     fi
 }
 
@@ -55,7 +72,7 @@ check_config() {
         printf "${GREEN}✅ %s configured${NC}\n" "$name"
     else
         printf "${YELLOW}⚠️  %s requires configuration${NC}\n" "$name"
-        ((WARN++))
+        ((WARN+=1))
     fi
 }
 
@@ -65,10 +82,9 @@ print_setup_instructions() {
     printf "${YELLOW}========================================${NC}\n"
     
     if [ $FAIL -gt 0 ] || [ $WARN -gt 0 ]; then
-        printf "\n${YELLOW}Qwen CLI (Installed, needs path update)${NC}\n"
-        printf "   Path: /Users/user/.nvm/versions/node/v24.13.0/bin/qwen\n"
-        printf "   Add to PATH or create symlink:\n"
-        printf "   sudo ln -s /Users/user/.nvm/versions/node/v24.13.0/bin/qwen /usr/local/bin/qwen\n"
+        printf "\n${YELLOW}Qwen CLI${NC}\n"
+        printf "   Install/update: npm i -g @qwen-code/qwen-code@latest\n"
+        printf "   Verify path: command -v qwen\n"
         
         printf "\n${YELLOW}Kilo CLI (Requires configuration)${NC}\n"
         printf "   Run: kilo\n"
@@ -78,9 +94,13 @@ print_setup_instructions() {
         printf "   Run: cline login\n"
         printf "   Or set API key in ~/.cline/config.json\n"
         
-        printf "\n${YELLOW}Bonsai CLI (Requires configuration)${NC}\n"
-        printf "   Run: bonsai start\n"
-        printf "   Complete provider setup\n"
+        printf "\n${YELLOW}Kiro CLI (Requires authentication)${NC}\n"
+        printf "   Run: /Users/user/.local/bin/kiro-cli login\n"
+        printf "   Verify: /Users/user/.local/bin/kiro-cli whoami\n"
+
+        printf "\n${YELLOW}Claude Code (Requires authentication)${NC}\n"
+        printf "   Run: claude auth login\n"
+        printf "   Verify: claude auth status\n"
     else
         printf "\n${GREEN}All CLI tools are ready!${NC}\n"
     fi
@@ -103,11 +123,12 @@ printf "${YELLOW}========================================${NC}\n"
 
 # Check installed CLIs
 check_cli "Opencode" "/Users/user/.opencode/bin/opencode" "/Users/user/.opencode/bin/opencode --version"
-check_cli "Qwen" "/Users/user/.nvm/versions/node/v24.13.0/bin/qwen" "/Users/user/.nvm/versions/node/v24.13.0/bin/qwen --version"
+check_qwen_cli
 check_cli "Codex" "/usr/local/bin/codex" "/usr/local/bin/codex --version"
+check_cli "Claude Code" "/Users/user/.npm-global/bin/claude" "/Users/user/.npm-global/bin/claude --version"
 check_cli "Kilo" "/usr/local/bin/kilo" "/usr/local/bin/kilo --version"
 check_cli "Cline" "/Users/user/.npm-global/bin/cline" "/Users/user/.npm-global/bin/cline --version"
-check_cli "Bonsai" "/Users/user/.npm-global/bin/bonsai" "/Users/user/.npm-global/bin/bonsai --version"
+check_cli "Kiro" "/Users/user/.local/bin/kiro-cli" "/Users/user/.local/bin/kiro-cli --version"
 
 # Check authentication status
 printf "\n\n${YELLOW}========================================${NC}\n"
@@ -120,7 +141,16 @@ if [ -f ~/.codex/config.toml ] || [ -f ~/.config/codex/config.toml ]; then
     printf "${GREEN}✅ Codex config exists${NC}\n"
 else
     printf "${YELLOW}⚠️  Codex requires: codex login${NC}\n"
-    ((WARN++))
+    ((WARN+=1))
+fi
+
+# Claude auth check
+printf "\n=== Claude Code Authentication ===\n"
+if /Users/user/.npm-global/bin/claude auth status 2>/dev/null | grep -q '"loggedIn": true'; then
+    printf "${GREEN}✅ Claude Code authenticated${NC}\n"
+else
+    printf "${YELLOW}⚠️  Claude Code requires: claude auth login${NC}\n"
+    ((WARN+=1))
 fi
 
 # Cline auth check
@@ -130,11 +160,11 @@ if [ -f ~/.cline/config.json ]; then
         printf "${GREEN}✅ Cline API key configured${NC}\n"
     else
         printf "${YELLOW}⚠️  Cline requires: cline login${NC}\n"
-        ((WARN++))
+        ((WARN+=1))
     fi
 else
     printf "${YELLOW}⚠️  Cline requires: cline login${NC}\n"
-    ((WARN++))
+    ((WARN+=1))
 fi
 
 # Kilo config check
@@ -143,16 +173,25 @@ if [ -f ~/.kilo/config.json ]; then
     printf "${GREEN}✅ Kilo configured${NC}\n"
 else
     printf "${YELLOW}⚠️  Kilo requires: kilo (interactive setup)${NC}\n"
-    ((WARN++))
+    ((WARN+=1))
 fi
 
-# Bonsai config check
-printf "\n=== Bonsai Configuration ===\n"
-if [ -f ~/.bonsai/config.json ]; then
-    printf "${GREEN}✅ Bonsai configured${NC}\n"
+# Kiro auth check
+printf "\n=== Kiro Authentication ===\n"
+if /Users/user/.local/bin/kiro-cli whoami > /dev/null 2>&1; then
+    printf "${GREEN}✅ Kiro authenticated${NC}\n"
 else
-    printf "${YELLOW}⚠️  Bonsai requires provider setup${NC}\n"
-    ((WARN++))
+    printf "${YELLOW}⚠️  Kiro requires: kiro-cli login${NC}\n"
+    ((WARN+=1))
+fi
+
+# Qwen auth check
+printf "\n=== Qwen Authentication ===\n"
+if command -v qwen > /dev/null 2>&1 && qwen auth status > /dev/null 2>&1; then
+    printf "${GREEN}✅ Qwen authenticated${NC}\n"
+else
+    printf "${YELLOW}⚠️  Qwen may require: qwen auth qwen-oauth${NC}\n"
+    ((WARN+=1))
 fi
 
 print_setup_instructions

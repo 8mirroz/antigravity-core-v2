@@ -89,15 +89,40 @@ memory:
     min_relevance_score: 0.3
     archive_before_delete: true
     archive_path: ".agent/memory/archive/"
+    on_prune: "sync_to_vault"   # export pruned entries to Obsidian vault
 
   retrieval:
-    engine: "bm25"           # Options: bm25, keyword, disabled
-    top_k: 5
-    min_score: 0.6
+    engine: "hybrid"            # Options: bm25, hybrid, disabled
+    bm25_weight: 0.4
+    semantic_weight: 0.6
+    semantic_backend: "obsidian-semantic"
+    top_k: 8                    # было: 5
+    min_score: 0.5              # было: 0.6
     index_path: ".agent/memory/indexes/"
-    auto_rebuild_threshold: 0.20  # Rebuild if >20% entries changed
+    auto_rebuild_threshold: 0.20
+
+  cold_storage:
+    enabled: true
+    backend: "obsidian-vault"
+    vault_path: "${VAULT_PATH}"
+    memory_dir: "memory/"
+    write_policy: "configs/tooling/memory_write_policy.yaml"
 
   feature_flags:
-    semantic_enabled: true    # Set to false to disable BM25 and use key-based
+    semantic_enabled: true
     pruning_enabled: true
     working_memory_enabled: true
+    obsidian_write_back: true   # write C3+ task results to vault
+    obsidian_pre_search: true   # semantic search before C3+ tasks
+
+adaptation:
+  enabled: true
+  session_bootstrap: "templates/adaptation/session-bootstrap.yaml"
+  pattern_library: "templates/adaptation/pattern-library.yaml"
+  readiness_check: true
+  min_readiness_tier: "R3"   # R1-R5; below R3 → clarify with user
+  auto_context_prune: true
+  swarm_guard: true           # Block swarm for C1-C3 unless overridden
+  efficiency_dashboard: "templates/adaptation/efficiency-dashboard.json"
+  retro_capture: true
+  pattern_cache_path: ".agent/memory/patterns/"

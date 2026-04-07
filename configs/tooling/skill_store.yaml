@@ -1,0 +1,203 @@
+# SKILL-STORE v1 — Хранилище скиллов, решений и памяти
+# Формат: быстрый lookup + автономное саморазвитие
+
+version: "1.0"
+created: "2026-07"
+purpose: >
+  Единый реестр всего что агент знает, умеет и чему научился.
+  Три слоя: HOT (в памяти сессии), WARM (быстрый диск), COLD (vault/archive).
+  Агент сам решает что промоутить, что прунить, что улучшать.
+
+# ─── СЛОИ ХРАНЕНИЯ ────────────────────────────────────────────────────────────
+layers:
+
+  hot:
+    description: "Активный контекст сессии — загружается при старте"
+    location: ".agent/memory/working_memory.json"
+    max_entries: 50
+    ttl_hours: 24
+    content_types: [active_skills, recent_patterns, session_goals, last_decisions]
+    load_strategy: "top_k_by_relevance"
+    k: 8
+
+  warm:
+    description: "Быстрый диск — индексированные скиллы и паттерны"
+    locations:
+      skills:    ".agent/skills/"
+      patterns:  ".agent/memory/build-library/"
+      indexes:   ".agent/memory/indexes/"
+      solutions: ".agent/memory/solutions/"   # NEW — проверенные решения
+    retrieval: "bm25_hybrid"
+    rebuild_threshold: 0.20
+
+  cold:
+    description: "Vault — долгосрочная человеко-читаемая память"
+    location: "${VAULT_PATH}"
+    structure:
+      skills:    "skills/"          # экспортированные скиллы с историей
+      solutions: "solutions/"       # validated решения с доказательствами
+      memory:    "memory/"          # сессионные выводы, решения, паттерны
+      knowledge: "knowledge/"       # docs/ki/, docs/adr/ (sync)
+    retrieval: "semantic_embeddings"
+    write_trigger: "complexity >= C3 AND status == completed"
+
+# ─── ТИПЫ ЗАПИСЕЙ ─────────────────────────────────────────────────────────────
+entry_types:
+
+  skill:
+    description: "Инструкция как выполнять класс задач"
+    schema:
+      id: "SK-{domain}-{NNN}"
+      name: string
+      trigger_conditions: list[string]
+      steps: list[string]
+      anti_patterns: list[string]   # что НЕ делать
+      success_criteria: string
+      metrics: {uses: int, success_rate: float, avg_tokens: int}
+      status: "draft | active | deprecated"
+      promoted_from: "pattern | manual | auto_learned"
+    storage: [warm.skills, cold.skills]
+    example_path: ".agent/skills/executing-plans/SKILL.md"
+
+  solution:
+    description: "Конкретное проверенное решение конкретной проблемы"
+    schema:
+      id: "SOL-{domain}-{NNN}"
+      problem: string               # точная формулировка проблемы
+      solution: string              # что сделали
+      code_snippet: optional[string]
+      context: {task_type, complexity, tech_stack}
+      evidence: {success_count: int, failure_count: int, last_used: date}
+      tags: list[string]
+      status: "candidate | validated | gold"
+    storage: [warm.solutions, cold.solutions]
+
+  pattern:
+    description: "Повторяемый алгоритм с hit_rate"
+    schema:
+      id: "P-{category}-{NNN}"
+      trigger_keywords: list[string]
+      steps: list[string]
+      hit_rate: float
+      avg_tokens: int
+      status: "candidate | validated | gold"
+    storage: [warm.patterns]
+    source: "templates/adaptation/pattern-library.yaml"
+
+  memory_entry:
+    description: "Вывод из сессии — что узнали, что решили"
+    schema:
+      id: "MEM-{YYYYMMDD}-{NNN}"
+      task_id: string
+      key_insight: string           # одна строка — главный вывод
+      details: string
+      related: list[string]         # [[wikilinks]] или IDs
+      confidence: float
+      memory_class: "general | decision | pattern | failure"
+    storage: [hot, cold.memory]
+
+# ─── АВТОНОМНОЕ САМОРАЗВИТИЕ ──────────────────────────────────────────────────
+self_improvement:
+
+  triggers:
+    scheduled:
+      - condition: "every 10 completed sessions"
+        action: "run_improvement_cycle"
+      - condition: "first_pass_success_rate < 0.70 over last 20 sessions"
+        action: "run_improvement_cycle"
+      - condition: "new_solution_count >= 5 since last cycle"
+        action: "promote_candidates"
+
+    reactive:
+      - condition: "task_failed AND failure_mode == known"
+        action: "update_skill_anti_patterns"
+      - condition: "task_succeeded AND no_pattern_matched"
+        action: "create_candidate_pattern"
+      - condition: "same_solution_used >= 3 times"
+        action: "promote_to_validated"
+
+  improvement_cycle:
+    max_changes_per_cycle: 3
+    shadow_validation_sessions: 3    # тестируем перед промоутом
+    auto_apply_if: "risk == low AND confidence >= 0.85"
+    require_approval_if: "changes_thresholds OR new_skill OR deprecate_skill"
+
+    steps:
+      1_analyze:
+        - "Собрать метрики последних N сессий из memory.jsonl"
+        - "Найти паттерны провалов (failure_mode группировка)"
+        - "Найти незафиксированные успешные решения"
+        - "Сравнить с targets из session-bootstrap.yaml"
+
+      2_generate_candidates:
+        - "Для каждого незафиксированного успеха → создать SOL-candidate"
+        - "Для каждого повторного провала → обновить anti_patterns в skill"
+        - "Для паттернов с hit_rate < 0.30 → пометить к deprecation"
+        - "Для паттернов с hit_rate > 0.80 → промоутить в gold"
+
+      3_validate:
+        - "Shadow-тест кандидатов на 3 сессиях"
+        - "Сравнить метрики до/после"
+        - "Если улучшение >= 5% → промоут"
+
+      4_apply:
+        - "Обновить SKILL.md файлы"
+        - "Обновить pattern-library.yaml"
+        - "Записать в vault/memory/decisions/ что изменили и почему"
+        - "Обновить .active_set_manifest.json"
+
+  promotion_rules:
+    candidate_to_validated:
+      min_uses: 3
+      min_success_rate: 0.75
+      evidence_required: true
+
+    validated_to_gold:
+      min_uses: 10
+      min_success_rate: 0.85
+      cross_project: true           # работает в разных проектах
+
+    deprecation:
+      trigger: "hit_rate < 0.30 over last 20 uses OR unused_days > 60"
+      action: "archive_to_cold, remove_from_warm"
+
+# ─── RETRIEVAL POLICY ─────────────────────────────────────────────────────────
+retrieval:
+
+  pre_task:
+    enabled: true
+    min_complexity: "C2"
+    steps:
+      1: "BM25 search в warm.skills по task keywords → top 3 skills"
+      2: "BM25 search в warm.patterns → top 3 patterns"
+      3: "Если C3+: semantic search в cold.solutions → top 3 solutions"
+      4: "Если C4+: semantic search в cold.memory/decisions → relevant decisions"
+    budget:
+      C2: {max_items: 3, max_tokens: 2000}
+      C3: {max_items: 6, max_tokens: 4000}
+      C4: {max_items: 10, max_tokens: 8000}
+      C5: {max_items: 15, max_tokens: 12000}
+
+  post_task:
+    enabled: true
+    min_complexity: "C3"
+    steps:
+      1: "Если success: проверить дедупликацию (semantic similarity > 0.85 → skip)"
+      2: "Создать memory_entry с key_insight"
+      3: "Если новый паттерн: создать SOL-candidate"
+      4: "Записать в cold.memory через obsidian-memory MCP"
+
+# ─── МЕТРИКИ СИСТЕМЫ ──────────────────────────────────────────────────────────
+metrics:
+  targets:
+    skill_hit_rate:        ">= 0.60"   # скилл найден и применён
+    solution_reuse_rate:   ">= 0.40"   # решение из базы, не с нуля
+    first_pass_success:    ">= 0.80"
+    pattern_match_rate:    ">= 0.50"
+    context_utilization:   ">= 0.65"
+    improvement_cycle_roi: ">= 0.05"   # +5% к метрикам за цикл
+
+  tracking:
+    storage: ".agent/memory/skill_store_metrics.jsonl"
+    dashboard: "templates/adaptation/efficiency-dashboard.json"
+    report_every_n_sessions: 10

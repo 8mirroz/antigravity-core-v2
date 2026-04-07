@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
@@ -123,6 +124,62 @@ class TestSwarmctlRuntimeRouting(unittest.TestCase):
             self.assertEqual(route["source_tier"], "Tier B")
             self.assertFalse(route["requests_capability_promotion"])
             self.assertFalse(route["source_tier_policy"]["blocked"])
+
+    def test_resolve_route_context_degrades_cli_qwen_when_binary_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/model_providers.json",
+                {
+                    "provider_topology": "hybrid",
+                    "transport_routing": {
+                        "default": "gateway-first",
+                        "channel_overrides": {
+                            "cli_qwen": "direct-only",
+                            "api_router": "gateway-first",
+                        },
+                    },
+                    "budgets": {"per_complexity": {"C1": {"max_total_tokens": 1000, "max_cost_usd": 0.05}}},
+                    "tiers": {"free": {"gateway_models": ["openrouter/qwen/qwen3.6-plus:free"], "direct_models": ["qwen/qwen3.6-plus:free"]}},
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/mcp_profiles.json",
+                {"default_profile": "core", "profiles": {"core": {}}, "routing": []},
+            )
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True}}},
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                "\n".join(
+                    [
+                        "routing:",
+                        "  tiers:",
+                        "    C1:",
+                        "      name: Trivial",
+                        "      path: Fast Path",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (repo / "configs/orchestrator/models.yaml").write_text("models: {}\n", encoding="utf-8")
+
+            with patch.object(swarmctl.shutil, "which", return_value=None):
+                ctx = swarmctl.resolve_route_context(
+                    repo,
+                    task_type="T1",
+                    complexity="C1",
+                    token_budget=1000,
+                    cost_budget=0.05,
+                    execution_channel="cli_qwen",
+                )
+
+            route = ctx["route"]
+            self.assertEqual(route.get("execution_channel_effective"), "api_router")
+            self.assertEqual(route.get("execution_channel_requested"), "cli_qwen")
+            self.assertEqual(route.get("execution_channel_degraded_reason"), "qwen_cli_unavailable")
 
 
 if __name__ == "__main__":

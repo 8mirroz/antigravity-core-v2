@@ -89,7 +89,7 @@ def run_notebooklm_doctor(repo_root: Path, *, extended_test: bool = False) -> di
         return report
 
     cfg = _load_json(config_path)
-    expected_version = str(cfg.get("version_pin", "0.3.3"))
+    expected_version = str(cfg.get("version_pin", "0.3.5"))
     python_bin = str(cfg.get("python_bin", "python3.12"))
 
     report["checks"]["config"] = {"ok": True, "path": str(config_path), "version_pin": expected_version}
@@ -139,6 +139,20 @@ def run_notebooklm_doctor(repo_root: Path, *, extended_test: bool = False) -> di
         "code": auth_check["code"],
         "json": auth_json,
         "stderr": (auth_check.get("stderr") or "")[-600:],
+    }
+
+    # New in 0.3.5: profile support
+    profiles = _run(["notebooklm", "profile", "list", "--json"])
+    report["checks"]["profiles"] = {
+        "ok": profiles["code"] == 0,
+        "stdout": profiles["stdout"],
+    }
+
+    # New in 0.3.5: internal doctor
+    internal_doctor = _run(["notebooklm", "doctor", "--json"])
+    report["checks"]["internal_doctor"] = {
+        "ok": internal_doctor["code"] == 0,
+        "json": json.loads(internal_doctor["stdout"]) if internal_doctor["code"] == 0 and internal_doctor["stdout"].strip().startswith("{") else None
     }
 
     if extended_test:

@@ -1,6 +1,6 @@
 {
-  "version": "2026-03-11",
-  "description": "CLI Tools Integration for Antigravity Agent OS",
+  "version": "2026-04-07",
+  "description": "CLI Tools Integration for Antigravity Agent OS (with Claude Code profile)",
   "cli_tools": {
     "opencode": {
       "path": "/Users/user/.opencode/bin/opencode",
@@ -20,7 +20,10 @@
       },
       "models": {
         "default": "minimax-m2.5-free",
-        "supported_tiers": ["free", "light"]
+        "supported_tiers": [
+          "free",
+          "light"
+        ]
       },
       "routing": {
         "C1": true,
@@ -36,7 +39,7 @@
       }
     },
     "qwen": {
-      "path": "/Users/user/.nvm/versions/node/v24.13.0/bin/qwen",
+      "path": "/Users/user/.nvm/versions/node/v22.22.2/bin/qwen",
       "version": "0.12.0",
       "status": "ready",
       "capabilities": {
@@ -52,8 +55,26 @@
         "acp": "qwen --acp"
       },
       "models": {
-        "default": "qwen-2.5-coder",
-        "supported_tiers": ["free", "light", "quality"]
+        "default": "qwen3-coder-next",
+        "supported_tiers": [
+          "free",
+          "light",
+          "quality"
+        ]
+      },
+      "usage_policy": {
+        "transport": "direct-cli",
+        "execution_channel": "cli_qwen",
+        "recommended_for": [
+          "C1",
+          "C2",
+          "C3"
+        ],
+        "avoid_for": [
+          "C5"
+        ],
+        "fallback_transport": "openrouter",
+        "fallback_execution_channel": "api_router"
       },
       "routing": {
         "C1": true,
@@ -70,8 +91,8 @@
     },
     "codex": {
       "path": "/usr/local/bin/codex",
-      "version": "0.98.0",
-      "status": "requires_auth",
+      "version": "0.106.0",
+      "status": "ready",
       "capabilities": {
         "non_interactive": true,
         "auto_approve": true,
@@ -91,7 +112,10 @@
       },
       "models": {
         "default": "gpt-5.3-codex",
-        "supported_tiers": ["quality", "reasoning"]
+        "supported_tiers": [
+          "quality",
+          "reasoning"
+        ]
       },
       "routing": {
         "C1": false,
@@ -104,6 +128,48 @@
         "fast_path": null,
         "quality_path": "codex-exec",
         "swarm_path": "codex-exec-review"
+      }
+    },
+    "claude": {
+      "path": "/Users/user/.npm-global/bin/claude",
+      "version": "2.1.79",
+      "status": "requires_auth",
+      "capabilities": {
+        "non_interactive": true,
+        "auto_approve": false,
+        "mcp_support": true,
+        "git_integration": true,
+        "slash_commands": true
+      },
+      "requirements": [
+        "claude_login_or_api_key"
+      ],
+      "commands": {
+        "run": "claude -p \"{prompt}\"",
+        "interactive": "claude",
+        "continue": "claude -c",
+        "resume": "claude -r",
+        "doctor": "claude doctor",
+        "auth_status": "claude auth status"
+      },
+      "models": {
+        "default": "claude-sonnet-4-6",
+        "supported_tiers": [
+          "quality",
+          "reasoning"
+        ]
+      },
+      "routing": {
+        "C1": false,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": true
+      },
+      "workflow_mapping": {
+        "fast_path": null,
+        "quality_path": "claude-print",
+        "swarm_path": "claude-opus-print"
       }
     },
     "kilo": {
@@ -130,27 +196,27 @@
       "modes": {
         "architect": {
           "description": "System design and planning",
-          "recommended_model": "arcee-ai/trinity-large:free"
+          "recommended_model": "qwen/qwen3.5-plus-02-15"
         },
         "code": {
           "description": "Implementation and refactoring",
-          "recommended_model": "minimax/minimax-m2.5:free"
+          "recommended_model": "qwen/qwen3-coder-next"
         },
         "ask": {
           "description": "Read-only codebase exploration",
-          "recommended_model": "google/gemini-2.0-flash-exp:free"
+          "recommended_model": "qwen/qwen3.6-plus-preview:free"
         },
         "debug": {
           "description": "Deep bug investigation",
-          "recommended_model": "giga-potato-thinking:free"
+          "recommended_model": "qwen/qwen3.6-plus-preview:free"
         },
         "orchestrator": {
           "description": "Task decomposition",
-          "recommended_model": "deepseek/deepseek-v3:free"
+          "recommended_model": "qwen/qwen3.6-plus-preview:free"
         },
         "review": {
           "description": "Code review and audit",
-          "recommended_model": "giga-potato:free"
+          "recommended_model": "qwen/qwen3.6-plus-preview:free"
         }
       },
       "routing": {
@@ -169,7 +235,7 @@
     "cline": {
       "path": "/Users/user/.npm-global/bin/cline",
       "version": "2.2.2",
-      "status": "requires_auth",
+      "status": "ready",
       "capabilities": {
         "non_interactive": true,
         "auto_approve": true,
@@ -189,7 +255,11 @@
       },
       "models": {
         "default": "arcee-ai/trinity-large-preview:free",
-        "supported_tiers": ["free", "light", "quality"]
+        "supported_tiers": [
+          "free",
+          "light",
+          "quality"
+        ]
       },
       "routing": {
         "C1": true,
@@ -204,74 +274,128 @@
         "swarm_path": null
       }
     },
-    "bonsai": {
-      "path": "/Users/user/.npm-global/bin/bonsai",
-      "version": "0.4.4",
+    "kiro": {
+      "path": "/Users/user/.local/bin/kiro-cli",
+      "version": "1.29.5",
       "status": "ready",
       "capabilities": {
         "non_interactive": true,
         "auto_approve": false,
-        "mcp_support": false,
-        "git_integration": false
+        "mcp_support": true,
+        "git_integration": false,
+        "agent_profiles": true,
+        "session_resume": true
       },
       "requirements": [
-        "bonsai_login"
+        "kiro_login"
       ],
       "commands": {
-        "run": "echo \"{prompt}\" | bonsai start --print",
-        "interactive": "bonsai start",
-        "login": "bonsai login",
-        "logout": "bonsai logout"
+        "run": "kiro-cli chat --no-interactive \"{prompt}\"",
+        "interactive": "kiro-cli chat",
+        "agent": "kiro-cli chat --agent {agent} \"{prompt}\"",
+        "list_models": "kiro-cli chat --list-models --format json-pretty",
+        "mcp_list": "kiro-cli mcp list",
+        "whoami": "kiro-cli whoami"
       },
       "models": {
-        "default": "claude-code (via npx)",
-        "supported_tiers": ["free", "light"]
+        "default": "qwen3-coder-next",
+        "supported_tiers": [
+          "free",
+          "light",
+          "quality",
+          "reasoning"
+        ]
+      },
+      "usage_policy": {
+        "primary_transport": "direct-cli",
+        "execution_channel": "cli_qwen",
+        "fallback_transport": "openrouter",
+        "fallback_execution_channel": "api_router",
+        "role_transport": {
+          "worker": "direct-cli",
+          "specialist": "direct-cli",
+          "reviewer": "direct-cli",
+          "supervisor": "direct-cli"
+        }
+      },
+      "roles": {
+        "worker": {
+          "agent": "default",
+          "model": "qwen3-coder-next",
+          "command": "kiro-cli chat --no-interactive --model qwen3-coder-next \"{prompt}\""
+        },
+        "specialist": {
+          "agent": "default",
+          "model": "qwen3-coder-next",
+          "command": "kiro-cli chat --no-interactive --model qwen3-coder-next \"{prompt}\""
+        },
+        "supervisor": {
+          "agent": "default",
+          "model": "qwen3.6-plus-preview:free",
+          "command": "kiro-cli chat --no-interactive --model qwen3.6-plus-preview:free \"{prompt}\""
+        },
+        "reviewer": {
+          "agent": "default",
+          "model": "qwen3.6-plus:free",
+          "command": "kiro-cli chat --no-interactive --model qwen3.6-plus:free \"{prompt}\""
+        }
       },
       "routing": {
         "C1": true,
         "C2": true,
-        "C3": false,
-        "C4": false,
-        "C5": false
+        "C3": true,
+        "C4": true,
+        "C5": true
       },
       "workflow_mapping": {
-        "fast_path": "bonsai-print",
-        "quality_path": null,
-        "swarm_path": null
+        "fast_path": "kiro-chat-fast",
+        "quality_path": "kiro-chat-quality",
+        "swarm_path": "kiro-chat-supervisor"
       }
     }
   },
   "routing_matrix": {
     "C1_trivial": {
-      "primary": "opencode",
-      "fallback": "qwen",
-      "premium": "cline"
+      "primary": "qwen",
+      "fallback": "opencode",
+      "premium": "kiro-worker"
     },
     "C2_simple": {
       "primary": "qwen",
-      "fallback": "opencode",
+      "fallback": "kiro",
       "premium": "kilo"
     },
     "C3_medium": {
       "primary": "qwen",
-      "fallback": "codex",
-      "premium": "kilo"
+      "fallback": "kiro",
+      "premium": "codex"
     },
     "C4_complex": {
-      "primary": "codex",
-      "fallback": "kilo",
-      "premium": "codex+review"
+      "primary": "qwen",
+      "fallback": "codex",
+      "premium": "kiro-supervisor"
     },
     "C5_critical": {
-      "primary": "codex",
-      "fallback": "kilo-orchestrator",
-      "premium": "codex+review+council"
+      "primary": "qwen",
+      "fallback": "codex",
+      "premium": "kiro-supervisor+codex-review"
     }
+  },
+  "actual_versions": {
+    "as_of": "2026-04-07",
+    "opencode": "1.2.21",
+    "qwen": "0.12.0",
+    "codex": "0.106.0",
+    "claude": "2.1.79",
+    "kilo": "0.26.1",
+    "cline": "2.2.2",
+    "kiro": "1.29.5"
   },
   "setup_scripts": {
     "check_all": "bash scripts/cli_tools_check.sh",
     "setup_kilo": "bash scripts/setup_kilo.sh",
     "setup_cline": "bash scripts/setup_cline.sh",
-    "setup_bonsai": "bash scripts/setup_bonsai.sh"
+    "setup_claude": "claude auth login",
+    "setup_kiro": "/Users/user/.local/bin/kiro-cli setup"
   }
 }

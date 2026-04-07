@@ -23,7 +23,8 @@ def _state_details(workflow: str) -> list[dict[str, str]]:
             {"state": "ingest", "goal": "collect objective and source constraints", "exit": "objective+scope confirmed"},
             {"state": "research", "goal": "run deep research and import sources", "exit": "sources imported"},
             {"state": "synthesis", "goal": "produce concise factual synthesis", "exit": "summary + open questions"},
-            {"state": "artifact_generation", "goal": "generate report/audio/video as requested", "exit": "artifact completed"},
+            {"state": "metadata_extraction", "goal": "extract notebook metadata and source status", "exit": "metadata.json generated"},
+            {"state": "artifact_generation", "goal": "generate report/audio/video/cinematic as requested", "exit": "artifact completed"},
             {"state": "final_review", "goal": "quality gate and delivery packet", "exit": "approved output"},
         ]
     if workflow == "ide_assist":
@@ -53,7 +54,9 @@ def _commands_for_workflow(workflow: str, objective: str, output_path: str) -> l
         return [
             *common,
             "notebooklm ask \"Provide structured synthesis with key risks and unknowns\"",
+            "notebooklm metadata > ./notebook_metadata.json",
             "notebooklm generate report --format briefing-doc --wait --retry 3",
+            "notebooklm generate video --format cinematic --wait --retry 3",
             f"notebooklm download report {output_path} --latest --force",
         ]
     if workflow == "ide_assist":

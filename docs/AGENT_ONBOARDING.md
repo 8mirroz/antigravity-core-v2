@@ -2,6 +2,21 @@
 
 Руководство по работе с агентной системой Antigravity Core.
 
+## Быстрый старт сессии (обязательно)
+
+Перед любой задачей выполнить:
+```
+1. Прочитать configs/rules/WORKSPACE_STANDARD.md
+2. Запустить adaptation_bootstrap (или /adapt)
+3. Проверить readiness_tier — если R2 или ниже, остановиться
+4. Выбрать стратегию из session-bootstrap.yaml
+```
+
+Readiness tiers: **R5** (прямой старт) → **R3** (загрузить KI) → **R1** (стоп, диагностика)
+
+Подробнее: `templates/adaptation/ADAPTATION_SYSTEM.md` и `docs/ki/ADAPTATION_SYSTEM_V1_2026-04-07.md`
+
+---
 ## Архитектура
 
 ```mermaid
@@ -91,6 +106,10 @@ forbidden_from:
 | `configs/tooling/mcp_profiles.json` | Профили MCP-серверов |
 | `configs/rules/WORKSPACE_STANDARD.md` | Стандарт структуры workspace |
 | `configs/rules/AGENT_ONLY.md` | Правила для агентов |
+| `templates/adaptation/session-bootstrap.yaml` | Протокол инициализации сессии |
+| `templates/adaptation/pattern-library.yaml` | Библиотека паттернов (13 шт.) |
+| `templates/adaptation/efficiency-dashboard.json` | Метрики эффективности |
+| `templates/` | Шаблоны проектов (nextjs, fastapi, telegram, cli, astro, agent-skill) |
 | `.agent/templates/compressed/` | Сжатые промпт-шаблоны (T1–T7) |
 | `.agent/memory/memory.jsonl` | Агентная память (BM25-indexed) |
 | `.agent/workflows/` | Workflow-файлы (31 шт.) |
