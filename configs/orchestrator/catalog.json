@@ -1,5 +1,5 @@
 {
-  "state_hash": "8bfde11e34c45eaa7eadf26673c62238",
+  "state_hash": "678749392aa85cf55dd20d3b129bc68c",
   "skills": [
     {
       "name": "using-git-worktrees",
@@ -635,6 +635,11 @@
       "name": "error-healing",
       "path": ".agent/workflows/error-healing.md",
       "description": "Протокол лечения ошибок (Error Healing Protocol) с использованием Perplexity"
+    },
+    {
+      "name": "zera-evolve",
+      "path": ".agent/workflows/zera-evolve.md",
+      "description": "Zera infinite self-evolution loop — runs continuously until stopped"
     },
     {
       "name": "skill-install",
@@ -1473,11 +1478,25 @@
       "description": "**Project:** antigravity-core"
     },
     {
+      "name": "KI_CAPTURE_OMNI_LOOP_V5_2026-04-08",
+      "title": "KI_CAPTURE_OMNI_LOOP_V5_2026-04-08",
+      "path": "docs/ki/KI_CAPTURE_OMNI_LOOP_V5_2026-04-08.md",
+      "status": "unknown",
+      "description": "- task_id: T-97676-OMNI"
+    },
+    {
       "name": "KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11",
       "title": "KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11",
       "path": "docs/ki/KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11.md",
       "status": "unknown",
       "description": "- task_id: 71dbb94b-bbc7-42a5-b857-069f0b7daeee"
+    },
+    {
+      "name": "KI_HYBRID_INTEL_INTEGRATION_2026-04-08",
+      "title": "KI_HYBRID_INTEL_INTEGRATION_2026-04-08",
+      "path": "docs/ki/KI_HYBRID_INTEL_INTEGRATION_2026-04-08.md",
+      "status": "unknown",
+      "description": "- task_id: v4-migration-phase-1-2"
     },
     {
       "name": "MCP_PROFILE_POLICY_RU",
@@ -1593,10 +1612,17 @@
     },
     {
       "name": "benchmark_latest",
-      "title": "Benchmark Report: 2026-04-08 04:35:42",
+      "title": "Benchmark Report: 2026-04-08 06:13:09",
       "path": "docs/ki/benchmark_latest.md",
       "status": "unknown",
       "description": "- **Run ID**: `d736ea14-257e-46d5-913b-e258443d05c0`"
+    },
+    {
+      "name": "immunity_import_healing",
+      "title": "🛡️ Immunity Report: Import Path Healing (v5 Refactor)",
+      "path": "docs/ki/immunity_import_healing.md",
+      "status": "unknown",
+      "description": "Импорты модулей `profile_manager`, `agent_os.*` и `swarmctl` ломались в IDE и (в случае `profile_manager`) в рантайме `agent_runtime.py`."
     },
     {
       "name": "multi_agent_analysis_2026_RU",
@@ -1604,6 +1630,13 @@
       "path": "docs/ki/multi_agent_analysis_2026_RU.md",
       "status": "unknown",
       "description": "> [!INFO]"
+    },
+    {
+      "name": "retro-2026-04-08-self-learning",
+      "title": "Self-Learning Retro — 2026-04-08",
+      "path": "docs/ki/retro-2026-04-08-self-learning.md",
+      "status": "unknown",
+      "description": "- **Trigger:** Manual  invocation"
     },
     {
       "name": "test_alignment_v4",
@@ -1640,8 +1673,16 @@
       "path": "brain/experience/2026-04-08-ui-refactor.md"
     },
     {
+      "name": "2026-04-08-omni-evolution-loop",
+      "path": "brain/experience/2026-04-08-omni-evolution-loop.md"
+    },
+    {
       "name": "2026-04-08-noise-test",
       "path": "brain/experience/2026-04-08-noise-test.md"
+    },
+    {
+      "name": "2026-04-08-hybrid-intel-v4",
+      "path": "brain/experience/2026-04-08-hybrid-intel-v4.md"
     }
   ]
 }

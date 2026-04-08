@@ -1,0 +1,17 @@
+version: "4.2"
+defaults:
+  complexity: "C2"
+  max_tools: 12
+  ralph_loop_enabled: false
+  human_audit_required: false
+  retro_required: false
+  require_tests: false
+  require_review: false
+  free_first: true
+  openrouter_fallback: "c4_c5_or_quality_failure"
+  execution_channel: "auto"
+  transport_preference: "gateway-first"
+  token_budget: 20000
+  cost_budget_usd: 0.15
+  max_parallel_agents: 1
+  timeout_minutes: 25

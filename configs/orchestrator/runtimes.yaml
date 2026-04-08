@@ -1,0 +1,39 @@
+version: "4.2"
+runtimes:
+  default: "agent_os_python"
+
+  available:
+    - id: "agent_os_python"
+      enabled: true
+      capabilities:
+        - local_execution
+        - background_jobs
+        - mcp_tools
+      max_parallel_tasks: 3
+      timeout_minutes: 25
+
+    - id: "zeroclaw"
+      enabled: true
+      capabilities:
+        - telegram
+        - edge
+        - streaming
+        - persona_mode
+      max_parallel_tasks: 1
+      timeout_minutes: 10
+
+    - id: "hermes"
+      enabled: true
+      capabilities:
+        - local_execution
+        - mcp
+        - cron
+        - vault_access
+      max_parallel_tasks: 2
+      timeout_minutes: 30
+
+  selection_policy:
+    prefer_local_for: ["C1", "C2"]
+    prefer_cloud_for: ["C4", "C5"]
+    telegram_channel: "zeroclaw"
+    background_jobs: "hermes"

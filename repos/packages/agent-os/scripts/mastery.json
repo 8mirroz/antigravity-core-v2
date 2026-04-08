@@ -1,16 +1,16 @@
 {
   "frontend-design": {
-    "success": 2,
+    "success": 8,
     "failed": 0,
     "task_affinity": {
-      "T6": 1.2000000000000002
+      "T6": 1.8000000000000007
     }
   },
   "systematic-debugging": {
     "success": 0,
-    "failed": 1,
+    "failed": 4,
     "task_affinity": {
-      "T2": 0.8
+      "T2": 0.20000000000000007
     }
   },
   "technical-writing": {

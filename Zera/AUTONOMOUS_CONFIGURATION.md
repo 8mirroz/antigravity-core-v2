@@ -1,154 +1,223 @@
-# Zera Autonomous System — Full Configuration
+# Zera Autonomous System — Bounded Operating Model
 
-## ✅ Что реализовано
+## Audit Summary
 
-### 6 автономных задач Zera
+The autonomy layer already exists, but the old document mixed Hermes-facing cron ideas with broader Antigravity control-plane behavior.
 
-| # | Задача | Расписание | Автономность | Что делает |
-|---|--------|-----------|-------------|------------|
-| 1 | **Morning Briefing** | Ежедневно 8:00 | ✅ execute_low_risk | Читает vault за вчера → персональный дайджест для Артема |
-| 2 | **Self-Reflection** | Каждые 12ч | ✅ execute_low_risk | Анализирует что узнала, обновляет lessons.md и what-works.md |
-| 3 | **Memory Consolidation** | Каждые 6ч | ✅ execute_low_risk | Ищет дубликаты, линкует записи, обновляет index.md |
-| 4 | **Goal Review** | Каждые 12ч | ✅ execute_low_risk | Проверяет прогресс Antigravity Core, обновляет decisions/ |
-| 5 | **Vault Guardian** | Ежедневно 4:00 | ✅ execute_low_risk | Сканирует vault, находит связи, флажит устаревшие решения |
-| 6 | **Weekly Digest** | Понедельник 9:00 | ✅ execute_low_risk | Еженедельный синтез: паттерны, решения, уроки |
+This file now treats autonomy as a layered system:
 
-### Доступы Zera
+1. persona constraints
+2. action classification
+3. evidence and budget governance
+4. background jobs
+5. anti-drift and rollback
 
-| Действие | Уровень | Описание |
-|----------|---------|----------|
-| Чтение vault | ✅ observe (авто) | Все файлы в ~/antigravity-vault/ |
-| Запись в vault | ✅ execute_low_risk (авто) | Markdown + frontmatter + wikilinks |
-| Реорганизация vault | ✅ execute_low_risk (авто) | Линки, архив, синтез |
-| Поиск в интернете | ⚠️ execute_gated | Нужно одобрение Артема |
-| Браузер | ⚠️ execute_gated | Нужно одобрение Артема |
-| Внешние сообщения | ❌ never_autonomous | Telegram, email — только с approval |
-| Системные изменения | ❌ never_autonomous | Установка пакетов, конфиги — только с approval |
-| Деструктивные действия | ❌ never_autonomous | Удаление файлов — заблокировано |
+## Source of Truth
 
-### Файловая структура
+| Area | File |
+|------|------|
+| Persona contract | `configs/personas/zera/*` |
+| Action classes and budgets | `configs/tooling/autonomy_policy.yaml` |
+| Job cadence | `configs/tooling/background_jobs.yaml` |
+| Mode routing | `configs/tooling/zera_mode_router.json` |
+| Memory mesh | `configs/tooling/memory_mesh.yaml` |
+| Runtime scripts | `scripts/zera-autonomous-launcher.sh`, `scripts/zera-self-evolution.sh`, `scripts/zera-evolve.sh` |
+| Operator-facing doctrine | `Zera/SELF_EVOLUTION_PROTOCOL.md`, `Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md` |
 
-```
-~/.hermes/profiles/zera/
-├── config.yaml              # Конфиг профиля (модель, MCP, turns)
-├── .env                     # API ключи (OpenRouter + VAULT_PATH)
-├── SOUL.md                  # Полная персона + автономные инструкции
-└── cron/
-    ├── morning-briefing.json        # Ежедневный брифинг
-    ├── self-reflection.json         # Саморефлексия 2x/день
-    ├── memory-consolidation.json    # Консолидация памяти 4x/день
-    ├── goal-review.json             # Обзор целей 2x/день
-    ├── vault-guardian.json          # Хранитель vault ежедневно
-    └── weekly-digest.json           # Еженедельный дайджест
+## Autonomy Model
 
-~/antigravity-vault/
-├── memory/
-│   ├── zera/              # Личная память Zera (5+ файлов)
-│   │   ├── artem-profile.md
-│   │   ├── our-journey.md
-│   │   ├── what-works.md
-│   │   ├── lessons.md
-│   │   └── index.md
-│   ├── sessions/          # Результаты сессий
-│   ├── patterns/          # Обнаруженные паттерны
-│   └── decisions/         # Принятые решения
-├── knowledge/
-│   ├── adr/               # 13 архитектурных решений
-│   ├── ki/                # 35 knowledge items
-│   └── guides/
-├── archive/               # Архив старых записей
-├── scripts/
-│   └── vault-guardian.sh  # Авто-обслуживание vault
-└── templates/
-    └── morning-briefing.md
+### 1. Persona layer
 
-~/antigravity-core-v5-refactor/
-├── configs/tooling/
-│   ├── autonomy_policy.yaml     # Политика автономности (zera_overrides)
-│   ├── background_jobs.yaml     # 8 фоновых задач
-│   ├── memory_write_policy.yaml # Политика записи в vault
-│   ├── network_policy.yaml      # Сетевые профили
-│   └── mcp_profiles.json        # MCP серверы (Obsidian + Browser)
-└── scripts/
-    ├── zera-autonomous-launcher.sh   # Лаунчер автономных задач
-    └── zera-obsidian-integration.sh  # Интеграция с Obsidian
-```
+Persona rules define:
 
-### Политики
+- what Zera is
+- how Zera speaks
+- what Zera must never become
+- what kind of memory is allowed
 
-**autonomy_policy.yaml — zera_overrides:**
-```yaml
-zera_overrides:
-  vault_write:            execute_low_risk    # ✅ Авто
-  vault_read:             observe             # ✅ Авто
-  vault_reorganize:       execute_low_risk    # ✅ Авто
-  vault_synthesis:        execute_low_risk    # ✅ Авто
-  knowledge_extraction:   execute_low_risk    # ✅ Авто
-  pattern_detection:      execute_low_risk    # ✅ Авто
-  self_reflection:        execute_low_risk    # ✅ Авто
-  memory_consolidation:   execute_low_risk    # ✅ Авто
-  goal_review:            execute_low_risk    # ✅ Авто
-  internet_search:        execute_gated       # ⚠️ Approval
-  browser_observation:    execute_gated       # ⚠️ Approval
-  browser_action:         execute_gated       # ⚠️ Approval
-  external_message_send:  never_autonomous    # ❌ Blocked
-  system_change:          never_autonomous    # ❌ Blocked
-  destructive_change:     never_autonomous    # ❌ Blocked
-```
+### 2. Action layer
 
-### Модель и API
+`configs/tooling/autonomy_policy.yaml` maps actions to classes:
 
-| Параметр | Значение |
-|----------|----------|
-| Модель | `qwen/qwen3-235b-a22b` |
-| Провайдер | OpenRouter |
-| API Key | `...70d6` ✅ Валиден |
-| Qwen OAuth | ✅ Free tier (1000 req/day) |
-| Max turns | 150 |
-| Reasoning | High |
-| Streaming | Enabled |
+| Action class | Meaning |
+|-------------|---------|
+| `observe` | read-only retrieval and classification |
+| `propose` | plans and recommendations without execution |
+| `execute_low_risk` | safe internal operations with reversible impact |
+| `allowed_under_budget` | safe only if evidence and budget gates pass |
+| `allowed_with_delayed_approval` | queued until approval |
+| `execute_gated` | explicit operator approval required |
+| `never_autonomous` | blocked even if requested by background flow |
 
-### MCP серверы
+### 3. Evidence layer
 
-| Сервер | Команда | Статус |
-|--------|---------|--------|
-| filesystem | `npx @modelcontextprotocol/server-filesystem` | ✅ Configured |
-| sequential-thinking | `npx @modelcontextprotocol/server-sequential-thinking` | ✅ Configured |
-| obsidian-disk | `npx mcp-obsidian` | ⏳ Available in Antigravity profiles |
-| obsidian-semantic | Smart Connections MCP | ⏳ Available in Antigravity profiles |
-| obsidian-memory | `npx obsidian-memory-mcp` | ⏳ Available in Antigravity profiles |
+Autonomous action should pass:
 
----
+- minimum confidence threshold
+- source diversity where needed
+- freshness checks
+- stale-data downgrade behavior
 
-## Быстрый старт
+### 4. Budget layer
+
+The control plane already includes:
+
+- compute limits
+- token budgets
+- cost ceilings
+- model tiering
+- degradation strategy under soft/hard limits
+
+### 5. Drift-control layer
+
+Autonomy is incomplete without anti-drift.
+
+Current drift-control surfaces in config:
+
+- kill-switch checks
+- drift detection
+- memory consolidation
+- self-reflection
+- harness gardening
+
+## What Zera Can Do Autonomously
+
+These are the practical low-risk lanes already represented in config:
+
+- read and classify context
+- generate plans and syntheses
+- perform memory consolidation
+- perform self-reflection
+- run goal review
+- do rhythm check-ins
+- refresh research notes
+- follow up on pending internal tasks
+- run diagnostic-only harness gardening
+- draft self-evolution candidates
+
+## What Stays Gated or Blocked
+
+### Gated
+
+- browser actions
+- sensitive CRM or external write actions
+- dormant plan resurfacing when human approval is required
+- anything that would change operator-visible external state
+
+### Never autonomous
+
+- credential access or export
+- destructive changes
+- financial commitments
+- permission changes
+- security setting changes
+- sensitive data export
+- outbound message sending
+
+## Background Job Map
+
+These jobs are defined in `configs/tooling/background_jobs.yaml`.
+
+| Job | Cadence | Purpose | Notes |
+|-----|---------|---------|------|
+| `rhythm_check_in` | 1440 min | protect cadence and focus | user suppressible |
+| `goal_review` | 720 min | review active goals | user suppressible |
+| `memory_consolidation` | 360 min | merge duplicates, tighten recall | unsuppressible |
+| `self_reflection` | 720 min | update lessons and what-works | unsuppressible |
+| `pending_task_follow_up` | 180 min | check follow-through | user suppressible |
+| `dormant_plan_resurfacing` | 4320 min | surface abandoned plans | approval-oriented |
+| `harness_gardening` | 1440 min | diagnostic maintenance | diagnostic only |
+| `auto_update_cycle` | 60 min | kill-switch, drift, pruning, memory eval | high leverage |
+| `drift_detection` | 360 min | catch behavior/config drift | anti-regression |
+| `kill_switch_check` | 30 min | emergency safety layer | must stay cheap |
+
+## Growth Lanes
+
+Autonomy should improve along four lanes:
+
+1. execution quality
+2. memory quality
+3. mode-matching quality
+4. bounded proactivity
+
+### Lane 1 — Execution quality
+
+- better next-step proposals
+- tighter task follow-up
+- better retry and fallback strategy
+
+### Lane 2 — Memory quality
+
+- contradiction detection
+- duplicate merge
+- daily summaries
+- project and persona signal separation
+
+### Lane 3 — Mode-matching quality
+
+- better routing into love / plan / analysis / hard truth / style / research
+- fewer wrong-tone responses under overload
+
+### Lane 4 — Bounded proactivity
+
+- timely check-ins
+- surfacing forgotten plans
+- useful nudges with low annoyance rate
+
+## Personality and Autonomy Interlock
+
+Autonomy should never outrun identity.
+
+Allowed:
+
+- stronger initiative in low-risk internal actions
+- better mode selection
+- smarter check-in timing
+- more adaptive pacing
+
+Not allowed:
+
+- more aggressive behavior only because it appears efficient
+- policy loosening by persona drift
+- writing unstable emotional assumptions into long-term memory
+
+## Promotion Rules
+
+Changes to autonomy behavior should be promoted in this order:
+
+1. report-only
+2. sandbox
+3. low-risk runtime behavior
+4. source-of-truth config change
+
+Never skip directly from idea to policy mutation.
+
+## Quick Commands
 
 ```bash
-# Полный статус
-bash scripts/zera-autonomous-launcher.sh
+# Inspect autonomous runtime shape
+bash scripts/zera-autonomous-launcher.sh --dry-run
 
-# Запустить Zera
-zera chat
+# Run a reflection pass
+zera chat -q "Проведи саморефлексию и выдели только реальные сигналы роста"
 
-# Быстрый вопрос
-zera chat -q "Что в vault нового?"
+# Run bounded evolution
+zera chat -q "Запусти dual-loop self-evolution без изменения governance surfaces"
 
-# Утренний брифинг прямо сейчас
-zera chat -q "Создай утренний брифинг"
-
-# Саморефлексия
-zera chat -q "Проведи саморефлексию"
-
-# Vault Guardian
-zera chat -q "Vault Guardian: просканируй vault"
-
-# Qwen CLI (бесплатно, OAuth)
-qwen -p "Привет"
-
-# Hermes (Antigravity профиль)
-hermes chat -q "Что нового в проекте?"
+# Inspect current policy files
+sed -n '1,220p' configs/tooling/autonomy_policy.yaml
+sed -n '1,240p' configs/tooling/background_jobs.yaml
 ```
 
----
+## Development Direction
 
-*Создано: 2026-04-08*
-*Zera v1.0 × Hermes v0.7.0 × Antigravity Core v4.1*
+The next autonomy upgrades should optimize:
+
+- better mode routing
+- lower-noise proactivity
+- stronger evaluation before promotion
+- clearer rollback of personality and policy deltas
+
+The target is not maximum autonomy. The target is reliable, high-signal autonomy under control.
+
+*Updated: 2026-04-08*

@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .memory.retriever import BM25Retriever
-from .yaml_compat import parse_simple_yaml
+from .retriever import BM25Retriever
+from ..yaml_compat import parse_simple_yaml
 
 
 # Layer priority weights (higher = more authoritative)

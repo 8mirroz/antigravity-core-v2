@@ -1,8 +1,11 @@
 import json
+import logging
 import math
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 class TfIdfScorer:
     """Lightweight TF-IDF search on pure Python."""
@@ -77,7 +80,8 @@ class AssetRegistry:
             try:
                 with open(self.mastery_path, "r") as f:
                     return json.load(f)
-            except Exception: pass
+            except Exception as exc:
+                logger.debug("Failed to load mastery file %s: %s", self.mastery_path, exc)
         return {}
 
     def _init_scorers(self):
@@ -154,8 +158,8 @@ class AssetRegistry:
                 if name:
                     experiences = query_experience.get_experience(name, vault=str(repo_root), limit=3, context=desc)
                     historical_wisdom.extend(experiences)
-        except Exception: 
-            pass
+        except Exception as exc:
+            logger.debug("Failed to read experience history: %s", exc)
 
         wiki_core: Dict[str, Any] = {"status": "disabled", "backend": None, "results": []}
         try:
@@ -169,8 +173,8 @@ class AssetRegistry:
                     "backend": query_result.get("backend"),
                     "results": query_result.get("results", []),
                 }
-        except Exception as e:
-            wiki_core = {"status": "error", "backend": None, "results": [], "error": str(e)}
+        except Exception as exc:
+            wiki_core = {"status": "error", "backend": None, "results": [], "error": str(exc)}
 
         return {
             "primary_skills": skills,

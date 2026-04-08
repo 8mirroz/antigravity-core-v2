@@ -16,6 +16,8 @@ from typing import Any, Iterable
 from uuid import uuid4
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 SRC_DIR = SCRIPT_DIR.parent / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
@@ -506,6 +508,8 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
         hints.append("Validate alias mappings in `configs/orchestrator/models.yaml`; every `$AGENT_MODEL_*` reference must resolve.")
     if "Workflow/skill model alias validator" in combined:
         hints.append("Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json` and replace hardcoded model IDs with `$AGENT_MODEL_*` aliases.")
+    if "Registry workflow binding invalid" in combined or "Registry handoff schema missing" in combined:
+        hints.append("Validate `configs/orchestrator/router.yaml` workflow refs and ensure `configs/registry/workflows/*.yaml` plus referenced skill YAML files exist and declare required handoff fields.")
     if "Skill drift validator" in combined:
         hints.append("Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json` to inspect active/published skill drift details.")
     if "Trace validator" in combined:
@@ -539,6 +543,69 @@ def _resolve_registry_workflow_context(
         )
     except Exception:
         return None
+
+
+def _dedupe_messages(items: list[str]) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        if item in seen:
+            continue
+        seen.add(item)
+        out.append(item)
+    return out
+
+
+def _validate_registry_workflow_bindings(repo_root: Path) -> tuple[list[str], list[str]]:
+    failures: list[str] = []
+    warnings: list[str] = []
+    router = _load_yaml_mapping(repo_root / "configs/orchestrator/router.yaml")
+    routing = router.get("routing") if isinstance(router.get("routing"), dict) else {}
+    tiers = routing.get("tiers") if isinstance(routing, dict) else {}
+    if not isinstance(tiers, dict):
+        return failures, warnings
+
+    resolver = RegistryWorkflowResolver(repo_root)
+    safeguards = routing.get("handoff_safeguards") if isinstance(routing.get("handoff_safeguards"), dict) else {}
+    require_contract = bool(safeguards.get("require_contract", False))
+    schema_path = str(safeguards.get("contract_schema") or "").strip()
+    schema_warned = False
+
+    for tier_name, tier_row in tiers.items():
+        if not isinstance(tier_row, dict):
+            continue
+        workflow_path = str(tier_row.get("workflow") or "").strip()
+        if not workflow_path:
+            continue
+        workflow_file = repo_root / workflow_path
+        if not workflow_file.exists():
+            failures.append(f"Registry workflow binding invalid for {tier_name}: missing workflow file `{workflow_path}`")
+            continue
+        workflow = resolver.load_workflow(workflow_path)
+        if not workflow:
+            failures.append(f"Registry workflow binding invalid for {tier_name}: unreadable workflow `{workflow_path}`")
+            continue
+
+        handoff_skill_id = str(workflow.get("handoff_skill") or "").strip()
+        iteration_skill_id = str(workflow.get("iteration_skill") or "").strip()
+
+        if handoff_skill_id:
+            handoff_skill = resolver.load_skill(handoff_skill_id)
+            if not handoff_skill:
+                failures.append(f"Registry workflow binding invalid for {tier_name}: missing handoff skill `{handoff_skill_id}`")
+            elif require_contract and not list(handoff_skill.get("contract_fields") or []):
+                failures.append(f"Registry workflow binding invalid for {tier_name}: handoff skill `{handoff_skill_id}` missing contract_fields")
+        if iteration_skill_id:
+            iteration_skill = resolver.load_skill(iteration_skill_id)
+            if not iteration_skill:
+                failures.append(f"Registry workflow binding invalid for {tier_name}: missing iteration skill `{iteration_skill_id}`")
+        if require_contract and schema_path and not schema_warned:
+            schema_warned = True
+            schema_file = repo_root / schema_path
+            if not schema_file.exists():
+                warnings.append(f"Registry handoff schema missing: {schema_path}")
+
+    return failures, warnings
 
 
 def _maybe_memory_recommendations(
@@ -809,7 +876,11 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         except Exception as e:
             failures.append(f"Invalid YAML: {orchestrator_models_path}: {e}")
 
+    registry_failures, registry_warnings = _validate_registry_workflow_bindings(repo_root)
+    failures.extend(registry_failures)
+
     warnings: list[str] = []
+    warnings.extend(registry_warnings)
     strict_skill_hash = os.getenv("AGENT_OS_STRICT_SKILL_HASH", "").strip().lower() in {"1", "true", "yes", "on"}
     if not _env_var_present(repo_root, "OPENROUTER_API_KEY"):
         warnings.append("Missing env var: OPENROUTER_API_KEY")
@@ -968,6 +1039,9 @@ def cmd_doctor(_: argparse.Namespace) -> int:
                     warnings.append("Trace metrics materializer: warn (tool_success_rate uses task summary fallback; add `tool_call` events)")
         except Exception as e:
             warnings.append(f"Trace metrics materializer unavailable: {e}")
+
+    failures = _dedupe_messages(failures)
+    warnings = _dedupe_messages(warnings)
 
     if warnings:
         for w in warnings:
@@ -2196,6 +2270,34 @@ def cmd_eggent_auto(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     repo_root = _repo_root()
 
+    # GENIUS PRE-EXECUTION (INFRA & ROUTING)
+    if getattr(args, "genius", False):
+        try:
+            from agent_os.intelligence.prober import ModelProber
+            from agent_os.intelligence.router import SemanticRouter
+            from agent_os.intelligence.dna import DNAInjector
+            
+            print("🧠 GENIUS MODE ACTIVE: Probing hybrid swarm...")
+            ModelProber(repo_root=str(repo_root / "configs/orchestrator/models.yaml")).run_probe()
+            
+            # Semantic Discovery
+            s_router = SemanticRouter(registry_path=str(repo_root / "configs/registry/agents"))
+            discovery = s_router.route(args.objective)
+            if discovery:
+                print(f"🎯 Discovered specialized agent: {discovery['agent_id']} (score {discovery['score']})")
+                
+            # DNA Injection
+            keywords = args.objective.split()[:5]
+            dna = DNAInjector(vault_paths=[str(repo_root / "wiki/_logs"), str(repo_root / "wiki/_briefs")]).get_dna(
+                discovery['agent_id'] if discovery else "default", 
+                keywords
+            )
+            if dna:
+                print("🧬 DNA Injection: Historical context attached from Living Memory Mesh.")
+                args.objective = dna + args.objective
+        except Exception as e:
+            print(f"⚠️ Genius failed during pre-execution: {e}")
+
     task_type = args.task_type or _guess_task_type(args.objective)
     complexity = args.complexity or _guess_complexity(args.objective)
     default_token, default_cost = _default_budgets(repo_root, complexity)
@@ -2263,6 +2365,26 @@ def cmd_run(args: argparse.Namespace) -> int:
         route_latency_ms=route_latency_ms,
         cost_budget=float(route_ctx.get("cost_budget") or default_cost),
     )
+    
+    # GENIUS POST-EXECUTION (MEMORY)
+    if getattr(args, "genius", False):
+        try:
+            from agent_os.intelligence.memory import ExperienceBuffer
+            buffer = ExperienceBuffer(
+                registry_skills_path=str(repo_root / "configs/registry/skills"),
+                quarantine_path=str(repo_root / "wiki/_quarantine")
+            )
+            skill_id = (registry_context or {}).get("workflow_id") or "generic_task"
+            status = "SUCCESS" if str(payload.get("agent", {}).get("status", "")).lower() in {"completed", "success", "ok"} else "FAILURE"
+            
+            log_content = f"Objective: {args.objective}\n\nOutcome Status: {status}\nModel used: {route_payload.get('primary_model')}"
+            
+            res = buffer.capture(skill_id, log_content, status=status, metadata={"agent_id": route_payload.get("primary_model")})
+            if res and res != "skipped":
+                print(f"📔 Genius Writeback: Experience captured in {res}")
+        except Exception as e:
+            print(f"⚠️ Genius failed during memory capture: {e}")
+
     memory_recs = _maybe_memory_recommendations(
         repo_root,
         task_type=task_type,
@@ -2413,6 +2535,79 @@ def cmd_background_daemon(args: argparse.Namespace) -> int:
         )
         runtime = AgentRuntime(repo_root=repo_root)
         try:
+            if item.job_type == "harness_gardening":
+                report = _execute_harness_gardening_job(repo_root, task=item.objective, run_id=run_id)
+                response_text = (
+                    f"Harness gardening report generated with {report.get('candidate_count', 0)} candidate(s); "
+                    f"status={report.get('status')}"
+                )
+                queue.mark_completed(
+                    item,
+                    result={
+                        "status": "completed",
+                        "next_action": "queue_review" if report.get("candidate_count", 0) else "none",
+                        "response_text": response_text,
+                        "proof_of_action": {
+                            "queue_id": item.id,
+                            "job_type": item.job_type,
+                            "completed_at": datetime.now(tz=timezone.utc).isoformat(),
+                            "snapshot_paths": report.get("snapshot_paths", {}),
+                        },
+                        "report": report,
+                    },
+                )
+                emit_event(
+                    "background_job_completed",
+                    {
+                        "run_id": run_id,
+                        "component": "agent",
+                        "status": "completed",
+                        "message": f"Background daemon completed job: {item.job_type}",
+                        "runtime_provider": item.runtime_provider,
+                        "runtime_profile": item.runtime_profile,
+                        "persona_id": item.persona_id,
+                        "background_job_type": item.job_type,
+                        "data": {
+                            "queue_id": item.id,
+                            "objective": item.objective,
+                            "response_text": response_text,
+                            "candidate_count": report.get("candidate_count", 0),
+                            "report_status": report.get("status"),
+                        },
+                    },
+                )
+                emit_event(
+                    "proof_of_action_recorded",
+                    {
+                        "run_id": run_id,
+                        "component": "agent",
+                        "status": "ok",
+                        "message": f"Proof recorded for background job completion: {item.job_type}",
+                        "runtime_provider": item.runtime_provider,
+                        "runtime_profile": item.runtime_profile,
+                        "persona_id": item.persona_id,
+                        "background_job_type": item.job_type,
+                        "data": {
+                            "queue_id": item.id,
+                            "proof": {
+                                "job_type": item.job_type,
+                                "objective": item.objective,
+                                "snapshot_paths": report.get("snapshot_paths", {}),
+                            },
+                        },
+                    },
+                )
+                processed.append(
+                    {
+                        "queue_id": item.id,
+                        "job_type": item.job_type,
+                        "status": "completed",
+                        "candidate_count": report.get("candidate_count", 0),
+                        "report_status": report.get("status"),
+                    }
+                )
+                continue
+
             output = runtime.run(
                 AgentInput(
                     run_id=run_id,
@@ -2977,6 +3172,113 @@ def cmd_harness_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _refresh_benchmark_latest(repo_root: Path) -> dict[str, Any]:
+    config_path = repo_root / "configs/tooling/benchmark_config.json"
+    if not config_path.exists():
+        return {
+            "status": "skipped",
+            "reason": "benchmark_config_missing",
+            "config_path": str(config_path),
+        }
+    suite_manifest = repo_root / "configs/tooling/benchmark_suite.json"
+    cmd = [
+        sys.executable,
+        str(repo_root / "configs/tooling/analyze_benchmark.py"),
+        "--repo-root",
+        str(repo_root),
+        "--config",
+        str(config_path),
+    ]
+    if suite_manifest.exists():
+        cmd.extend(["--suite-manifest", str(suite_manifest)])
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return {
+        "status": "ok" if proc.returncode == 0 else "error",
+        "exit_code": proc.returncode,
+        "command": cmd,
+        "stdout": (proc.stdout or "").strip()[-4000:],
+        "stderr": (proc.stderr or "").strip()[-4000:],
+    }
+
+
+def _write_harness_gardening_snapshot(repo_root: Path, payload: dict[str, Any]) -> dict[str, str]:
+    reports_dir = repo_root / "explore/reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    latest_path = reports_dir / "harness_gardening_latest.json"
+    stamped_path = reports_dir / f"harness_gardening_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    latest_path.write_text(serialized, encoding="utf-8")
+    stamped_path.write_text(serialized, encoding="utf-8")
+    return {"latest": str(latest_path), "stamped": str(stamped_path)}
+
+
+def _execute_harness_gardening_job(repo_root: Path, *, task: str, run_id: str) -> dict[str, Any]:
+    emit_event(
+        "harness_validation_started",
+        {
+            "run_id": run_id,
+            "component": "harness",
+            "status": "ok",
+            "message": "Harness gardening validation started",
+            "data": {"task": task},
+        },
+    )
+    benchmark_refresh = _refresh_benchmark_latest(repo_root)
+    report = _harness_gardening_report_payload(repo_root, task=task)
+    report["benchmark_refresh"] = benchmark_refresh
+    snapshot_paths = _write_harness_gardening_snapshot(repo_root, report)
+    report["snapshot_paths"] = snapshot_paths
+    for candidate in report.get("candidates", []):
+        if not isinstance(candidate, dict):
+            continue
+        emit_event(
+            "doc_gardening_issue_found",
+            {
+                "run_id": run_id,
+                "component": "harness",
+                "status": str(candidate.get("severity") or "warn"),
+                "message": str(candidate.get("reason") or "Harness/doc gardening issue found"),
+                "data": {
+                    "candidate_id": candidate.get("id"),
+                    "evidence": candidate.get("evidence"),
+                    "suggested_action": candidate.get("suggested_action"),
+                },
+            },
+        )
+    emit_event(
+        "harness_evidence_collected",
+        {
+            "run_id": run_id,
+            "component": "harness",
+            "status": "ok",
+            "message": "Harness gardening evidence collected",
+            "data": {
+                "candidate_count": report.get("candidate_count", 0),
+                "snapshot_paths": snapshot_paths,
+                "benchmark_refresh": {
+                    "status": benchmark_refresh.get("status"),
+                    "exit_code": benchmark_refresh.get("exit_code"),
+                },
+            },
+        },
+    )
+    emit_event(
+        "harness_validation_completed",
+        {
+            "run_id": run_id,
+            "component": "harness",
+            "status": "completed",
+            "message": "Harness gardening validation completed",
+            "data": {
+                "candidate_count": report.get("candidate_count", 0),
+                "status": report.get("status"),
+                "snapshot_paths": snapshot_paths,
+            },
+        },
+    )
+    return report
+
+
 def cmd_harness_gardening_report(args: argparse.Namespace) -> int:
     repo_root = _repo_root()
     payload = _harness_gardening_report_payload(repo_root, task=str(args.task or "agent harness validation observability"))
@@ -3391,6 +3693,322 @@ def cmd_notebooklm_router_prompt(args: argparse.Namespace) -> int:
             print(f"- {cmd}")
         print("\nRouter Prompt:\n")
         print(packet["router_prompt"])
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Algorithm commands (Eggent algorithm matrix inspection)
+# ---------------------------------------------------------------------------
+
+def cmd_algorithm_doctor(args: argparse.Namespace) -> int:
+    """Validate the Eggent algorithm matrix and report promoted default."""
+    repo_root = _repo_root()
+    matrix = load_algorithm_matrix(repo_root, getattr(args, "matrix", None))
+    variants_summary = [
+        {"id": vid, "name": vcfg.get("name", vid), "gates": vcfg.get("gates", [])}
+        for vid, vcfg in matrix.get("variants", {}).items()
+    ]
+    promoted = matrix.get("promoted_default", {})
+    result = {
+        "status": "ok",
+        "summary": {
+            "promoted_default": {
+                "variant": promoted.get("variant", "baseline"),
+                "always_on_gates": promoted.get("always_on_gates", []),
+                "shadow_gates": promoted.get("shadow_gates", []),
+            },
+            "variants": variants_summary,
+            "repeat": matrix.get("repeat", 5),
+            "scoring": matrix.get("scoring", {}),
+        },
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_algorithm_inspect(args: argparse.Namespace) -> int:
+    """Inspect preflight checks for a specific algorithm variant."""
+    repo_root = _repo_root()
+    matrix = load_algorithm_matrix(repo_root, getattr(args, "matrix", None))
+    variant_id = getattr(args, "variant", "baseline") or "baseline"
+    _, variant = resolve_algorithm_variant(matrix, variant_id)
+
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=getattr(args, "task_type", "T3") or "T3",
+        complexity=getattr(args, "complexity", "C3") or "C3",
+        execution_channel=getattr(args, "execution_channel", "auto"),
+    )
+    route = route_ctx.get("route", {})
+    objective = getattr(args, "objective", "") or ""
+    task_type = getattr(args, "task_type", "T3") or "T3"
+    complexity = getattr(args, "complexity", "C3") or "C3"
+
+    checks, metadata = evaluate_algorithm_gates(
+        variant,
+        objective=objective,
+        task_type=task_type,
+        complexity=complexity,
+        route_payload=route,
+        run_payload={},
+        summary_data={},
+        base_checks={},
+    )
+
+    raw_channel = str(route_ctx.get("execution_channel") or route.get("execution_channel") or "")
+    effective_channel = raw_channel if raw_channel and raw_channel != "auto" else "cli_qwen"
+
+    result = {
+        "variant": variant,
+        "preflight_checks": checks,
+        "metadata": metadata,
+        "route": {
+            "primary_model": route.get("primary_model"),
+            "orchestration_path": route.get("orchestration_path") or route.get("telemetry", {}).get("v4_path"),
+        },
+        "execution_channel_effective": effective_channel,
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_algorithm_recommend(args: argparse.Namespace) -> int:
+    """Recommend the best algorithm variant for a given task."""
+    repo_root = _repo_root()
+    matrix = load_algorithm_matrix(repo_root, getattr(args, "matrix", None))
+    objective = getattr(args, "objective", "") or ""
+    task_type = getattr(args, "task_type", "T3") or "T3"
+    complexity = getattr(args, "complexity", "C3") or "C3"
+
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        execution_channel=getattr(args, "execution_channel", "auto"),
+    )
+    route = route_ctx.get("route", {})
+
+    from agent_os.eggent_algorithm import derive_task_contract
+    contract = derive_task_contract(objective, task_type, complexity)
+
+    # Score each variant and pick best
+    best_variant = "baseline"
+    best_score = -1
+    for vid, vcfg in matrix.get("variants", {}).items():
+        checks, _ = evaluate_algorithm_gates(
+            {**vcfg, "id": vid},
+            objective=objective,
+            task_type=task_type,
+            complexity=complexity,
+            route_payload=route,
+            run_payload={},
+            summary_data={},
+            base_checks={},
+        )
+        score = sum(1 for v in checks.values() if v)
+        # Prefer spec_to_contract when verification required
+        if contract.get("requires_verification") and vid == "spec_to_contract_gate":
+            score += 2
+        if score > best_score:
+            best_score = score
+            best_variant = vid
+
+    raw_channel = str(route_ctx.get("execution_channel") or route.get("execution_channel") or "")
+    effective_channel = raw_channel if raw_channel and raw_channel != "auto" else "cli_qwen"
+
+    result = {
+        "recommendation": {
+            "recommended_variant": best_variant,
+            "contract": contract,
+            "suggested_execution_channel": effective_channel,
+        },
+        "route": {
+            "primary_model": route.get("primary_model"),
+            "orchestration_path": route.get("orchestration_path") or route.get("telemetry", {}).get("v4_path"),
+        },
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Swarm commands (Swarm v2 inspection and events)
+# ---------------------------------------------------------------------------
+
+def cmd_swarm_doctor(_: argparse.Namespace) -> int:
+    """Report Swarm v2 readiness: workflow, lane_events, recovery config."""
+    import os
+    repo_root = _repo_root()
+    feature_enabled = os.environ.get("ENABLE_SWARM_V2", "").lower() in {"1", "true", "yes"}
+
+    # Load swarm workflow
+    workflow_path = repo_root / "configs/registry/workflows/path-swarm.yaml"
+    workflow_data: dict[str, Any] = {}
+    if workflow_path.exists():
+        try:
+            import yaml as _yaml
+            workflow_data = _yaml.safe_load(workflow_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            workflow_data = {}
+
+    # Load lane_events config
+    lane_events_path = repo_root / "configs/orchestrator/lane_events.yaml"
+    lane_events_data: dict[str, Any] = {}
+    if lane_events_path.exists():
+        try:
+            import yaml as _yaml
+            lane_events_data = _yaml.safe_load(lane_events_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            lane_events_data = {}
+
+    # Load recovery config
+    recovery_path = repo_root / "configs/orchestrator/swarm_recovery.yaml"
+    recovery_data: dict[str, Any] = {}
+    if recovery_path.exists():
+        try:
+            import yaml as _yaml
+            recovery_data = _yaml.safe_load(recovery_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            recovery_data = {}
+
+    result = {
+        "status": "ok",
+        "feature_enabled": feature_enabled,
+        "workflow": {
+            "id": workflow_data.get("id"),
+            "name": workflow_data.get("name"),
+            "handoff_skill": workflow_data.get("handoff_skill"),
+            "iteration_skill": workflow_data.get("iteration_skill"),
+            "stages": [s.get("id") for s in workflow_data.get("stages", []) if isinstance(s, dict)],
+        },
+        "lane_events": {
+            "storage": lane_events_data.get("storage"),
+            "event_types": lane_events_data.get("event_types", []),
+            "feature_flag": lane_events_data.get("feature_flag"),
+        },
+        "recovery": {
+            "policy": recovery_data.get("policy", {}),
+            "failure_type_mapping": recovery_data.get("failure_type_mapping", {}),
+        },
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_swarm_inspect(args: argparse.Namespace) -> int:
+    """Inspect merged swarm context: route + workflow + recovery for a task."""
+    repo_root = _repo_root()
+    task_type = getattr(args, "task_type", "T4") or "T4"
+    complexity = getattr(args, "complexity", "C4") or "C4"
+
+    route_ctx = resolve_route_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        execution_channel=getattr(args, "execution_channel", "auto"),
+    )
+    route = route_ctx.get("route", {})
+
+    # Load workflow
+    workflow_path = repo_root / "configs/registry/workflows/path-swarm.yaml"
+    workflow_data: dict[str, Any] = {}
+    if workflow_path.exists():
+        try:
+            import yaml as _yaml
+            workflow_data = _yaml.safe_load(workflow_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            workflow_data = {}
+
+    # Load lane_events
+    lane_events_path = repo_root / "configs/orchestrator/lane_events.yaml"
+    lane_events_data: dict[str, Any] = {}
+    if lane_events_path.exists():
+        try:
+            import yaml as _yaml
+            lane_events_data = _yaml.safe_load(lane_events_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            lane_events_data = {}
+
+    # Load recovery
+    recovery_path = repo_root / "configs/orchestrator/swarm_recovery.yaml"
+    recovery_data: dict[str, Any] = {}
+    if recovery_path.exists():
+        try:
+            import yaml as _yaml
+            recovery_data = _yaml.safe_load(recovery_path.read_text(encoding="utf-8")) or {}
+        except Exception:
+            recovery_data = {}
+
+    result = {
+        "mcp_profile": route_ctx.get("mcp_profile"),
+        "route": {
+            "primary_model": route.get("primary_model"),
+            "orchestration_path": route.get("orchestration_path") or route.get("telemetry", {}).get("v4_path"),
+            "runtime_provider": route.get("runtime_provider"),
+        },
+        "workflow": {
+            "workflow_id": workflow_data.get("id"),
+            "name": workflow_data.get("name"),
+            "handoff_skill": workflow_data.get("handoff_skill"),
+            "iteration_skill": workflow_data.get("iteration_skill"),
+            "stages": workflow_data.get("stages", []),
+            "completion_criteria": workflow_data.get("completion_criteria", []),
+        },
+        "lane_events": {
+            "storage": lane_events_data.get("storage"),
+            "event_types": lane_events_data.get("event_types", []),
+        },
+        "recovery": {
+            "policy": recovery_data.get("policy", {}),
+            "failure_type_mapping": recovery_data.get("failure_type_mapping", {}),
+        },
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_swarm_events(args: argparse.Namespace) -> int:
+    """Summarize lane events for a given task_id."""
+    repo_root = _repo_root()
+    task_id = getattr(args, "task_id", "") or ""
+
+    # Load lane_events config to find storage pattern
+    lane_events_path = repo_root / "configs/orchestrator/lane_events.yaml"
+    storage_pattern = ".agent/swarm/events/{task_id}.jsonl"
+    if lane_events_path.exists():
+        try:
+            import yaml as _yaml
+            le_data = _yaml.safe_load(lane_events_path.read_text(encoding="utf-8")) or {}
+            storage_pattern = le_data.get("storage", storage_pattern)
+        except Exception:
+            pass
+
+    event_file = repo_root / storage_pattern.replace("{task_id}", task_id)
+    events: list[dict[str, Any]] = []
+    if event_file.exists():
+        for line in event_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                events.append(json.loads(line))
+            except Exception:
+                continue
+
+    lanes = sorted({e.get("lane_id", "") for e in events if e.get("lane_id")})
+    failed_count = sum(1 for e in events if str(e.get("event_type", "")).lower() == "failed")
+    collision_detected = any(str(e.get("event_type", "")) == "CollisionDetected" for e in events)
+
+    result = {
+        "status": "ok",
+        "task_id": task_id,
+        "event_count": len(events),
+        "failed_event_count": failed_count,
+        "collision_detected": collision_detected,
+        "lanes": lanes,
+        "events": events,
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -4160,6 +4778,7 @@ def main() -> int:
         default="auto",
         help="Transport channel hint for model routing",
     )
+    p_run.add_argument("--genius", action="store_true", help="Enable Hybrid Intelligence: Probe -> Route -> DNA -> Exec -> Writeback")
     p_run.set_defaults(fn=cmd_run)
 
     p_bg = sub.add_parser("background-daemon", help="Drain queued background jobs for ZeroClaw/Zera")

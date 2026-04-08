@@ -1,0 +1,36 @@
+runtime_id: antigravity
+runtime_name: Antigravity
+version: 1.0.0
+
+capabilities:
+  terminal: true
+  filesystem: true
+  repo_editing: true
+  long_context: medium
+  plugin_system: true
+  structured_workflows: true
+
+strengths:
+  - code-editing
+  - repo-integration
+  - file-generation
+  - patching
+
+weaknesses:
+  - strategy-synthesis-at-scale
+
+default_persona: operator
+default_model_alias: MODEL_ENGINEER_PRIMARY
+
+supported_artifacts:
+  - markdown
+  - yaml
+  - json
+  - ts
+  - py
+  - shell
+
+execution_modes:
+  - direct
+  - staged
+  - workflow

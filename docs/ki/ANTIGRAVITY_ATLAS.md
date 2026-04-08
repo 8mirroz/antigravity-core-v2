@@ -89,7 +89,9 @@
 
 ## 📜 Recent Experience (Живой Опыт)
 - [[2026-04-08-ui-refactor]] (file:///brain/experience/2026-04-08-ui-refactor.md)
+- [[2026-04-08-omni-evolution-loop]] (file:///brain/experience/2026-04-08-omni-evolution-loop.md)
 - [[2026-04-08-noise-test]] (file:///brain/experience/2026-04-08-noise-test.md)
+- [[2026-04-08-hybrid-intel-v4]] (file:///brain/experience/2026-04-08-hybrid-intel-v4.md)
 
 ## 🗺️ Agent Harness Docs (Progressive Disclosure)
 - [[ADAPTATION_SYSTEM_V1_2026-04-07]] (file:///docs/ki/ADAPTATION_SYSTEM_V1_2026-04-07.md): KI: Adaptation System — Система адаптации агента — status=unknown
@@ -107,7 +109,9 @@
 - [[DESIGN_SYSTEM_OVERVIEW_RU]] (file:///docs/ki/DESIGN_SYSTEM_OVERVIEW_RU.md): Наша дизайн-система: простое и подробное объяснение — status=unknown
 - [[ENGINEERING_AUDIT_REPORT_2026-04-08]] (file:///docs/ki/ENGINEERING_AUDIT_REPORT_2026-04-08.md): Antigravity Experience Mesh: Engineering Audit & Optimization Report 🛠️🤖🧠 — status=unknown
 - [[INDUSTRY_STANDARDS_BENCHMARK_2026-03-11]] (file:///docs/ki/INDUSTRY_STANDARDS_BENCHMARK_2026-03-11.md): Industry Standards Benchmark Report — status=unknown
+- [[KI_CAPTURE_OMNI_LOOP_V5_2026-04-08]] (file:///docs/ki/KI_CAPTURE_OMNI_LOOP_V5_2026-04-08.md): KI_CAPTURE_OMNI_LOOP_V5_2026-04-08 — status=unknown
 - [[KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11]] (file:///docs/ki/KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11.md): KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11 — status=unknown
+- [[KI_HYBRID_INTEL_INTEGRATION_2026-04-08]] (file:///docs/ki/KI_HYBRID_INTEL_INTEGRATION_2026-04-08.md): KI_HYBRID_INTEL_INTEGRATION_2026-04-08 — status=unknown
 - [[MCP_PROFILE_POLICY_RU]] (file:///docs/ki/MCP_PROFILE_POLICY_RU.md): MCP_PROFILE_POLICY_RU (COMPAT / ACTIVE FOR MCP PROFILES) — status=unknown
 - [[METRICS_DASHBOARD_V1_RU]] (file:///docs/ki/METRICS_DASHBOARD_V1_RU.md): Metrics Dashboard V1 — status=unknown
 - [[MODEL_ROUTING_POLICY_RU]] (file:///docs/ki/MODEL_ROUTING_POLICY_RU.md): MODEL_ROUTING_POLICY_RU (DEPRECATED / COMPAT) — status=unknown
@@ -124,8 +128,10 @@
 - [[SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23]] (file:///docs/ki/SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23.md): SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23 — status=unknown
 - [[UI_LIBRARIES_REGISTRY_RU]] (file:///docs/ki/UI_LIBRARIES_REGISTRY_RU.md): UI Library Registry — status=unknown
 - [[benchmark_20260225]] (file:///docs/ki/benchmark_20260225.md): Benchmark Report: 2026-02-25 01:23:05 — status=unknown
-- [[benchmark_latest]] (file:///docs/ki/benchmark_latest.md): Benchmark Report: 2026-04-08 04:35:42 — status=unknown
+- [[benchmark_latest]] (file:///docs/ki/benchmark_latest.md): Benchmark Report: 2026-04-08 06:13:09 — status=unknown
+- [[immunity_import_healing]] (file:///docs/ki/immunity_import_healing.md): 🛡️ Immunity Report: Import Path Healing (v5 Refactor) — status=unknown
 - [[multi_agent_analysis_2026_RU]] (file:///docs/ki/multi_agent_analysis_2026_RU.md): 🌌 KI: Сравнительный анализ Antigravity v4 vs SOTA 2026 — status=unknown
+- [[retro-2026-04-08-self-learning]] (file:///docs/ki/retro-2026-04-08-self-learning.md): Self-Learning Retro — 2026-04-08 — status=unknown
 - [[test_alignment_v4]] (file:///docs/ki/test_alignment_v4.md): Test Suite Alignment Complete — status=unknown
 - [[transformation_2026_q1]] (file:///docs/ki/transformation_2026_q1.md): KI: Трансформация Antigravity Core — Q1 2026 — status=unknown
 
@@ -148,6 +154,7 @@
 
 ## ⚙️ Workflows (Воркфлоу/Алгоритмы)
 - [[error-healing]] (file:///.agent/workflows/error-healing.md): Протокол лечения ошибок (Error Healing Protocol) с использованием Perplexity
+- [[zera-evolve]] (file:///.agent/workflows/zera-evolve.md): Zera infinite self-evolution loop — runs continuously until stopped
 - [[skill-install]] (file:///.agent/workflows/skill-install.md): Intelligent skill discovery and installation system for project setup
 - [[explore]] (file:///.agent/workflows/explore.md): Explore complex problems deeply using a "Search Outward + Diverge Inward" dual-spiral approach to produce structured insights. Ideal for technical research, solution selection, and brainstorming.
 - [[cli-cline]] (file:///.agent/workflows/cli-cline.md): 
@@ -290,4 +297,4 @@
 - Stale docs: 0
 
 ---
-*Last Cataloged: Wed Apr  8 05:33:28 MSK 2026*
+*Last Cataloged: Wed Apr  8 18:47:23 MSK 2026*

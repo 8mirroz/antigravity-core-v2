@@ -135,6 +135,47 @@
         "cli",
         "local"
       ]
+    },
+    "mlx_lm": {
+      "enabled": true,
+      "type": "builtin",
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "capabilities": [
+        "local_execution",
+        "kv_cache_quantization",
+        "direct_metal"
+      ],
+      "autonomy_level": "approval_only",
+      "background_jobs_supported": false,
+      "approval_gates": [
+        "destructive",
+        "external",
+        "privacy_sensitive"
+      ],
+      "resource_limits": {
+        "timeout_seconds": 300,
+        "max_memory_mb": 12288
+      },
+      "network_policy": "workspace_only",
+      "max_chain_length": 1,
+      "max_cost_usd_per_run": 0.0,
+      "stop_conditions": [
+        "user_stop",
+        "admin_stop",
+        "safety_stop"
+      ],
+      "supported_task_types": [
+        "T1",
+        "T2",
+        "T3",
+        "T5"
+      ],
+      "supported_channels": [
+        "cli",
+        "local"
+      ]
     }
   },
   "routing_overrides": [

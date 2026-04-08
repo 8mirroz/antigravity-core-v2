@@ -11,19 +11,31 @@
     "obsidian-disk": {
       "description": "Disk-based vault access (no Obsidian required, headless-safe)",
       "command": "npx",
-      "args": ["-y", "mcp-obsidian"],
-      "env": { "VAULT_PATH": "${VAULT_PATH}" }
+      "args": [
+        "-y",
+        "mcp-obsidian"
+      ],
+      "env": {
+        "VAULT_PATH": "${VAULT_PATH}"
+      }
     },
     "obsidian-semantic": {
       "description": "Semantic search via Smart Connections embeddings (read-only)",
       "command": "node",
-      "args": ["${SMART_CONNECTIONS_MCP_PATH}/dist/index.js"],
-      "env": { "VAULT_PATH": "${VAULT_PATH}" }
+      "args": [
+        "${SMART_CONNECTIONS_MCP_PATH}/dist/index.js"
+      ],
+      "env": {
+        "VAULT_PATH": "${VAULT_PATH}"
+      }
     },
     "obsidian-memory": {
       "description": "Agent memory write-back as Markdown with wikilinks",
       "command": "npx",
-      "args": ["-y", "obsidian-memory-mcp"],
+      "args": [
+        "-y",
+        "obsidian-memory-mcp"
+      ],
       "env": {
         "VAULT_PATH": "${VAULT_PATH}",
         "MEMORY_DIR": "memory"
@@ -49,6 +61,16 @@
         "-y",
         "@agent-infra/mcp-server-browser"
       ]
+    },
+    "google-llm": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@agent-infra/mcp-server-google-llm"
+      ],
+      "env": {
+        "MODEL": "gemini-1.5-pro"
+      }
     }
   },
   "profiles": {
@@ -71,18 +93,32 @@
         "context7",
         "perplexity-ask",
         "obsidian-semantic",
-        "obsidian-disk"
-      ]
+        "obsidian-disk",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory"
+      ],
+      "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "knowledge": {
-      "description": "Deep knowledge retrieval — semantic search over vault (T5/C3+)",
+      "description": "Deep knowledge retrieval \u2014 semantic search over vault (T5/C3+)",
       "servers": [
         "memory",
         "obsidian-semantic",
         "obsidian-disk",
         "sequential-thinking",
-        "context7"
-      ]
+        "context7",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory"
+      ],
+      "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "code-review": {
       "description": "Code review with GitHub integration",
@@ -129,9 +165,15 @@
         "obsidian-semantic",
         "obsidian-memory",
         "obsidian-disk",
-        "openclaude-executor"
+        "openclaude-executor",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory",
+        "google-llm",
+        "obsidian-semantic",
+        "obsidian-memory"
       ],
-      "feature_flag": "ENABLE_SWARM_V2"
+      "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "data-scraping": {
       "description": "Data collection and scraping tasks",
@@ -194,75 +236,152 @@
   },
   "routing": [
     {
-      "task_type": ["T1"],
-      "complexity": ["C1", "C2"],
+      "task_type": [
+        "T1"
+      ],
+      "complexity": [
+        "C1",
+        "C2"
+      ],
       "profile": "config"
     },
     {
-      "task_type": ["T1"],
-      "complexity": ["C3", "C4", "C5"],
+      "task_type": [
+        "T1"
+      ],
+      "complexity": [
+        "C3",
+        "C4",
+        "C5"
+      ],
       "profile": "core"
     },
     {
-      "task_type": ["T2"],
-      "complexity": ["C1", "C2", "C3"],
+      "task_type": [
+        "T2"
+      ],
+      "complexity": [
+        "C1",
+        "C2",
+        "C3"
+      ],
       "profile": "fix"
     },
     {
-      "task_type": ["T2"],
-      "complexity": ["C4", "C5"],
+      "task_type": [
+        "T2"
+      ],
+      "complexity": [
+        "C4",
+        "C5"
+      ],
       "profile": "code-review"
     },
     {
-      "task_type": ["T3"],
-      "complexity": ["C1", "C2"],
+      "task_type": [
+        "T3"
+      ],
+      "complexity": [
+        "C1",
+        "C2"
+      ],
       "profile": "implement"
     },
     {
-      "task_type": ["T3"],
-      "complexity": ["C3", "C4"],
+      "task_type": [
+        "T3"
+      ],
+      "complexity": [
+        "C3",
+        "C4"
+      ],
       "profile": "core"
     },
     {
-      "task_type": ["T3"],
-      "complexity": ["C5"],
+      "task_type": [
+        "T3"
+      ],
+      "complexity": [
+        "C5"
+      ],
       "profile": "swarm"
     },
     {
-      "task_type": ["T4"],
-      "complexity": ["C1", "C2", "C3"],
+      "task_type": [
+        "T4"
+      ],
+      "complexity": [
+        "C1",
+        "C2",
+        "C3"
+      ],
       "profile": "architect"
     },
     {
-      "task_type": ["T4"],
-      "complexity": ["C4", "C5"],
+      "task_type": [
+        "T4"
+      ],
+      "complexity": [
+        "C4",
+        "C5"
+      ],
       "profile": "swarm"
     },
     {
-      "task_type": ["T5"],
-      "complexity": ["C1", "C2"],
+      "task_type": [
+        "T5"
+      ],
+      "complexity": [
+        "C1",
+        "C2"
+      ],
       "profile": "research"
     },
     {
-      "task_type": ["T5"],
-      "complexity": ["C3", "C4", "C5"],
+      "task_type": [
+        "T5"
+      ],
+      "complexity": [
+        "C3",
+        "C4",
+        "C5"
+      ],
       "profile": "knowledge"
     },
     {
-      "task_type": ["T6"],
-      "complexity": ["C1", "C2", "C3", "C4", "C5"],
+      "task_type": [
+        "T6"
+      ],
+      "complexity": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
       "profile": "ui-design"
     },
     {
-      "task_type": ["T7"],
-      "complexity": ["C1", "C2", "C3"],
+      "task_type": [
+        "T7"
+      ],
+      "complexity": [
+        "C1",
+        "C2",
+        "C3"
+      ],
       "profile": "telegram"
     },
     {
-      "task_type": ["T7"],
-      "complexity": ["C4", "C5"],
+      "task_type": [
+        "T7"
+      ],
+      "complexity": [
+        "C4",
+        "C5"
+      ],
       "profile": "swarm"
     }
   ],
-  "default_profile": "core"
+  "default_profile": "research"
 }

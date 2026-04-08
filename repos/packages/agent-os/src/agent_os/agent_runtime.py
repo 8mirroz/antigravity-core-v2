@@ -8,15 +8,12 @@ from .contracts import AgentInput, AgentOutput
 from .exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
 from .observability import emit_event
 from .recovery import RecoveryState, RecoveryStateMachine, classify_failure, plan_recovery
+from .registry_workflows import RegistryWorkflowResolver
 from .runtime_registry import RuntimeRegistry
 
 # L1 Memory Integration
 try:
-    # Assuming scripts are accessible or we use a relative import if mapped
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "scripts"))
-    from profile_manager import ProfileManager
+    from .profile_manager import ProfileManager
 except ImportError:
     ProfileManager = None
 
@@ -50,6 +47,20 @@ class AgentRuntime:
             requests_capability_promotion=bool(route_decision.get("requests_capability_promotion", False)),
         )
 
+    def _registry_workflow_context_for_route(self, route_decision: dict[str, object]) -> dict[str, object] | None:
+        task_type = str(route_decision.get("task_type") or "").strip()
+        complexity = str(route_decision.get("complexity") or "").strip()
+        if not task_type or not complexity:
+            return None
+        try:
+            return RegistryWorkflowResolver(self.repo_root).resolve(
+                task_type=task_type,
+                complexity=complexity,
+                orchestration_path=str(route_decision.get("orchestration_path") or "").strip() or None,
+            )
+        except Exception:
+            return None
+
     def run(self, agent_input: AgentInput) -> AgentOutput:
         # Pre-flight: Auto-update catalog if needed
         try:
@@ -77,6 +88,13 @@ class AgentRuntime:
         runtime_profile = resolution.get("runtime_profile")
         route_decision = agent_input.route_decision if isinstance(agent_input.route_decision, dict) else {}
         enriched_route_decision = dict(route_decision)
+        registry_workflow_context = self._registry_workflow_context_for_route(enriched_route_decision)
+        if registry_workflow_context is not None:
+            enriched_route_decision["registry_workflow_context"] = registry_workflow_context
+            enriched_route_decision["orchestration_path"] = (
+                enriched_route_decision.get("orchestration_path")
+                or registry_workflow_context.get("orchestration_path")
+            )
         enriched_route_decision.setdefault("runtime_provider_requested", resolution.get("runtime_provider_requested"))
         enriched_route_decision["runtime_provider"] = runtime_provider_name
         enriched_route_decision["runtime_profile"] = runtime_profile

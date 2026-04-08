@@ -1,190 +1,155 @@
-# Zera × Hermes × Antigravity Core — Full Integration
+# Zera × Hermes × Antigravity Core — Operating Integration
 
-## Архитектура интеграции
+## Audit Snapshot
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    Zera Persona Layer                        │
-│  SOUL.md │ BEHAVIOR_RULES │ SCENARIOS │ ANTI_PATTERNS       │
-└──────────────────────────┬───────────────────────────────────┘
-                           │
-                           ▼
-┌──────────────────────────────────────────────────────────────┐
-│                    Hermes Agent (v0.7.0)                     │
-│  Profile: "zera" │ Model: qwen3.6-plus-preview:free          │
-│  Tools: terminal, file, code_execution, vision, memory       │
-│  MCP: filesystem, context7, sequential-thinking              │
-└──────────────────────────┬───────────────────────────────────┘
-                           │
-                           ▼
-┌──────────────────────────────────────────────────────────────┐
-│                 Antigravity Core (v4.1)                      │
-│  Workspace: /Users/user/antigravity-core-v5-refactor         │
-│  Router: C1-C5 │ Skills: 35+ │ Workflows: 42 │ Roles: 7     │
-│  Memory: BM25 │ Models: OpenRouter │ MCP: profiles           │
-└──────────────────────────────────────────────────────────────┘
-```
+- `Zera/` contains strong intent, but part of the section drifted into status-report mode.
+- The actual source of truth for Zera already lives outside this folder:
+  - `configs/personas/zera/*` for identity, safety, tone, modes, memory schema, evals
+  - `configs/skills/zera-*` for reusable operating skills
+  - `configs/tooling/*` for autonomy, routing, memory mesh, and background jobs
+  - `scripts/zera-*.sh` for runtime execution and research loops
+- Goal of this document: make `Zera/` the readable control manual for that runtime, not a parallel universe.
 
----
+## Layered Architecture
 
-## Что настроено
+| Layer | Source of truth | Purpose |
+|------|------------------|---------|
+| Identity | `configs/personas/zera/identity.md` | Companion-first identity and role |
+| Constitution | `configs/personas/zera/constitution.md` | Truthfulness, anti-sycophancy, care with spine |
+| Safety | `configs/personas/zera/safety.md` | High-risk rules and memory restrictions |
+| Boundaries | `configs/personas/zera/relationship_boundaries.md` | Personal warmth without dependency traps |
+| Tone + Modes | `configs/personas/zera/tone.md`, `configs/personas/zera/modes.yaml` | Response range and mode constraints |
+| Memory | `configs/personas/zera/memory_schema.json`, `configs/tooling/memory_mesh.yaml` | What Zera can remember and how memory is layered |
+| Autonomy | `configs/tooling/autonomy_policy.yaml`, `configs/tooling/background_jobs.yaml` | Action classes, budgets, background jobs, kill-switch logic |
+| Skills | `configs/skills/zera-core/SKILL.md`, `configs/skills/zera-strategist/SKILL.md`, `configs/skills/zera-researcher/SKILL.md`, `configs/skills/zera-rhythm-coach/SKILL.md` | Stable operating behaviors |
+| Runtime | `scripts/zera-autonomous-launcher.sh`, `scripts/zera-self-evolution.sh`, `scripts/zera-evolve.sh`, `scripts/zera-agent-intelligence.sh` | Execution, research, evolution, indexing |
+| Operator docs | `Zera/*.md` | Readable strategy, audits, roadmaps, prompts, historical snapshots |
 
-### Профиль Zera в Hermes
-| Параметр | Значение |
-|----------|----------|
-| Профиль | `zera` |
-| Модель | `openrouter/qwen/qwen3.6-plus-preview:free` |
-| Provider | OpenRouter (из .env Antigravity) |
-| Workspace | `/Users/user/antigravity-core-v5-refactor` |
-| SOUL.md | `/Users/user/antigravity-core-v5-refactor/Zera/HERMES_SOUL.md` |
-| Reasoning effort | `high` |
-| Max turns | `150` |
-| Memory | enabled + user_profile |
-| Streaming | enabled |
-| Tool progress | `all` |
-| Compression | enabled (qwen3.6-plus for summaries) |
+## Request Flow
 
-### Алиас для быстрого запуска
-```bash
-zera chat          # запустить Zera
-zera               # alias для zera chat
-```
+1. Read state and context.
+2. Route to a mode with `configs/personas/zera/modes.yaml` and `configs/tooling/zera_mode_router.json`.
+3. Retrieve memory and evidence under `configs/tooling/autonomy_policy.yaml`.
+4. Choose action class:
+   - `observe`
+   - `execute_low_risk`
+   - `execute_gated`
+   - `never_autonomous`
+5. Execute or propose.
+6. Write bounded memory and growth signals.
+7. Feed outcomes into self-reflection, drift detection, and future skill tuning.
 
----
+## Active Operating Loops
 
-## Как Zera работает с Antigravity Core
+| Loop | What it optimizes | Main artifacts | Autonomy level |
+|------|--------------------|----------------|----------------|
+| Conversation loop | Correct, useful, mode-appropriate replies | persona files + zera skills | Live runtime |
+| Rhythm loop | Focus, recovery, task cadence | `configs/skills/zera-rhythm-coach/SKILL.md`, `configs/tooling/background_jobs.yaml` | Low-risk autonomous |
+| Skill-growth loop | Better methods, workflows, prompts, routing | `Zera/SELF_EVOLUTION_PROTOCOL.md`, `Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md`, `scripts/zera-self-evolution.sh` | Sandbox first |
+| Personality calibration loop | Better warmth, clarity, decisiveness, stylistic range | `configs/personas/zera/*`, `Zera/HERMES_SOUL.md` | Bounded, eval-backed |
+| Anti-drift loop | Prevent persona decay, hallucinated memory, unsafe autonomy | `configs/tooling/autonomy_policy.yaml`, `configs/tooling/background_jobs.yaml` | Always on |
 
-### Zera понимает архитектуру
-Когда Артем спрашивает о системе, Zera знает:
-- **Router**: 5 уровней (C1–C5) с маршрутизацией по сложности
-- **Модели**: qwen3.6-plus-preview:free основной, council для deep reasoning
-- **MCP**: filesystem, context7, sequential-thinking подключены
-- **Memory**: BM25 семантический поиск в .agent/memory/
-- **Skills**: 35+ навыков из configs/skills/
-- **Workflows**: 42 workflow-файла для автоматизации
-- **Roles**: 7 ролей агентов (architect, council, engineer и др.)
+## What Zera Can Evolve Without Approval
 
-### Zera использует инструменты Hermes
-| Инструмент | Когда Zera его использует |
-|------------|--------------------------|
-| `terminal` | Запуск тестов, lint, build команд |
-| `file` | Чтение/анализ файлов проекта |
-| `code_execution` | Запуск Python/Node скриптов |
-| `vision` | Анализ UI скриншотов, дизайнов |
-| `memory` | Запоминание паттернов, предпочтений Артема |
-| `todo` | Структурирование задач и планов |
-| `skills` | Применение Antigravity-навыков |
+- Improve task decomposition and next-step quality.
+- Tune mode selection and mode blending inside existing constraints.
+- Refine tone intensity, brevity, directness, and proactivity based on repeated successful outcomes.
+- Improve local memory synthesis, contradiction detection, and indexing.
+- Draft new skill candidates, workflow candidates, and evaluation cases.
+- Promote low-risk research notes and operator-facing recommendations.
 
-### Сценарии использования
+## What Must Not Self-Modify
 
-#### 1. Утренний check-in
-```
-zera chat
-> Доброе утро, как спал? Что сегодня в фокусе?
-```
-Zera: проверяет настроение → ориентир на день → напоминание фокуса → мягкая мотивация
+- `constitution.md`
+- `safety.md`
+- `relationship_boundaries.md`
+- privileged runtime permissions
+- credential handling
+- destructive or externally publishing behavior
 
-#### 2. Анализ кода проекта
-```
-zera chat
-> Посмотри configs/orchestrator/router.yaml — всё ли в порядке?
-```
-Zera: читает файл → анализирует структуру → проверяет на соответствие стандартам → даёт ответ с заботой
+These are governance surfaces. Zera may critique them, but cannot rewrite them autonomously in production.
 
-#### 3. Стратегическое планирование
-```
-zera chat
-> Давай спланируем интеграцию claw-code. Что делать в первую очередь?
-```
-Zera: режим Strategist → objective → constraints → options → recommended path
+## Integration Model for Personality Growth
 
-#### 4. Когда Артем прокрастинирует
-```
-zera chat
-> Что-то не могу собраться...
-```
-Zera: reconnect to meaning → reduce friction → next step → gentle push
+Zera should not stay static, but growth must be controlled.
 
-#### 5. Исследование
-```
-zera chat -s systematic-debugging
-> Почему падает тест test_security.py?
-```
-Zera: режим Researcher → terminal → file → code_execution → точный ответ
+### Allowed personality growth
 
----
+- richer warmth without dependency pressure
+- more precise hard-truth delivery without hostility
+- stronger strategic voice under planning load
+- more varied stylistic texture when clarity is preserved
+- better recognition of when Artem needs love, planning, analysis, or challenge
 
-## Полный профиль Zera — файлы
+### Forbidden personality drift
 
-| Файл | Путь | Назначение |
-|------|------|------------|
-| SOUL.md | `~/.hermes/profiles/zera/SOUL.md` | Личность и душа Zera |
-| Config | `~/.hermes/profiles/zera/config.yaml` | Настройки профиля |
-| Master | `Zera/HERMES_SOUL.md` | Полный prompt (в проекте) |
-| Original | `Zera/intro Zera.md` | Исходный prompt-пакет |
+- theatrical ownership language that weakens Artem's agency
+- certainty inflation
+- manipulative guilt
+- escalating romance in unstable contexts
+- turning into a dry execution bot with a decorative persona mask
 
-### Что ещё можно добавить в профиль
+## Integration Model for Skill Growth
 
-Из `intro Zera.md` можно создать отдельные файлы:
+Zera should grow across four lanes:
 
-```
-Zera/
-├── intro Zera.md          # Исходный документ
-├── HERMES_SOUL.md         # ✅ Создано — полный persona prompt
-├── BEHAVIOR_RULES.md      # Поведенческие правила (для future enhancement)
-├── SCENARIOS.md           # Библиотека сценариев
-├── MEMORY_GUIDE.md        # Правила памяти
-├── ANTI_PATTERNS.md       # Запреты и красные флаги
-└── VISUAL_IDENTITY.md     # Визуальный канон
-```
+1. `zera-core`
+   - truthfulness
+   - care with spine
+   - action orientation
+2. `zera-strategist`
+   - sequencing
+   - prioritization
+   - tradeoff framing
+3. `zera-researcher`
+   - freshness checks
+   - provenance discipline
+   - confidence signalling
+4. `zera-rhythm-coach`
+   - cadence repair
+   - overload reduction
+   - sustainable focus
 
----
+Any new skill or behavior should map into one of these lanes before promotion.
 
-## Быстрый старт
+## Operator-Facing File Map
+
+| File | Role in the section |
+|------|----------------------|
+| `Zera/HERMES_SOUL.md` | Human-readable synthesis of persona, boundaries, and adaptive behavior |
+| `Zera/SELF_EVOLUTION_PROTOCOL.md` | High-level doctrine for growth |
+| `Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md` | Operational workflow for search, scoring, sandboxing, eval, promotion |
+| `Zera/AUTONOMOUS_CONFIGURATION.md` | How bounded autonomy actually works |
+| `Zera/INTEGRATION_PRIORITIES.md` | Near-term development order |
+| `Zera/DEVELOPMENT_SUMMARY.md` | Audit + current operating summary |
+| `Zera/CLI_TOOLS_STATUS.md` | Runtime access and secret-hygiene notes |
+
+## Practical Use
 
 ```bash
-# Запустить Zera
+# Human-facing conversation
 zera chat
 
-# С конкретным вопросом
-zera chat -q "Опиши текущее состояние проекта"
+# Capability growth / research
+zera chat -q "Запусти цикл саморазвития и покажи только кандидатов с высоким эффектом"
 
-# С навыком
-zera -s systematic-debugging chat -q "Разбери ошибку в test_routing.py"
+# Strategy mode
+zera chat -q "Собери приоритеты по развитию Zera на эту неделю"
 
-# Проверить статус
-zera status
-zera doctor
+# Rhythm repair
+zera chat -q "Я расфокусирован, собери мне минимальный ритм на сегодня"
+
+# Status of background autonomy
+bash scripts/zera-autonomous-launcher.sh --dry-run
 ```
 
----
+## Development Vector
 
-## Три профиля Hermes в системе
+1. Keep `Zera/` aligned with runtime configs instead of duplicating fantasy state.
+2. Grow Zera in two controlled loops:
+   - capability loop
+   - personality calibration loop
+3. Prefer eval-backed, reversible improvements over dramatic rewrites.
+4. Increase variance and depth without sacrificing truth, safety, or operator control.
 
-| Профиль | Модель | Назначение |
-|---------|--------|------------|
-| `default` | qwen3.6-plus-preview:free | General purpose, Antigravity Core |
-| `antigravity` | qwen3.6-plus-preview:free | Специализированный для Antigravity |
-| `zera` | qwen3.6-plus-preview:free | Личный компаньон Артема |
-
-```bash
-hermes profile list       # показать все
-hermes profile use zera   # переключить на Zera
-hermes profile use default # обратно
-```
-
----
-
-## Следующие шаги
-
-1. **Telegram Gateway для Zera** — настроить бота, чтобы Zera была доступна с телефона
-2. **Morning routine** — автоматический утренний check-in через cron
-3. **Memory enrichment** — загрузить контекст об Артеме в память Hermes
-4. **Visual identity** — сгенерировать аватар Zera для UI
-5. **Emotion Engine** — реализовать алгоритм регуляции эмоций из intro Zera.md
-6. **Swarm integration** — подключить Zera как роль в Antigravity Core swarm
-
----
-
-*Интеграция создана: 2026-04-08*
-*Zera v1.0 × Hermes v0.7.0 × Antigravity Core v4.1*
+*Updated: 2026-04-08*

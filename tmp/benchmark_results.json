@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 12,
-    "passed": 8,
-    "accuracy": 0.6666666666666666
+    "passed": 11,
+    "accuracy": 0.9166666666666666
   },
   "details": [
     {
@@ -13,20 +13,20 @@
       "rankings": [
         "systematic-debugging",
         "mcp-builder",
+        "frontend-design",
         "office-docx",
-        "using-git-worktrees",
-        "triage-issue"
+        "using-git-worktrees"
       ]
     },
     {
       "prompt": "Investigate why the tests are failing on CI",
       "expected": "systematic-debugging",
-      "actual": "test-driven-development",
-      "passed": false,
+      "actual": "systematic-debugging",
+      "passed": true,
       "rankings": [
-        "test-driven-development",
+        "systematic-debugging",
+        "frontend-design",
         "triage-issue",
-        "skill-creator",
         "grill-me",
         "using-git-worktrees"
       ]
@@ -38,10 +38,10 @@
       "passed": true,
       "rankings": [
         "systematic-debugging",
-        "skill-creator",
+        "frontend-design",
+        "answer-from-wiki",
         "triage-issue",
-        "using-git-worktrees",
-        "ui-premium"
+        "using-git-worktrees"
       ]
     },
     {
@@ -51,10 +51,10 @@
       "passed": true,
       "rankings": [
         "systematic-debugging",
+        "frontend-design",
         "triage-issue",
         "office-docx",
-        "using-git-worktrees",
-        "frontend-design"
+        "using-git-worktrees"
       ]
     },
     {
@@ -64,23 +64,23 @@
       "passed": false,
       "rankings": [
         "write-a-prd",
+        "frontend-design",
         "technical-writing",
         "office-docx",
-        "brainstorming",
-        "frontend-design"
+        "brainstorming"
       ]
     },
     {
       "prompt": "Create a technical specification for the user authentication system",
       "expected": "technical-writing",
-      "actual": "skill-creator",
-      "passed": false,
+      "actual": "technical-writing",
+      "passed": true,
       "rankings": [
-        "skill-creator",
         "technical-writing",
+        "systematic-debugging",
+        "frontend-design",
         "office-docx",
-        "mcp-builder",
-        "ui-premium"
+        "skill-creator"
       ]
     },
     {
@@ -90,10 +90,10 @@
       "passed": true,
       "rankings": [
         "technical-writing",
-        "skill-creator",
         "mcp-builder",
-        "using-git-worktrees",
-        "triage-issue"
+        "frontend-design",
+        "skill-creator",
+        "using-git-worktrees"
       ]
     },
     {
@@ -104,9 +104,9 @@
       "rankings": [
         "technical-writing",
         "office-docx",
+        "frontend-design",
         "mcp-builder",
-        "grill-me",
-        "using-git-worktrees"
+        "grill-me"
       ]
     },
     {
@@ -130,9 +130,9 @@
       "rankings": [
         "frontend-design",
         "office-docx",
-        "skill-creator",
         "writing-plans",
-        "write-a-prd"
+        "write-a-prd",
+        "skill-creator"
       ]
     },
     {
@@ -144,20 +144,20 @@
         "frontend-design",
         "systematic-debugging",
         "office-docx",
-        "skill-creator",
-        "technical-writing"
+        "technical-writing",
+        "triage-issue"
       ]
     },
     {
       "prompt": "Make this website look more professional and premium",
       "expected": "frontend-design",
-      "actual": "technical-writing",
-      "passed": false,
+      "actual": "frontend-design",
+      "passed": true,
       "rankings": [
+        "frontend-design",
         "technical-writing",
         "office-docx",
         "brainstorming",
-        "frontend-design",
         "mcp-builder"
       ]
     }

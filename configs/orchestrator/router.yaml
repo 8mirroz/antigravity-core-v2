@@ -10,15 +10,15 @@ routing:
       name: "Trivial"
       description: "1 file, <50 lines, no deps, no logic change"
       workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_FAST_PRIMARY"
-      fallback_chain: ["$MODEL_FAST_STABILITY", "$MODEL_FAST_POWER"]
+      primary_model: "$MODEL_LOCAL_COMPACT"
+      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_MULTIPURPOSE"]
       max_tools: 8
     C2:
       name: "Simple"
       description: "1-3 files, single module, local logic only"
       workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_FAST_PRIMARY"
-      fallback_chain: ["$MODEL_FAST_STABILITY", "$MODEL_FAST_POWER"]
+      primary_model: "$MODEL_LOCAL_MULTIPURPOSE"
+      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_COMPACT"]
       max_tools: 12
     C3:
       name: "Medium"

@@ -26,8 +26,11 @@ class PersonaModeRouter:
         return data
 
     def select_mode(self, text: str, *, default_mode: str | None = None) -> str:
+        """Select mode by scoring all rules and returning the highest-scoring match."""
         normalized = str(text or "").lower()
         rules = self.config.get("rules", [])
+        best_mode: str | None = None
+        best_score = 0
         if isinstance(rules, list):
             for row in rules:
                 if not isinstance(row, dict):
@@ -36,9 +39,12 @@ class PersonaModeRouter:
                 keywords = row.get("keywords", [])
                 if not mode or not isinstance(keywords, list):
                     continue
-                for keyword in keywords:
-                    term = str(keyword).strip().lower()
-                    if term and term in normalized:
-                        return mode
-        return str(default_mode or self.default_mode or "plan")
+                score = sum(
+                    1 for keyword in keywords
+                    if str(keyword).strip().lower() and str(keyword).strip().lower() in normalized
+                )
+                if score > best_score:
+                    best_score = score
+                    best_mode = mode
+        return best_mode if best_mode else str(default_mode or self.default_mode or "plan")
 

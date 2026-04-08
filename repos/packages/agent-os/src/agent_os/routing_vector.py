@@ -74,10 +74,10 @@ _WEIGHTS: dict[str, float] = {
 
 # Score → complexity mapping (thresholds)
 _SCORE_TO_COMPLEXITY: list[tuple[float, str]] = [
-    (0.20, "C1"),
-    (0.38, "C2"),
-    (0.55, "C3"),
-    (0.72, "C4"),
+    (0.02, "C1"),
+    (0.15, "C2"),
+    (0.32, "C3"),
+    (0.52, "C4"),
     (1.01, "C5"),
 ]
 

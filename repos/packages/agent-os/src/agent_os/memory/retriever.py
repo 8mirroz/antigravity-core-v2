@@ -80,6 +80,13 @@ class BM25Retriever:
 
 
 
+    def retrieve_by_key(self, key: str) -> dict | None:
+        """Direct key-based lookup by entry 'key' field."""
+        for entry in self.corpus:
+            if entry.get("key") == key:
+                return entry
+        return None
+
     def retrieve_by_topic(self, topic: str, top_k: int = 10) -> list[dict]:
         """Retrieve entries related to a specific topic."""
         return self.retrieve(topic, top_k=top_k, min_score=0.6)

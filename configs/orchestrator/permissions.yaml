@@ -1,0 +1,34 @@
+version: "4.2"
+permissions:
+  default_action_class: "execute_gated"
+
+  allow_autonomous:
+    - observe
+    - execute_low_risk
+    - propose
+
+  require_approval:
+    - execute_gated
+    - allowed_with_delayed_approval
+
+  always_blocked:
+    - never_autonomous
+
+  role_overrides:
+    orchestrator:
+      elevated:
+        - execute_low_risk
+        - propose
+    auditor:
+      restricted:
+        - execute_gated
+    builder:
+      allowed:
+        - execute_low_risk
+
+  complexity_gates:
+    C1: {require_approval: false, require_audit: false}
+    C2: {require_approval: false, require_audit: false}
+    C3: {require_approval: false, require_audit: true}
+    C4: {require_approval: true,  require_audit: true}
+    C5: {require_approval: true,  require_audit: true, require_council: true}

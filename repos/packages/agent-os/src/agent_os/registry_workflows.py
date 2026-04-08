@@ -51,6 +51,19 @@ class RegistryWorkflowResolver:
         value = str(row.get("workflow") or "").strip()
         return value or None
 
+    @staticmethod
+    def workflow_ref_to_path_name(workflow_ref: str | None) -> str | None:
+        raw = str(workflow_ref or "").strip()
+        if not raw:
+            return None
+        stem = Path(raw).stem
+        if stem.startswith("path-"):
+            suffix = stem[len("path-") :]
+            words = [part for part in suffix.split("-") if part]
+            if words:
+                return f"{' '.join(word.capitalize() for word in words)} Path"
+        return None
+
     def load_workflow(self, rel_path: str) -> dict[str, Any]:
         key = str(rel_path or "").strip()
         if not key:
@@ -91,6 +104,7 @@ class RegistryWorkflowResolver:
         handoff_skill = self.load_skill(handoff_skill_id)
         iteration_skill = self.load_skill(iteration_skill_id)
         knowledge_policy = workflow.get("knowledge_policy") if isinstance(workflow.get("knowledge_policy"), dict) else {}
+        effective_path = str(orchestration_path or self.workflow_ref_to_path_name(workflow_path) or "").strip() or None
 
         return {
             "workflow_id": workflow.get("id"),
@@ -98,7 +112,7 @@ class RegistryWorkflowResolver:
             "workflow_path": workflow_path,
             "task_type": task_type,
             "complexity": complexity,
-            "orchestration_path": orchestration_path,
+            "orchestration_path": effective_path,
             "entry_agent": workflow.get("entry_agent"),
             "stage_ids": stage_ids,
             "stage_agents": stage_agents,

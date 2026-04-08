@@ -47,3 +47,15 @@ cold_storage_sync:
   on_prune: "export_to_vault"
   export_target: "memory/archive/"
   export_format: "markdown_frontmatter"
+
+# Расширенные триггеры для саморазвития
+self_analysis_update:
+  condition: 'task_type == T4 AND model_used == google-llm'
+  target: 'memory/growth_records/'
+  format: 'markdown_frontmatter'
+
+# Расширенные триггеры для саморазвития
+self_analysis_update:
+  condition: 'task_type == T4 AND model_used == google-llm'
+  target: 'memory/growth_records/'
+  format: 'markdown_frontmatter'

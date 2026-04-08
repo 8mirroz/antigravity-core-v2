@@ -1,0 +1,33 @@
+# Wrapper: execution-builder for Antigravity runtime
+# Wraps the canonical agent with runtime-specific tool bindings
+
+---
+agent_id: execution-builder
+runtime: antigravity
+wrapper_version: "1.0.0"
+
+tool_bindings:
+  filesystem_read: scoped(repos/, configs/)
+  filesystem_write: scoped(repos/, outputs/)
+  terminal: enabled
+  web_search: disabled
+
+execution_constraints:
+  allow_network: false
+  allow_file_write: true
+  write_scope: [repos/, outputs/]
+  allow_terminal: true
+
+context_handling:
+  budget: medium
+  mode: direct
+  max_consecutive_writes: 10
+
+output_handling:
+  format: source_code
+  destination: repos/
+  include_metadata: false
+  run_post_hooks: true
+  post_hooks:
+    - lint
+    - test

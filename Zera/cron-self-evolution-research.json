@@ -5,8 +5,8 @@
   "args": [
     "chat",
     "-q",
-    "Запусти полный цикл саморазвития по алгоритму в vault/research/. Прочитай search-targets, найди новые паттерны и конфиги. Оцени кандидатов по scoring-criteria.md. Score >= 50 → sandbox test → integrate. Score 30-49 → prepare discussion with Artem. Обнови evolution-memory.md и создай отчёт."
+    "Запусти полный цикл саморазвития по протоколу в Zera/SELF_EVOLUTION_PROTOCOL.md и workflow в Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md. Работай в двух контурах: 1) capability growth, 2) personality calibration. Сначала прочитай локальные артефакты: configs/personas/zera/*, configs/skills/zera-*, configs/tooling/autonomy_policy.yaml, configs/tooling/background_jobs.yaml, configs/tooling/zera_mode_router.json, configs/personas/zera/eval_cases.json. Затем прочитай vault/research/sources/search-targets и найди новые паттерны и конфиги. Обязательно выполни скан по LLM runtime и quantization направлению: Google Research Blog, llama.cpp, vLLM docs, MLX-LM, arXiv. Каждый кандидат сначала классифицируй: skill, workflow, memory, mode_router, personality_delta, autonomy_delta, research_target. Score high-effect candidates по relevance, evidence, effect, safety, reversibility, maintenance, identity_fit и variability_gain. Любой governance surface не трогай без явного одобрения: constitution, safety, relationship boundaries, credential handling, privileged permissions. Для low-risk reversible кандидатов: sandbox -> eval -> integrate -> rollback plan. Для personality_delta: не более одного значимого изменения за цикл, обязательно прогон по eval cases и проверка на anti-dependency, anti-sycophancy, uncertainty discipline. Обнови evolution-memory.md, what-works.md, lessons.md и создай отчёт с разделами Signals, Candidates, Promoted, Deferred, Rejected, Personality Notes, Skill Notes, Next Cycle Focus."
   ],
   "enabled": true,
-  "description": "Zera self-evolution research every 12 hours"
+  "description": "Dual-loop Zera self-evolution every 12 hours: capabilities + personality calibration"
 }

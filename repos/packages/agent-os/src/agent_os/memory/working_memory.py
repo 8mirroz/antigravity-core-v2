@@ -37,13 +37,25 @@ class WorkingMemory:
             self.entries = self.entries[:self.MAX_ENTRIES]
 
     def get_relevant(self, query: str, top_k: int = 5) -> list[MemoryEntry]:
-        """Return top-k entries by relevance to query."""
+        """Return top-k entries by relevance to query using token + substring scoring."""
+        import re
         query_lower = query.lower()
+        query_tokens = set(re.findall(r"[a-zA-Z0-9_]+", query_lower))
         scored = []
         for entry in self.entries:
+            content_lower = entry.content.lower()
             score = entry.relevance
-            if query_lower in entry.content.lower():
-                score += 0.3
+            # Substring hit bonus
+            if query_lower in content_lower:
+                score += 0.4
+            # Token overlap bonus (each matching token adds 0.1, capped at 0.5)
+            if query_tokens:
+                content_tokens = set(re.findall(r"[a-zA-Z0-9_]+", content_lower))
+                overlap = len(query_tokens & content_tokens)
+                score += min(overlap * 0.1, 0.5)
+            # Recency bonus for working_memory type
+            if entry.entry_type in {"active_goal", "working_memory"}:
+                score += 0.1
             scored.append((score, entry))
         scored.sort(reverse=True, key=lambda x: x[0])
         return [e for _, e in scored[:top_k]]

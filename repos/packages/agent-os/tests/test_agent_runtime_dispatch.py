@@ -5,6 +5,8 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / "repos/packages/agent-os/src"
@@ -14,6 +16,7 @@ if str(SRC) not in os.sys.path:
 from agent_os.agent_runtime import AgentRuntime
 from agent_os.approval_engine import ApprovalEngine
 from agent_os.contracts import AgentInput
+from agent_os.runtime_providers.agent_os_python import AgentOsPythonRuntimeProvider
 
 
 class TestAgentRuntimeDispatch(unittest.TestCase):
@@ -51,6 +54,93 @@ class TestAgentRuntimeDispatch(unittest.TestCase):
             )
             self.assertEqual(output.status, "completed")
             self.assertIn("No repository mutations", output.diff_summary)
+
+    def test_runtime_enriches_route_with_registry_workflow_context(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {"agent_os_python": {"enabled": True, "fallback_chain": []}},
+                    "routing_overrides": [],
+                },
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                """
+version: "4.2"
+routing:
+  tiers:
+    C4:
+      name: "Complex"
+      workflow: "configs/registry/workflows/path-swarm.yaml"
+      ralph_loop:
+        enabled: true
+        iterations: 5
+  handoff_safeguards:
+    max_chain_depth: 2
+    forbid_cycles: true
+    require_contract: true
+    contract_schema: "configs/registry/schemas/task.schema.yaml"
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/workflows").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/skills").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/workflows/path-swarm.yaml").write_text(
+                """
+id: swarm-path-to-completion
+name: Swarm Path (C4-C5)
+handoff_skill: dynamic-handoff
+iteration_skill: ralph-loop-execute
+stages:
+  - id: plan
+    agent: architecture-systems-architect
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/skills/dynamic-handoff.yaml").write_text(
+                "id: dynamic-handoff\noutputs: [handoff_contract]\ncontract_fields: [objective]\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/skills/ralph-loop-execute.yaml").write_text(
+                "id: ralph-loop-execute\noutputs: [best_solution]\nverification_required: true\n",
+                encoding="utf-8",
+            )
+
+            captured: dict[str, object] = {}
+
+            class CapturingProvider(AgentOsPythonRuntimeProvider):
+                def run(self, agent_input, *, repo_root, runtime_profile=None):
+                    captured["route_decision"] = agent_input.route_decision
+                    return super().run(agent_input, repo_root=repo_root, runtime_profile=runtime_profile)
+
+            runtime = AgentRuntime(repo_root=repo)
+            with patch.object(
+                runtime,
+                "runtime_registry",
+                SimpleNamespace(
+                    default_provider="agent_os_python",
+                    resolve=lambda **_: {"runtime_provider": "agent_os_python", "runtime_fallback_chain": []},
+                    get_provider=lambda _: CapturingProvider(),
+                ),
+            ):
+                output = runtime.run(
+                    AgentInput(
+                        run_id="run-registry",
+                        objective="complex task",
+                        plan_steps=["execute"],
+                        route_decision={"task_type": "T2", "complexity": "C4"},
+                    )
+                )
+
+            self.assertEqual(output.status, "completed")
+            route = captured["route_decision"]
+            self.assertEqual(route["orchestration_path"], "Swarm Path")
+            self.assertEqual(route["registry_workflow_context"]["workflow_id"], "swarm-path-to-completion")
 
     def test_zeroclaw_runtime_executes_health_probe_when_enabled(self) -> None:
         with tempfile.TemporaryDirectory() as td:

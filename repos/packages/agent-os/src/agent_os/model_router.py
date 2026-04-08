@@ -300,6 +300,7 @@ class UnifiedRouter(ModelRouter):
             models_map = {}
 
         role_alias_values = [
+            tier_row.get("primary_model"),
             tier_row.get("model_alias"),
             tier_row.get("reviewer_model"),
             tier_row.get("orchestrator_model"),

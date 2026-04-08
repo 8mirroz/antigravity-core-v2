@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .yaml_compat import parse_simple_yaml
 
 
 @dataclass
@@ -36,7 +35,18 @@ class KillSwitchMonitor:
         path = self.repo_root / self._CONFIG_PATH
         if not path.exists():
             return []
-        data = parse_simple_yaml(path.read_text(encoding="utf-8")) or {}
+        text = path.read_text(encoding="utf-8")
+        try:
+            import yaml  # type: ignore
+            data = yaml.safe_load(text) or {}
+        except Exception:
+            try:
+                import json as _json
+                data = _json.loads(text)
+            except Exception:
+                return []
+        if not isinstance(data, dict):
+            return []
         switches = data.get("kill_switches", [])
         return switches if isinstance(switches, list) else []
 

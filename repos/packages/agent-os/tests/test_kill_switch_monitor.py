@@ -137,9 +137,9 @@ class TestKillSwitchTriggers:
     def test_multiple_switches_partial_fire(self, tmp_path):
         switches = [
             {"name": "win_rate_check", "trigger": {"replay_win_rate": "< 0.48"}, "action": ["disable_policy"]},
-            {"name": "swarm_check", "trigger": {"unnecessary_swarm_rate": "> 0.20"}, "action": ["revert_to_single_agent_default"]},
+            {"name": "swarm_check", "trigger": {"unnecessary_swarm_rate": ">= 0.20"}, "action": ["revert_to_single_agent_default"]},
         ]
-        # win rate ok (0.8), swarm overuse (0.5)
+        # win rate ok (1.0), swarm rate exactly at threshold (0.20)
         traces = [_summary_trace("success")] * 8 + \
                  [_summary_trace(path="swarm", complexity="C2", outcome="success")] * 2
         repo = _make_repo(tmp_path, switches, traces)

@@ -17,6 +17,8 @@ from uuid import uuid4
 from .contracts import MemoryStoreInput, MemoryStoreOutput
 
 logger = logging.getLogger(__name__)
+
+logger = logging.getLogger(__name__)
 _EGGENT_NAMESPACES = {"runs", "escalation", "design"}
 
 
@@ -150,8 +152,8 @@ class _JsonlMemoryBackend:
             from .observability import emit_event
 
             emit_event("memory_retrieval_scored", event_payload)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Failed to emit memory_retrieval_scored event: %s", exc)
         return MemoryStoreOutput(
             result={"items": matched, "count": len(matched)},
             memory_ids=[str(r["id"]) for r in matched],
@@ -277,7 +279,7 @@ class _MemUCloudClient:
             try:
                 body = exc.read()
             except Exception:
-                pass
+                pass  # best-effort body read; ignore if unavailable
             body_text = body.decode("utf-8", errors="replace")[:500]
             raise RuntimeError(f"memU HTTP {exc.code}: {body_text}") from exc
         except urllib_error.URLError as exc:

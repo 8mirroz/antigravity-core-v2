@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / "repos/packages/agent-os/src"
@@ -149,6 +150,60 @@ class TestSwarmctlBackgroundDaemon(unittest.TestCase):
             payload = json.loads(queue.queue_path.read_text(encoding="utf-8"))
             self.assertEqual(len(payload.get("queued", [])), 1)
             self.assertEqual(payload["queued"][0]["payload"]["defer_reason"], "stop_signal")
+
+    def test_background_daemon_executes_harness_gardening_locally(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True, "fallback_chain": []}}, "routing_overrides": []},
+            )
+            queue = BackgroundJobQueue(repo)
+            queue.enqueue(
+                job_type="harness_gardening",
+                objective="harness validation observability",
+                runtime_provider="agent_os_python",
+                runtime_profile=None,
+                persona_id="agent-os",
+                scheduler_profile="local-dev",
+                idempotency_key="test:harness_gardening:1",
+                payload={"job_spec": {"quiet_hours": "00:00-00:00", "staleness_minutes": 1440}},
+            )
+            fake_report = {
+                "status": "warn",
+                "task": "harness validation observability",
+                "candidate_count": 1,
+                "candidates": [{"id": "missing-doc-refs"}],
+                "snapshot_paths": {
+                    "latest": str(repo / "explore/reports/harness_gardening_latest.json"),
+                    "stamped": str(repo / "explore/reports/harness_gardening_20260408_000000.json"),
+                },
+            }
+            prev_repo = os.environ.get("AGENT_OS_REPO_ROOT")
+            os.environ["AGENT_OS_REPO_ROOT"] = str(repo)
+            try:
+                with patch.object(swarmctl, "_refresh_benchmark_latest", return_value={"status": "ok", "exit_code": 0}), patch.object(
+                    swarmctl, "_harness_gardening_report_payload", return_value={k: v for k, v in fake_report.items() if k != "snapshot_paths"}
+                ), patch.object(
+                    swarmctl, "_write_harness_gardening_snapshot", return_value=fake_report["snapshot_paths"]
+                ), patch.object(
+                    swarmctl.AgentRuntime, "run", side_effect=AssertionError("AgentRuntime.run should not be called for harness_gardening")
+                ):
+                    code = swarmctl.cmd_background_daemon(type("Args", (), {"limit": 10})())
+            finally:
+                if prev_repo is None:
+                    os.environ.pop("AGENT_OS_REPO_ROOT", None)
+                else:
+                    os.environ["AGENT_OS_REPO_ROOT"] = prev_repo
+            self.assertEqual(code, 0)
+            payload = json.loads(queue.queue_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(payload.get("queued", [])), 0)
+            self.assertEqual(len(payload.get("completed", [])), 1)
+            result = payload["completed"][0]["result"]
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(result["next_action"], "queue_review")
+            self.assertEqual(result["report"]["candidate_count"], 1)
+            self.assertEqual(result["proof_of_action"]["snapshot_paths"]["latest"], fake_report["snapshot_paths"]["latest"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,50 @@
+version: "4.2"
+phases:
+  - id: "triage"
+    name: "Triage"
+    description: "Classify task, assign complexity, select workflow"
+    required: true
+    min_complexity: "C1"
+    outputs: [complexity, workflow, model_tier]
+
+  - id: "plan"
+    name: "Plan"
+    description: "Generate execution plan with steps and agents"
+    required: true
+    min_complexity: "C1"
+    outputs: [execution_plan, agent_assignments]
+
+  - id: "execute"
+    name: "Execute"
+    description: "Run the plan with selected agents and tools"
+    required: true
+    min_complexity: "C1"
+    outputs: [artifacts, tool_results]
+
+  - id: "verify"
+    name: "Verify"
+    description: "Validate outputs against success criteria"
+    required: false
+    min_complexity: "C2"
+    outputs: [verification_result, test_report]
+
+  - id: "review"
+    name: "Review"
+    description: "Critic and auditor review of outputs"
+    required: false
+    min_complexity: "C3"
+    outputs: [review_evidence, approval_status]
+
+  - id: "retro"
+    name: "Retrospective"
+    description: "Capture learnings and update memory"
+    required: false
+    min_complexity: "C3"
+    outputs: [retro_doc, pattern_candidates]
+
+  - id: "council"
+    name: "Council Review"
+    description: "Multi-agent council sign-off for critical changes"
+    required: false
+    min_complexity: "C5"
+    outputs: [council_decision, adr_update]

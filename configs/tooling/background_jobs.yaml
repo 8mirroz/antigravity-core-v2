@@ -89,3 +89,37 @@ jobs:
     staleness_minutes: 1440
     budget_profile: "operator-standard"
     mode: "diagnostic_only"
+  auto_update_cycle:
+    cadence_minutes: 60
+    daily_cap: 24
+    retry_limit: 2
+    concurrency_limit: 1
+    quiet_hours: "00:00-00:00"
+    stop_condition: "manual_stop"
+    escalation_rule: "queue_review"
+    user_suppressible: false
+    staleness_minutes: 60
+    budget_profile: "operator-standard"
+    description: "Runs AutoUpdateEngine: kill-switch check, drift, ritual pruning, memory eval"
+  drift_detection:
+    cadence_minutes: 360
+    daily_cap: 4
+    retry_limit: 1
+    concurrency_limit: 1
+    quiet_hours: "00:00-00:00"
+    stop_condition: "manual_stop"
+    escalation_rule: "queue_review"
+    user_suppressible: false
+    staleness_minutes: 360
+    budget_profile: "operator-standard"
+  kill_switch_check:
+    cadence_minutes: 30
+    daily_cap: 48
+    retry_limit: 1
+    concurrency_limit: 1
+    quiet_hours: "00:00-00:00"
+    stop_condition: "manual_stop"
+    escalation_rule: "disable_policy"
+    user_suppressible: false
+    staleness_minutes: 30
+    budget_profile: "operator-standard"

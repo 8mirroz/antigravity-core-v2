@@ -1,9 +1,12 @@
 """Memory pruning with TTL, relevance decay, and retention policies."""
 import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 class RetentionPolicy(Enum):
@@ -94,8 +97,8 @@ class MemoryPruner:
                     if age > timedelta(days=ttl_days):
                         pruned.append(entry)
                         continue
-                except (ValueError, TypeError):
-                    pass
+                except (ValueError, TypeError) as exc:
+                    logger.debug("Failed to parse entry timestamp for TTL check: %s", exc)
             
             # Check relevance score
             relevance = self.compute_relevance(entry, current_time)

@@ -1,0 +1,29 @@
+# Wrapper: research-repo-scout for Antigravity runtime
+# Wraps the canonical agent with runtime-specific tool bindings
+
+---
+agent_id: research-repo-scout
+runtime: antigravity
+wrapper_version: "1.0.0"
+
+tool_bindings:
+  web_search: enabled
+  filesystem_read: scoped(outputs/, repos/)
+  filesystem_write: scoped(outputs/)
+  terminal: disabled
+
+execution_constraints:
+  allow_network: true
+  allow_file_write: true
+  write_scope: [outputs/]
+  allow_terminal: false
+
+context_handling:
+  budget: medium
+  mode: staged
+  stage_breaks: [discover, analyze, score, report]
+
+output_handling:
+  format: markdown
+  destination: outputs/repo-shortlist/
+  include_metadata: true

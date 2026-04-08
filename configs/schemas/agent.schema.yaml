@@ -24,7 +24,7 @@ properties:
     pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
   category:
     type: string
-    enum: [core, domain, execution, review, research, design, data, ops]
+    enum: [core, domain, execution, review, research, design, data, ops, architecture]
   description:
     type: string
   personas:
@@ -41,7 +41,7 @@ properties:
     type: array
     items:
       type: string
-      enum: [discovery, planning, execution, evaluation, review, delivery]
+      enum: [discovery, planning, implementation, execution, evaluation, review, post-execution, finalization, delivery]
   preferred_models:
     type: array
     items:

@@ -1,17 +1,20 @@
 research-repo-scout:
-  runtime_name: hermes_repo_scout
-  prompt_template: hermes_scout.md
-  enabled_tools: [web, file_search]
+  runtime_name: repo_scout
+  enabled: true
+  wrapper: templates/research-repo-scout.md
+  tool_profile: web_research
   context_budget: large
+  execution_mode: planner
 
-architecture-systems-architect:
-  runtime_name: hermes_architect
-  prompt_template: system_design.md
-  enabled_tools: [diagram_gen, memory_query]
-  context_budget: extreme
+execution-builder:
+  runtime_name: builder
+  enabled: false
+  reason: runtime_not_ideal_for_code_surgery
 
 review-critic:
-  runtime_name: hermes_critic
-  prompt_template: strict_critic.md
-  enabled_tools: [web]
+  runtime_name: critic
+  enabled: true
+  wrapper: templates/review-critic.md
+  tool_profile: analysis_only
   context_budget: large
+  execution_mode: reviewer
