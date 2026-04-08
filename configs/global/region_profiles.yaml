@@ -1,0 +1,29 @@
+version: 1
+default_profile: global_west
+
+profiles:
+  global_west:
+    preferred_providers: [openai, anthropic, google]
+    restricted_providers: []
+    web_assumptions:
+      full_access: true
+    fallback_stack: [local_llm, cached_retrieval]
+
+  russia_adapted:
+    preferred_providers: [deepseek, local_llm, hybrid_api]
+    restricted_providers: [unstable_western_direct_only]
+    web_assumptions:
+      full_access: false
+      sanctions_variability: true
+    connector_policy:
+      prefer_local_or_proxy_safe: true
+    fallback_stack: [local_rag, offline_docs, cached_tools]
+    # Связь с существующими провайдерами
+    model_providers_ref: configs/tooling/model_providers.json
+
+  privacy_first:
+    preferred_providers: [local_llm, self_hosted]
+    restricted_providers: [broad_data_sharing_tools]
+    web_assumptions:
+      minimized_external_calls: true
+    fallback_stack: [local_rag, cached_tools]

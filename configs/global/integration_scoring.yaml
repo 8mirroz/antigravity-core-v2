@@ -1,0 +1,24 @@
+version: 1
+
+# score = (utility * frequency * context_value * retention_impact) / risk
+formula: "(utility * frequency * context_value * retention_impact) / risk"
+
+weights:
+  utility: 0.30
+  frequency: 0.20
+  context_value: 0.25
+  retention_impact: 0.15
+  risk: 0.10
+
+thresholds:
+  auto_enable: 0.75
+  recommend_enable: 0.55
+  optional: 0.35
+  avoid: 0.00
+
+dimensions:
+  utility: [low, medium, high]
+  frequency: [rare, weekly, daily]
+  context_value: [low, medium, high]
+  retention_impact: [low, medium, high]
+  risk: [low, medium, high]

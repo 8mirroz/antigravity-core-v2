@@ -1,0 +1,8 @@
+analyze-repository:
+  implementation: native_antigravity_analysis
+
+generate-adapter-layer:
+  implementation: code_template_engine
+
+lint-agent-definition:
+  implementation: local_json_schema_validator

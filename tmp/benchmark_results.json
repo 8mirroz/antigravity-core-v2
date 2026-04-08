@@ -1,0 +1,165 @@
+{
+  "summary": {
+    "total": 12,
+    "passed": 8,
+    "accuracy": 0.6666666666666666
+  },
+  "details": [
+    {
+      "prompt": "Debug a memory leak in the Node.js backend when handling websocket connections",
+      "expected": "systematic-debugging",
+      "actual": "systematic-debugging",
+      "passed": true,
+      "rankings": [
+        "systematic-debugging",
+        "mcp-builder",
+        "office-docx",
+        "using-git-worktrees",
+        "triage-issue"
+      ]
+    },
+    {
+      "prompt": "Investigate why the tests are failing on CI",
+      "expected": "systematic-debugging",
+      "actual": "test-driven-development",
+      "passed": false,
+      "rankings": [
+        "test-driven-development",
+        "triage-issue",
+        "skill-creator",
+        "grill-me",
+        "using-git-worktrees"
+      ]
+    },
+    {
+      "prompt": "Fix the 'ReferenceError: X is not defined' error",
+      "expected": "systematic-debugging",
+      "actual": "systematic-debugging",
+      "passed": true,
+      "rankings": [
+        "systematic-debugging",
+        "skill-creator",
+        "triage-issue",
+        "using-git-worktrees",
+        "ui-premium"
+      ]
+    },
+    {
+      "prompt": "Isolate the root cause of the crash in production",
+      "expected": "systematic-debugging",
+      "actual": "systematic-debugging",
+      "passed": true,
+      "rankings": [
+        "systematic-debugging",
+        "triage-issue",
+        "office-docx",
+        "using-git-worktrees",
+        "frontend-design"
+      ]
+    },
+    {
+      "prompt": "Write a Product Requirements Document for a new payment gateway integration",
+      "expected": "technical-writing",
+      "actual": "write-a-prd",
+      "passed": false,
+      "rankings": [
+        "write-a-prd",
+        "technical-writing",
+        "office-docx",
+        "brainstorming",
+        "frontend-design"
+      ]
+    },
+    {
+      "prompt": "Create a technical specification for the user authentication system",
+      "expected": "technical-writing",
+      "actual": "skill-creator",
+      "passed": false,
+      "rankings": [
+        "skill-creator",
+        "technical-writing",
+        "office-docx",
+        "mcp-builder",
+        "ui-premium"
+      ]
+    },
+    {
+      "prompt": "Draft an internal announcement about the new API version",
+      "expected": "technical-writing",
+      "actual": "technical-writing",
+      "passed": true,
+      "rankings": [
+        "technical-writing",
+        "skill-creator",
+        "mcp-builder",
+        "using-git-worktrees",
+        "triage-issue"
+      ]
+    },
+    {
+      "prompt": "Document the architecture of our microservices",
+      "expected": "technical-writing",
+      "actual": "technical-writing",
+      "passed": true,
+      "rankings": [
+        "technical-writing",
+        "office-docx",
+        "mcp-builder",
+        "grill-me",
+        "using-git-worktrees"
+      ]
+    },
+    {
+      "prompt": "Design a new dashboard for a SaaS product in React with Tailwind",
+      "expected": "frontend-design",
+      "actual": "frontend-design",
+      "passed": true,
+      "rankings": [
+        "frontend-design",
+        "mcp-builder",
+        "write-a-prd",
+        "office-docx",
+        "executing-plans"
+      ]
+    },
+    {
+      "prompt": "Create a beautiful UI for a mobile app landing page",
+      "expected": "frontend-design",
+      "actual": "frontend-design",
+      "passed": true,
+      "rankings": [
+        "frontend-design",
+        "office-docx",
+        "skill-creator",
+        "writing-plans",
+        "write-a-prd"
+      ]
+    },
+    {
+      "prompt": "Fix the layout alignment of this header component",
+      "expected": "frontend-design",
+      "actual": "frontend-design",
+      "passed": true,
+      "rankings": [
+        "frontend-design",
+        "systematic-debugging",
+        "office-docx",
+        "skill-creator",
+        "technical-writing"
+      ]
+    },
+    {
+      "prompt": "Make this website look more professional and premium",
+      "expected": "frontend-design",
+      "actual": "technical-writing",
+      "passed": false,
+      "rankings": [
+        "technical-writing",
+        "office-docx",
+        "brainstorming",
+        "frontend-design",
+        "mcp-builder"
+      ]
+    }
+  ]
+}

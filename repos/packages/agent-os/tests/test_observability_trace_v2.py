@@ -73,7 +73,37 @@ class TestObservabilityTraceV2(unittest.TestCase):
             self.assertEqual(row.get("component"), "retro")
             self.assertEqual(row.get("status"), "ok")
 
+    def test_algorithm_eval_metadata_stays_inside_v2_data(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            trace_file = Path(td) / "trace.jsonl"
+            prev = os.environ.get("AGENT_OS_TRACE_FILE")
+            os.environ["AGENT_OS_TRACE_FILE"] = str(trace_file)
+            try:
+                emit_event(
+                    "eval_run_completed",
+                    {
+                        "run_id": "eval-123",
+                        "component": "eval",
+                        "status": "ok",
+                        "message": "benchmark suite completed",
+                        "data": {
+                            "algorithm_variant": "spec_to_contract_gate",
+                            "promotion_gate": {"disqualified": False},
+                        },
+                    },
+                )
+            finally:
+                if prev is None:
+                    os.environ.pop("AGENT_OS_TRACE_FILE", None)
+                else:
+                    os.environ["AGENT_OS_TRACE_FILE"] = prev
+
+            row = json.loads(trace_file.read_text(encoding="utf-8").strip())
+            self.assertEqual(row["event_type"], "eval_run_completed")
+            self.assertNotIn("algorithm_variant", row)
+            self.assertEqual(row["data"]["algorithm_variant"], "spec_to_contract_gate")
+            self.assertFalse(row["data"]["promotion_gate"]["disqualified"])
+
 
 if __name__ == "__main__":
     unittest.main()
-

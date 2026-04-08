@@ -1,0 +1,20 @@
+version: 1
+
+identity:
+  user_role: strategist_builder
+  preferred_language: ru
+  default_output_formats: [md, xlsx, pdf]
+  tool_preferences:
+    code: antigravity
+    docs: markdown_first
+    files: drive_plus_local
+  style_profile:
+    tone: professional
+    structure: executive_first
+    detail_depth: high
+
+portability:
+  vendor_neutral_prompts: true
+  externalize_preferences: true
+  externalize_permissions: true
+  profile_export_path: .agent/memory/build-library/global/identity_export.json

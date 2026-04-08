@@ -1,0 +1,17 @@
+version: "2026-04-08"
+description: "Typed lane event contract for opt-in Event-Driven Swarm v2."
+feature_flag: "ENABLE_SWARM_V2"
+storage: ".agent/swarm/events/{task_id}.jsonl"
+event_types:
+  - Started
+  - Blocked
+  - Failed
+  - Finished
+  - ReadyForPrompt
+  - CollisionDetected
+payload_required_fields:
+  - lane_id
+  - task_id
+  - event_type
+  - payload
+  - ts

@@ -1,0 +1,23 @@
+version: 1
+pack: estimator
+description: Сметчик — парсинг ТЗ, нормализация позиций, прайс-матрица, генерация сметы
+
+workflows: [estimator_build]
+tools: [web, drive, pdf_parser]
+memory_scope: workspace
+output_formats: [xlsx, md, pdf]
+
+quality_gates:
+  - item_traceability
+  - missing_data_report
+  - unit_consistency
+  - total_reconciliation
+
+model_policy:
+  primary: long_context_reasoner
+  fallback: fast_reasoner
+
+domain_rules:
+  unknown_positions: flag_and_report
+  price_source_required: true
+  diff_on_revision: true

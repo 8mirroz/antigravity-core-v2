@@ -21,6 +21,12 @@ def _strip_yaml_comment(line: str) -> str:
 def _coerce_scalar(value: str) -> Any:
     if value.isdigit():
         return int(value)
+    # Inline list: [a, b, c]
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1].strip()
+        if not inner:
+            return []
+        return [_coerce_scalar(item.strip()) for item in inner.split(",") if item.strip()]
     if (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'")):
         return value[1:-1]
     lowered = value.lower()

@@ -229,6 +229,10 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
     self_reflection_written_total = 0
     self_reflection_rejected_total = 0
     self_reflection_with_schema_meta_total = 0
+    harness_validation_started_total = 0
+    harness_validation_completed_total = 0
+    harness_evidence_total = 0
+    doc_gardening_issue_total = 0
 
     ralph_scores_by_run: dict[str, list[float]] = defaultdict(list)
     dimensions: dict[str, Counter] = {
@@ -357,6 +361,18 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
             self_reflection_written_total += 1
             if data.get("schema_version") and data.get("schema_name"):
                 self_reflection_with_schema_meta_total += 1
+
+        if event_type == "harness_validation_started":
+            harness_validation_started_total += 1
+
+        if event_type == "harness_validation_completed":
+            harness_validation_completed_total += 1
+
+        if event_type == "harness_evidence_collected":
+            harness_evidence_total += 1
+
+        if event_type == "doc_gardening_issue_found":
+            doc_gardening_issue_total += 1
 
         if event_type == "ralph_iteration_scored":
             score = _as_float(data.get("weighted_total"))
@@ -509,6 +525,18 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
                 "denominator": self_reflection_written_total,
                 "source": "self_reflection_written.data(schema_name,schema_version)",
             },
+            "harness_validation_completion_rate": {
+                "value": _ratio(harness_validation_completed_total, harness_validation_started_total),
+                "numerator": harness_validation_completed_total,
+                "denominator": harness_validation_started_total,
+                "source": "harness_validation_started/harness_validation_completed",
+            },
+            "harness_evidence_per_validation": {
+                "value": _ratio(harness_evidence_total, harness_validation_started_total),
+                "numerator": harness_evidence_total,
+                "denominator": harness_validation_started_total,
+                "source": "harness_evidence_collected/harness_validation_started",
+            },
         },
         "run_counters": {
             "runs_seen": len(runs_seen),
@@ -529,6 +557,10 @@ def materialize_metrics(trace_file: Path, *, allow_legacy: bool, include_dimensi
             "proof_of_action_total": proof_of_action_total,
             "self_reflection_written_total": self_reflection_written_total,
             "self_reflection_rejected_total": self_reflection_rejected_total,
+            "harness_validation_started_total": harness_validation_started_total,
+            "harness_validation_completed_total": harness_validation_completed_total,
+            "harness_evidence_total": harness_evidence_total,
+            "doc_gardening_issue_total": doc_gardening_issue_total,
         },
         "errors": errors[:100],
     }

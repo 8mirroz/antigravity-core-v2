@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "repeat": 5,
+  "timeout_minutes": 60,
+  "real_trace_sample_default": 30,
+  "scoring": {
+    "quality_weight": 0.7,
+    "autonomy_weight": 0.3
+  },
+  "promotion_policy": {
+    "pass_rate_min": 0.8,
+    "hard_fail_rate_max": 0.05,
+    "tie_break_delta": 0.03,
+    "trace_v2_required": true,
+    "prefer_lower_cost_on_tie": true,
+    "prefer_lower_escalation_on_tie": true,
+    "prefer_lower_openrouter_fallbacks_on_tie": true
+  },
+  "variants": {
+    "baseline": {
+      "name": "Baseline",
+      "gates": [],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    },
+    "self_verify_gate": {
+      "name": "Self-Verify Gate",
+      "gates": ["self_verify"],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    },
+    "spec_to_contract_gate": {
+      "name": "Spec-to-Contract Gate",
+      "gates": ["spec_contract"],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    },
+    "confidence_weighted_escalation": {
+      "name": "Confidence-Weighted Escalation",
+      "gates": ["confidence_escalation"],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    },
+    "multi_critic_review": {
+      "name": "Multi-Critic Review",
+      "gates": ["multi_critic"],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    },
+    "autonomy_ladder": {
+      "name": "Autonomy Ladder",
+      "gates": ["autonomy_ladder"],
+      "free_first": true,
+      "openrouter_fallback": "c4_c5_or_quality_failure"
+    }
+  },
+  "promoted_default": {
+    "variant": "autonomy_ladder",
+    "always_on_gates": ["autonomy_ladder"],
+    "fallback_policy": "confidence_weighted_escalation",
+    "shadow_gates": ["spec_contract", "self_verify", "multi_critic"]
+  }
+}

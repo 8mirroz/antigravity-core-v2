@@ -5,10 +5,18 @@ import json
 import os
 import re
 import shutil
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+SRC_DIR = SCRIPT_DIR.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from agent_os.plugin_contracts import validate_plugin_manifest_file
 
 
 @dataclass(frozen=True)
@@ -115,6 +123,9 @@ def publish_active_set(
     active_md: Path,
     dest_dir: Path,
 ) -> dict:
+    repo_root = repo_root.resolve()
+    active_md = active_md.resolve()
+    dest_dir = dest_dir.resolve()
     specs = parse_active_skills_md(active_md)
     if not specs:
         raise ValueError(f"No skills found in: {active_md}")
@@ -125,16 +136,24 @@ def publish_active_set(
     published: list[dict] = []
     for spec in specs:
         ensure_skill_dir_valid(spec.source_dir)
+        plugin_metadata = None
+        source_plugin_path = spec.source_dir / "plugin.json"
+        if source_plugin_path.exists():
+            plugin_metadata = validate_plugin_manifest_file(source_plugin_path)
         dest_skill_dir = (dest_dir / spec.name).resolve()
         shutil.copytree(spec.source_dir, dest_skill_dir)
-        published.append(
-            {
-                "name": spec.name,
-                "source": os.path.relpath(spec.source_dir, repo_root),
-                "dest": os.path.relpath(dest_skill_dir, repo_root),
-                "sha256_tree": sha256_tree(dest_skill_dir),
+        published_row = {
+            "name": spec.name,
+            "source": os.path.relpath(spec.source_dir, repo_root),
+            "dest": os.path.relpath(dest_skill_dir, repo_root),
+            "sha256_tree": sha256_tree(dest_skill_dir),
+        }
+        if plugin_metadata is not None:
+            published_row["plugin"] = {
+                "path": os.path.relpath(dest_skill_dir / "plugin.json", repo_root),
+                **plugin_metadata.to_dict(),
             }
-        )
+        published.append(published_row)
 
     manifest = {
         "version": "agent-os-v2",

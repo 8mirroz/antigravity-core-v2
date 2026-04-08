@@ -1,0 +1,37 @@
+version: 1
+
+global_gates:
+  research:
+    - citations_required
+    - min_source_count
+    - contradiction_scan
+    - date_freshness_check
+
+  code:
+    - compile_or_lint_check
+    - architecture_match
+    - no_dead_imports
+
+  docs:
+    - structure_consistency
+    - terminology_consistency
+    - no_placeholder_leaks
+
+  spreadsheets:
+    - formula_integrity
+    - merged_cells_policy
+    - printable_layout_check
+    - total_reconciliation
+
+severity:
+  block_on_fail:
+    - factual_verification
+    - formula_integrity
+    - compile_or_lint_check
+  warn_on_fail:
+    - style_consistency
+    - verbosity_bounds
+    - date_freshness_check
+
+# Связь с существующим
+extends: configs/orchestrator/completion_gates.yaml

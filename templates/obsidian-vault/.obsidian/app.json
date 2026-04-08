@@ -1,0 +1,18 @@
+{
+  "alwaysUpdateLinks": true,
+  "autoConvertHtml": true,
+  "defaultViewMode": "source",
+  "livePreview": true,
+  "nativeMenus": false,
+  "readableLineLength": true,
+  "showFrontmatter": true,
+  "showLineNumber": true,
+  "spellcheck": false,
+  "strictLineBreaks": false,
+  "trashOption": true,
+  "useMarkdownLinks": true,
+  "userIgnoreFilters": [
+    "memory/archive/",
+    ".obsidian/"
+  ]
+}

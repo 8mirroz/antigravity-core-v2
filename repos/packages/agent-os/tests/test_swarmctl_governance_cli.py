@@ -96,6 +96,63 @@ class TestSwarmctlGovernanceCli(unittest.TestCase):
                 self.assertEqual(payload["stop_not_honored_count"], 1)
                 self.assertIn("run-b", payload["stop_not_honored_run_ids"])
 
+    def test_harness_report_aggregates_context_trace_and_doc_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            harness_map = repo / "docs" / "ki" / "AGENT_HARNESS_MAP.md"
+            harness_map.parent.mkdir(parents=True, exist_ok=True)
+            harness_map.write_text("# Agent Harness Map\n", encoding="utf-8")
+            catalog = repo / "configs" / "orchestrator" / "catalog.json"
+            catalog.parent.mkdir(parents=True, exist_ok=True)
+            catalog.write_text(
+                json.dumps(
+                    {
+                        "skills": [],
+                        "rules": [],
+                        "workflows": [],
+                        "configs": [],
+                        "docs": [
+                            {
+                                "name": "AGENT_HARNESS_MAP",
+                                "title": "Agent Harness Map",
+                                "path": "docs/ki/AGENT_HARNESS_MAP.md",
+                                "status": "canonical",
+                                "description": "routing validation observability harness",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            trace = repo / "logs" / "agent_traces.jsonl"
+            self._write_trace(
+                trace,
+                [
+                    {
+                        "ts": "2026-04-08T00:00:00+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_evidence_collected",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "ok",
+                        "data": {},
+                    }
+                ],
+            )
+
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.dict(
+                os.environ, {"AGENT_OS_TRACE_FILE": str(trace)}, clear=False
+            ):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    rc = swarmctl.cmd_harness_report(SimpleNamespace(task="harness validation observability"))
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.getvalue())
+            self.assertTrue(payload["harness_map"]["exists"])
+            self.assertEqual(payload["context_pack"]["doc_refs"][0]["name"], "AGENT_HARNESS_MAP")
+            self.assertEqual(payload["trace"]["event_counts"]["harness_evidence_collected"], 1)
+            self.assertEqual(payload["doc_drift"]["missing_paths_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

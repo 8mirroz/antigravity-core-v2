@@ -1,0 +1,18 @@
+version: 1
+pack: research
+description: Market scan, repo scan, tech audit, memory systems, agent tooling
+
+workflows: [deep_research, repo_audit]
+tools: [web, notion, drive, pdf_parser]
+memory_scope: project
+output_formats: [md, pdf]
+
+quality_gates:
+  - citations_required
+  - source_diversity
+  - contradiction_scan
+  - date_freshness_check
+
+model_policy:
+  primary: long_context_reasoner
+  fallback: fast_reasoner

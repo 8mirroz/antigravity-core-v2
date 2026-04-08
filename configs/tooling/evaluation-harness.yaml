@@ -44,7 +44,13 @@ scenario_coverage:
   - ambiguous_multi_file_failure
   - kill_switch_recovery
   - drift_response
+  - context_map_retrieval
+  - doc_staleness_detection
+  - worktree_validation_evidence
+  - harness_gardening_candidate
 
 related_source_of_truth:
   - "./runtime_benchmark_matrix.json"
   - "./persona_eval_suite.json"
+  - "./benchmark_suite.json"
+  - "../../docs/ki/AGENT_HARNESS_MAP.md"

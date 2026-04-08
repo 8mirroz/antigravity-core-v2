@@ -1,0 +1,44 @@
+{
+  "summary": {
+    "claw_code_selected_runs": 26,
+    "claw_code_fallback_runs": 0,
+    "fallback_rate": 0.0,
+    "recovery_attempts": 0,
+    "degraded_mode_entries": 0,
+    "avg_duration_ms": 164.42
+  },
+  "recovery_by_failure_type": {},
+  "runtime_profile_usage": {
+    "default": 13,
+    "claw-local": 13
+  },
+  "recommended_profiles": [
+    {
+      "profile_id": "claw-code-t2-fix-local",
+      "runtime_profile": "claw-t2-local",
+      "task_types": [
+        "T2"
+      ],
+      "max_chain_length": 2,
+      "max_cost_usd_per_run": 0.02
+    },
+    {
+      "profile_id": "claw-code-t3-implement-local",
+      "runtime_profile": "claw-t3-local",
+      "task_types": [
+        "T3"
+      ],
+      "max_chain_length": 3,
+      "max_cost_usd_per_run": 0.03
+    },
+    {
+      "profile_id": "claw-code-t4-architect-local",
+      "runtime_profile": "claw-t4-local",
+      "task_types": [
+        "T4"
+      ],
+      "max_chain_length": 4,
+      "max_cost_usd_per_run": 0.05
+    }
+  ]
+}

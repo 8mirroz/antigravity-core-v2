@@ -98,9 +98,13 @@ print_setup_instructions() {
         printf "   Run: /Users/user/.local/bin/kiro-cli login\n"
         printf "   Verify: /Users/user/.local/bin/kiro-cli whoami\n"
 
-        printf "\n${YELLOW}Claude Code (Requires authentication)${NC}\n"
-        printf "   Run: claude auth login\n"
-        printf "   Verify: claude auth status\n"
+        printf "\n${YELLOW}Claude Code (Optional authentication)${NC}\n"
+        printf "   Local templates/hook workflow works without login.\n"
+        printf "   For live Claude model calls: claude auth login\n"
+
+        printf "\n${YELLOW}SuperClaude${NC}\n"
+        printf "   Install isolated CLI: python3 -m pipx install SuperClaude\n"
+        printf "   Install framework without MCP servers: printf '10\\\\n1,2,3,4\\\\n' | superclaude install --yes --no-update-check\n"
     else
         printf "\n${GREEN}All CLI tools are ready!${NC}\n"
     fi
@@ -126,6 +130,7 @@ check_cli "Opencode" "/Users/user/.opencode/bin/opencode" "/Users/user/.opencode
 check_qwen_cli
 check_cli "Codex" "/usr/local/bin/codex" "/usr/local/bin/codex --version"
 check_cli "Claude Code" "/Users/user/.npm-global/bin/claude" "/Users/user/.npm-global/bin/claude --version"
+check_cli "SuperClaude" "/Users/user/.local/bin/superclaude" "/Users/user/.local/bin/superclaude --version"
 check_cli "Kilo" "/usr/local/bin/kilo" "/usr/local/bin/kilo --version"
 check_cli "Cline" "/Users/user/.npm-global/bin/cline" "/Users/user/.npm-global/bin/cline --version"
 check_cli "Kiro" "/Users/user/.local/bin/kiro-cli" "/Users/user/.local/bin/kiro-cli --version"
@@ -144,13 +149,12 @@ else
     ((WARN+=1))
 fi
 
-# Claude auth check
+# Claude auth check (optional for local template workflow)
 printf "\n=== Claude Code Authentication ===\n"
 if /Users/user/.npm-global/bin/claude auth status 2>/dev/null | grep -q '"loggedIn": true'; then
     printf "${GREEN}✅ Claude Code authenticated${NC}\n"
 else
-    printf "${YELLOW}⚠️  Claude Code requires: claude auth login${NC}\n"
-    ((WARN+=1))
+    printf "${GREEN}✅ Claude Code local-template mode (no auth)${NC}\n"
 fi
 
 # Cline auth check

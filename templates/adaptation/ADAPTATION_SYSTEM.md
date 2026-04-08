@@ -109,6 +109,18 @@ target_metrics:
 ### Правило 5: Verification Budget
 Выделить 15% токенов на верификацию. Не пропускать.
 
+### Правило 6: Skill Chain Selection
+Перед T4/C3+ задачей проверить `skill_chain_signals` из `session-bootstrap.yaml`.
+Если сигнал совпадает — запустить цепочку, не отдельные скиллы.
+
+| Сценарий | Skill Chain |
+|---------|-------------|
+| Новая фича / продукт | `feature_planning`: ubiquitous-language → write-a-prd → grill-me → prd-to-plan → writing-plans → executing-plans |
+| Новый API / модуль | `api_design`: design-an-interface → grill-me → writing-plans → executing-plans |
+| Баг / исследование | `bug_triage`: triage-issue → test-driven-development → verification-before-completion |
+| Git безопасность | `safety_setup`: git-guardrails → finishing-a-development-branch |
+| Терминология неясна | `domain_alignment`: ubiquitous-language → grill-me |
+
 ## Интеграция с router.yaml
 
 ```yaml

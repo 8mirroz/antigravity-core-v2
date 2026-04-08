@@ -1,0 +1,19 @@
+version: 1
+default_mode: hybrid
+
+modes:
+  consumer:
+    goals: [speed, convenience, broad_web_coverage]
+    preferred_workflows: [shopping_assist, booking_assist, lifestyle_search, quick_content]
+    tool_bias: {web: high, connectors: medium, code_tools: low}
+    answer_style: {concise: true, transactional: true}
+
+  pro:
+    goals: [correctness, deep_context, reproducibility]
+    preferred_workflows: [deep_research, codegen, document_refactor, spreadsheet_build, multi_step_analysis]
+    tool_bias: {web: medium, connectors: high, code_tools: high}
+    answer_style: {structured: true, citation_heavy: true}
+
+  hybrid:
+    inherit: [consumer, pro]
+    arbitration: workflow_first

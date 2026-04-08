@@ -77,3 +77,15 @@ jobs:
     user_suppressible: true
     staleness_minutes: 4320
     budget_profile: "zera-standard"
+  harness_gardening:
+    cadence_minutes: 1440
+    daily_cap: 1
+    retry_limit: 1
+    concurrency_limit: 1
+    quiet_hours: "00:00-00:00"
+    stop_condition: "manual_stop"
+    escalation_rule: "queue_review"
+    user_suppressible: false
+    staleness_minutes: 1440
+    budget_profile: "operator-standard"
+    mode: "diagnostic_only"

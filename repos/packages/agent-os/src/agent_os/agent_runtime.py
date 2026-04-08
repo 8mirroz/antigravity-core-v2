@@ -7,7 +7,18 @@ from pathlib import Path
 from .contracts import AgentInput, AgentOutput
 from .exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
 from .observability import emit_event
+from .recovery import RecoveryState, RecoveryStateMachine, classify_failure, plan_recovery
 from .runtime_registry import RuntimeRegistry
+
+# L1 Memory Integration
+try:
+    # Assuming scripts are accessible or we use a relative import if mapped
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "scripts"))
+    from profile_manager import ProfileManager
+except ImportError:
+    ProfileManager = None
 
 
 class AgentRuntime:
@@ -40,6 +51,27 @@ class AgentRuntime:
         )
 
     def run(self, agent_input: AgentInput) -> AgentOutput:
+        # Pre-flight: Auto-update catalog if needed
+        try:
+            import subprocess
+            cataloger_path = self.repo_root / "scripts/re_catalog.py"
+            if cataloger_path.exists():
+                subprocess.run(["python3", str(cataloger_path)], capture_output=True, check=False)
+        except Exception: pass
+
+        # L1 Memory Injection
+        profile_ctx = ""
+        if ProfileManager:
+            try:
+                # Resolve profile path relative to repo root if possible
+                profile_path = self.repo_root / "configs/orchestrator/user_profile.json"
+                pm = ProfileManager(profile_path)
+                profile_ctx = pm.get_summary_context() + "\n"
+            except Exception: pass
+
+        if profile_ctx:
+            agent_input = replace(agent_input, objective=profile_ctx + agent_input.objective)
+
         resolution = self._resolution_for_input(agent_input)
         runtime_provider_name = str(resolution.get("runtime_provider") or self.default_provider)
         runtime_profile = resolution.get("runtime_profile")
@@ -143,6 +175,53 @@ class AgentRuntime:
         resolution: dict,
         error: Exception,
     ) -> AgentOutput:
+        recovery_fsm = RecoveryStateMachine(run_id=agent_input.run_id)
+        for state, reason in (
+            (RecoveryState.SPAWNING, "runtime_provider_selected"),
+            (RecoveryState.PREFLIGHT, "runtime_provider_preflight_passed"),
+            (RecoveryState.RUNNING, "runtime_provider_run_started"),
+            (RecoveryState.RECOVERY_IN_PROGRESS, "runtime_provider_error_detected"),
+        ):
+            recovery_fsm.transition(state, reason=reason, data={"runtime_provider": str(resolution.get("runtime_provider") or "")})
+
+        recovery = plan_recovery(
+            classify_failure(str(error)),
+            run_id=agent_input.run_id,
+            runtime_provider=str(resolution.get("runtime_provider") or resolution.get("runtime_provider_requested") or "unknown"),
+            message=str(error),
+        )
+        recovery_trace_data = {"recovery_trace": list(recovery_fsm.trace), "recovery_state": recovery_fsm.current.value}
+        recovery_payload = dict(recovery.event_payload)
+        recovery_data = dict(recovery_payload.get("data") or {})
+        recovery_data.update(recovery_trace_data)
+        recovery_payload["data"] = recovery_data
+        emit_event("runtime_recovery_attempted", recovery_payload)
+        if recovery.degraded_mode:
+            recovery_fsm.transition(
+                RecoveryState.DEGRADED,
+                reason="degraded_mode_requested",
+                data={"failure_type": recovery.failure_type.value},
+            )
+            emit_event(
+                "runtime_degraded_mode_entered",
+                {
+                    "run_id": agent_input.run_id,
+                    "component": "recovery",
+                    "status": "warn",
+                    "runtime_provider": resolution.get("runtime_provider"),
+                    "runtime_profile": resolution.get("runtime_profile"),
+                    "message": f"Runtime entered degraded mode due to {recovery.failure_type.value}",
+                    "data": {
+                        "failure_type": recovery.failure_type.value,
+                        "attempted": recovery.attempted,
+                        "recovered": recovery.recovered,
+                        "next_action": recovery.next_action,
+                        "recovery_state": recovery_fsm.current.value,
+                        "recovery_trace": list(recovery_fsm.trace),
+                    },
+                },
+            )
+
         fallback_chain = [str(x) for x in resolution.get("runtime_fallback_chain", []) if str(x).strip()]
         for fallback_provider in fallback_chain:
             try:
@@ -158,10 +237,15 @@ class AgentRuntime:
                         "runtime_provider": fallback_provider,
                         "data": {
                             "reason": str(error),
-                            "runtime_profile": resolution.get("runtime_profile"),
+                        "runtime_profile": resolution.get("runtime_profile"),
+                        "recovery": {
+                            "failure_type": recovery.failure_type.value,
+                            "degraded_mode": recovery.degraded_mode,
+                            "next_action": recovery.next_action,
                         },
                     },
-                )
+                },
+            )
                 return provider.run(
                     agent_input,
                     repo_root=self.repo_root,

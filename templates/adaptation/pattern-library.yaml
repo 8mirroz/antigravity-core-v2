@@ -169,6 +169,87 @@ patterns:
     hit_rate: 0.85
     avg_tokens: 300
 
+  # ─── PLANNING PATTERNS ──────────────────────────────────────────────────────
+  - id: "P-PLAN-001"
+    name: "Feature Planning Chain (PRD → Plan)"
+    category: "planning"
+    trigger_keywords: ["prd", "product requirements", "plan feature", "new feature", "write prd"]
+    complexity: "C3"
+    skill_chain: "feature_planning"
+    steps:
+      - "Run ubiquitous-language if terminology unclear"
+      - "Run write-a-prd: interview user, explore codebase, sketch modules"
+      - "Run grill-me: stress-test every branch of the design"
+      - "Run prd-to-plan: tracer bullet → vertical slices"
+      - "Run writing-plans: detailed implementation checklist"
+      - "Run executing-plans: batch execution with checkpoints"
+    entry_conditions:
+      skip_ubiquitous_language_if: "domain terminology already established"
+      skip_grill_me_if: "complexity <= C3 AND no ambiguity"
+    hit_rate: 0.0
+    avg_tokens: 8000
+
+  - id: "P-PLAN-002"
+    name: "API / Interface Design (Design It Twice)"
+    category: "planning"
+    trigger_keywords: ["design api", "design interface", "module design", "design it twice", "interface options", "new api"]
+    complexity: "C3"
+    skill_chain: "api_design"
+    steps:
+      - "Run design-an-interface: spawn 3 parallel sub-agents with different constraints"
+      - "Compare designs on simplicity / depth / testability / evolvability"
+      - "Run grill-me: stress-test chosen design"
+      - "Run writing-plans → executing-plans"
+    hit_rate: 0.0
+    avg_tokens: 6000
+
+  # ─── TRIAGE PATTERNS ────────────────────────────────────────────────────────
+  - id: "P-TRIAGE-001"
+    name: "Bug Triage → TDD Fix"
+    category: "triage"
+    trigger_keywords: ["triage", "file issue", "investigate bug", "root cause", "github issue", "bug report"]
+    complexity: "C2"
+    skill_chain: "bug_triage"
+    steps:
+      - "Run triage-issue: capture → explore → diagnose → TDD fix plan → gh issue create"
+      - "Run test-driven-development: RED-GREEN vertical slices"
+      - "Run verification-before-completion"
+    fallback:
+      condition: "triage-issue cannot find root cause after 2 exploration passes"
+      action: "escalate to systematic-debugging skill"
+    hit_rate: 0.0
+    avg_tokens: 4000
+
+  # ─── SAFETY PATTERNS ────────────────────────────────────────────────────────
+  - id: "P-SAFETY-001"
+    name: "Git Guardrails Setup"
+    category: "safety"
+    trigger_keywords: ["guardrails", "git hooks", "protect git", "block force push", "dangerous git"]
+    complexity: "C1"
+    skill_chain: "safety_setup"
+    steps:
+      - "Run git-guardrails: install .claude/hooks/git-guardrails.js"
+      - "Update .claude/settings.json with PreToolUse hook"
+      - "Verify hook fires on test dangerous command"
+    auto_apply_for: ["C5", "security", "payments"]
+    hit_rate: 0.0
+    avg_tokens: 800
+
+  # ─── DOMAIN PATTERNS ────────────────────────────────────────────────────────
+  - id: "P-DOMAIN-001"
+    name: "Domain Alignment (Ubiquitous Language)"
+    category: "domain"
+    trigger_keywords: ["glossary", "terminology", "ddd", "ubiquitous language", "domain model", "define terms"]
+    complexity: "C2"
+    skill_chain: "domain_alignment"
+    steps:
+      - "Run ubiquitous-language: scan conversation, identify ambiguities, propose canonical terms"
+      - "Write UBIQUITOUS_LANGUAGE.md to working directory"
+      - "Optionally run grill-me to resolve remaining terminology conflicts"
+    auto_trigger_if: "ambiguity_score > 0.5 AND task_type in [T3, T4, T5]"
+    hit_rate: 0.0
+    avg_tokens: 1500
+
 # ─── PATTERN SELECTION RULES ──────────────────────────────────────────────────
 selection_rules:
   - "Match by trigger_keywords first (BM25 score >= 0.6)"

@@ -1,0 +1,63 @@
+version: "1.0"
+enabled: true
+
+paths:
+  root: "repos/knowledge/wiki-core"
+  raw: "repos/knowledge/wiki-core/raw"
+  wiki: "repos/knowledge/wiki-core/wiki"
+  manifests: "repos/knowledge/wiki-core/manifests"
+  skills: "repos/knowledge/wiki-core/.skills"
+  local_skill_target: ".agent/skills"
+  search: "repos/knowledge/wiki-core/search/qmd"
+
+search:
+  primary_backend: "qmd"
+  fallback_backend: "tfidf"
+  min_complexity: "C3"
+  qmd:
+    command: "qmd"
+    collection: "antigravity-wiki-core"
+    query_args:
+      - "search"
+      - "{query}"
+      - "--limit"
+      - "{limit}"
+      - "--format"
+      - "json"
+    reindex_args:
+      - "index"
+      - "{wiki_path}"
+
+writeback:
+  enabled: true
+  default_target: "wiki/_briefs"
+  min_complexity: "C3"
+  source: "wiki-core-writeback"
+  allowed_page_types:
+    - "brief"
+    - "entity"
+    - "concept"
+    - "project"
+    - "comparison"
+    - "decision"
+    - "log"
+  forbidden_targets:
+    - "raw"
+
+provenance:
+  require_source_path: true
+  require_sha256: true
+  claim_policy: "separate_evidence_inference_uncertainty"
+
+skills:
+  publish_prefix: "wiki-"
+  default_mode: "copy"
+  local_target: ".agent/skills"
+  global_targets: []
+
+external_references:
+  karpathy_llm_wiki: "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
+  qmd: "https://github.com/tobi/qmd"
+  obsidian_wiki: "https://github.com/Ar9av/obsidian-wiki"
+  llm_wiki_plugin: "https://github.com/ekadetov/llm-wiki"
+  deterministic_openclaw_reference: "https://github.com/harrylabsj/llm-knowledge-bases-plugin"

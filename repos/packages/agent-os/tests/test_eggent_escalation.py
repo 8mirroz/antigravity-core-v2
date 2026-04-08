@@ -15,6 +15,7 @@ if str(SRC) not in os.sys.path:
     os.sys.path.insert(0, str(SRC))
 
 from agent_os.eggent_escalation import EggentEscalationEngine
+from agent_os.eggent_algorithm import evaluate_algorithm_gates
 from agent_os.contracts import MemoryStoreInput
 from agent_os.memory_store import MemoryStore
 
@@ -94,6 +95,65 @@ class TestEggentEscalation(unittest.TestCase):
     def test_unknown_signal_fail_safe_supervisor(self) -> None:
         out = self.engine.decide(self.spec, signals=["unknown_signal"], attempts_worker=0, attempts_specialist=0)
         self.assertEqual(out.next_role, "supervisor")
+
+    def test_autonomy_ladder_requires_approval_for_destructive_complex_task(self) -> None:
+        checks, metadata = evaluate_algorithm_gates(
+            {"id": "autonomy_ladder", "gates": ["autonomy_ladder"]},
+            objective="Delete stale production records",
+            task_type="T4",
+            complexity="C4",
+            route_payload={},
+            run_payload={"agent": {"status": "completed"}},
+            summary_data={"verification_status": "passed"},
+            base_checks={"agent_completed": True},
+        )
+
+        self.assertFalse(checks["autonomy_ladder"])
+        self.assertTrue(metadata["contract"]["requires_approval"])
+
+        checks, _ = evaluate_algorithm_gates(
+            {"id": "autonomy_ladder", "gates": ["autonomy_ladder"]},
+            objective="Delete stale production records",
+            task_type="T4",
+            complexity="C4",
+            route_payload={"approval_policy": "human_required"},
+            run_payload={"agent": {"status": "completed"}},
+            summary_data={"verification_status": "passed"},
+            base_checks={"agent_completed": True},
+        )
+        self.assertTrue(checks["autonomy_ladder"])
+
+    def test_self_verify_is_evidence_aware_for_low_risk_tasks(self) -> None:
+        checks, metadata = evaluate_algorithm_gates(
+            {"id": "self_verify_gate", "gates": ["self_verify"]},
+            objective="Add a new env variable to .env.example",
+            task_type="T1",
+            complexity="C1",
+            route_payload={"primary_model": "qwen/qwen3.6-plus:free"},
+            run_payload={"agent": {"status": "completed"}},
+            summary_data={"verification_status": "not-run"},
+            base_checks={"agent_completed": True, "duration_within_limit": True},
+        )
+
+        self.assertTrue(checks["self_verify_gate"])
+        self.assertEqual(metadata["verification_state"], "missing")
+        self.assertFalse(metadata["contract"]["requires_verification"])
+
+    def test_spec_contract_keeps_explicit_test_tasks_strict(self) -> None:
+        checks, metadata = evaluate_algorithm_gates(
+            {"id": "spec_to_contract_gate", "gates": ["spec_contract"]},
+            objective="Implement a REST API endpoint with validation and tests",
+            task_type="T3",
+            complexity="C3",
+            route_payload={"primary_model": "qwen/qwen3.6-plus:free"},
+            run_payload={"agent": {"status": "completed"}},
+            summary_data={"verification_status": "not-run"},
+            base_checks={"agent_completed": True, "duration_within_limit": True},
+        )
+
+        self.assertFalse(checks["spec_to_contract_gate"])
+        self.assertTrue(metadata["contract"]["requires_verification"])
+        self.assertEqual(metadata["verification_state"], "missing")
 
     def test_memory_namespace_helpers_jsonl(self) -> None:
         with tempfile.TemporaryDirectory() as td:

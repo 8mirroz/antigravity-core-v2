@@ -1,0 +1,32 @@
+version: 1
+# Workflow-first arbitration поверх configs/tooling/routing-matrix.yaml
+
+routing:
+  prefer_local_when:
+    - privacy_high
+    - internet_unstable
+    - repeated_internal_task
+    - region_profile: russia_adapted
+
+  prefer_deep_reasoning_when:
+    - task_complexity_high        # C4-C5 в router.yaml
+    - multi_source_reconciliation
+    - architecture_decision       # T4 в router.yaml
+
+  prefer_fast_mode_when:
+    - low_risk                    # C1-C2 в router.yaml
+    - repetitive_formatting
+    - first_pass_needed
+
+  prefer_tool_heavy_mode_when:
+    - external_verification_needed
+    - artifact_generation_needed
+    - repository_change_requested
+
+  workflow_first_override:
+    enabled: true
+    # Если workflow_graphs.yaml содержит matching workflow — использовать его steps
+    # вместо прямого model routing
+    fallback_to_model_routing: true
+
+extends: configs/tooling/routing-matrix.yaml

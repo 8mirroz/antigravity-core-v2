@@ -1,6 +1,7 @@
 ---
 name: test-driven-development
-description: Use when writing logic that needs to be robust, or when fixing bugs (reproduction test first).
+description: Use when writing NEW logic that needs to be robust, or when defining requirements via tests.
+triggers: [new test, tdd, red green refactor, unit test, integration test, pytest, jest, vitest]
 ---
 
 # Test Driven Development

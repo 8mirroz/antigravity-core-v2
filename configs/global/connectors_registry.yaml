@@ -1,0 +1,56 @@
+version: 1
+
+connectors:
+  notion:
+    type: knowledge
+    access: read_write
+    context_cost: medium
+    risk_level: medium
+    business_value: high
+    allowed_phases: [discovery, planning, reporting]
+    preferred_workflows: [deep_research, knowledge_sync]
+
+  google_drive:
+    type: files
+    access: read_write
+    context_cost: low
+    risk_level: medium
+    business_value: high
+    allowed_phases: [planning, execution, reporting]
+    preferred_workflows: [doc_refactor, spreadsheet_build, slides_build]
+
+  github:
+    type: code
+    access: read_write
+    context_cost: medium
+    risk_level: high
+    business_value: high
+    allowed_phases: [execution, audit]
+    preferred_workflows: [codegen, repo_audit, fix_pack]
+
+  gmail:
+    type: communication
+    access: read_write
+    context_cost: medium
+    risk_level: high
+    business_value: medium
+    allowed_phases: [execution, followup]
+    preferred_workflows: [outreach, reply_drafting]
+
+  calendar:
+    type: scheduling
+    access: read_write
+    context_cost: low
+    risk_level: medium
+    business_value: medium
+    allowed_phases: [planning, execution]
+    preferred_workflows: [meeting_prep, coordination]
+
+  telegram:
+    type: messaging
+    access: read_write
+    context_cost: low
+    risk_level: medium
+    business_value: high
+    allowed_phases: [execution, followup]
+    preferred_workflows: [bot_dispatch, notification, user_interaction]

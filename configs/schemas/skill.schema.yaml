@@ -1,0 +1,35 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+title: Canonical Skill Schema
+description: "Schema for atomic capabilities"
+type: object
+required:
+  - id
+  - name
+  - version
+  - type
+  - inputs
+  - outputs
+  - constraints
+properties:
+  id:
+    type: string
+    pattern: "^[a-z0-9-]+-[a-z0-9-]+$"
+  name:
+    type: string
+  version:
+    type: string
+  type:
+    type: string
+    enum: [analysis, generation, ingestion, validation, export, orchestration]
+  inputs:
+    type: array
+    items:
+      type: string
+  outputs:
+    type: array
+    items:
+      type: string
+  constraints:
+    type: array
+    items:
+      type: string

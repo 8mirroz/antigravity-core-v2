@@ -17,7 +17,10 @@ from .contracts import (
     ToolOutput,
 )
 from .memory_store import MemoryStore
+from .memory_policy_layer import MemoryPolicyLayer
 from .model_router import ModelRouter, ModelRouterError
+from .workflow_router import WorkflowRouter
+from .plugin_contracts import PluginManifest
 from .runtime_registry import RuntimeRegistry
 from .persona_mode_router import PersonaModeRouter
 from .eggent_contracts import EggentRouteDecisionV1, TaskSpecV1, TaskSpecValidationError
@@ -44,8 +47,11 @@ __all__ = [
     "ToolInput",
     "ToolOutput",
     "MemoryStore",
+    "MemoryPolicyLayer",
     "ModelRouter",
     "ModelRouterError",
+    "WorkflowRouter",
+    "PluginManifest",
     "RuntimeRegistry",
     "PersonaModeRouter",
     "TaskSpecV1",

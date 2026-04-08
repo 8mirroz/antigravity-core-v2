@@ -1,0 +1,27 @@
+version: 1
+
+track:
+  - workflow_name
+  - duration_ms
+  - token_cost
+  - tool_calls
+  - success_rate
+  - retry_count
+  - quality_gate_failures
+  - user_acceptance
+  - memory_hit_rate
+  - region_profile_used
+
+output:
+  trace_path: logs/agent_traces.jsonl
+  dashboard_schema: configs/tooling/metrics_dashboard_template.json
+
+dashboards:
+  - workflow_efficiency
+  - connector_roi
+  - memory_hit_rate
+  - artifact_acceptance_rate
+  - region_fallback_rate
+
+# Связь с существующим трейсингом
+extends: configs/tooling/agent_os_trace_schema.json

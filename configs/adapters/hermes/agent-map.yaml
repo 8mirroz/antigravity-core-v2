@@ -1,0 +1,17 @@
+research-repo-scout:
+  runtime_name: hermes_repo_scout
+  prompt_template: hermes_scout.md
+  enabled_tools: [web, file_search]
+  context_budget: large
+
+architecture-systems-architect:
+  runtime_name: hermes_architect
+  prompt_template: system_design.md
+  enabled_tools: [diagram_gen, memory_query]
+  context_budget: extreme
+
+review-critic:
+  runtime_name: hermes_critic
+  prompt_template: strict_critic.md
+  enabled_tools: [web]
+  context_budget: large

@@ -89,6 +89,52 @@
         "edge",
         "cli"
       ]
+    },
+    "claw_code": {
+      "enabled": false,
+      "type": "builtin",
+      "env_flag": "ENABLE_CLAW_CODE",
+      "fallback_chain": [
+        "zeroclaw",
+        "agent_os_python"
+      ],
+      "capabilities": [
+        "local_execution",
+        "tool_execution",
+        "recovery"
+      ],
+      "autonomy_level": "bounded_initiative",
+      "background_jobs_supported": false,
+      "approval_gates": [
+        "financial",
+        "destructive",
+        "privacy_sensitive",
+        "irreversible",
+        "external"
+      ],
+      "resource_limits": {
+        "timeout_seconds": 45,
+        "max_memory_mb": 128
+      },
+      "network_policy": "profile_defined",
+      "max_chain_length": 3,
+      "max_cost_usd_per_run": 0.03,
+      "stop_conditions": [
+        "user_stop",
+        "admin_stop",
+        "safety_stop",
+        "budget_stop",
+        "loop_stop"
+      ],
+      "supported_task_types": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "supported_channels": [
+        "cli",
+        "local"
+      ]
     }
   },
   "routing_overrides": [

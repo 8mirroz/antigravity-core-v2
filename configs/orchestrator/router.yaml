@@ -76,6 +76,15 @@ routing:
       force_path: "Fast Path"
       max_tools_override: 12
 
+  feature_flags:
+    eggent_algorithm_promoted_variant: "autonomy_ladder"
+    eggent_spec_to_contract_gate: false
+    eggent_self_verify_gate: false
+    eggent_confidence_weighted_fallback: true
+    eggent_multi_critic_default: false
+    eggent_autonomy_ladder_default: true
+    eggent_algorithm_matrix: "configs/tooling/eggent_algorithm_matrix.json"
+
 memory:
   working_memory:
     max_entries: 50
@@ -100,6 +109,13 @@ memory:
     min_score: 0.5              # было: 0.6
     index_path: ".agent/memory/indexes/"
     auto_rebuild_threshold: 0.20
+    wiki_core:
+      enabled: true
+      config: "configs/tooling/wiki_core.yaml"
+      primary_backend: "qmd"
+      fallback_backend: "tfidf"
+      min_complexity: "C3"
+      pre_search_task_types: ["T3", "T4", "T5"]
 
   cold_storage:
     enabled: true
@@ -114,6 +130,8 @@ memory:
     working_memory_enabled: true
     obsidian_write_back: true   # write C3+ task results to vault
     obsidian_pre_search: true   # semantic search before C3+ tasks
+    wiki_core_pre_search: true  # qmd-first wiki-core search for C3+ tasks
+    wiki_core_writeback: true   # write valuable derived answers to wiki-core/wiki
 
 adaptation:
   enabled: true

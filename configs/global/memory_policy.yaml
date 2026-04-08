@@ -1,0 +1,48 @@
+version: 1
+# Расширяет configs/tooling/memory_write_policy.yaml — добавляет слоевую модель
+
+memory_layers:
+  session:
+    ttl_hours: 24
+    write_default: true
+    path: .agent/memory/session/
+    contains: [temporary_task_state, intermediate_assumptions, recent_artifacts]
+
+  project:
+    ttl_days: 180
+    write_default: true
+    path: .agent/memory/projects/
+    contains: [project_decisions, architecture_choices, active_standards, accepted_templates]
+
+  workspace:
+    ttl_days: 365
+    write_default: selective
+    path: .agent/memory/build-library/global/
+    contains: [global_conventions, reusable_workflows, shared_configs, pack_metadata]
+
+  user_preferences:
+    ttl_days: 365
+    write_default: selective
+    path: .agent/memory/build-library/global/user_prefs.json
+    contains: [preferred_language, style_preferences, output_formats, common_tooling]
+
+write_rules:
+  auto_write:
+    - durable_preference
+    - accepted_project_decision
+    - validated_reusable_pattern
+  require_confirmation:
+    - sensitive_personal_details
+    - irreversible_project_assumptions
+  never_write:
+    - temporary_credentials
+    - transient_debugging_noise
+    - unverified_claims
+
+retrieval_priority: [session, project, workspace, user_preferences]
+
+conflict_resolution:
+  strategy: nearest_valid_scope
+
+# Связь с существующим router.yaml memory block
+extends: configs/tooling/memory_write_policy.yaml

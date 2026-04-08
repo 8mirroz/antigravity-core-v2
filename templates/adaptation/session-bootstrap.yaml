@@ -56,9 +56,16 @@ readiness_scan:
 context_calibration:
   task_signals:
     complexity_indicators:
-      high: ["migration", "refactor", "architecture", "security", "payments"]
-      medium: ["feature", "api", "component", "integration"]
-      low: ["fix", "style", "config", "docs", "rename"]
+      high: ["migration", "refactor", "architecture", "security", "payments", "prd", "product requirements"]
+      medium: ["feature", "api", "component", "integration", "interface design", "triage"]
+      low: ["fix", "style", "config", "docs", "rename", "guardrails"]
+
+    skill_chain_signals:
+      feature_planning:  ["prd", "product requirements", "plan feature", "new feature", "write prd"]
+      api_design:        ["design api", "design interface", "module design", "design it twice", "interface options"]
+      bug_triage:        ["triage", "file issue", "investigate bug", "root cause", "github issue"]
+      safety_setup:      ["guardrails", "git hooks", "protect git", "block force push"]
+      domain_alignment:  ["glossary", "terminology", "ddd", "ubiquitous language", "domain model"]
 
     risk_indicators:
       critical: ["production", "database", "auth", "secrets", "deploy"]
@@ -107,6 +114,40 @@ strategy_selection:
       strategy: "swarm_debug"
       expected_token_saving: "-30%"  # оправдано только для C5
 
+  # ─── SKILL CHAINS (mattpocock/skills integration) ──────────────────────────
+  skill_chains:
+    feature_planning:
+      trigger: "task_type == T4 AND complexity >= C3"
+      chain: ["ubiquitous-language", "write-a-prd", "grill-me", "prd-to-plan", "writing-plans", "executing-plans"]
+      entry_point: "ubiquitous-language"  # если терминология не устоялась
+      skip_to: "write-a-prd"              # если терминология уже ясна
+      note: "Полный цикл от идеи до плана. Пропускать шаги только явно."
+
+    api_design:
+      trigger: "task_type == T3 AND keywords_match(['api', 'interface', 'module', 'contract'])"
+      chain: ["design-an-interface", "grill-me", "writing-plans", "executing-plans"]
+      entry_point: "design-an-interface"
+      note: "Design It Twice перед любым новым публичным интерфейсом."
+
+    bug_triage:
+      trigger: "task_type == T2 AND complexity >= C2"
+      chain: ["triage-issue", "test-driven-development", "verification-before-completion"]
+      entry_point: "triage-issue"
+      fallback: "systematic-debugging"    # если triage не даёт root cause
+      note: "triage-issue для C2+, systematic-debugging для C4+ multi-layer."
+
+    safety_setup:
+      trigger: "task_type == T1 AND keywords_match(['git', 'hooks', 'ci', 'guardrails'])"
+      chain: ["git-guardrails", "finishing-a-development-branch"]
+      entry_point: "git-guardrails"
+      note: "Обязательно для C5 (security/payments) проектов."
+
+    domain_alignment:
+      trigger: "ambiguity > 0.5 AND task_type in [T3, T4, T5]"
+      chain: ["ubiquitous-language", "grill-me"]
+      entry_point: "ubiquitous-language"
+      note: "Запускать при первых признаках терминологического расхождения."
+
   swarm_guard:
     enabled: true
     block_swarm_if: "complexity <= C3 AND single_agent_viable == true"
@@ -152,7 +193,9 @@ retro_capture:
     - duration_ms
     - pattern_matched: true/false
     - skill_used: string|null
-    - solution_reused: string|null   # SOL-id если использовали готовое решение
+    - skill_chain_used: string|null    # feature_planning | api_design | bug_triage | safety_setup | domain_alignment
+    - skill_chain_step: integer|null   # шаг в цепочке (1-based)
+    - solution_reused: string|null     # SOL-id если использовали готовое решение
 
   capture_on_success:
     - pattern_signature

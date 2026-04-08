@@ -1,0 +1,22 @@
+version: 1
+pack: coding
+description: Antigravity runtime, orchestrator configs, MCP integration, repo patching
+
+workflows: [codegen, repo_audit]
+tools: [github, drive]
+memory_scope: project
+output_formats: [py, ts, yaml, json]
+
+quality_gates:
+  - compile_or_lint_check
+  - architecture_match
+  - no_dead_imports
+
+model_policy:
+  primary: long_context_reasoner
+  fallback: fast_reasoner
+
+skill_refs:
+  - .agent/skills/subagent-driven-development/SKILL.md
+  - .agent/skills/systematic-debugging/SKILL.md
+  - .agent/skills/test-driven-development/SKILL.md

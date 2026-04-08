@@ -18,5 +18,33 @@
     "token_efficiency": 1.0,
     "coverage": 0.4444444444444444,
     "report_confidence": 0.6
+  },
+  {
+    "date": "2026-04-07T23:47:24.760701+00:00",
+    "run_id": "b8cf731b-e55c-44cd-bb61-62cc42eab626",
+    "suite_name": "benchmark_suite",
+    "score": 0.7828654166666666,
+    "pass_rate": 0.875,
+    "first_pass_success": 0.875,
+    "escalation_rate": 0.0,
+    "avg_duration": 0.9269166666666666,
+    "p95_duration": 2.03455,
+    "token_efficiency": 0.0,
+    "coverage": 13.333333333333334,
+    "report_confidence": 1.0
+  },
+  {
+    "date": "2026-04-08T01:35:42.610662+00:00",
+    "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
+    "suite_name": "benchmark_suite",
+    "score": 0.7755996666666667,
+    "pass_rate": 0.875,
+    "first_pass_success": 0.875,
+    "escalation_rate": 0.0,
+    "avg_duration": 2.3800666666666666,
+    "p95_duration": 3.7285499999999994,
+    "token_efficiency": 0.0,
+    "coverage": 13.333333333333334,
+    "report_confidence": 1.0
   }
 ]

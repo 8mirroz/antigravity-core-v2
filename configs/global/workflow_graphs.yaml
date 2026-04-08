@@ -1,0 +1,94 @@
+version: 1
+# Workflow-first routing — расширяет configs/tooling/routing-matrix.yaml
+
+workflows:
+  deep_research:
+    intent_class: analysis
+    memory_scope: project
+    tools: [web, notion, drive]
+    steps:
+      - gather_internal_context
+      - gather_external_sources
+      - cluster_findings
+      - identify_conflicts
+      - produce_thesis
+      - attach_citations
+    quality_gates: [factual_verification, source_diversity, duplication_check]
+    output_schema: research_report
+    complexity_floor: C3
+
+  codegen:
+    intent_class: artifact
+    memory_scope: project
+    tools: [github, drive]
+    steps:
+      - parse_requirements
+      - check_existing_patterns
+      - scaffold_structure
+      - implement_logic
+      - write_tests
+      - lint_and_verify
+    quality_gates: [compile_or_lint_check, architecture_match, no_dead_imports]
+    output_schema: code_package
+    complexity_floor: C2
+
+  spreadsheet_build:
+    intent_class: artifact
+    memory_scope: project
+    tools: [drive]
+    steps:
+      - infer_table_architecture
+      - map_fields
+      - define_formulas
+      - apply_design_system
+      - validate_totals
+      - export_artifact
+    quality_gates: [formula_integrity, readability_check, structural_consistency]
+    output_schema: xlsx_package
+    complexity_floor: C2
+
+  estimator_build:
+    intent_class: domain_workflow
+    memory_scope: workspace
+    tools: [web, drive, pdf_parser]
+    steps:
+      - parse_project_doc
+      - normalize_entities
+      - detect_unknowns
+      - map_price_matrix
+      - generate_estimate
+      - produce_review_diff
+    quality_gates: [item_traceability, missing_data_report, unit_consistency]
+    output_schema: estimate_bundle
+    complexity_floor: C3
+
+  doc_refactor:
+    intent_class: artifact
+    memory_scope: project
+    tools: [drive, notion]
+    steps:
+      - parse_source_doc
+      - extract_structure
+      - apply_template
+      - verify_completeness
+      - export_artifact
+    quality_gates: [structure_consistency, terminology_consistency, no_placeholder_leaks]
+    output_schema: document_package
+    complexity_floor: C2
+
+  repo_audit:
+    intent_class: analysis
+    memory_scope: workspace
+    tools: [github]
+    steps:
+      - clone_or_read_repo
+      - scan_structure
+      - detect_patterns
+      - flag_violations
+      - produce_report
+    quality_gates: [architecture_match, no_dead_imports, compile_or_lint_check]
+    output_schema: audit_report
+    complexity_floor: C3
+
+# Связь с существующим routing
+extends: configs/tooling/routing-matrix.yaml

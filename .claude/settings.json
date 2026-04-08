@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/user/antigravity-core-v5-refactor/scripts/run_quality_checks.sh --quick 2>/dev/null || true"
+            "command": "bash scripts/run_quality_checks.sh --quick 2>/dev/null || true"
           }
         ]
       }
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/user/antigravity-core-v5-refactor/scripts/sync_vault.sh 2>/dev/null || true"
+            "command": "bash scripts/sync_vault.sh 2>/dev/null || true"
           }
         ]
       }

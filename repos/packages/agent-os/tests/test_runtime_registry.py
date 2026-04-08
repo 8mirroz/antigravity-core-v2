@@ -193,6 +193,149 @@ class TestRuntimeRegistry(unittest.TestCase):
             self.assertTrue(decision["source_tier_policy"]["blocked"])
             self.assertIn("does not allow capability promotion", decision["runtime_reason"])
 
+    def test_claw_code_route_prefers_provider_when_enabled(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {
+                        "agent_os_python": {"enabled": True, "fallback_chain": []},
+                        "claw_code": {
+                            "enabled": False,
+                            "env_flag": "ENABLE_CLAW_CODE",
+                            "fallback_chain": ["agent_os_python"],
+                            "capabilities": ["local_execution", "tool_execution", "recovery"],
+                            "autonomy_level": "bounded_initiative",
+                            "background_jobs_supported": False,
+                            "approval_gates": ["destructive", "external"],
+                            "resource_limits": {"timeout_seconds": 15},
+                            "network_policy": "profile_defined",
+                            "max_chain_length": 3,
+                            "max_cost_usd_per_run": 0.03,
+                            "stop_conditions": ["user_stop", "safety_stop"],
+                            "profiles": {
+                                "claw-local": {
+                                    "execution_mode": "stdio_json",
+                                    "network_policy": "local-dev-restricted",
+                                }
+                            },
+                        },
+                    },
+                    "routing_overrides": [
+                        {
+                            "task_type": ["T3"],
+                            "complexity": ["C3"],
+                            "provider": "claw_code",
+                            "profile": "claw-local",
+                        }
+                    ],
+                },
+            )
+
+            os.environ["ENABLE_CLAW_CODE"] = "true"
+            try:
+                decision = RuntimeRegistry(repo).resolve(task_type="T3", complexity="C3")
+            finally:
+                os.environ.pop("ENABLE_CLAW_CODE", None)
+
+            self.assertEqual(decision["runtime_provider_requested"], "claw_code")
+            self.assertEqual(decision["runtime_provider"], "claw_code")
+            self.assertEqual(decision["runtime_profile"], "claw-local")
+            self.assertEqual(decision["runtime_profile_data"]["execution_mode"], "stdio_json")
+            self.assertEqual(decision["capabilities"], ["local_execution", "tool_execution", "recovery"])
+            self.assertEqual(decision["network_policy"], "local-dev-restricted")
+
+    def test_claw_code_route_falls_back_when_disabled(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {
+                        "agent_os_python": {"enabled": True, "fallback_chain": []},
+                        "claw_code": {
+                            "enabled": False,
+                            "env_flag": "ENABLE_CLAW_CODE",
+                            "fallback_chain": ["agent_os_python"],
+                        },
+                    },
+                    "routing_overrides": [
+                        {
+                            "task_type": ["T3"],
+                            "complexity": ["C3"],
+                            "provider": "claw_code",
+                            "profile": "claw-local",
+                        }
+                    ],
+                },
+            )
+
+            decision = RuntimeRegistry(repo).resolve(task_type="T3", complexity="C3")
+
+            self.assertEqual(decision["runtime_provider_requested"], "claw_code")
+            self.assertEqual(decision["runtime_provider"], "agent_os_python")
+            self.assertIn("fallback", decision["runtime_reason"])
+
+    def test_source_tier_blocks_claw_code_capability_promotion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {
+                        "agent_os_python": {"enabled": True, "fallback_chain": []},
+                        "claw_code": {
+                            "enabled": False,
+                            "env_flag": "ENABLE_CLAW_CODE",
+                            "fallback_chain": ["agent_os_python"],
+                        },
+                    },
+                    "routing_overrides": [
+                        {
+                            "task_type": ["T3"],
+                            "complexity": ["C3"],
+                            "provider": "claw_code",
+                            "profile": "claw-local",
+                        }
+                    ],
+                },
+            )
+            (repo / "configs/tooling").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/tooling/source_trust_policy.yaml").write_text(
+                "\n".join(
+                    [
+                        "default_tier: \"Tier C\"",
+                        "tiers:",
+                        "  Tier A:",
+                        "    allowed_for_capability_promotion: true",
+                        "  Tier C:",
+                        "    allowed_for_capability_promotion: false",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            os.environ["ENABLE_CLAW_CODE"] = "true"
+            try:
+                decision = RuntimeRegistry(repo).resolve(
+                    task_type="T3",
+                    complexity="C3",
+                    source_tier="Tier C",
+                    requests_capability_promotion=True,
+                )
+            finally:
+                os.environ.pop("ENABLE_CLAW_CODE", None)
+
+            self.assertEqual(decision["runtime_provider_requested"], "claw_code")
+            self.assertEqual(decision["runtime_provider"], "agent_os_python")
+            self.assertIsNone(decision["runtime_profile"])
+            self.assertTrue(decision["source_tier_policy"]["blocked"])
+
 
 if __name__ == "__main__":
     unittest.main()

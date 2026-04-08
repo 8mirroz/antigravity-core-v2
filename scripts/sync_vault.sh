@@ -1,15 +1,24 @@
 #!/bin/bash
 # sync_vault.sh — синхронизирует docs/ в Obsidian vault
-# Использование: bash scripts/sync_vault.sh [--watch]
+# Использование: bash scripts/sync_vault.sh [--watch] [--from-template]
 
 set -e
 
 VAULT_PATH="${VAULT_PATH:-$HOME/antigravity-vault}"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TEMPLATE_VAULT="$REPO_ROOT/templates/obsidian-vault"
 
 if [ -z "$VAULT_PATH" ]; then
   echo "ERROR: VAULT_PATH не задан. Установите переменную окружения."
   exit 1
+fi
+
+if [ "$1" = "--from-template" ]; then
+  echo "🔮 Creating vault from template..."
+  bash "$TEMPLATE_VAULT/scripts/setup_vault.sh"
+  echo "✅ Vault created from template at $VAULT_PATH"
+  echo "   Run again without --from-template to sync docs → vault"
+  exit 0
 fi
 
 mkdir -p "$VAULT_PATH/knowledge/ki"

@@ -181,6 +181,50 @@ class TestSwarmctlRuntimeRouting(unittest.TestCase):
             self.assertEqual(route.get("execution_channel_requested"), "cli_qwen")
             self.assertEqual(route.get("execution_channel_degraded_reason"), "qwen_cli_unavailable")
 
+    def test_resolve_route_context_respects_mcp_profile_feature_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/model_providers.json",
+                {
+                    "provider_topology": "hybrid",
+                    "budgets": {"per_complexity": {"C3": {"max_total_tokens": 8000, "max_cost_usd": 0.2}}},
+                    "tiers": {"quality": {"gateway_models": ["openrouter/openai/gpt-4o-mini"], "direct_models": [], "aliases": {}}},
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/mcp_profiles.json",
+                {
+                    "default_profile": "core",
+                    "profiles": {
+                        "core": {},
+                        "lsp-code": {"feature_flag": "ENABLE_LSP_BRIDGE"},
+                    },
+                    "routing": [{"task_type": ["T2"], "complexity": ["C4"], "profile": "lsp-code"}],
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True}}},
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                "routing:\n  tiers:\n    C4:\n      name: Deep\n      path: Swarm Path\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/orchestrator/models.yaml").write_text("models: {}\n", encoding="utf-8")
+
+            try:
+                os.environ.pop("ENABLE_LSP_BRIDGE", None)
+                ctx_disabled = swarmctl.resolve_route_context(repo, task_type="T2", complexity="C4", token_budget=8000, cost_budget=0.2)
+                self.assertEqual(ctx_disabled["mcp_profile"], "core")
+
+                os.environ["ENABLE_LSP_BRIDGE"] = "true"
+                ctx_enabled = swarmctl.resolve_route_context(repo, task_type="T2", complexity="C4", token_budget=8000, cost_budget=0.2)
+                self.assertEqual(ctx_enabled["mcp_profile"], "lsp-code")
+            finally:
+                os.environ.pop("ENABLE_LSP_BRIDGE", None)
+
 
 if __name__ == "__main__":
     unittest.main()

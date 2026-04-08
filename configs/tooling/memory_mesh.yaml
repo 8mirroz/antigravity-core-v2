@@ -1,0 +1,25 @@
+version: "1.0"
+components:
+  l1_stateful:
+    enabled: true
+    profile_path: "configs/orchestrator/user_profile.json"
+    injection_point: "agent_input.objective"
+    
+  l2_relational:
+    enabled: true
+    vault_path: "docs/ki"
+    bridge_script: "repos/packages/agent-os/scripts/graph_memory_bridge.py"
+    traversal_depth: 2
+    
+  l3_synthesis:
+    enabled: true
+    workflow: "self-learning-retro.md"
+    pattern: "Slot Matching"
+    link_format: "[[wikilink]]"
+
+policies:
+  privacy:
+    ignore_patterns: ["*.secret", ".env", "**/private/**"]
+  retention:
+    l1_decay_days: 30
+    trace_retention_days: 90

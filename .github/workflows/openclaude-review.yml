@@ -1,0 +1,62 @@
+name: openclaude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install openclaude
+        run: npm install -g openclaude
+
+      - name: Run openclaude review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git diff HEAD~1 > /tmp/pr.diff
+          openclaude \
+            --model github/gpt-4o \
+            --no-interactive \
+            --output-format json \
+            --system-prompt "You are a code reviewer. Review the diff for bugs, security issues, and quality. Be concise." \
+            "Review this diff and output findings as JSON array with fields: file, line, severity, message" \
+            < /tmp/pr.diff > /tmp/review.json || true
+
+      - name: Post review comment
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f /tmp/review.json ] && [ -s /tmp/review.json ]; then
+            BODY=$(cat /tmp/review.json | python3 -c "
+          import sys, json
+          try:
+              findings = json.load(sys.stdin)
+              if isinstance(findings, list) and findings:
+                  lines = ['**openclaude review findings:**', '']
+                  for f in findings[:10]:
+                      sev = f.get('severity','info').upper()
+                      msg = f.get('message','')
+                      file = f.get('file','')
+                      lines.append(f'- [{sev}] \`{file}\`: {msg}')
+                  print('\n'.join(lines))
+              else:
+                  print('✅ openclaude: no issues found')
+          except Exception:
+              print('✅ openclaude review completed')
+          ")
+            gh pr comment ${{ github.event.pull_request.number }} --body "\$BODY"
+          fi

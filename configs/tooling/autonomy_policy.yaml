@@ -74,6 +74,8 @@ action_type_map:
   rhythm_check_in: execute_low_risk
   self_reflection: execute_low_risk
   memory_consolidation: execute_low_risk
+  doc_gardening: execute_low_risk
+  harness_gardening: execute_low_risk
   plan_generation: execute_low_risk
   plan_reprioritization: execute_low_risk
   task_follow_up: execute_low_risk
@@ -95,6 +97,8 @@ action_type_map:
   privacy_sensitive_export: never_autonomous
   credential_access: never_autonomous
   system_level_change: never_autonomous
+  browser_observation: observe
+  browser_action: execute_gated
 
 risk_engine:
   enabled: true
@@ -268,6 +272,8 @@ capability_sandbox:
       - web_publish
       - outbound_api_post
       - file_export
+      - browser_observation
+      - browser_action
     prohibited:
       - credential_export
       - unrestricted_shell

@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "Bash(python3:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(rg:*)",
+      "Read(**)",
+      "Write(repos/**)",
+      "Write(docs/**)",
+      "Write(.agent/**)",
+      "Write(.claude/**)",
+      "Write(scripts/**)",
+      "Write(logs/**)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | bash)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Write(configs/**)",
+      "Write(.env)",
+      "Write(configs/orchestrator/router.yaml)",
+      "Write(configs/orchestrator/models.yaml)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/sync_vault.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}

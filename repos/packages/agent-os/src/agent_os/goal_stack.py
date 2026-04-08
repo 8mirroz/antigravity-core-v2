@@ -88,3 +88,32 @@ class GoalStack:
     def list(self) -> list[GoalEntry]:
         return list(self._goals)
 
+    def pop(self) -> GoalEntry | None:
+        """Remove and return the next queued goal (FIFO)."""
+        for i, goal in enumerate(self._goals):
+            if goal.status == "queued":
+                self._goals.pop(i)
+                self.save()
+                return goal
+        return None
+
+    def complete(self, goal_id: str) -> bool:
+        """Mark a goal as completed. Returns True if found."""
+        return self._set_status(goal_id, "completed")
+
+    def cancel(self, goal_id: str) -> bool:
+        """Mark a goal as cancelled. Returns True if found."""
+        return self._set_status(goal_id, "cancelled")
+
+    def _set_status(self, goal_id: str, status: str) -> bool:
+        for goal in self._goals:
+            if goal.id == goal_id:
+                goal.status = status
+                self.save()
+                return True
+        return False
+
+    def pending_count(self) -> int:
+        """Return number of queued goals."""
+        return sum(1 for g in self._goals if g.status == "queued")
+

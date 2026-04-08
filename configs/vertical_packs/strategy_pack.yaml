@@ -1,0 +1,23 @@
+version: 1
+pack: strategy
+description: Board-level аналитика, GTM, partner strategy, commercial architecture
+
+workflows: [deep_research, doc_refactor]
+tools: [web, notion, drive]
+memory_scope: workspace
+output_formats: [md, pdf, xlsx]
+
+quality_gates:
+  - citations_required
+  - source_diversity
+  - structure_consistency
+  - contradiction_scan
+
+model_policy:
+  primary: long_context_reasoner
+  fallback: fast_reasoner
+
+answer_style:
+  structure: executive_first
+  detail_depth: high
+  citation_heavy: true

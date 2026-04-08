@@ -15,6 +15,7 @@ if str(SRC) not in os.sys.path:
     os.sys.path.insert(0, str(SRC))
 
 from agent_os.eggent_contracts import TaskSpecValidationError, TaskSpecV1
+from agent_os.eggent_algorithm import load_algorithm_matrix, resolve_algorithm_variant
 from agent_os.eggent_profile_loader import EggentProfileError, EggentProfileLoader
 from agent_os.eggent_router_adapter import EggentRouterAdapter
 from agent_os.exceptions import BudgetExceededError
@@ -61,6 +62,19 @@ class TestEggentContractsAndLoader(unittest.TestCase):
             loader = EggentProfileLoader(ROOT, pack_root=missing_root)
             with self.assertRaises(EggentProfileError):
                 loader.load()
+
+    def test_algorithm_matrix_promotes_measured_winner_and_keeps_strict_gates_shadowed(self) -> None:
+        matrix = load_algorithm_matrix(ROOT)
+        variant_id, variant = resolve_algorithm_variant(matrix, "spec_to_contract_gate")
+
+        self.assertEqual(variant_id, "spec_to_contract_gate")
+        self.assertIn("spec_contract", variant["gates"])
+        self.assertEqual(matrix["promoted_default"]["variant"], "autonomy_ladder")
+        self.assertEqual(
+            matrix["promoted_default"]["always_on_gates"],
+            ["autonomy_ladder"],
+        )
+        self.assertIn("self_verify", matrix["promoted_default"]["shadow_gates"])
 
 
 class TestEggentRouterAdapter(unittest.TestCase):

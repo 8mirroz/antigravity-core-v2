@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Optional
 
 try:
-    from rank_bm25 import BM25Okapi
+    from rank_bm25 import BM25Okapi, BM25Plus
     BM25_AVAILABLE = True
 except ImportError:
     BM25_AVAILABLE = False
@@ -47,7 +47,9 @@ class BM25Retriever:
             combined_text = " ".join(text_parts)
             self.tokenized_corpus.append(self._tokenize(combined_text))
         
-        self.bm25 = BM25Okapi(self.tokenized_corpus)
+        # BM25Plus avoids zero-IDF problem in small corpora (N<=2)
+        self.bm25 = BM25Plus(self.tokenized_corpus)
+        self.warm_up()
 
     def retrieve(self, query: str, top_k: int = 5, min_score: float = 0.6) -> list[dict]:
         """
@@ -56,29 +58,31 @@ class BM25Retriever:
         """
         if not self.bm25:
             return []
-        
+
         tokenized_query = self._tokenize(query)
         scores = self.bm25.get_scores(tokenized_query)
-        
-        # Normalize scores to 0-1 range
-        max_score = max(scores) if scores.max() > 0 else 1.0
+
+        max_score = float(scores.max())
         normalized_scores = scores / max_score if max_score > 0 else scores
-        
-        # Create scored results
-        results = []
-        for idx, score in enumerate(normalized_scores):
-            if score >= min_score:
-                entry = self.corpus[idx].copy()
-                entry["_score"] = float(score)
-                results.append(entry)
-        
-        # Sort by score and return top-k
+
+        results = [
+            {**self.corpus[idx], "_score": float(score)}
+            for idx, score in enumerate(normalized_scores)
+            if score >= min_score
+        ]
         results.sort(key=lambda x: x["_score"], reverse=True)
         return results[:top_k]
 
+    def warm_up(self) -> None:
+        """Pre-warm BM25 scoring to avoid first-call latency spike."""
+        if self.bm25 and self.tokenized_corpus:
+            self.bm25.get_scores(["warm"])
+
+
+
     def retrieve_by_topic(self, topic: str, top_k: int = 10) -> list[dict]:
         """Retrieve entries related to a specific topic."""
-        return self.retrieve(topic, top_k=top_k, min_score=0.4)
+        return self.retrieve(topic, top_k=top_k, min_score=0.6)
 
     def save_index(self) -> None:
         """Persist BM25 index to disk for faster reload."""

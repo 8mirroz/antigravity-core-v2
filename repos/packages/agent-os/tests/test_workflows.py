@@ -185,11 +185,19 @@ class TestCompletionGates(unittest.TestCase):
     def test_c4_pattern_extraction_required(self):
         c4 = self.gates["C4"]
         self.assertTrue(c4["require_pattern_extraction"])
+        self.assertTrue(c4["harness"]["isolated_worktree_expected"])
+        self.assertTrue(c4["harness"]["validation_evidence_required"])
+        self.assertTrue(c4["harness"]["review_evidence_required"])
         self.assertIn("pattern_extracted", c4["block_completion_until"])
+        self.assertIn("validation_evidence_collected", c4["block_completion_until"])
 
     def test_c5_council_review_required(self):
         c5 = self.gates["C5"]
         self.assertTrue(c5["require_council_review"])
+        self.assertTrue(c5["harness"]["isolated_worktree_expected"])
+        self.assertTrue(c5["harness"]["validation_evidence_required"])
+        self.assertTrue(c5["harness"]["review_evidence_required"])
+        self.assertTrue(c5["harness"]["audit_evidence_required"])
         self.assertEqual(c5["block_completion_until"], "all_gates_passed")
 
 

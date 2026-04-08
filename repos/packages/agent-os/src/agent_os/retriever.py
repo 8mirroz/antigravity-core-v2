@@ -54,13 +54,13 @@ class Retriever:
 
     @staticmethod
     def _iter_text_files(root: Path) -> Iterable[Path]:
-        skip = {".git", "node_modules", "__pycache__", ".pytest_cache", "test_venv"}
+        skip = {".git", "node_modules", "__pycache__", ".pytest_cache", "test_venv", ".venv", ".next", "dist", "build"}
         for path in root.rglob("*"):
             if not path.is_file():
                 continue
             if any(part in skip for part in path.parts):
                 continue
             suffix = path.suffix.lower()
-            if suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".pyc", ".zip"}:
+            if suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".pyc", ".zip", ".pkl", ".gz", ".tar", ".bin"}:
                 continue
             yield path

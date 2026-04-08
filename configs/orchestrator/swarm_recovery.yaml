@@ -1,0 +1,15 @@
+version: "2026-04-08"
+description: "Swarm v2 maps lane failures to agent_os.recovery failure types."
+feature_flag: "ENABLE_SWARM_V2"
+failure_type_mapping:
+  prompt_delivery: provider_startup
+  trust_gate: provider_startup
+  branch_divergence: stale_branch
+  compile: compile_failure
+  test: test_failure
+  plugin_startup: plugin_startup
+  mcp_handshake: mcp_handshake
+  tool_runtime: unknown
+policy:
+  max_auto_recovery_attempts: 1
+  fallback_after_failed_recovery: true

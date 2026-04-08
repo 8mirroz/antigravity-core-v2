@@ -52,6 +52,28 @@
     "target_false_swarm": 0.05
   },
 
+  "skill_chains": {
+    "adoption_rate": null,
+    "target_adoption_rate": 0.30,
+    "completion_rate": null,
+    "target_completion_rate": 0.70,
+    "usage_by_chain": {
+      "feature_planning": 0,
+      "api_design": 0,
+      "bug_triage": 0,
+      "safety_setup": 0,
+      "domain_alignment": 0
+    },
+    "drop_off_by_step": {
+      "feature_planning": {},
+      "api_design": {},
+      "bug_triage": {},
+      "safety_setup": {},
+      "domain_alignment": {}
+    },
+    "top_skipped_skills": []
+  },
+
   "memory": {
     "total_entries": 0,
     "index_freshness_days": null,
@@ -83,6 +105,18 @@
       "condition": "false_swarm_rate > 0.10",
       "severity": "medium",
       "action": "Tighten swarm_guard thresholds in session-bootstrap.yaml"
+    },
+    {
+      "id": "ALT-005",
+      "condition": "skill_chains.adoption_rate < 0.20 AND T4_task_count > 5",
+      "severity": "medium",
+      "action": "Check skill_chain_signals triggers in session-bootstrap.yaml, add missing keywords"
+    },
+    {
+      "id": "ALT-006",
+      "condition": "skill_chains.completion_rate < 0.50",
+      "severity": "medium",
+      "action": "Identify drop-off step in drop_off_by_step, simplify that skill or add skip condition"
     }
   ]
 }

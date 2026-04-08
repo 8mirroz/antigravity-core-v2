@@ -46,7 +46,18 @@ completion_gates:
     require_council_review: false
     retro_path: "docs/ki/retro_{task_id}.md"
     pattern_path: "docs/patterns/"
-    block_completion_until: "retro_written AND pattern_extracted"
+    harness:
+      isolated_worktree_expected: true
+      validation_evidence_required: true
+      review_evidence_required: true
+      audit_evidence_required: false
+      acceptable_evidence:
+        - test_output
+        - smoke_check_output
+        - trace_validator_result
+        - benchmark_case_result
+        - runtime_or_browser_proof
+    block_completion_until: "retro_written AND pattern_extracted AND validation_evidence_collected AND review_evidence_collected"
 
   C5:
     name: "Critical"
@@ -59,4 +70,16 @@ completion_gates:
     require_council_review: true
     retro_path: "docs/ki/retro_{task_id}.md"
     pattern_path: "docs/patterns/"
+    harness:
+      isolated_worktree_expected: true
+      validation_evidence_required: true
+      review_evidence_required: true
+      audit_evidence_required: true
+      acceptable_evidence:
+        - test_output
+        - smoke_check_output
+        - trace_validator_result
+        - benchmark_case_result
+        - runtime_or_browser_proof
+        - policy_audit_result
     block_completion_until: "all_gates_passed"

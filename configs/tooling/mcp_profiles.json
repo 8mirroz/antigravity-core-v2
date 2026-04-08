@@ -30,6 +30,27 @@
       }
     }
   },
+  "search_transports": {
+    "qmd": {
+      "description": "Optional local markdown/wiki search transport for wiki-core; primary when qmd is installed, with TF-IDF fallback in agent_os.wiki_core",
+      "command": "qmd",
+      "collection": "antigravity-wiki-core",
+      "paths": [
+        "repos/knowledge/wiki-core/wiki"
+      ],
+      "feature_flag": "ENABLE_QMD_WIKI_CORE",
+      "fallback_backend": "tfidf"
+    }
+  },
+  "servers": {
+    "browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@agent-infra/mcp-server-browser"
+      ]
+    }
+  },
   "profiles": {
     "core": {
       "description": "Default profile for general development tasks",
@@ -72,6 +93,17 @@
         "context7"
       ]
     },
+    "lsp-code": {
+      "description": "Optional code-quality profile with lsp-bridge; use only when the lsp-bridge server is installed and degraded-mode reporting is enabled",
+      "servers": [
+        "filesystem",
+        "github",
+        "memory",
+        "context7",
+        "lsp-bridge"
+      ],
+      "feature_flag": "ENABLE_LSP_BRIDGE"
+    },
     "ui-design": {
       "description": "UI/UX design with design system access",
       "servers": [
@@ -79,7 +111,8 @@
         "memory",
         "context7",
         "stitch",
-        "magicui"
+        "magicui",
+        "browser"
       ]
     },
     "swarm": {
@@ -95,7 +128,8 @@
         "mcp-antigravity-context",
         "obsidian-semantic",
         "obsidian-memory",
-        "obsidian-disk"
+        "obsidian-disk",
+        "openclaude-executor"
       ]
     },
     "data-scraping": {
@@ -103,7 +137,8 @@
       "servers": [
         "filesystem",
         "memory",
-        "context7"
+        "context7",
+        "browser"
       ]
     },
     "config": {

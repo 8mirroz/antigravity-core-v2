@@ -1,0 +1,21 @@
+{
+  "user_id": "operator-01",
+  "name": "User",
+  "last_synced": "2026-04-08T03:12:00Z",
+  "preferences": {
+    "tech_stack": ["react", "tailwind", "fastapi", "python"],
+    "design_style": ["modern", "minimal", "monochrome", "glassmorphism"],
+    "communication_style": ["concise", "technical", "russian"],
+    "autonomy_level": "managed",
+    "risk_tolerance": "moderate"
+  },
+  "context_slots": {
+    "current_project": "antigravity-core-v5-refactor",
+    "active_focus": ["memory-mesh", "skill-evolution"],
+    "recent_successes": ["skill-accuracy-91.6%"]
+  },
+  "learned_rules": [
+    "Always update KI after C3 tasks",
+    "Prefer Context7 for React documentation"
+  ]
+}

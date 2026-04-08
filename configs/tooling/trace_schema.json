@@ -17,7 +17,7 @@
     "run_id": "string (uuid or stable correlation id)",
     "event_type": "string",
     "level": "debug|info|warn|error",
-    "component": "triage|router|agent|tool|verifier|ralph|retro|policy|memory|eval|ml",
+    "component": "triage|router|agent|tool|verifier|ralph|retro|policy|memory|eval|harness|ml",
     "task_type": "T1|T2|T3|T4|T5|T6|T7",
     "complexity": "C1|C2|C3|C4|C5",
     "model_tier": "free|light|quality|reasoning",
@@ -485,6 +485,53 @@
         "data.duration_seconds",
         "data.cost_usd",
         "data.token_total"
+      ]
+    },
+    "harness_validation_started": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "message",
+        "data"
+      ]
+    },
+    "harness_validation_completed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "duration_ms",
+        "message",
+        "data"
+      ]
+    },
+    "harness_evidence_collected": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "message",
+        "data",
+        "data.evidence_type",
+        "data.path"
+      ]
+    },
+    "doc_gardening_issue_found": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message",
+        "data",
+        "data.path",
+        "data.issue_type"
       ]
     }
   },

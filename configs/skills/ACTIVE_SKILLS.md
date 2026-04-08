@@ -13,7 +13,7 @@
 - `configs/skills/e-commerce`
 - `configs/skills/memfree-engine`
 
-## Superpowers (14)
+## Superpowers (21)
 - `configs/skills/superpowers/systematic-debugging`
 - `configs/skills/superpowers/writing-plans`
 - `configs/skills/superpowers/executing-plans`
@@ -28,3 +28,12 @@
 - `configs/skills/superpowers/finishing-a-development-branch`
 - `configs/skills/superpowers/react-doctor-analyzer`
 - `configs/skills/superpowers/claude-code-patterns`
+
+## Superpowers — mattpocock/skills pack (7)
+- `configs/skills/superpowers/write-a-prd`
+- `configs/skills/superpowers/prd-to-plan`
+- `configs/skills/superpowers/grill-me`
+- `configs/skills/superpowers/design-an-interface`
+- `configs/skills/superpowers/triage-issue`
+- `configs/skills/superpowers/git-guardrails`
+- `configs/skills/superpowers/ubiquitous-language`

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .exceptions import RuntimeProviderUnavailableError
-from .runtime_providers import AgentOsPythonRuntimeProvider, RuntimeProvider, ZeroClawRuntimeProvider
+from .runtime_providers import AgentOsPythonRuntimeProvider, ClawCodeRuntimeProvider, RuntimeProvider, ZeroClawRuntimeProvider
 from .source_trust import evaluate_source_tier_policy, load_source_trust_policy
 
 _DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
@@ -39,6 +39,21 @@ _DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
             "network_policy": "profile_defined",
             "max_chain_length": 4,
             "max_cost_usd_per_run": 0.02,
+            "stop_conditions": ["user_stop", "admin_stop", "safety_stop", "budget_stop", "loop_stop"],
+        },
+        "claw_code": {
+            "enabled": False,
+            "type": "builtin",
+            "env_flag": "ENABLE_CLAW_CODE",
+            "fallback_chain": ["zeroclaw", "agent_os_python"],
+            "capabilities": ["local_execution", "tool_execution", "recovery"],
+            "autonomy_level": "bounded_initiative",
+            "background_jobs_supported": False,
+            "approval_gates": ["financial", "destructive", "privacy_sensitive", "irreversible", "external"],
+            "resource_limits": {"timeout_seconds": 45, "max_memory_mb": 128},
+            "network_policy": "profile_defined",
+            "max_chain_length": 3,
+            "max_cost_usd_per_run": 0.03,
             "stop_conditions": ["user_stop", "admin_stop", "safety_stop", "budget_stop", "loop_stop"],
         },
     },
@@ -82,6 +97,7 @@ class RuntimeRegistry:
         self._routing_overrides = self.runtime_config.get("routing_overrides", [])
         self._builtin_factories: dict[str, type[RuntimeProvider]] = {
             "agent_os_python": AgentOsPythonRuntimeProvider,
+            "claw_code": ClawCodeRuntimeProvider,
             "zeroclaw": ZeroClawRuntimeProvider,
         }
         self._instances: dict[str, RuntimeProvider] = {}
@@ -221,6 +237,12 @@ class RuntimeRegistry:
                 if isinstance(row, dict):
                     profile_data = row
         provider_row = self._provider_row(selected_provider)
+        if not profile_data and runtime_profile:
+            inline_profiles = provider_row.get("profiles", {})
+            if isinstance(inline_profiles, dict):
+                inline_profile = inline_profiles.get(runtime_profile, {})
+                if isinstance(inline_profile, dict):
+                    profile_data = inline_profile
         stop_conditions = self._normalize_string_list(provider_row.get("stop_conditions", []))
         max_chain_length = provider_row.get("max_chain_length")
         max_cost_usd_per_run = profile_data.get("cost_budget_usd", provider_row.get("max_cost_usd_per_run"))

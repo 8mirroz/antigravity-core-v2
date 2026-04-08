@@ -1,0 +1,17 @@
+core-orchestrator:
+  runtime_name: antigravity_orchestrator
+  prompt_template: antigravity_core.md
+  enabled_tools: [mcp_system, file_io]
+  context_budget: large
+
+execution-builder:
+  runtime_name: antigravity_builder
+  prompt_template: coding_agent.md
+  enabled_tools: [run_command, write_to_file]
+  context_budget: medium
+
+execution-integrator:
+  runtime_name: antigravity_integrator
+  prompt_template: integration_agent.md
+  enabled_tools: [run_command, multi_replace_file_content]
+  context_budget: medium

@@ -4,7 +4,7 @@
   "cli_tools": {
     "opencode": {
       "path": "/Users/user/.opencode/bin/opencode",
-      "version": "1.2.21",
+      "version": "1.3.3",
       "status": "ready",
       "capabilities": {
         "non_interactive": true,
@@ -40,7 +40,7 @@
     },
     "qwen": {
       "path": "/Users/user/.nvm/versions/node/v22.22.2/bin/qwen",
-      "version": "0.12.0",
+      "version": "0.14.1",
       "status": "ready",
       "capabilities": {
         "non_interactive": true,
@@ -91,7 +91,7 @@
     },
     "codex": {
       "path": "/usr/local/bin/codex",
-      "version": "0.106.0",
+      "version": "0.98.0",
       "status": "ready",
       "capabilities": {
         "non_interactive": true,
@@ -133,7 +133,7 @@
     "claude": {
       "path": "/Users/user/.npm-global/bin/claude",
       "version": "2.1.79",
-      "status": "requires_auth",
+      "status": "ready_local_templates",
       "capabilities": {
         "non_interactive": true,
         "auto_approve": false,
@@ -142,7 +142,8 @@
         "slash_commands": true
       },
       "requirements": [
-        "claude_login_or_api_key"
+        "none_for_local_templates",
+        "claude_login_or_api_key_for_live_model_calls"
       ],
       "commands": {
         "run": "claude -p \"{prompt}\"",
@@ -170,6 +171,42 @@
         "fast_path": null,
         "quality_path": "claude-print",
         "swarm_path": "claude-opus-print"
+      }
+    },
+    "superclaude": {
+      "path": "/Users/user/.local/bin/superclaude",
+      "version": "4.1.6-package-4.1.5-cli",
+      "status": "ready_framework_installed",
+      "capabilities": {
+        "framework_management": true,
+        "slash_commands": true,
+        "agent_profiles": true,
+        "mcp_support": false,
+        "git_integration": false
+      },
+      "requirements": [
+        "none_for_installed_core_modes_commands_agents",
+        "claude_login_or_api_key_for_live_claude_model_calls"
+      ],
+      "commands": {
+        "help": "superclaude --help",
+        "version": "superclaude --version",
+        "dry_run_install": "superclaude install --dry-run --yes --no-update-check",
+        "backup": "superclaude backup --create"
+      },
+      "installed_components": [
+        "core",
+        "modes",
+        "commands",
+        "agents"
+      ],
+      "excluded_components": [
+        "mcp_servers"
+      ],
+      "workflow_mapping": {
+        "fast_path": "sc-commands",
+        "quality_path": "sc-agents",
+        "swarm_path": "sc-orchestration-mode"
       }
     },
     "kilo": {
@@ -234,7 +271,7 @@
     },
     "cline": {
       "path": "/Users/user/.npm-global/bin/cline",
-      "version": "2.2.2",
+      "version": "2.9.0",
       "status": "ready",
       "capabilities": {
         "non_interactive": true,
@@ -382,13 +419,14 @@
     }
   },
   "actual_versions": {
-    "as_of": "2026-04-07",
-    "opencode": "1.2.21",
-    "qwen": "0.12.0",
-    "codex": "0.106.0",
+    "as_of": "2026-04-08",
+    "opencode": "1.3.3",
+    "qwen": "0.14.1",
+    "codex": "0.98.0",
     "claude": "2.1.79",
+    "superclaude": "4.1.6 package / 4.1.5 CLI",
     "kilo": "0.26.1",
-    "cline": "2.2.2",
+    "cline": "2.9.0",
     "kiro": "1.29.5"
   },
   "setup_scripts": {
@@ -396,6 +434,7 @@
     "setup_kilo": "bash scripts/setup_kilo.sh",
     "setup_cline": "bash scripts/setup_cline.sh",
     "setup_claude": "claude auth login",
+    "setup_superclaude": "python3 -m pipx install SuperClaude && printf '10\\n1,2,3,4\\n' | superclaude install --yes --no-update-check",
     "setup_kiro": "/Users/user/.local/bin/kiro-cli setup"
   }
 }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity Design Token Visualizer v3.0</title>
+  <link rel="stylesheet" href="base-theme.css">
+  <link rel="stylesheet" href="utilities.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--ag-font-sans); background: var(--ag-bg-base); color: var(--ag-text-primary); padding: var(--ag-space-8); }
+    h1 { font-size: var(--ag-text-4xl); font-weight: 700; margin-bottom: var(--ag-space-2); }
+    h2 { font-size: var(--ag-text-2xl); font-weight: 600; margin: var(--ag-space-8) 0 var(--ag-space-4); padding-bottom: var(--ag-space-2); border-bottom: 1px solid var(--ag-border); }
+    h3 { font-size: var(--ag-text-lg); font-weight: 500; margin-bottom: var(--ag-space-2); }
+    .subtitle { color: var(--ag-text-secondary); margin-bottom: var(--ag-space-8); }
+    .section { margin-bottom: var(--ag-space-12); }
+    
+    /* Color swatches */
+    .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ag-space-4); }
+    .color-swatch { border-radius: var(--ag-radius-lg); overflow: hidden; border: 1px solid var(--ag-border); }
+    .color-preview { height: 80px; width: 100%; }
+    .color-info { padding: var(--ag-space-3); background: var(--ag-bg-surface); }
+    .color-name { font-size: var(--ag-text-sm); font-weight: 500; }
+    .color-value { font-size: var(--ag-text-xs); color: var(--ag-text-muted); font-family: var(--ag-font-mono); }
+    
+    /* Typography samples */
+    .type-grid { display: grid; gap: var(--ag-space-6); }
+    .type-sample { display: flex; align-items: baseline; gap: var(--ag-space-4); padding: var(--ag-space-3) 0; border-bottom: 1px solid var(--ag-border-subtle); }
+    .type-label { font-family: var(--ag-font-mono); font-size: var(--ag-text-xs); color: var(--ag-text-muted); min-width: 80px; }
+    .type-sample span:last-child { color: var(--ag-text-muted); font-size: var(--ag-text-xs); margin-left: auto; }
+    
+    /* Spacing samples */
+    .space-grid { display: flex; flex-direction: column; gap: var(--ag-space-2); }
+    .space-row { display: flex; align-items: center; gap: var(--ag-space-4); }
+    .space-bar { height: 24px; background: var(--ag-color-primary); border-radius: var(--ag-radius-sm); }
+    .space-label { font-family: var(--ag-font-mono); font-size: var(--ag-text-xs); color: var(--ag-text-secondary); min-width: 60px; }
+    
+    /* Shadow samples */
+    .shadow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--ag-space-6); }
+    .shadow-swatch { height: 80px; background: var(--ag-bg-surface); border-radius: var(--ag-radius-lg); }
+    
+    /* Glass samples */
+    .glass-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ag-space-6); }
+    .aurora-bg { background: var(--ag-gradient-aurora); }
+    
+    /* Animation samples */
+    .anim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--ag-space-6); }
+    .anim-box { width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-lg); margin: 0 auto; }
+    .anim-box:hover { animation: none; }
+    
+    /* Theme toggle */
+    .theme-toggle { position: fixed; top: var(--ag-space-4); right: var(--ag-space-4); z-index: var(--ag-z-toast); }
+    .theme-toggle button { padding: var(--ag-space-2) var(--ag-space-4); border-radius: var(--ag-radius-full); border: 1px solid var(--ag-border); background: var(--ag-bg-surface); color: var(--ag-text-primary); cursor: pointer; font-size: var(--ag-text-sm); }
+  </style>
+</head>
+<body>
+  <div class="theme-toggle">
+    <button onclick="toggleTheme()">Toggle Theme</button>
+  </div>
+
+  <h1 class="ag-text-gradient-aurora">Antigravity Design Tokens v3.0</h1>
+  <p class="subtitle">Visual reference for all design tokens, utilities, and components</p>
+
+  <!-- COLORS -->
+  <section class="section">
+    <h2>Color Palette</h2>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="color-preview" style="background: #6366f1"></div><div class="color-info"><div class="color-name">Primary</div><div class="color-value">#6366f1</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #8b5cf6"></div><div class="color-info"><div class="color-name">Secondary</div><div class="color-value">#8b5cf6</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #f97316"></div><div class="color-info"><div class="color-name">Accent</div><div class="color-value">#f97316</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #22c55e"></div><div class="color-info"><div class="color-name">Success</div><div class="color-value">#22c55e</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #eab308"></div><div class="color-info"><div class="color-name">Warning</div><div class="color-value">#eab308</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #ef4444"></div><div class="color-info"><div class="color-name">Danger</div><div class="color-value">#ef4444</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #0ea5e9"></div><div class="color-info"><div class="color-name">Info</div><div class="color-value">#0ea5e9</div></div></div>
+    </div>
+
+    <h3>Aurora Palette</h3>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="color-preview" style="background: #6366f1"></div><div class="color-info"><div class="color-name">Aurora 1 (Indigo)</div><div class="color-value">#6366f1</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #8b5cf6"></div><div class="color-info"><div class="color-name">Aurora 2 (Violet)</div><div class="color-value">#8b5cf6</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #ec4899"></div><div class="color-info"><div class="color-name">Aurora 3 (Pink)</div><div class="color-value">#ec4899</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #06b6d4"></div><div class="color-info"><div class="color-name">Aurora 4 (Cyan)</div><div class="color-value">#06b6d4</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #10b981"></div><div class="color-info"><div class="color-name">Aurora 5 (Emerald)</div><div class="color-value">#10b981</div></div></div>
+    </div>
+
+    <h3>Surface Colors</h3>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="color-preview" style="background: #09090b; border: 1px solid rgba(255,255,255,0.1)"></div><div class="color-info"><div class="color-name">Base</div><div class="color-value">#09090b</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #18181b"></div><div class="color-info"><div class="color-name">Surface</div><div class="color-value">#18181b</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #27272a"></div><div class="color-info"><div class="color-name">Elevated</div><div class="color-value">#27272a</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: #3f3f46"></div><div class="color-info"><div class="color-name">Overlay</div><div class="color-value">#3f3f46</div></div></div>
+    </div>
+  </section>
+
+  <!-- GRADIENTS -->
+  <section class="section">
+    <h2>Gradients</h2>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="color-preview ag-gradient-aurora animate-aurora" style="background-size: 200% 200%"></div><div class="color-info"><div class="color-name">Aurora</div><div class="color-value">5-color animated</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: var(--ag-gradient-primary)"></div><div class="color-info"><div class="color-name">Primary</div><div class="color-value">Indigo → Violet</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: var(--ag-gradient-secondary)"></div><div class="color-info"><div class="color-name">Secondary</div><div class="color-value">Violet → Pink</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: var(--ag-gradient-warm)"></div><div class="color-info"><div class="color-name">Warm</div><div class="color-value">Orange → Red</div></div></div>
+      <div class="color-swatch"><div class="color-preview" style="background: var(--ag-gradient-cool)"></div><div class="color-info"><div class="color-name">Cool</div><div class="color-value">Cyan → Emerald</div></div></div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="section">
+    <h2>Typography</h2>
+    <div class="type-grid">
+      <div class="type-sample"><div class="type-label">text-xs</div><div style="font-size: var(--ag-text-xs)">The quick brown fox</div><span>0.75rem / 12px</span></div>
+      <div class="type-sample"><div class="type-label">text-sm</div><div style="font-size: var(--ag-text-sm)">The quick brown fox</div><span>0.875rem / 14px</span></div>
+      <div class="type-sample"><div class="type-label">text-base</div><div style="font-size: var(--ag-text-base)">The quick brown fox</div><span>1rem / 16px</span></div>
+      <div class="type-sample"><div class="type-label">text-lg</div><div style="font-size: var(--ag-text-lg)">The quick brown fox</div><span>1.125rem / 18px</span></div>
+      <div class="type-sample"><div class="type-label">text-xl</div><div style="font-size: var(--ag-text-xl)">The quick brown fox</div><span>1.25rem / 20px</span></div>
+      <div class="type-sample"><div class="type-label">text-2xl</div><div style="font-size: var(--ag-text-2xl)">The quick brown fox</div><span>1.5rem / 24px</span></div>
+      <div class="type-sample"><div class="type-label">text-3xl</div><div style="font-size: var(--ag-text-3xl)">The quick brown fox</div><span>1.875rem / 30px</span></div>
+      <div class="type-sample"><div class="type-label">text-4xl</div><div style="font-size: var(--ag-text-4xl)">The quick brown fox</div><span>2.25rem / 36px</span></div>
+      <div class="type-sample"><div class="type-label">text-5xl</div><div style="font-size: var(--ag-text-5xl)">The quick brown fox</div><span>3rem / 48px</span></div>
+      <div class="type-sample"><div class="type-label">text-6xl</div><div style="font-size: var(--ag-text-6xl)">The quick brown fox</div><span>3.75rem / 60px</span></div>
+    </div>
+  </section>
+
+  <!-- SPACING -->
+  <section class="section">
+    <h2>Spacing</h2>
+    <div class="space-grid">
+      <div class="space-row"><div class="space-label">space-1</div><div class="space-bar" style="width: calc(var(--ag-space-1) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">4px</span></div>
+      <div class="space-row"><div class="space-label">space-2</div><div class="space-bar" style="width: calc(var(--ag-space-2) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">8px</span></div>
+      <div class="space-row"><div class="space-label">space-3</div><div class="space-bar" style="width: calc(var(--ag-space-3) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">12px</span></div>
+      <div class="space-row"><div class="space-label">space-4</div><div class="space-bar" style="width: calc(var(--ag-space-4) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">16px</span></div>
+      <div class="space-row"><div class="space-label">space-6</div><div class="space-bar" style="width: calc(var(--ag-space-6) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">24px</span></div>
+      <div class="space-row"><div class="space-label">space-8</div><div class="space-bar" style="width: calc(var(--ag-space-8) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">32px</span></div>
+      <div class="space-row"><div class="space-label">space-12</div><div class="space-bar" style="width: calc(var(--ag-space-12) * 4)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">48px</span></div>
+      <div class="space-row"><div class="space-label">space-16</div><div class="space-bar" style="width: calc(var(--ag-space-16) * 2)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-muted)">64px</span></div>
+    </div>
+  </section>
+
+  <!-- SHADOWS -->
+  <section class="section">
+    <h2>Shadows</h2>
+    <div class="shadow-grid">
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-xs)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">xs</div></div>
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-sm)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">sm</div></div>
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-md)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">md</div></div>
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-lg)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">lg</div></div>
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-xl)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">xl</div></div>
+      <div><div class="shadow-swatch" style="box-shadow: var(--ag-shadow-glow)"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2); text-align: center">glow</div></div>
+    </div>
+  </section>
+
+  <!-- GLASS -->
+  <section class="section">
+    <h2>Glass Variants</h2>
+    <div style="background: var(--ag-gradient-aurora); padding: var(--ag-space-8); border-radius: var(--ag-radius-xl); background-size: 200% 200%; animation: aurora-shift 8s ease-in-out infinite;" class="animate-aurora">
+      <div class="glass-grid">
+        <div class="ag-glass" style="padding: var(--ag-space-6); border-radius: var(--ag-radius-lg); text-align: center"><div style="font-weight: 500">Glass</div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Standard 72%</div></div>
+        <div class="ag-glass-subtle" style="padding: var(--ag-space-6); border-radius: var(--ag-radius-lg); text-align: center"><div style="font-weight: 500">Subtle</div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Light 50%</div></div>
+        <div class="ag-glass-strong" style="padding: var(--ag-space-6); border-radius: var(--ag-radius-lg); text-align: center"><div style="font-weight: 500">Strong</div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Heavy 85%</div></div>
+        <div class="ag-liquid" style="padding: var(--ag-space-6); border-radius: var(--ag-radius-lg); text-align: center"><div style="font-weight: 500">Liquid</div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Refraction 24px</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BORDER RADIUS -->
+  <section class="section">
+    <h2>Border Radius</h2>
+    <div style="display: flex; gap: var(--ag-space-6); flex-wrap: wrap;">
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-none)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">none</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-sm)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">sm</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-md)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">md</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-lg)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">lg</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-xl)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">xl</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-2xl)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">2xl</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-3xl)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">3xl</span>
+      <div style="width: 60px; height: 60px; background: var(--ag-color-primary); border-radius: var(--ag-radius-full)"></div><span style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">full</span>
+    </div>
+  </section>
+
+  <!-- ANIMATIONS -->
+  <section class="section">
+    <h2>Animations</h2>
+    <div class="anim-grid">
+      <div style="text-align: center"><div class="anim-box" style="animation: ag-border-spin 4s linear infinite"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2)">border-spin</div></div>
+      <div style="text-align: center"><div class="anim-box" style="animation: ag-shimmer 2s infinite"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2)">shimmer</div></div>
+      <div style="text-align: center"><div class="anim-box" style="animation: ag-pulse-ring 2s ease-out infinite"></div><div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary); margin-top: var(--ag-space-2)">pulse-ring</div></div>
+    </div>
+  </section>
+
+  <!-- EFFECTS -->
+  <section class="section">
+    <h2>Special Effects</h2>
+    <div class="glass-grid">
+      <div class="ag-border-animated" style="padding: var(--ag-space-8); text-align: center; border-radius: var(--ag-radius-lg)">
+        <div style="font-weight: 500">Animated Border</div>
+        <div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Rotating gradient</div>
+      </div>
+      <div class="ag-shimmer ag-glass" style="padding: var(--ag-space-8); text-align: center; border-radius: var(--ag-radius-lg)">
+        <div style="font-weight: 500">Shimmer</div>
+        <div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Loading state</div>
+      </div>
+      <div class="ag-holographic" style="padding: var(--ag-space-8); text-align: center; border-radius: var(--ag-radius-lg)">
+        <div style="font-weight: 500">Holographic</div>
+        <div style="font-size: var(--ag-text-xs); color: var(--ag-text-secondary)">Iridescent shimmer</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+  </script>
+</body>
+</html>

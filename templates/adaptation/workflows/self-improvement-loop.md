@@ -41,6 +41,8 @@
 | `context_utilization` | ≥0.65 | Ужесточить context_budget в session-bootstrap.yaml |
 | `false_swarm_rate` | ≤0.05 | Снизить порог swarm_guard |
 | `avg_tokens C1` | ≤2000 | Найти раздутые контексты, добавить pruning rule |
+| `skill_chain_adoption` | ≥0.30 | Если T4/C3+ задачи не используют chain → добавить trigger в signals |
+| `skill_chain_completion` | ≥0.70 | Если chain начат но не завершён → найти шаг с наибольшим drop-off |
 
 ---
 

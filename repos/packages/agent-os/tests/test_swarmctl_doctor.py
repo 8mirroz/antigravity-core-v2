@@ -118,6 +118,47 @@ class TestSwarmctlDoctor(unittest.TestCase):
             self.assertIn("WARN: Missing env var: OPENROUTER_API_KEY", stderr.getvalue())
             self.assertNotIn("REMEDIATION:", stderr.getvalue())
 
+    def test_doctor_hash_drift_is_warning_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+            self._write(repo / ".agent/skills/systematic-debugging/EXTRA.md", "local overlay\n")
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "warn"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "ok"}
+            ), patch.dict(os.environ, {"AGENT_OS_STRICT_SKILL_HASH": "0"}, clear=False), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 0)
+            self.assertIn("OK: doctor passed", stdout.getvalue())
+            self.assertIn("WARN: Hash mismatch for systematic-debugging", stderr.getvalue())
+
+    def test_doctor_hash_drift_can_be_strict_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+            self._write(repo / ".agent/skills/systematic-debugging/EXTRA.md", "local overlay\n")
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "warn"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "ok"}
+            ), patch.dict(os.environ, {"AGENT_OS_STRICT_SKILL_HASH": "1"}, clear=False), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 2)
+            self.assertIn("FAIL: Hash mismatch for systematic-debugging", stderr.getvalue())
+
     def test_doctor_validator_error_emits_remediation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)

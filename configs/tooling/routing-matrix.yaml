@@ -25,6 +25,15 @@ lane_thresholds:
     novelty_max: 0.30
     verification_cost_max: 0.40
     requires_known_pattern_match: false
+  openclaude_local:
+    description: "Zero-cost local execution via Ollama — C1/C2 only"
+    executor: "$AGENT_LANE_OPENCLAUDE_LOCAL"
+    ambiguity_max: 0.30
+    blast_radius_max: 0.25
+    novelty_max: 0.25
+    cost_usd_max: 0.0
+    requires_ollama: true
+    fallback_lane: "fast"
   quality:
     ambiguity_max: 0.70
     blast_radius_max: 0.70

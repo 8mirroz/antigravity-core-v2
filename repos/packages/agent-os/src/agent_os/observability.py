@@ -85,6 +85,16 @@ _TOP_LEVEL_EVENT_FIELDS = {
     "autonomy_mode",
     "approval_ticket_id",
     "risk_class",
+    # Fields from configs/global/observability.yaml
+    "workflow_name",
+    "token_cost",
+    "tool_calls",
+    "success_rate",
+    "retry_count",
+    "quality_gate_failures",
+    "user_acceptance",
+    "memory_hit_rate",
+    "region_profile_used",
 }
 
 
@@ -165,4 +175,43 @@ def emit_event(event_type: str, payload: dict[str, Any]) -> None:
 
 def emit_events(events: list[dict[str, Any]]) -> None:
     for event in events:
-        emit_event(str(event.get("event_type") or "custom"), dict(event.get("data") or {}))
+        event_type = str(event.get("event_type") or "custom")
+        payload = {k: v for k, v in event.items() if k != "event_type"}
+        data = payload.pop("data", {})
+        if isinstance(data, dict):
+            payload.update(data)
+        emit_event(event_type, payload)
+
+
+def emit_workflow_event(
+    workflow_name: str,
+    status: str,
+    *,
+    duration_ms: float = 0,
+    token_cost: float = 0.0,
+    tool_calls: int = 0,
+    quality_gate_failures: int = 0,
+    retry_count: int = 0,
+    memory_hit_rate: float = 0.0,
+    region_profile_used: str = "",
+    run_id: str | None = None,
+    extra: dict[str, Any] | None = None,
+) -> None:
+    """Emit a structured workflow lifecycle event (observability.yaml contract)."""
+    payload: dict[str, Any] = {
+        "workflow_name": workflow_name,
+        "status": status,
+        "duration_ms": duration_ms,
+        "token_cost": token_cost,
+        "tool_calls": tool_calls,
+        "quality_gate_failures": quality_gate_failures,
+        "retry_count": retry_count,
+        "memory_hit_rate": memory_hit_rate,
+        "region_profile_used": region_profile_used,
+        "component": "workflow",
+    }
+    if run_id:
+        payload["run_id"] = run_id
+    if extra:
+        payload["data"] = extra
+    emit_event("workflow_completed", payload)

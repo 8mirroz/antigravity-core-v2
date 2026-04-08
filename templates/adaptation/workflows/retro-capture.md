@@ -31,6 +31,8 @@ session_metrics:
   complexity: "C1-C5"
   strategy_used: "pattern_apply | plan_then_patch | ..."
   pattern_matched: "P-XXX-NNN | null"
+  skill_chain_used: "feature_planning | api_design | bug_triage | safety_setup | domain_alignment | null"
+  skill_chain_step: "<int> | null"   # на каком шаге цепочки завершили
   tokens_used: <int>
   duration_ms: <int>
   files_modified: <int>
@@ -53,6 +55,8 @@ session_metrics:
   "complexity": "C2",
   "strategy": "pattern_apply",
   "pattern": "P-SCAFFOLD-001",
+  "skill_chain": null,
+  "skill_chain_step": null,
   "tokens": 3200,
   "duration_ms": 45000,
   "result": "success",

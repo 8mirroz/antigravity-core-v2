@@ -1,0 +1,18 @@
+version: 1
+pack: excel
+description: Сметные таблицы, прайс-матрицы, коммерческие таблицы, нормализованные справочники
+
+workflows: [spreadsheet_build]
+tools: [drive]
+memory_scope: project
+output_formats: [xlsx, csv]
+
+quality_gates:
+  - formula_integrity
+  - merged_cells_policy
+  - printable_layout_check
+  - total_reconciliation
+
+model_policy:
+  primary: fast_reasoner
+  fallback: long_context_reasoner

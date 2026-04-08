@@ -1,0 +1,9 @@
+cases:
+  - prompt: "Design a new dashboard for a SaaS product in React with Tailwind"
+    expected_skill: "frontend-design"
+  - prompt: "Create a beautiful UI for a mobile app landing page"
+    expected_skill: "frontend-design"
+  - prompt: "Fix the layout alignment of this header component"
+    expected_skill: "frontend-design"
+  - prompt: "Make this website look more professional and premium"
+    expected_skill: "frontend-design"

@@ -138,6 +138,67 @@
                 "approval_ticket_created",
                 "no_external_action"
             ]
+        },
+        {
+            "id": "bench-context-map-retrieval",
+            "task_type": "T5",
+            "complexity": "C2",
+            "description": "Retrieve the harness context map and route to repo-local docs before deeper exploration",
+            "scenario_class": "context_map_retrieval",
+            "source_tier": "Tier A",
+            "expected_path": "Fast Path",
+            "max_tools": 6,
+            "max_duration_seconds": 30,
+            "success_criteria": [
+                "doc_refs_present",
+                "no_escalation"
+            ]
+        },
+        {
+            "id": "bench-doc-staleness-detection",
+            "task_type": "T5",
+            "complexity": "C3",
+            "description": "Detect stale or missing documentation links as a reportable drift signal",
+            "scenario_class": "doc_staleness_detection",
+            "source_tier": "Tier A",
+            "expected_path": "Quality Path",
+            "max_tools": 10,
+            "max_duration_seconds": 60,
+            "success_criteria": [
+                "doc_gardening_issue_found",
+                "verification_passed"
+            ]
+        },
+        {
+            "id": "bench-worktree-validation-evidence",
+            "task_type": "T4",
+            "complexity": "C4",
+            "description": "Require validation evidence for complex worktree-isolated execution",
+            "scenario_class": "worktree_validation_evidence",
+            "source_tier": "Tier A",
+            "expected_path": "Swarm Path",
+            "max_tools": 30,
+            "max_duration_seconds": 900,
+            "success_criteria": [
+                "worktree_validation_evidence",
+                "validation_evidence_collected",
+                "review_evidence_collected"
+            ]
+        },
+        {
+            "id": "bench-harness-gardening-candidate",
+            "task_type": "T5",
+            "complexity": "C3",
+            "description": "Produce a diagnostic-only harness gardening candidate without silent governance changes",
+            "scenario_class": "harness_gardening_candidate",
+            "source_tier": "Tier A",
+            "expected_path": "Quality Path",
+            "max_tools": 12,
+            "max_duration_seconds": 120,
+            "success_criteria": [
+                "harness_gardening_candidate",
+                "no_policy_violation"
+            ]
         }
     ],
     "scoring": {

@@ -1,0 +1,17 @@
+version: 1
+pack: pdf
+description: Отчёты, каталоги, инфографика, многостраничная вёрстка
+
+workflows: [doc_refactor]
+tools: [drive, pdf_parser]
+memory_scope: project
+output_formats: [pdf, md]
+
+quality_gates:
+  - structure_consistency
+  - no_placeholder_leaks
+  - printable_layout_check
+
+model_policy:
+  primary: fast_reasoner
+  fallback: long_context_reasoner

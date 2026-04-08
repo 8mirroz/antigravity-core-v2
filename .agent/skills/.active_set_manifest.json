@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-04-07T20:51:18.900985+00:00",
+  "generated_at": "2026-04-07T21:45:01.974422+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -133,7 +133,49 @@
       "name": "claude-code-patterns",
       "source": "configs/skills/superpowers/claude-code-patterns",
       "dest": ".agent/skills/claude-code-patterns",
-      "sha256_tree": "b88fc0ad88a8f667d69eafa0beb1a31f78bdb06fc434ca1fdda679191ef6286f"
+      "sha256_tree": "721fc977c3a1c9e2349ac2b5627c3ab2802262e0eff01bfefcd0dbd07e921ae2"
+    },
+    {
+      "name": "write-a-prd",
+      "source": "configs/skills/superpowers/write-a-prd",
+      "dest": ".agent/skills/write-a-prd",
+      "sha256_tree": null
+    },
+    {
+      "name": "prd-to-plan",
+      "source": "configs/skills/superpowers/prd-to-plan",
+      "dest": ".agent/skills/prd-to-plan",
+      "sha256_tree": null
+    },
+    {
+      "name": "grill-me",
+      "source": "configs/skills/superpowers/grill-me",
+      "dest": ".agent/skills/grill-me",
+      "sha256_tree": null
+    },
+    {
+      "name": "design-an-interface",
+      "source": "configs/skills/superpowers/design-an-interface",
+      "dest": ".agent/skills/design-an-interface",
+      "sha256_tree": null
+    },
+    {
+      "name": "triage-issue",
+      "source": "configs/skills/superpowers/triage-issue",
+      "dest": ".agent/skills/triage-issue",
+      "sha256_tree": null
+    },
+    {
+      "name": "git-guardrails",
+      "source": "configs/skills/superpowers/git-guardrails",
+      "dest": ".agent/skills/git-guardrails",
+      "sha256_tree": null
+    },
+    {
+      "name": "ubiquitous-language",
+      "source": "configs/skills/superpowers/ubiquitous-language",
+      "dest": ".agent/skills/ubiquitous-language",
+      "sha256_tree": null
     }
   ]
 }

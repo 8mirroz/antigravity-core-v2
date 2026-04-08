@@ -115,5 +115,49 @@ class TestRouterYamlStructure(unittest.TestCase):
                 self.assertIn(tier, tiers, f"Tier {tier} not defined in router.yaml")
 
 
+class TestHarnessConfigs(unittest.TestCase):
+    """Harness Engineering v1 config contracts."""
+
+    def test_harness_map_exists(self):
+        path = ROOT / "docs" / "ki" / "AGENT_HARNESS_MAP.md"
+        self.assertTrue(path.exists(), "AGENT_HARNESS_MAP.md must be the repo-local harness map")
+
+    def test_evaluation_harness_scenarios_present(self):
+        path = ROOT / "configs" / "tooling" / "evaluation-harness.yaml"
+        with open(path) as f:
+            data = yaml.safe_load(f)
+        scenarios = set(data.get("scenario_coverage", []))
+        for scenario in [
+            "context_map_retrieval",
+            "doc_staleness_detection",
+            "worktree_validation_evidence",
+            "harness_gardening_candidate",
+        ]:
+            with self.subTest(scenario=scenario):
+                self.assertIn(scenario, scenarios)
+
+    def test_background_jobs_include_harness_gardening(self):
+        path = ROOT / "configs" / "tooling" / "background_jobs.yaml"
+        with open(path) as f:
+            data = yaml.safe_load(f)
+        jobs = data.get("jobs", {})
+        self.assertIn("harness_gardening", jobs)
+        self.assertEqual(jobs["harness_gardening"]["escalation_rule"], "queue_review")
+
+    def test_benchmark_suite_includes_harness_cases(self):
+        path = ROOT / "configs" / "tooling" / "benchmark_suite.json"
+        with open(path) as f:
+            data = json.load(f)
+        case_ids = {row.get("id") for row in data.get("test_cases", [])}
+        for case_id in [
+            "bench-context-map-retrieval",
+            "bench-doc-staleness-detection",
+            "bench-worktree-validation-evidence",
+            "bench-harness-gardening-candidate",
+        ]:
+            with self.subTest(case_id=case_id):
+                self.assertIn(case_id, case_ids)
+
+
 if __name__ == "__main__":
     unittest.main()
