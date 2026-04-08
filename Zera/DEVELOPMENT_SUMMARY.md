@@ -67,6 +67,11 @@ The configs already include kill-switch, drift detection, and memory discipline,
   - personality delta budget
   - rollback-first discipline
 
+### Governance + validation layer
+
+- `configs/tooling/zera_growth_governance.json` now acts as the machine-readable growth control surface.
+- `scripts/validation/check_zera_hardening.py` verifies governance config, eval coverage, and runtime-script guardrails.
+
 ### Control-plane layer
 
 - `Zera/AUTONOMOUS_CONFIGURATION.md` now reflects actual control-plane files instead of only Hermes-facing ideas.

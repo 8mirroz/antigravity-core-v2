@@ -54,8 +54,29 @@ self_analysis_update:
   target: 'memory/growth_records/'
   format: 'markdown_frontmatter'
 
-# Расширенные триггеры для саморазвития
-self_analysis_update:
-  condition: 'task_type == T4 AND model_used == google-llm'
-  target: 'memory/growth_records/'
-  format: 'markdown_frontmatter'
+# Zera growth writes must remain reviewable and reversible
+zera_growth_records:
+  candidate_observation:
+    target: "research/candidates/"
+    require_classification: true
+    require_source: true
+    require_reversibility: true
+    require_rollback_path: true
+
+  promotion_record:
+    target: "memory/zera/evolution-memory.md"
+    require_eval_pass: true
+    require_decision_log: true
+    require_telemetry: true
+
+  personality_delta_record:
+    target: "memory/zera/personality-deltas/"
+    require_eval_pass: true
+    require_review_for_significant_delta: true
+    max_significant_deltas_per_cycle: 1
+
+  intelligence_promotion:
+    default_target: "research/discussions/"
+    memory_target: "memory/zera/agent-intelligence.md"
+    require_curated_summary: true
+    default_mode: "discussion_first"

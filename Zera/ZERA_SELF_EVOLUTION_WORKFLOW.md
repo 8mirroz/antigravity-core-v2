@@ -52,9 +52,11 @@ Use local sources before external discovery:
 - `configs/skills/zera-*/SKILL.md`
 - `configs/tooling/autonomy_policy.yaml`
 - `configs/tooling/background_jobs.yaml`
+- `configs/tooling/zera_growth_governance.json`
 - `configs/tooling/zera_mode_router.json`
 - `configs/tooling/memory_mesh.yaml`
 - `configs/personas/zera/eval_cases.json`
+- `scripts/validation/check_zera_hardening.py`
 - `vault/research/sources/search-targets-*.md`
 - `vault/research/sources/scoring-criteria.md`
 

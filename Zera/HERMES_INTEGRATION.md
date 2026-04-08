@@ -21,8 +21,10 @@
 | Tone + Modes | `configs/personas/zera/tone.md`, `configs/personas/zera/modes.yaml` | Response range and mode constraints |
 | Memory | `configs/personas/zera/memory_schema.json`, `configs/tooling/memory_mesh.yaml` | What Zera can remember and how memory is layered |
 | Autonomy | `configs/tooling/autonomy_policy.yaml`, `configs/tooling/background_jobs.yaml` | Action classes, budgets, background jobs, kill-switch logic |
+| Growth governance | `configs/tooling/zera_growth_governance.json` | Machine-readable candidate classes, freeze conditions, promotion rules, telemetry contract |
 | Skills | `configs/skills/zera-core/SKILL.md`, `configs/skills/zera-strategist/SKILL.md`, `configs/skills/zera-researcher/SKILL.md`, `configs/skills/zera-rhythm-coach/SKILL.md` | Stable operating behaviors |
 | Runtime | `scripts/zera-autonomous-launcher.sh`, `scripts/zera-self-evolution.sh`, `scripts/zera-evolve.sh`, `scripts/zera-agent-intelligence.sh` | Execution, research, evolution, indexing |
+| Validation | `scripts/validation/check_zera_hardening.py` | Hardening validator for governance config, eval coverage, and script guardrails |
 | Operator docs | `Zera/*.md` | Readable strategy, audits, roadmaps, prompts, historical snapshots |
 
 ## Request Flow

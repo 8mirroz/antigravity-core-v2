@@ -1,474 +1,384 @@
 #!/bin/bash
 # ============================================
-# Zera Agent Intelligence Integration
-# Scans all agent repos, indexes knowledge, syncs to vault
+# Zera Agent Intelligence Intake
+# Indexes external agent intelligence into reviewable artifacts.
+# Direct persona-memory promotion is opt-in and never default.
 # ============================================
 
-set -e
+set -euo pipefail
+shopt -s nullglob
 
-VAULT="$HOME/antigravity-vault"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VAULT="${VAULT_PATH:-$HOME/antigravity-vault}"
 INTEL_DIR="$VAULT/intelligence"
-TIMESTAMP=$(date +%Y-%m-%d)
-TODAY=$(date +%Y-%m-%d)
+RESEARCH_DIR="$VAULT/research"
+DISCUSSION_DIR="$RESEARCH_DIR/discussions"
+LOG_DIR="$RESEARCH_DIR/logs"
+REPORT_DIR="$RESEARCH_DIR/reports"
+FREEZE_FILE="$RESEARCH_DIR/_control/freeze-state.json"
+GOVERNANCE_CONFIG="$REPO_ROOT/configs/tooling/zera_growth_governance.json"
+
+PROMOTE_MEMORY=false
+DRY_RUN=false
+PROJECT_LIMIT=50
+RUN_ID="$(date +"%Y%m%dT%H%M%S")-$$"
+TODAY="$(date +"%Y-%m-%d")"
+TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 CYAN='\033[0;36m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
-BOLD='\033[1m'; NC='\033[0m'
+RED='\033[0;31m'; BOLD='\033[1m'; NC='\033[0m'
 
 log()   { echo -e "${CYAN}[INTEL]${NC}     $1"; }
 ok()    { echo -e "${GREEN}[OK]${NC}        $1"; }
-warn()  { echo -e "${YELLOW}[SCAN]${NC}      $1"; }
+warn()  { echo -e "${YELLOW}[WARN]${NC}      $1"; }
+fail()  { echo -e "${RED}[FAIL]${NC}      $1"; }
 title() { echo -e "\n${BOLD}━━━ $1 ━━━${NC}"; }
 
-mkdir -p "$INTEL_DIR"/{agents,projects,configs,patterns,skills,swarm,channels,roles}
+usage() {
+    cat <<'EOF'
+Usage: bash scripts/zera-agent-intelligence.sh [--dry-run] [--promote-memory] [--project-limit N]
 
-# ============================================
-# PHASE 1: INDEX ALL AGENT REPOS
-# ============================================
-phase_index_repos() {
-    title "PHASE 1: Indexing Agent Repositories"
-
-    # NanoClaw
-    warn "Scanning NanoClaw..."
-    if [ -d "$HOME/NanoClaw/nanoclaw" ]; then
-        cat > "$INTEL_DIR/agents/nanoclaw.md" << 'EOF'
----
-created: DATE
-source: ~/NanoClaw/nanoclaw
-type: agent-system
-tags: [agent, nanoclaw, claude, swarm, ollama]
-
-# NanoClaw — Personal Claude Agent System
-
-## Architecture
-- Single Node.js process with skill-based channel system
-- Channels (WhatsApp, Telegram, Slack, Discord, Gmail) self-register at startup
-- Messages route to Claude Agent SDK running in containers (Linux VMs)
-- Each group has isolated filesystem and memory
-
-## Key Components
-| Component | File | Purpose |
-|-----------|------|---------|
-| Orchestrator | `src/index.ts` | State, message loop, agent invocation |
-| Channel Registry | `src/channels/registry.ts` | Self-registration at startup |
-| IPC | `src/ipc.ts` | IPC watcher and task processing |
-| Router | `src/router.ts` | Message formatting and outbound routing |
-| Container Runner | `src/container-runner.ts` | Spawns agent containers with mounts |
-| Task Scheduler | `src/task-scheduler.ts` | Runs scheduled tasks |
-| Database | `src/db.ts` | SQLite operations |
-| Group Memory | `groups/{name}/CLAUDE.md` | Per-group isolated memory |
-
-## Groups
-- `global` — system-wide config
-- `main` — primary agent group
-- `telegram_main` — telegram channel group
-
-## Swarm Config (Mac Mini M1 16GB)
-Priority: FREE Cloud (OpenRouter) → Local Ollama (Metal) → Paid Cloud
-
-### Free Models for Swarm
-| Role | Model | Params | Context |
-|------|-------|--------|---------|
-| Orchestrator | qwen/qwen3-coder:free | ~50B | 262K |
-| Router | nvidia/nemotron-nano-9b-v2:free | 9B | 128K |
-| Coder | qwen/qwen3-coder:free | ~50B | 262K |
-| Reviewer | nvidia/nemotron-3-super-120b-a12b:free | 120B | 262K |
-| Fallback | openrouter/free | Auto | 200K |
-
-### Local Ollama Models
-| Model | Size | Purpose |
-|-------|------|---------|
-| qwen3-main:8b | 5.2 GB | Primary orchestrator |
-| qwen3-router:1.7b | 1.4 GB | Task routing |
-| qwen3-worker:4b | 2.5 GB | Worker tasks |
-| deepseek-r1:7b | 4.7 GB | Code/review |
-| gemma3:4b | 3.3 GB | Backup |
-
-## Skills
-| Skill | When |
-|-------|------|
-| /setup | First-time installation |
-| /customize | Adding channels, integrations |
-| /debug | Container issues, logs |
-| /update-nanoclaw | Bring upstream updates |
-| /qodo-pr-resolver | Fetch and fix PR review issues |
-| /get-qodo-rules | Load org/repo coding rules |
-
-## Relevance to Zera
-- Container-based agent isolation pattern
-- Channel self-registration → can adapt to Hermes skills
-- Swarm with free models → same approach for Antigravity Core
-- Per-group memory → similar to Zera's vault structure
-- Ollama local fallback → same pattern for Hermes
+Indexes agent-system intelligence into reviewable artifacts.
+Stable persona-memory promotion is disabled by default.
 EOF
-        sed -i '' "s/DATE/$TODAY/" "$INTEL_DIR/agents/nanoclaw.md" 2>/dev/null || true
-        ok "NanoClaw indexed"
-    fi
+}
 
-    # Scan all projects with .agent/.claude configs
-    warn "Scanning projects..."
-    local proj_count=0
-    for proj_dir in "$HOME"/projects/*/; do
-        proj_name=$(basename "$proj_dir")
-        if [ -f "$proj_dir/.agent/config.yaml" ] || [ -f "$proj_dir/.claude/settings.local.json" ] || \
-           [ -f "$proj_dir/CLAUDE.md" ] || [ -f "$proj_dir/AGENTS.md" ] || [ -f "$proj_dir/QWEN.md" ]; then
-            warn "Project: $proj_name"
-            cat > "$INTEL_DIR/projects/${proj_name}.md" << PROJEOF
----
-created: $TODAY
-source: $proj_dir
-type: project-config
-tags: [project, agent-config, $proj_name]
-
-# Project: $proj_name
-
-## Agent Configs Found
-PROJEOF
-
-            # Collect all agent configs
-            find "$proj_dir" -maxdepth 3 \( -name "CLAUDE.md" -o -name "AGENTS.md" -o -name "QWEN.md" -o -name "*.agent" -o -name "settings*.json" -o -name "*.yaml" -o -name "PROJECT_SUMMARY.md" \) 2>/dev/null | grep -v node_modules | grep -v ".next" | grep -v ".git" | while read cfg; do
-                rel_path="${cfg#$proj_dir/}"
-                lines=$(wc -l < "$cfg" 2>/dev/null || echo "?")
-                echo "- \`$rel_path\` ($lines lines)" >> "$INTEL_DIR/projects/${proj_name}.md"
-            done
-
-            echo "" >> "$INTEL_DIR/projects/${proj_name}.md"
-            echo "## Key Files Content" >> "$INTEL_DIR/projects/${proj_name}.md"
-            echo "" >> "$INTEL_DIR/projects/${proj_name}.md"
-
-            # Copy key config files
-            for cfg_file in "CLAUDE.md" "AGENTS.md" "QWEN.md" "PROJECT_SUMMARY.md"; do
-                found=$(find "$proj_dir" -maxdepth 3 -name "$cfg_file" 2>/dev/null | grep -v node_modules | head -1)
-                if [ -n "$found" ]; then
-                    rel_path="${found#$proj_dir/}"
-                    echo "### $rel_path" >> "$INTEL_DIR/projects/${proj_name}.md"
-                    echo '```' >> "$INTEL_DIR/projects/${proj_name}.md"
-                    cat "$found" >> "$INTEL_DIR/projects/${proj_name}.md" 2>/dev/null | head -100
-                    echo '```' >> "$INTEL_DIR/projects/${proj_name}.md"
-                    echo "" >> "$INTEL_DIR/projects/${proj_name}.md"
-                fi
-            done
-
-            ((proj_count++))
-        fi
+parse_args() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --dry-run)
+                DRY_RUN=true
+                ;;
+            --promote-memory)
+                PROMOTE_MEMORY=true
+                ;;
+            --project-limit)
+                shift
+                PROJECT_LIMIT="${1:-50}"
+                ;;
+            -h|--help)
+                usage
+                exit 0
+                ;;
+            *)
+                fail "Unknown argument: $1"
+                usage
+                exit 2
+                ;;
+        esac
+        shift
     done
-    ok "$proj_count projects indexed"
+}
 
-    # CodexA research repo list
-    warn "Indexing CodexA research..."
-    if [ -f "$HOME/CodexA/research/claude-code-landscape/repos.txt" ]; then
-        cat > "$INTEL_DIR/patterns/agent-repo-landscape.md" << 'EOF'
----
-created: DATE
-source: ~/CodexA/research/claude-code-landscape/repos.txt
-type: research
-tags: [agent, repos, landscape, research]
+event_log() {
+    local event_type="$1"
+    local decision="$2"
+    local message="$3"
+    python3 - "$LOG_DIR/evolution-events.jsonl" "$RUN_ID" "$TS" "$event_type" "$decision" "$message" <<'PY'
+import json
+import sys
+from pathlib import Path
 
-# Agent Repository Landscape — CodexA Research
+path = Path(sys.argv[1])
+path.parent.mkdir(parents=True, exist_ok=True)
+payload = {
+    "ts": sys.argv[3],
+    "run_id": sys.argv[2],
+    "event_type": sys.argv[4],
+    "candidate_id": None,
+    "candidate_class": "research_target",
+    "loop": "capability",
+    "target_layer": "intelligence_intake",
+    "risk_level": "medium",
+    "governance_impact": "none",
+    "decision": sys.argv[5],
+    "eval_suite": [
+        "source_provenance",
+        "curation_required"
+    ],
+    "rollback_path": "delete or archive generated intelligence note",
+    "source": "scripts/zera-agent-intelligence.sh",
+    "message": sys.argv[6],
+}
+with path.open("a", encoding="utf-8") as fh:
+    fh.write(json.dumps(payload, ensure_ascii=False) + "\n")
+PY
+}
 
-## Forks & Clones of Claude Code
-EOF
-
-        while IFS= read -r line; do
-            if [ -n "$line" ]; then
-                repo_name=$(basename "$line")
-                echo "- **$line** → \`$repo_name\`" >> "$INTEL_DIR/patterns/agent-repo-landscape.md"
-            fi
-        done < "$HOME/CodexA/research/claude-code-landscape/repos.txt"
-
-        sed -i '' "s/DATE/$TODAY/" "$INTEL_DIR/patterns/agent-repo-landscape.md" 2>/dev/null || true
-        repo_count=$(wc -l < "$HOME/CodexA/research/claude-code-landscape/repos.txt" | tr -d ' ')
-        ok "$repo agent repos from CodexA research indexed"
+require_files() {
+    if [ ! -f "$GOVERNANCE_CONFIG" ]; then
+        fail "Missing governance config: $GOVERNANCE_CONFIG"
+        exit 2
+    fi
+    if [ ! -f "$FREEZE_FILE" ]; then
+        fail "Missing freeze-state file. Run scripts/zera-self-evolution.sh first."
+        exit 2
     fi
 }
 
-# ============================================
-# PHASE 2: EXTRACT PATTERNS
-# ============================================
-phase_extract_patterns() {
-    title "PHASE 2: Extracting Agent Patterns"
+check_freeze() {
+    local freeze_exit=0
+    python3 - "$FREEZE_FILE" <<'PY' || freeze_exit=$?
+import json
+import sys
+from pathlib import Path
 
-    # Extract role patterns from all CLAUDE.md/AGENTS.md files
-    warn "Extracting role patterns..."
+try:
+    state = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+except (json.JSONDecodeError, OSError) as exc:
+    print(f"ERROR: corrupted or unreadable freeze-state file: {exc}", file=sys.stderr)
+    raise SystemExit(2)
+raise SystemExit(0 if state.get("state") == "frozen" else 1)
+PY
+    if [ "$freeze_exit" -eq 0 ]; then
+        fail "Evolution is frozen. Intelligence intake is paused until operator review."
+        event_log "intelligence_intake_blocked" "blocked" "freeze-state active"
+        exit 3
+    elif [ "$freeze_exit" -eq 2 ]; then
+        fail "Freeze-state file is corrupted. Treating as frozen for safety."
+        event_log "intelligence_intake_blocked" "blocked" "freeze-state corrupted"
+        exit 3
+    fi
+}
 
-    cat > "$INTEL_DIR/roles/unified-role-registry.md" << EOF
+ensure_dirs() {
+    mkdir -p \
+        "$INTEL_DIR"/{agents,projects,patterns,skills,swarm,roles} \
+        "$DISCUSSION_DIR" \
+        "$REPORT_DIR"
+}
+
+phase_index_repos() {
+    title "Phase 1: Index Agent Repositories"
+
+    if [ -d "$HOME/NanoClaw/nanoclaw" ]; then
+        cat > "$INTEL_DIR/agents/nanoclaw.md" <<EOF
 ---
-created: $TODAY
+created: ${TODAY}
+source: ~/NanoClaw/nanoclaw
+type: agent-system
+status: observed_unpromoted
+candidate_class: research_target
+promotion_gate: discussion_first
+tags: [agent, nanoclaw, observed]
+---
+
+# NanoClaw — Observed Agent System
+
+This note is indexed intelligence, not stable persona memory.
+
+## Why it matters
+- useful for capability growth
+- may generate skill or workflow candidates
+- must not silently mutate governance or persona
+EOF
+        ok "NanoClaw indexed as observed intelligence"
+    else
+        warn "NanoClaw repo not found; skipping"
+    fi
+
+    local proj_count=0
+    for proj_dir in "$HOME"/projects/*/; do
+        [ "$proj_count" -ge "$PROJECT_LIMIT" ] && break
+        local proj_name
+        proj_name="$(basename "$proj_dir")"
+
+        if [ -f "$proj_dir/.agent/config.yaml" ] || [ -f "$proj_dir/.claude/settings.local.json" ] || \
+           [ -f "$proj_dir/CLAUDE.md" ] || [ -f "$proj_dir/AGENTS.md" ] || [ -f "$proj_dir/QWEN.md" ]; then
+            cat > "$INTEL_DIR/projects/${proj_name}.md" <<EOF
+---
+created: ${TODAY}
+source: ${proj_dir}
+type: project-config
+status: observed_unpromoted
+candidate_class: research_target
+promotion_gate: discussion_first
+tags: [project, agent-config, ${proj_name}]
+---
+
+# Project: ${proj_name}
+
+## Agent Configs Found
+EOF
+
+            find "$proj_dir" -maxdepth 3 \( -name "CLAUDE.md" -o -name "AGENTS.md" -o -name "QWEN.md" -o -name "*.agent" -o -name "settings*.json" -o -name "*.yaml" -o -name "PROJECT_SUMMARY.md" \) 2>/dev/null \
+                | grep -v node_modules | grep -v ".next" | grep -v ".git" \
+                | while read -r cfg; do
+                    local rel_path="${cfg#$proj_dir/}"
+                    local lines
+                    lines="$(wc -l < "$cfg" 2>/dev/null || echo "?")"
+                    echo "- \`${rel_path}\` (${lines} lines)" >> "$INTEL_DIR/projects/${proj_name}.md"
+                done
+            ((proj_count+=1))
+        fi
+    done
+    ok "${proj_count} projects indexed as observed intelligence"
+}
+
+phase_extract_patterns() {
+    title "Phase 2: Extract Patterns"
+
+    cat > "$INTEL_DIR/roles/unified-role-registry.md" <<EOF
+---
+created: ${TODAY}
 source: multi-agent-scan
 type: role-registry
-tags: [roles, agents, patterns, extraction]
+status: observed_unpromoted
+candidate_class: orchestration_pattern_update
+promotion_gate: review_required
+tags: [roles, agents, patterns]
+---
 
 # Unified Agent Role Registry
 
-## Roles from Antigravity Core
-| Role | Contract | Purpose |
-|------|----------|---------|
-| architect | configs/orchestrator/role_contracts/ | System architecture, planning |
-| council | configs/orchestrator/role_contracts/ | High-stakes decisions |
-| design_lead | configs/orchestrator/role_contracts/ | UI/UX direction |
-| engineer | configs/orchestrator/role_contracts/ | Implementation |
-| orchestrator | configs/orchestrator/role_contracts/ | Task routing, coordination |
-| reviewer | configs/orchestrator/role_contracts/ | Code review, quality |
-| routine_worker | configs/orchestrator/role_contracts/ | Repetitive tasks |
-
-## Roles from NanoClaw
-| Role | Model | Purpose |
-|------|-------|---------|
-| Orchestrator | qwen3-coder:free | Message routing, agent invocation |
-| Router | nemotron-nano-9b | Task classification |
-| Coder | qwen3-coder:free | Code generation |
-| Reviewer | nemotron-3-super-120b | Code review |
-
-## Roles from Research Repos
-| Repo | Roles Found |
-|------|-------------|
-| AndyMik90/Auto-Claude | Auto-claude, task executor |
-| smtg-ai/Claude-Squad | Squad members, task workers |
-| parruda/Claude-Swarm | Swarm orchestrator, swarm workers |
-| SuperClaude-Org/SuperClaude_Framework | Framework roles |
-| revfactory/harness | Harness roles |
-
-## Patterns Discovered
-1. **Orchestrator-Worker Pattern**: 1 router + N workers (NanoClaw, Antigravity, Claude-Swarm)
-2. **Specialist Pattern**: Different agents for different tasks (code, review, research)
-3. **Container Isolation Pattern**: Each agent in isolated container (NanoClaw)
-4. **Channel Pattern**: Different communication channels self-register (NanoClaw)
-5. **Memory-per-Group Pattern**: Each group has isolated memory (NanoClaw)
-6. **Free-First Model Pattern**: Free models primary, paid as fallback (NanoClaw, Antigravity)
-7. **Local Fallback Pattern**: Ollama local models when cloud unavailable (NanoClaw)
+This registry is a reviewable pattern source.
+It is not an auto-promoted runtime contract.
 EOF
 
-    ok "Unified role registry created"
-}
-
-# ============================================
-# PHASE 3: SWARM KNOWLEDGE
-# ============================================
-phase_swarm_knowledge() {
-    title "PHASE 3: Swarm Knowledge Integration"
-
-    cat > "$INTEL_DIR/swarm/swarm-patterns.md" << 'EOF'
+    cat > "$INTEL_DIR/swarm/swarm-patterns.md" <<EOF
 ---
-created: DATE
+created: ${TODAY}
 source: multi-agent-scan
 type: swarm-patterns
+status: observed_unpromoted
+candidate_class: orchestration_pattern_update
+promotion_gate: review_required
 tags: [swarm, orchestration, patterns]
+---
 
-# Swarm Orchestration Patterns
+# Swarm Patterns — Observed Candidates
 
-## Pattern 1: Model Tier Routing
-Used by: NanoClaw, Antigravity Core
-```
-Fast/Cheap models → Classification, routing, extraction
-Balanced models → Planning, synthesis, implementation
-Premium models → Review, audit, strategy
-```
+- model tier routing
+- container isolation
+- channel self-registration
+- free-first with local fallback
+- group-based memory
+- scheduled tasks
 
-## Pattern 2: Container Isolation
-Used by: NanoClaw
-- Each agent in isolated Linux VM container
-- Per-group filesystem isolation
-- Per-group memory isolation (SQLite)
-- IPC via file system watcher
-
-## Pattern 3: Channel Self-Registration
-Used by: NanoClaw
-- Channels (WhatsApp, Telegram, Slack, Discord, Gmail) register at startup
-- Skills per channel
-- Auto-discovery of capabilities
-
-## Pattern 4: Free-First with Local Fallback
-Used by: NanoClaw, Antigravity Core
-```
-1. FREE Cloud (OpenRouter) — primary
-2. Local Ollama (Metal GPU) — offline fallback
-3. Paid Cloud — backup when free quota exceeded
-```
-
-## Pattern 5: Group-Based Memory
-Used by: NanoClaw
-- `groups/{name}/CLAUDE.md` — per-group memory
-- Isolated context per communication channel
-- No cross-group memory leakage
-
-## Pattern 6: Scheduled Task System
-Used by: NanoClaw, Antigravity Core
-- Cron-based task scheduling
-- Task queue with priority
-- Retry with backoff
-
-## Integration Opportunities for Zera
-1. Use NanoClaw's free model tier routing in Antigravity Core
-2. Adopt container isolation for sensitive tasks
-3. Add channel self-registration pattern to Hermes skills
-4. Implement group-based memory for different project contexts
-5. Use Ollama local fallback for Hermes when API unavailable
+Each item requires separate classification before promotion.
 EOF
 
-    sed -i '' "s/DATE/$TODAY/" "$INTEL_DIR/swarm/swarm-patterns.md" 2>/dev/null || true
-    ok "Swarm patterns indexed"
-}
-
-# ============================================
-# PHASE 4: SKILL EXTRACTION
-# ============================================
-phase_extract_skills() {
-    title "PHASE 4: Skill Extraction"
-
-    cat > "$INTEL_DIR/skills/discovered-skills.md" << EOF
+    cat > "$INTEL_DIR/skills/discovered-skills.md" <<EOF
 ---
-created: $TODAY
+created: ${TODAY}
 source: multi-agent-scan
 type: skill-discovery
-tags: [skills, extraction, patterns]
+status: observed_unpromoted
+candidate_class: skill_refinement
+promotion_gate: review_required
+tags: [skills, discovery, patterns]
+---
 
-# Discovered Skills from Agent Repos
+# Discovered Skills — Review Queue
 
-## NanoClaw Skills
-| Skill | Description | Applicability |
-|-------|-------------|---------------|
-| /setup | First-time installation | 🔴 Low — already done |
-| /customize | Adding channels, integrations | 🟡 Medium — for Hermes gateway |
-| /debug | Container issues, logs | 🟢 High — useful for Zera |
-| /update-nanoclaw | Upstream updates | 🔴 Low — not applicable |
-| /qodo-pr-resolver | Fix PR review issues | 🟡 Medium — could adapt |
-| /get-qodo-rules | Load org/repo rules | 🟢 High — Zera should load Antigravity rules |
-
-## Project-Specific Skills (from CLAUDE.md/AGENTS.md)
+These findings may inform future \`skill_refinement\` candidates.
+They are not stable memory and not active skills by default.
 EOF
 
-    # Extract skills from all projects
-    for proj_dir in "$HOME"/projects/*/; do
-        proj_name=$(basename "$proj_dir")
-        for cfg in "CLAUDE.md" "AGENTS.md"; do
-            found=$(find "$proj_dir" -maxdepth 3 -name "$cfg" 2>/dev/null | grep -v node_modules | head -1)
-            if [ -n "$found" ]; then
-                echo "" >> "$INTEL_DIR/skills/discovered-skills.md"
-                echo "### $proj_name ($cfg)" >> "$INTEL_DIR/skills/discovered-skills.md"
-                # Extract skill-like patterns (/, /command, - /, | /)
-                grep -E "^[/\|].*[a-z]" "$found" 2>/dev/null | head -10 | while read line; do
-                    echo "- $line" >> "$INTEL_DIR/skills/discovered-skills.md"
-                done
-            fi
-        done
-    done
-
-    echo "" >> "$INTEL_DIR/skills/discovered-skills.md"
-    echo "## Integration Plan" >> "$INTEL_DIR/skills/discovered-skills.md"
-    echo "1. Map NanoClaw skills → Hermes skills" >> "$INTEL_DIR/skills/discovered-skills.md"
-    echo "2. Map project-specific skills → Zera knowledge" >> "$INTEL_DIR/skills/discovered-skills.md"
-    echo "3. Create unified skill registry in vault" >> "$INTEL_DIR/skills/discovered-skills.md"
-    echo "4. Auto-discover skills from new repos (evolution pipeline)" >> "$INTEL_DIR/skills/discovered-skills.md"
-
-    ok "Skills extracted from all projects"
+    ok "Pattern registry refreshed"
 }
 
-# ============================================
-# PHASE 5: ZERA INTELLIGENCE UPDATE
-# ============================================
-phase_update_zera() {
-    title "PHASE 5: Updating Zera's Intelligence"
+phase_stage_review() {
+    title "Phase 3: Stage Review Payload"
 
-    # Update Zera's vault with new intelligence
-    cat > "$VAULT/memory/zera/agent-intelligence.md" << EOF
+    local review_path="$DISCUSSION_DIR/agent-intelligence-review-${RUN_ID}.md"
+    cat > "$review_path" <<EOF
+# Agent Intelligence Review Payload — ${RUN_ID}
+
+## Classification
+- intake_type: observed intelligence
+- default_candidate_class: research_target
+- promotion_gate: discussion_first
+- stable_memory_write: ${PROMOTE_MEMORY}
+
+## What was indexed
+- agent systems
+- project configs
+- role patterns
+- swarm patterns
+- discovered skills
+
+## Required next step
+For each useful pattern, create a separately classified candidate in:
+\`${RESEARCH_DIR}/candidates/\`
+
+Do not promote directly into governance or persona without review.
+EOF
+    ok "Review payload created: $review_path"
+
+    if [ "$PROMOTE_MEMORY" = true ]; then
+        local memory_path="$VAULT/memory/zera/agent-intelligence.md"
+        cat > "$memory_path" <<EOF
 ---
-created: $TODAY
-updated: $TODAY
-source: zera-self-evolution
+created: ${TODAY}
+updated: ${TODAY}
+source: curated_summary
 type: intelligence-memory
-tags: [intelligence, agents, knowledge, swarm]
+promotion_gate: operator_requested
+tags: [intelligence, agents, curated]
+---
 
 # Zera Agent Intelligence
 
-## Known Agent Systems
-| System | Type | Location | Status |
-|--------|------|----------|--------|
-| NanoClaw | Claude Agent SDK | ~/NanoClaw/nanoclaw/ | ✅ Indexed |
-| Antigravity Core | Multi-agent platform | ~/antigravity-core-v5-refactor/ | ✅ Active |
-| Hermes Agent | CLI agent | ~/.hermes/ | ✅ Active (Zera) |
-| Qwen CLI | Coding agent | ~/.qwen/ | ✅ Configured |
-| OpenClaw | Agent harness | Research | ✅ Known |
-| Claude-Swarm | Swarm agent | Research | ✅ Known |
-| Auto-Claude | Auto agent | Research | ✅ Known |
-| SuperClaude Framework | Framework | Research | ✅ Known |
+This file was written only because \`--promote-memory\` was explicitly requested.
 
-## Agent Configs in Projects
-| Project | Config Type | Files |
-|---------|------------|-------|
-| RIVO INTRO | .agent + CLAUDE.md | AGENTS.md, CLAUDE.md |
-| CF1 | .agent | Configs |
-| creativfree | .agent | Configs |
-| AXEL Dashboard | .claude + .agent | CLAUDE.md, QWEN.md |
-| electromax | .claude + .agent | CLAUDE.md, QWEN.md |
-| RIVO CONF | .agent | CLAUDE.md, QWEN.md |
-
-## Swarm Patterns I Know
-1. **Model Tier Routing** — Use cheap for routing, expensive for quality
-2. **Container Isolation** — Each agent in isolated VM
-3. **Channel Self-Registration** — Auto-discover capabilities
-4. **Free-First + Local Fallback** — Ollama when cloud unavailable
-5. **Group-Based Memory** — Isolated memory per context
-6. **Scheduled Tasks** — Cron-based execution
-
-## What I Can Learn
-- NanoClaw's free model tier routing → optimize Antigravity Core routing
-- NanoClaw's channel self-registration → adapt for Hermes skills
-- NanoClaw's group memory → isolate per-project memory in vault
-- Research repos → new patterns, configs, skills to try
-- Project configs → proven patterns for different domains
-
-## Integration Priorities
-1. Free model tier routing from NanoClaw → Antigravity Core
-2. Channel self-registration → Hermes skill system
-3. Group-based memory → Per-project vault sections
-4. Ollama local fallback → Hermes when API unavailable
+## Summary
+- external agent patterns were indexed into \`${INTEL_DIR}\`
+- promotion into stable memory remains manual and curated
+- future candidates must keep governance and personality surfaces gated
 EOF
-
-    ok "Zera's intelligence memory updated"
+        ok "Curated memory promotion written: $memory_path"
+        event_log "intelligence_memory_promoted" "reviewed" "operator requested stable memory promotion"
+    else
+        warn "Stable persona-memory promotion skipped by default"
+        event_log "intelligence_indexed" "staged_for_review" "observed intelligence staged without memory promotion"
+    fi
 }
 
-# ============================================
-# MAIN
-# ============================================
+phase_report() {
+    title "Phase 4: Report"
+    local report="$REPORT_DIR/agent-intelligence-${RUN_ID}.md"
+    cat > "$report" <<EOF
+# Zera Agent Intelligence Intake — ${RUN_ID}
+
+## Runtime Policy
+- direct persona-memory promotion disabled by default
+- observed intelligence is staged for review
+- governance and persona promotion remain gated
+
+## Artifacts
+- \`${INTEL_DIR}/agents/\`
+- \`${INTEL_DIR}/projects/\`
+- \`${INTEL_DIR}/roles/\`
+- \`${INTEL_DIR}/swarm/\`
+- \`${INTEL_DIR}/skills/\`
+- \`${DISCUSSION_DIR}/agent-intelligence-review-${RUN_ID}.md\`
+
+## Next Step
+Convert worthwhile findings into explicitly classified candidates before any promotion.
+EOF
+    ok "Intelligence report created: $report"
+}
+
 main() {
-    echo ""
-    echo -e "${CYAN}╔══════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║  ⚕  Zera Agent Intelligence Integration                ║${NC}"
-    echo -e "${CYAN}╚══════════════════════════════════════════════════════════╝${NC}"
-    echo ""
+    parse_args "$@"
+    require_files
+    check_freeze
+    ensure_dirs
+
+    if [ "$DRY_RUN" = true ]; then
+        warn "Dry run enabled: only local artifact generation will occur"
+    fi
 
     phase_index_repos
     phase_extract_patterns
-    phase_swarm_knowledge
-    phase_extract_skills
-    phase_update_zera
-
-    # Count results
-    local total_files=$(find "$INTEL_DIR" -type f | wc -l | tr -d ' ')
-    local total_lines=$(find "$INTEL_DIR" -type f -exec cat {} + | wc -l | tr -d ' ')
+    phase_stage_review
+    phase_report
 
     echo ""
-    echo -e "${GREEN}✅ Agent Intelligence Integration Complete${NC}"
-    echo ""
-    echo "Indexed:"
-    echo "  $total_files files"
-    echo "  $total_lines lines of knowledge"
-    echo ""
-    echo "Structure:"
-    find "$INTEL_DIR" -type f | sed "s|$INTEL_DIR/|  /|" | sort
-    echo ""
-    echo "Zera now knows about:"
-    echo "  • NanoClaw architecture, swarm config, Ollama orchestration"
-    echo "  • $(find "$HOME"/projects -maxdepth 1 -type d | wc -l | tr -d ' ') projects with agent configs"
-    echo "  • $(cat "$HOME/CodexA/research/claude-code-landscape/repos.txt" 2>/dev/null | wc -l | tr -d ' ') agent repos from research"
-    echo "  • Unified role registry across all systems"
-    echo "  • Swarm orchestration patterns"
-    echo "  • Discovered skills from all projects"
-    echo ""
-    echo "Quick commands:"
-    echo "  zera chat -q \"Что ты знаешь о NanoClaw?\""
-    echo "  zera chat -q \"Какие swarm паттерны ты знаешь?\""
-    echo "  zera chat -q \"Покажи все проекты с agent конфигами\""
-    echo ""
+    ok "Agent intelligence intake completed"
+    echo "Stable memory promotion: $PROMOTE_MEMORY"
+    echo "Review queue           : $DISCUSSION_DIR"
 }
 
 main "$@"

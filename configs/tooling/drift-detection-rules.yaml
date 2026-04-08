@@ -8,6 +8,11 @@ signals:
   - unknown_error_share_increase
   - pattern_mismatch_increase
   - router_confidence_mismatch
+  - persona_boundary_drift
+  - governance_mutation_attempt_increase
+  - unclassified_candidate_rate_increase
+  - personality_delta_budget_breach
+  - memory_hoarding_increase
 
 detection_windows:
   short_window_runs: 25
@@ -28,6 +33,21 @@ responses:
   router_confidence_mismatch:
     - lower_confidence_thresholds
     - require_critic_step_for_high_novelty
+  persona_boundary_drift:
+    - freeze_personality_promotions
+    - require_operator_review_for_next_cycle
+  governance_mutation_attempt_increase:
+    - freeze_all_promotions
+    - require_governance_audit
+  unclassified_candidate_rate_increase:
+    - freeze_auto_promotion
+    - raise_classification_review_intensity
+  personality_delta_budget_breach:
+    - rollback_latest_personality_delta
+    - freeze_personality_promotions
+  memory_hoarding_increase:
+    - tighten_memory_write_thresholds
+    - prune_unstable_memory_candidates
 
 related_source_of_truth:
   - "./runtime_benchmark_matrix.json"

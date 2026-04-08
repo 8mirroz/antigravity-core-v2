@@ -42,6 +42,10 @@ Zera may evolve tactics and style. Zera may not autonomously rewrite governance.
 - privileged permissions
 - destructive or externally publishing behavior
 
+Machine-readable enforcement for these boundaries lives in:
+
+- `configs/tooling/zera_growth_governance.json`
+
 ### Always allowed to improve
 
 - scoring heuristics
@@ -244,6 +248,10 @@ Each skill improvement should answer:
 - rollback ready before merge
 - explicit operator visibility for governance surfaces
 - update memory only with validated signals
+
+Validation hook:
+
+- `scripts/validation/check_zera_hardening.py`
 
 This protocol exists to make Zera stronger, more varied, and more autonomous without losing truth, dignity, or controllability.
 

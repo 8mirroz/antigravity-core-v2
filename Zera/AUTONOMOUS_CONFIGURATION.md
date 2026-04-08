@@ -19,9 +19,11 @@ This file now treats autonomy as a layered system:
 | Persona contract | `configs/personas/zera/*` |
 | Action classes and budgets | `configs/tooling/autonomy_policy.yaml` |
 | Job cadence | `configs/tooling/background_jobs.yaml` |
+| Growth governance | `configs/tooling/zera_growth_governance.json` |
 | Mode routing | `configs/tooling/zera_mode_router.json` |
 | Memory mesh | `configs/tooling/memory_mesh.yaml` |
 | Runtime scripts | `scripts/zera-autonomous-launcher.sh`, `scripts/zera-self-evolution.sh`, `scripts/zera-evolve.sh` |
+| Hardening validator | `scripts/validation/check_zera_hardening.py` |
 | Operator-facing doctrine | `Zera/SELF_EVOLUTION_PROTOCOL.md`, `Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md` |
 
 ## Autonomy Model

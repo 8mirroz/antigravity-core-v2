@@ -23,7 +23,7 @@ PROMPT_ONLY=false
 LOOP_MODE="capability"
 ALLOW_PERSONALITY_PROMOTION=false
 
-LOOPS_DIR="$HOME/antigravity-vault/loops"
+LOOPS_DIR="$VAULT/loops"
 RUN_ID="$(date +"%Y%m%dT%H%M%S")-$$"
 TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 

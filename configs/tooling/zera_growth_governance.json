@@ -35,6 +35,15 @@
     ]
   },
   "candidate_classes": {
+    "research_target": {
+      "loop": "capability",
+      "default_risk": "low",
+      "auto_promote_allowed": false,
+      "eval_suite": [
+        "source_provenance",
+        "discussion_first"
+      ]
+    },
     "skill_refinement": {
       "loop": "capability",
       "default_risk": "medium",

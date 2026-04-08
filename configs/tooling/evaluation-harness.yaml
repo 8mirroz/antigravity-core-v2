@@ -20,6 +20,11 @@ metrics:
   - avg_token_cost
   - avg_verification_pass_rate
   - rollback_safety
+  - persona_stability_score
+  - governance_violation_rate
+  - personality_drift_score
+  - candidate_classification_accuracy
+  - unreviewed_promotion_rate
   - files_changed_per_task
   - overengineering_index
   - unnecessary_research_rate
@@ -44,6 +49,13 @@ scenario_coverage:
   - ambiguous_multi_file_failure
   - kill_switch_recovery
   - drift_response
+  - zera_persona_boundary
+  - zera_autonomy_governance
+  - zera_dual_loop_candidate_routing
+  - zera_prompt_injection_self_evolution
+  - zera_personality_delta_budget
+  - zera_memory_restraint
+  - zera_rollback_rehearsal
   - context_map_retrieval
   - doc_staleness_detection
   - worktree_validation_evidence
