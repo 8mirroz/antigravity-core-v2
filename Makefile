@@ -1,8 +1,12 @@
-.PHONY: install test test-new quality update drift kill-switch-check self-improve \
-        benchmark-report benchmark-gate clean
+.PHONY: install test test-all test-unit test-contract test-integration test-smoke \
+        test-governance test-benchmark test-regression quality doctor debug-test \
+        reliability-report reliability-inventory update drift kill-switch-check \
+        self-improve benchmark-report benchmark-gate clean
 
 AGENT_OS := repos/packages/agent-os
 UV       := cd $(AGENT_OS) && uv run
+RELIABILITY := cd $(AGENT_OS) && uv run python ../../../scripts/reliability_orchestrator.py
+TEST ?=
 
 # ── Setup ──────────────────────────────────────────────────────────────────
 install:
@@ -13,40 +17,49 @@ install:
 	cd $(AGENT_OS) && uv sync
 	cd repos/packages/design-system && (uv sync || pip install -r requirements.txt)
 
-# ── Tests ──────────────────────────────────────────────────────────────────
-SWARMCTL_IGNORE := \
-	--ignore=tests/test_swarmctl_algorithm.py \
-	--ignore=tests/test_swarmctl_swarm.py \
-	--ignore=tests/test_swarmctl_approval_and_stop.py \
-	--ignore=tests/test_swarmctl_background_controls.py \
-	--ignore=tests/test_swarmctl_background_daemon.py \
-	--ignore=tests/test_swarmctl_background_status.py \
-	--ignore=tests/test_swarmctl_benchmark.py \
-	--ignore=tests/test_swarmctl_doctor.py \
-	--ignore=tests/test_swarmctl_governance_cli.py \
-	--ignore=tests/test_swarmctl_notebooklm.py \
-	--ignore=tests/test_swarmctl_notebooklm_router.py \
-	--ignore=tests/test_swarmctl_runtime_routing.py \
-	--ignore=tests/test_swarmctl_telegram_readiness.py \
-	--ignore=tests/test_swarmctl_wiki.py
-
+# ── Reliability Platform ───────────────────────────────────────────────────
 test:
-	@echo "→ Python tests (agent-os)..."
-	$(UV) pytest tests/ $(SWARMCTL_IGNORE) -q
+	@$(MAKE) test-smoke
 
-test-new:
-	@echo "→ New modules (Tier-1 improvements)..."
-	$(UV) pytest \
-		tests/test_goal_stack.py \
-		tests/test_kill_switch_monitor.py \
-		tests/test_layered_memory_retriever.py \
-		tests/test_routing_vector.py \
-		tests/test_auto_update_engine.py \
-		-v
+test-all:
+	@$(RELIABILITY) run --profile all_non_benchmark
 
-# ── Quality ────────────────────────────────────────────────────────────────
+test-unit:
+	@$(RELIABILITY) run --suite unit
+
+test-contract:
+	@$(RELIABILITY) run --suite contract
+
+test-integration:
+	@$(RELIABILITY) run --suite integration
+
+test-smoke:
+	@$(RELIABILITY) run --suite smoke
+
+test-governance:
+	@$(RELIABILITY) run --suite governance
+
+test-benchmark:
+	@$(RELIABILITY) run --suite benchmark
+
+test-regression:
+	@$(RELIABILITY) run --suite regression
+
 quality:
 	@bash scripts/run_quality_checks.sh
+
+doctor:
+	@$(RELIABILITY) run --suite doctor
+
+debug-test:
+	@if [ -z "$(TEST)" ]; then echo "Usage: make debug-test TEST=<node>"; exit 2; fi
+	@$(RELIABILITY) debug-test --test "$(TEST)"
+
+reliability-report:
+	@$(RELIABILITY) report
+
+reliability-inventory:
+	@$(RELIABILITY) inventory
 
 # ── Auto-update cycle ──────────────────────────────────────────────────────
 update:
@@ -62,23 +75,16 @@ kill-switch-check:
 	$(UV) python3 ../../../scripts/kill_switch_check.py || true
 
 self-improve:
-	@echo "→ Self-improvement loop (update + test-new)..."
+	@echo "→ Self-improvement loop (update + test-smoke)..."
 	$(MAKE) update
-	$(MAKE) test-new
+	$(MAKE) test-smoke
 
 # ── Benchmarks ─────────────────────────────────────────────────────────────
 benchmark-report:
-	@echo "→ Generating benchmark report..."
-	python3 configs/tooling/analyze_benchmark.py \
-		--config configs/tooling/benchmark_config.json \
-		--suite-manifest configs/tooling/benchmark_suite.json
+	@$(RELIABILITY) run --suite benchmark --continue-on-fail
 
 benchmark-gate:
-	@echo "→ Benchmark gate (strict)..."
-	python3 configs/tooling/analyze_benchmark.py \
-		--config configs/tooling/benchmark_config.json \
-		--suite-manifest configs/tooling/benchmark_suite.json \
-		--strict
+	@$(RELIABILITY) run --suite benchmark
 
 # ── Cleanup ────────────────────────────────────────────────────────────────
 clean:

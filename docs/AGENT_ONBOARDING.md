@@ -17,6 +17,33 @@ Readiness tiers: **R5** (прямой старт) → **R3** (загрузить
 Подробнее: `templates/adaptation/ADAPTATION_SYSTEM.md` и `docs/ki/ADAPTATION_SYSTEM_V1_2026-04-07.md`
 
 ---
+## Reliability Platform
+
+Глобальный source of truth для test/debug/reliability теперь вынесен в три контракта:
+
+- `configs/tooling/test_reliability_program.yaml`
+- `configs/tooling/test_suite_matrix.yaml`
+- `configs/tooling/debug_surface_map.yaml`
+
+Новые обязательные entrypoints:
+
+- `make test-contract`
+- `make test-governance`
+- `make test-smoke`
+- `make test-unit`
+- `make doctor`
+- `make reliability-report`
+
+Практика:
+
+1. Перед review или merge запускать минимум `make test-contract`, `make test-governance`, `make test-smoke`.
+2. При изменениях runtime/test routing запускать `make test-unit`.
+3. При проблемах окружения, doctor surfaces или drift идти через `make doctor`.
+4. После падения suite читать `make reliability-report` и артефакты из `outputs/reliability/latest/`.
+
+`scripts/run_quality_checks.sh` больше не хранит собственную test-логику. Это thin wrapper над reliability orchestrator profile `pre_commit`.
+
+---
 ## Архитектура
 
 ```mermaid
@@ -113,7 +140,10 @@ forbidden_from:
 | `.agent/templates/compressed/` | Сжатые промпт-шаблоны (T1–T7) |
 | `.agent/memory/memory.jsonl` | Агентная память (BM25-indexed) |
 | `.agent/workflows/` | Workflow-файлы (31 шт.) |
-| `scripts/run_quality_checks.sh` | Quality gates script |
+| `configs/tooling/test_reliability_program.yaml` | Reliability program contract |
+| `configs/tooling/test_suite_matrix.yaml` | Suite taxonomy and gate matrix |
+| `configs/tooling/debug_surface_map.yaml` | Failure-class triage map |
+| `scripts/run_quality_checks.sh` | Thin wrapper over reliability orchestrator |
 
 ## Troubleshooting
 
@@ -135,5 +165,8 @@ forbidden_from:
 - Проверьте `.agent/memory/memory.jsonl` на наличие данных
 
 **Quality checks не проходят:**
-- Запустите `scripts/run_quality_checks.sh` локально
-- Проверьте output для конкретных ошибок
+- Запустите `make test-contract`
+- Затем `make test-governance`
+- Затем `make test-smoke`
+- Для tooling/env проблем используйте `make doctor`
+- Для сводки и путей к артефактам используйте `make reliability-report`

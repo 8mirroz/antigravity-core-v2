@@ -1,0 +1,8 @@
+{
+  "run_id": "42207ef3bf8a",
+  "status": "failed",
+  "suite_count": 1,
+  "failed_suites": [
+    "contract"
+  ]
+}

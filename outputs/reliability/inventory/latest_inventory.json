@@ -1,0 +1,180 @@
+{
+  "generated_at": "2026-04-08T18:13:47.639181+00:00",
+  "first_party_roots": [
+    "repos/packages/**",
+    "repos/runtime/**",
+    "repos/mcp/servers/**",
+    "repos/tools/**",
+    "scripts/**",
+    "configs/**",
+    ".github/workflows/**",
+    "docs/**"
+  ],
+  "excluded_from_blocking": [
+    {
+      "path": "repos/imported/**",
+      "policy": "smoke_only",
+      "reason": "third-party mirrors and imported assets are not first-party runtime ownership"
+    },
+    {
+      "path": "repos/vendor/**",
+      "policy": "smoke_only",
+      "reason": "vendored dependencies are read-only compatibility surfaces"
+    },
+    {
+      "path": "repos/gsap-public/**",
+      "policy": "compat_only",
+      "reason": "mirrored upstream distribution assets"
+    }
+  ],
+  "counts": {
+    "tests": 84,
+    "validators": 4,
+    "doctors": 2,
+    "benchmarks": 10
+  },
+  "tests": [
+    "repos/packages/agent-os/tests/test_active_set_plugin_metadata.py",
+    "repos/packages/agent-os/tests/test_adapter_and_toolrunner.py",
+    "repos/packages/agent-os/tests/test_agent_runtime_dispatch.py",
+    "repos/packages/agent-os/tests/test_analyze_benchmark.py",
+    "repos/packages/agent-os/tests/test_approval_engine.py",
+    "repos/packages/agent-os/tests/test_auto_update_engine.py",
+    "repos/packages/agent-os/tests/test_autonomy_policy.py",
+    "repos/packages/agent-os/tests/test_background_jobs.py",
+    "repos/packages/agent-os/tests/test_background_jobs_quiet_hours.py",
+    "repos/packages/agent-os/tests/test_background_scheduler.py",
+    "repos/packages/agent-os/tests/test_build_memory_auto_ingest.py",
+    "repos/packages/agent-os/tests/test_claw_code_baseline_report.py",
+    "repos/packages/agent-os/tests/test_claw_code_runtime.py",
+    "repos/packages/agent-os/tests/test_config_validation.py",
+    "repos/packages/agent-os/tests/test_contracts.py",
+    "repos/packages/agent-os/tests/test_eggent_design_guard.py",
+    "repos/packages/agent-os/tests/test_eggent_escalation.py",
+    "repos/packages/agent-os/tests/test_eggent_router_adapter.py",
+    "repos/packages/agent-os/tests/test_global_config_integration.py",
+    "repos/packages/agent-os/tests/test_goal_stack.py",
+    "repos/packages/agent-os/tests/test_import_visual_prompt_cases.py",
+    "repos/packages/agent-os/tests/test_intelligence.py",
+    "repos/packages/agent-os/tests/test_kill_switch_monitor.py",
+    "repos/packages/agent-os/tests/test_layered_memory_retriever.py",
+    "repos/packages/agent-os/tests/test_memory.py",
+    "repos/packages/agent-os/tests/test_memory_policy_layer.py",
+    "repos/packages/agent-os/tests/test_memory_query_adapter.py",
+    "repos/packages/agent-os/tests/test_memory_retriever.py",
+    "repos/packages/agent-os/tests/test_memory_store_jsonl.py",
+    "repos/packages/agent-os/tests/test_memory_store_memu_cloud.py",
+    "repos/packages/agent-os/tests/test_model_router.py",
+    "repos/packages/agent-os/tests/test_notebooklm_doctor.py",
+    "repos/packages/agent-os/tests/test_notebooklm_router_prompt.py",
+    "repos/packages/agent-os/tests/test_observability_trace_v2.py",
+    "repos/packages/agent-os/tests/test_persona_eval.py",
+    "repos/packages/agent-os/tests/test_persona_mode_router.py",
+    "repos/packages/agent-os/tests/test_plugin_contracts.py",
+    "repos/packages/agent-os/tests/test_ralph_loop.py",
+    "repos/packages/agent-os/tests/test_recovery.py",
+    "repos/packages/agent-os/tests/test_recovery_state_machine.py",
+    "repos/packages/agent-os/tests/test_reflection_policy.py",
+    "repos/packages/agent-os/tests/test_registry.py",
+    "repos/packages/agent-os/tests/test_registry_swarm_recovery.py",
+    "repos/packages/agent-os/tests/test_registry_workflows.py",
+    "repos/packages/agent-os/tests/test_reliability_platform_assets.py",
+    "repos/packages/agent-os/tests/test_risk_and_observability.py",
+    "repos/packages/agent-os/tests/test_routing.py",
+    "repos/packages/agent-os/tests/test_routing_vector.py",
+    "repos/packages/agent-os/tests/test_runtime_registry.py",
+    "repos/packages/agent-os/tests/test_security.py",
+    "repos/packages/agent-os/tests/test_security_policy_runtime.py",
+    "repos/packages/agent-os/tests/test_self_reflection_validation_integration.py",
+    "repos/packages/agent-os/tests/test_smart_skill_matching_trace.py",
+    "repos/packages/agent-os/tests/test_stop_controller.py",
+    "repos/packages/agent-os/tests/test_swarm_contracts.py",
+    "repos/packages/agent-os/tests/test_swarmctl_algorithm.py",
+    "repos/packages/agent-os/tests/test_swarmctl_approval_and_stop.py",
+    "repos/packages/agent-os/tests/test_swarmctl_background_controls.py",
+    "repos/packages/agent-os/tests/test_swarmctl_background_daemon.py",
+    "repos/packages/agent-os/tests/test_swarmctl_background_status.py",
+    "repos/packages/agent-os/tests/test_swarmctl_benchmark.py",
+    "repos/packages/agent-os/tests/test_swarmctl_doctor.py",
+    "repos/packages/agent-os/tests/test_swarmctl_governance_cli.py",
+    "repos/packages/agent-os/tests/test_swarmctl_notebooklm.py",
+    "repos/packages/agent-os/tests/test_swarmctl_notebooklm_router.py",
+    "repos/packages/agent-os/tests/test_swarmctl_run_integration.py",
+    "repos/packages/agent-os/tests/test_swarmctl_runtime_routing.py",
+    "repos/packages/agent-os/tests/test_swarmctl_swarm.py",
+    "repos/packages/agent-os/tests/test_swarmctl_telegram_readiness.py",
+    "repos/packages/agent-os/tests/test_swarmctl_trace_coverage.py",
+    "repos/packages/agent-os/tests/test_swarmctl_wiki.py",
+    "repos/packages/agent-os/tests/test_telegram_runtime_bridge.py",
+    "repos/packages/agent-os/tests/test_tool_runner.py",
+    "repos/packages/agent-os/tests/test_trace_metrics_materializer.py",
+    "repos/packages/agent-os/tests/test_trace_metrics_primary_sources.py",
+    "repos/packages/agent-os/tests/test_trace_validator.py",
+    "repos/packages/agent-os/tests/test_validator_and_editor.py",
+    "repos/packages/agent-os/tests/test_wiki_core.py",
+    "repos/packages/agent-os/tests/test_workflow_model_alias_validator.py",
+    "repos/packages/agent-os/tests/test_workflow_router.py",
+    "repos/packages/agent-os/tests/test_workflows.py",
+    "repos/packages/agent-os/tests/test_zera_hardening_assets.py",
+    "repos/packages/design-system/tests/test_design_system.py",
+    "repos/packages/design-system/tests/test_pinterest_integration.py"
+  ],
+  "validators": [
+    "scripts/validation/check_reliability_platform.py",
+    "scripts/validation/check_risk_report.py",
+    "scripts/validation/check_zera_hardening.py",
+    "scripts/validation/lint_registry.py"
+  ],
+  "doctors": [
+    "repos/packages/agent-os/scripts/notebooklm_doctor.py",
+    "repos/packages/agent-os/scripts/swarmctl.py"
+  ],
+  "benchmarks": [
+    "configs/tooling/analyze_benchmark.py",
+    "configs/tooling/benchmark_config.json",
+    "configs/tooling/benchmark_suite.json",
+    "configs/tooling/runtime_benchmark_matrix.json",
+    "docs/ki/benchmark_20260225.md",
+    "docs/ki/benchmark_anomalies.json",
+    "docs/ki/benchmark_gate.json",
+    "docs/ki/benchmark_history.json",
+    "docs/ki/benchmark_latest.json",
+    "docs/ki/benchmark_latest.md"
+  ],
+  "suite_split": {
+    "benchmark": [
+      "benchmark-report",
+      "benchmark-gate"
+    ],
+    "contract": [
+      "reliability-platform-contract",
+      "registry-contract",
+      "root-json-contract",
+      "mcp-profile-contract"
+    ],
+    "doctor": [
+      "swarmctl-doctor",
+      "wiki-doctor",
+      "notebooklm-doctor"
+    ],
+    "governance": [
+      "zera-hardening-validator",
+      "zera-governance-tests"
+    ],
+    "integration": [
+      "mcp-server-typescript",
+      "swarmctl-integration"
+    ],
+    "regression": [
+      "swarmctl-heavy"
+    ],
+    "smoke": [
+      "agent-os-smoke",
+      "root-script-smoke"
+    ],
+    "unit": [
+      "agent-os-core-unit",
+      "swarmctl-fast"
+    ]
+  }
+}

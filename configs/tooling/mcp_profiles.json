@@ -71,6 +71,14 @@
       "env": {
         "MODEL": "gemini-1.5-pro"
       }
+    },
+    "exa": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
+      ]
     }
   },
   "profiles": {
@@ -92,13 +100,10 @@
         "sequential-thinking",
         "context7",
         "perplexity-ask",
+        "exa",
         "obsidian-semantic",
         "obsidian-disk",
         "google-llm",
-        "obsidian-semantic",
-        "obsidian-memory",
-        "google-llm",
-        "obsidian-semantic",
         "obsidian-memory"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
@@ -107,15 +112,12 @@
       "description": "Deep knowledge retrieval \u2014 semantic search over vault (T5/C3+)",
       "servers": [
         "memory",
+        "exa",
         "obsidian-semantic",
         "obsidian-disk",
         "sequential-thinking",
         "context7",
         "google-llm",
-        "obsidian-semantic",
-        "obsidian-memory",
-        "google-llm",
-        "obsidian-semantic",
         "obsidian-memory"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
@@ -162,16 +164,12 @@
         "sequential-thinking",
         "openrouter",
         "mcp-antigravity-context",
+        "exa",
         "obsidian-semantic",
         "obsidian-memory",
         "obsidian-disk",
         "openclaude-executor",
-        "google-llm",
-        "obsidian-semantic",
-        "obsidian-memory",
-        "google-llm",
-        "obsidian-semantic",
-        "obsidian-memory"
+        "google-llm"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },

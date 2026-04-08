@@ -1,0 +1,64 @@
+{
+  "run_id": "42207ef3bf8a",
+  "generated_at": "2026-04-08T18:14:20.453158+00:00",
+  "suites": [
+    {
+      "suite": "contract",
+      "blocking": true,
+      "trigger": [
+        "pre-commit",
+        "ci",
+        "manual"
+      ],
+      "timeout_seconds": 900,
+      "expected_artifacts": [
+        "suite-manifest.json",
+        "failure-summary.json",
+        "events.jsonl"
+      ],
+      "buckets": [
+        {
+          "id": "reliability-platform-contract",
+          "owner": "reliability-platform",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
+          "tests": [],
+          "debug_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
+          "json_command": null
+        },
+        {
+          "id": "registry-contract",
+          "owner": "registry",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 scripts/validation/lint_registry.py",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null
+        },
+        {
+          "id": "root-json-contract",
+          "owner": "tooling",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 -m json.tool configs/tooling/mcp_profiles.json >/dev/null && python3 -m json.tool configs/tooling/model_providers.json >/dev/null",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null
+        },
+        {
+          "id": "mcp-profile-contract",
+          "owner": "tooling",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 scripts/test_mcp_profiles.py",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null
+        }
+      ]
+    }
+  ],
+  "dry_run": false
+}

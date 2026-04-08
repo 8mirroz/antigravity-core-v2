@@ -21,7 +21,7 @@ weaknesses:
   - heavy-repo-surgery
 
 default_persona: consultant
-default_model_alias: MODEL_EXTERNAL_GEMMA_4_31B
+default_model_alias: MODEL_ZERA_BRAIN_EZAI
 
 supported_artifacts:
   - markdown

@@ -349,14 +349,16 @@
         "openrouter/deepseek/deepseek-v3",
         "openrouter/mistralai/mistral-medium",
         "openrouter/z-ai/glm-5",
-        "openrouter/google/gemma-4-31b-it"
+        "ezai/anthropic/claude-3-5-sonnet",
+        "ezai/openai/gpt-4o"
       ],
       "direct_models": [
         "qwen/qwen3.5-plus-02-15",
         "qwen/qwen3-coder-next",
         "zai/glm-5",
         "moonshotai/kimi-k2",
-        "google/gemini-2.5-pro"
+        "google/gemini-2.5-pro",
+        "google/gemma-4-31b-it"
       ]
     },
     "reasoning": {
@@ -383,7 +385,8 @@
         "openrouter/openai/gpt-5.3",
         "openrouter/anthropic/claude-opus-4.1",
         "openrouter/openai/gpt-5.2",
-        "openrouter/z-ai/glm-5"
+        "openrouter/z-ai/glm-5",
+        "ezai/anthropic/claude-3-5-opus"
       ],
       "direct_models": [
         "qwen/qwen3.6-plus-preview:free",

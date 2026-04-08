@@ -1,0 +1,13 @@
+{
+  "run_id": "42207ef3bf8a",
+  "suite": "contract",
+  "bucket": "registry-contract",
+  "failure_class": "contract_violation",
+  "command": "python3 scripts/validation/lint_registry.py",
+  "cwd": ".",
+  "artifact_dir": "outputs/reliability/runs/42207ef3bf8a/contract/registry-contract",
+  "first_triage_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
+  "doctor_command": "make doctor",
+  "rollback_action": "undo contract or schema drift before rerunning suites",
+  "escalation_path": "reliability-platform-owner"
+}

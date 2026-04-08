@@ -1,0 +1,25 @@
+{"ts": "2026-04-08T18:13:46.476677+00:00", "run_id": "896f381b3ac4", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T18:13:46.477417+00:00", "run_id": "896f381b3ac4", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T18:13:46.477690+00:00", "run_id": "896f381b3ac4", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T18:13:46.477804+00:00", "run_id": "896f381b3ac4", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T18:14:19.780602+00:00", "run_id": "42207ef3bf8a", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T18:14:19.781315+00:00", "run_id": "42207ef3bf8a", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T18:14:20.093705+00:00", "run_id": "42207ef3bf8a", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T18:14:20.093953+00:00", "run_id": "42207ef3bf8a", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T18:14:20.452813+00:00", "run_id": "42207ef3bf8a", "event_type": "suite_failed", "data": {"run_id": "42207ef3bf8a", "suite": "contract", "bucket": "registry-contract", "failure_class": "contract_violation", "command": "python3 scripts/validation/lint_registry.py", "cwd": ".", "artifact_dir": "outputs/reliability/runs/42207ef3bf8a/contract/registry-contract", "first_triage_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json", "doctor_command": "make doctor", "rollback_action": "undo contract or schema drift before rerunning suites", "escalation_path": "reliability-platform-owner"}}
+{"ts": "2026-04-08T18:15:34.719787+00:00", "run_id": "d7e4d5c01b25", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T18:15:34.720643+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T18:15:35.083340+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T18:15:35.083978+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T18:15:35.686974+00:00", "run_id": "d7e4d5c01b25", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T18:15:35.687471+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T18:15:35.940909+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T18:15:35.941174+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T18:15:36.152579+00:00", "run_id": "d7e4d5c01b25", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T18:15:36.155988+00:00", "run_id": "d7e4d5c01b25", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T18:15:56.097792+00:00", "run_id": "e3ab5d316359", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T18:15:56.098755+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T18:15:57.984219+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T18:15:57.984472+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T18:15:58.432939+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T18:15:58.433169+00:00", "run_id": "e3ab5d316359", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}

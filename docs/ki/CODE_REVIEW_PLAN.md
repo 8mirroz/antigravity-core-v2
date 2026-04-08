@@ -12,6 +12,23 @@ The goal is to catch bugs, enforce standards, and ensure all changes meet the pr
 
 This plan applies to **all commits** regardless of complexity tier (C1–C5), with gate requirements scaling according to tier.
 
+## Reliability Platform Contract
+
+Review and pre-commit execution now use the config-driven reliability platform as the source of truth:
+
+- `configs/tooling/test_reliability_program.yaml`
+- `configs/tooling/test_suite_matrix.yaml`
+- `configs/tooling/debug_surface_map.yaml`
+
+Runtime entrypoints must route through these contracts, not through ad hoc `pytest` or shell wrappers. The operator-facing commands are:
+
+- `make test-contract`
+- `make test-governance`
+- `make test-smoke`
+- `make test-unit`
+- `make doctor`
+- `make reliability-report`
+
 ---
 
 ## Review Phases
@@ -76,18 +93,25 @@ This plan applies to **all commits** regardless of complexity tier (C1–C5), wi
 
 | Step | Action | Command |
 |------|--------|---------|
-| 2.1 | Run all quality checks | `bash scripts/run_quality_checks.sh` |
-| 2.2 | Python type check | `mypy repos/packages/agent-os/` |
-| 2.3 | Python lint | `ruff check repos/packages/agent-os/` |
-| 2.4 | Python tests | `pytest repos/packages/agent-os/tests/ -v` |
-| 2.5 | TypeScript lint | `eslint repos/mcp/servers/ --ext .ts` |
-| 2.6 | TypeScript build | `npm run build -w repos/mcp/servers` |
-| 2.7 | Agent OS health | `python3 repos/packages/agent-os/scripts/swarmctl.py doctor` |
-| 2.8 | Skill publish check | `python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills` |
+| 2.1 | Run contract gates | `make test-contract` |
+| 2.2 | Run governance gates | `make test-governance` |
+| 2.3 | Run smoke suite | `make test-smoke` |
+| 2.4 | Run unit suite when code/runtime paths changed | `make test-unit` |
+| 2.5 | Run pre-commit wrapper | `bash scripts/run_quality_checks.sh` |
+| 2.6 | Run doctor triage when env/tooling/docs changed | `make doctor` |
+| 2.7 | Inspect reliability event summary | `make reliability-report` |
+| 2.8 | Skill publish check | `cd repos/packages/agent-os && uv run python scripts/swarmctl.py publish-skills` |
 
 **Blocking:** Any failure in this phase **blocks the commit** until resolved.
 
 **Output:** All gates passed, evidence collected.
+
+Notes:
+
+- `make test-contract` is the blocking contract for config/schema/runtime-doc parity.
+- `make test-governance` is mandatory for autonomy/persona/Zera surfaces.
+- `make doctor` is not a substitute for tests; it is the standard debug surface for tooling and environment failures.
+- `make reliability-report` is the canonical summary of emitted suite events and latest failure artifacts.
 
 ---
 

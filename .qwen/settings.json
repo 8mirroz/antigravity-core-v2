@@ -191,7 +191,9 @@
       "Bash(9)",
       "Bash(meta-learning)",
       "Bash(meta-learning/config.yaml)",
-      "Bash(velocity.md)"
+      "Bash(velocity.md)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   },
   "$version": 3

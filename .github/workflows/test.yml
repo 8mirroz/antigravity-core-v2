@@ -1,4 +1,4 @@
-name: Test Suite
+name: Reliability Platform
 
 on:
   push:
@@ -6,16 +6,16 @@ on:
   pull_request:
     branches: [main, develop]
   schedule:
-    - cron: "0 */6 * * *"   # drift + kill-switch check every 6h
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # ── Gate: security + config (fastest, blocks everything else) ──────────────
-  gate:
-    name: Security & Config Gate
+  contract:
+    name: Contract Gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,28 +33,17 @@ jobs:
           key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
           restore-keys: uv-${{ runner.os }}-
 
-      - name: Install (uv)
+      - name: Install uv environment
         run: |
           pip install uv --quiet
           cd repos/packages/agent-os && uv sync --quiet
 
-      - name: Secret scan
-        run: |
-          if grep -rn -E '(password|secret|api_key)\s*[:=]\s*"[^$][^"]{3,}"' configs/; then
-            echo "::error::Potential secrets found in config files"
-            exit 1
-          fi
+      - name: Run contract suite
+        run: make test-contract
 
-      - name: Security tests
-        run: cd repos/packages/agent-os && uv run pytest tests/test_security.py -q
-
-      - name: Config validation
-        run: cd repos/packages/agent-os && uv run pytest tests/test_config_validation.py -q
-
-  # ── Core Python tests (parallel with typescript) ───────────────────────────
-  python-tests:
-    name: Python Tests
-    needs: gate
+  governance:
+    name: Governance Gate
+    needs: contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,37 +61,17 @@ jobs:
           key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
           restore-keys: uv-${{ runner.os }}-
 
-      - name: Install (uv)
+      - name: Install uv environment
         run: |
           pip install uv --quiet
           cd repos/packages/agent-os && uv sync --quiet
 
-      - name: Run tests with coverage
-        run: |
-          cd repos/packages/agent-os && uv run pytest tests/ \
-            --ignore=tests/test_swarmctl_algorithm.py \
-            --ignore=tests/test_swarmctl_swarm.py \
-            --ignore=tests/test_swarmctl_approval_and_stop.py \
-            --ignore=tests/test_swarmctl_background_controls.py \
-            --ignore=tests/test_swarmctl_background_daemon.py \
-            --ignore=tests/test_swarmctl_background_status.py \
-            --ignore=tests/test_swarmctl_benchmark.py \
-            --ignore=tests/test_swarmctl_doctor.py \
-            --ignore=tests/test_swarmctl_governance_cli.py \
-            --ignore=tests/test_swarmctl_notebooklm.py \
-            --ignore=tests/test_swarmctl_notebooklm_router.py \
-            --ignore=tests/test_swarmctl_runtime_routing.py \
-            --ignore=tests/test_swarmctl_telegram_readiness.py \
-            --ignore=tests/test_swarmctl_wiki.py \
-            --cov=src/agent_os \
-            --cov-report=term-missing \
-            --cov-fail-under=60 \
-            -q
+      - name: Run governance suite
+        run: make test-governance
 
-  # ── New modules: auto-update, kill-switch, routing vector ─────────────────
-  new-modules:
-    name: New Modules (Tier-1 improvements)
-    needs: gate
+  smoke:
+    name: Smoke Gate
+    needs: contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -120,33 +89,85 @@ jobs:
           key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
           restore-keys: uv-${{ runner.os }}-
 
-      - name: Install (uv)
+      - name: Install uv environment
         run: |
           pip install uv --quiet
           cd repos/packages/agent-os && uv sync --quiet
 
-      - name: GoalStack (priority + depends_on)
-        run: cd repos/packages/agent-os && uv run pytest tests/test_goal_stack.py -v
+      - name: Run smoke suite
+        run: make test-smoke
 
-      - name: KillSwitchMonitor
-        run: cd repos/packages/agent-os && uv run pytest tests/test_kill_switch_monitor.py -v
-
-      - name: LayeredMemoryRetriever
-        run: cd repos/packages/agent-os && uv run pytest tests/test_layered_memory_retriever.py -v
-
-      - name: RoutingVectorClassifier
-        run: cd repos/packages/agent-os && uv run pytest tests/test_routing_vector.py -v
-
-      - name: AutoUpdateEngine
-        run: cd repos/packages/agent-os && uv run pytest tests/test_auto_update_engine.py -v
-
-  # ── TypeScript MCP tests ───────────────────────────────────────────────────
-  typescript-tests:
-    name: TypeScript MCP Tests
-    needs: gate
+  unit:
+    name: Unit Gate
+    needs: [contract, governance, smoke]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            repos/packages/agent-os/.venv
+          key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
+
+      - name: Install uv environment
+        run: |
+          pip install uv --quiet
+          cd repos/packages/agent-os && uv sync --quiet
+
+      - name: Run unit suite
+        run: make test-unit
+
+  doctor:
+    name: Doctor Sweep
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            repos/packages/agent-os/.venv
+          key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
+
+      - name: Install uv environment
+        run: |
+          pip install uv --quiet
+          cd repos/packages/agent-os && uv sync --quiet
+
+      - name: Run doctor suite
+        run: make doctor
+
+      - name: Reliability report
+        if: always()
+        run: make reliability-report
+
+  nightly-integration:
+    name: Nightly Integration and Regression
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: [contract, governance, smoke, unit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - uses: actions/setup-node@v4
         with:
@@ -154,22 +175,34 @@ jobs:
           cache: "npm"
           cache-dependency-path: repos/mcp/servers/package-lock.json
 
-      - name: Install
-        run: cd repos/mcp/servers && npm ci --quiet
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            repos/packages/agent-os/.venv
+          key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
 
-      - name: Filesystem tests
-        run: cd repos/mcp/servers/src/filesystem && npm test
+      - name: Install uv environment
+        run: |
+          pip install uv --quiet
+          cd repos/packages/agent-os && uv sync --quiet
 
-      - name: Everything tests
-        run: cd repos/mcp/servers/src/everything && npm test
+      - name: Run integration suite
+        run: make test-integration
 
-      - name: Memory tests
-        run: cd repos/mcp/servers/src/memory && npm test
+      - name: Run regression suite
+        run: make test-regression
 
-  # ── Drift + kill-switch check (scheduled only) ────────────────────────────
-  drift-check:
-    name: Drift & Kill-Switch Check
-    if: github.event_name == 'schedule'
+      - name: Reliability report
+        if: always()
+        run: make reliability-report
+
+  benchmark:
+    name: Benchmark Gate
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/main'
+    needs: [contract, governance, smoke, unit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -187,48 +220,14 @@ jobs:
           key: uv-${{ runner.os }}-${{ hashFiles('repos/packages/agent-os/uv.lock') }}
           restore-keys: uv-${{ runner.os }}-
 
-      - name: Install (uv)
+      - name: Install uv environment
         run: |
           pip install uv --quiet
           cd repos/packages/agent-os && uv sync --quiet
 
-      - name: Run AutoUpdateEngine
-        run: |
-          cd repos/packages/agent-os && uv run python3 -c "
-          from pathlib import Path
-          from src.agent_os.auto_update_engine import AutoUpdateEngine
-          import json, sys
-          engine = AutoUpdateEngine(Path('../../../'))
-          report = engine.run()
-          d = report.to_dict()
-          print(json.dumps(d, indent=2))
-          fired = d.get('kill_switches_fired', [])
-          if fired:
-              print(f'::warning::Kill switches fired: {fired}', file=sys.stderr)
-          drift = d.get('drift_signals_fired', [])
-          if drift:
-              print(f'::warning::Drift signals: {drift}', file=sys.stderr)
-          " || true
+      - name: Run benchmark suite
+        run: make test-benchmark
 
-  # ── Benchmark gate (on main push only) ────────────────────────────────────
-  benchmark-gate:
-    name: Benchmark Gate
-    needs: [python-tests, new-modules]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install
-        run: pip install pyyaml --quiet
-
-      - name: Benchmark gate
-        run: |
-          python3 configs/tooling/analyze_benchmark.py \
-            --config configs/tooling/benchmark_config.json \
-            --suite-manifest configs/tooling/benchmark_suite.json \
-            --strict || echo "::warning::Benchmark gate soft-fail (no traces yet)"
+      - name: Reliability report
+        if: always()
+        run: make reliability-report
