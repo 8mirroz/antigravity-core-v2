@@ -44,6 +44,7 @@ from agent_os.memory_store import MemoryStore
 from agent_os.model_router import ModelRouter, UnifiedRouter
 from agent_os.observability import emit_event
 from agent_os.registry import AssetRegistry
+from agent_os.registry_workflows import RegistryWorkflowResolver
 from agent_os.retriever import Retriever
 from agent_os.runtime_registry import RuntimeRegistry
 from agent_os.source_trust import (
@@ -354,13 +355,18 @@ def _run_agent_pipeline(
     )
     output = runtime.run(agent_input)
     runtime_ms = _duration_ms(runtime_start)
+    registry_workflow_context = (
+        route_payload.get("registry_workflow_context")
+        if isinstance(route_payload.get("registry_workflow_context"), dict)
+        else None
+    )
 
     retrieval_start = time.perf_counter()
     retriever = Retriever(repo_root)
     retrieval = retriever.query(
         RetrieverInput(
             query=objective,
-            sources=["docs", "configs"],
+            sources=["wiki_core", "docs", "configs"] if route_payload.get("wiki_core_context") else ["docs", "configs"],
             max_chunks=3,
             freshness="workspace",
         )
@@ -424,6 +430,9 @@ def _run_agent_pipeline(
         },
         "runtime_provider": route_payload.get("runtime_provider"),
         "runtime_profile": route_payload.get("runtime_profile"),
+        "registry_workflow_id": registry_workflow_context.get("workflow_id") if registry_workflow_context else None,
+        "handoff_contract_required": bool(((registry_workflow_context or {}).get("handoff") or {}).get("required", False)),
+        "iteration_loop_enabled": bool(((registry_workflow_context or {}).get("iteration") or {}).get("enabled", False)),
     }
 
     emit_event(
@@ -444,6 +453,7 @@ def _run_agent_pipeline(
     payload = {
         "run_id": run_id,
         "route": route_payload,
+        "registry_workflow": registry_workflow_context,
         "agent": output.to_dict(),
         "retrieval": retrieval.to_dict(),
         "memory_write": memory_write.to_dict(),
@@ -484,6 +494,10 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
         hints.append("Set `OPENROUTER_API_KEY` in your shell/.env before route/run flows that use provider gateways.")
     if "Qwen CLI not found in PATH" in combined:
         hints.append("Install/repair Qwen CLI: `npm i -g @qwen-code/qwen-code@latest` and ensure `qwen` is available in PATH.")
+    if "Wiki-core qmd unavailable" in combined:
+        hints.append("Install qmd or configure `configs/tooling/wiki_core.yaml` to use an available qmd command; until then wiki-core will use TF-IDF fallback.")
+    if "Wiki-core doctor failed" in combined or "Wiki-core missing required paths" in combined:
+        hints.append("Run `python3 repos/packages/agent-os/scripts/swarmctl.py wiki doctor --config configs/tooling/wiki_core.yaml` and create the missing wiki-core paths or fix the config.")
     if "Qwen CLI not authenticated" in combined:
         hints.append("Authenticate Qwen CLI: `qwen auth qwen-oauth`.")
     if "Invalid YAML: " in combined and "configs/orchestrator/router.yaml" in combined:
@@ -508,6 +522,23 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
         seen.add(h)
         out.append(h)
     return out
+
+
+def _resolve_registry_workflow_context(
+    repo_root: Path,
+    *,
+    task_type: str,
+    complexity: str,
+    orchestration_path: str | None,
+) -> dict[str, Any] | None:
+    try:
+        return RegistryWorkflowResolver(repo_root).resolve(
+            task_type=task_type,
+            complexity=complexity,
+            orchestration_path=orchestration_path,
+        )
+    except Exception:
+        return None
 
 
 def _maybe_memory_recommendations(
@@ -558,29 +589,62 @@ def _complexity_at_least(complexity: str | None, minimum: str | None) -> bool:
     return order.get(str(complexity or "C1").upper(), 1) >= order.get(str(minimum or "C3").upper(), 3)
 
 
+def _wiki_core_policy(repo_root: Path) -> dict[str, Any]:
+    config_path = repo_root / "configs/tooling/wiki_core.yaml"
+    if not config_path.exists():
+        return {"enabled": False, "config_path": config_path}
+
+    config = _load_yaml_mapping(config_path)
+    router = _load_yaml_mapping(repo_root / "configs/orchestrator/router.yaml")
+    memory = router.get("memory") if isinstance(router.get("memory"), dict) else {}
+    flags = memory.get("feature_flags") if isinstance(memory.get("feature_flags"), dict) else {}
+    retrieval = memory.get("retrieval") if isinstance(memory.get("retrieval"), dict) else {}
+    router_wiki = retrieval.get("wiki_core") if isinstance(retrieval.get("wiki_core"), dict) else {}
+    search_cfg = config.get("search") if isinstance(config.get("search"), dict) else {}
+    writeback_cfg = config.get("writeback") if isinstance(config.get("writeback"), dict) else {}
+
+    default_task_types = ["T3", "T4", "T5"]
+    task_types = router_wiki.get("pre_search_task_types")
+    if isinstance(task_types, str):
+        task_types = [part.strip() for part in task_types.split(",") if part.strip()]
+    elif not isinstance(task_types, list):
+        task_types = default_task_types
+
+    return {
+        "enabled": bool(config.get("enabled", True)) and bool(router_wiki.get("enabled", True)),
+        "config_path": config_path,
+        "pre_search_enabled": bool(flags.get("wiki_core_pre_search", True)),
+        "writeback_enabled": bool(flags.get("wiki_core_writeback", True)),
+        "pre_search_min_complexity": str(router_wiki.get("min_complexity") or search_cfg.get("min_complexity") or "C3"),
+        "writeback_min_complexity": str(router_wiki.get("min_complexity") or writeback_cfg.get("min_complexity") or "C3"),
+        "pre_search_task_types": [str(item) for item in task_types if str(item).strip()],
+    }
+
+
 def _maybe_wiki_core_context(
     repo_root: Path,
     *,
     task_type: str | None,
     complexity: str | None,
     text: str | None,
+    registry_workflow_context: dict[str, Any] | None = None,
     limit: int = 3,
 ) -> dict[str, Any] | None:
-    router = _load_yaml_mapping(repo_root / "configs/orchestrator/router.yaml")
-    memory = router.get("memory") if isinstance(router.get("memory"), dict) else {}
-    flags = memory.get("feature_flags") if isinstance(memory.get("feature_flags"), dict) else {}
-    retrieval = memory.get("retrieval") if isinstance(memory.get("retrieval"), dict) else {}
-    wiki_conf = retrieval.get("wiki_core") if isinstance(retrieval.get("wiki_core"), dict) else {}
-    if not bool(flags.get("wiki_core_pre_search", False)) or not bool(wiki_conf.get("enabled", False)):
+    policy = _wiki_core_policy(repo_root)
+    if not bool(policy.get("enabled")) or not bool(policy.get("pre_search_enabled")):
         return None
-    if not _complexity_at_least(complexity, str(wiki_conf.get("min_complexity") or "C3")):
+    knowledge_policy = (
+        registry_workflow_context.get("knowledge_policy")
+        if isinstance(registry_workflow_context, dict) and isinstance(registry_workflow_context.get("knowledge_policy"), dict)
+        else {}
+    )
+    if not _complexity_at_least(complexity, str(policy.get("pre_search_min_complexity") or "C3")):
         return None
-    task_types = wiki_conf.get("pre_search_task_types") or []
-    if isinstance(task_types, str):
-        task_types = [part.strip() for part in task_types.split(",") if part.strip()]
-    if task_types and str(task_type or "") not in set(str(item) for item in task_types):
+    task_types = policy.get("pre_search_task_types") or []
+    workflow_forces_presearch = bool(knowledge_policy.get("pre_search"))
+    if task_types and str(task_type or "") not in set(str(item) for item in task_types) and not workflow_forces_presearch:
         return None
-    config_path = repo_root / str(wiki_conf.get("config") or "configs/tooling/wiki_core.yaml")
+    config_path = Path(policy.get("config_path") or repo_root / "configs/tooling/wiki_core.yaml")
     if not config_path.exists():
         return {"status": "warn", "backend": None, "results": [], "reason": "wiki_core_config_missing"}
     try:
@@ -594,22 +658,28 @@ def _maybe_wiki_core_context(
         return {"status": "error", "backend": None, "results": [], "error": str(e)}
 
 
-def _wiki_core_writeback_enabled(repo_root: Path, *, task_type: str | None, complexity: str | None) -> tuple[bool, Path | None]:
-    router = _load_yaml_mapping(repo_root / "configs/orchestrator/router.yaml")
-    memory = router.get("memory") if isinstance(router.get("memory"), dict) else {}
-    flags = memory.get("feature_flags") if isinstance(memory.get("feature_flags"), dict) else {}
-    retrieval = memory.get("retrieval") if isinstance(memory.get("retrieval"), dict) else {}
-    wiki_conf = retrieval.get("wiki_core") if isinstance(retrieval.get("wiki_core"), dict) else {}
-    if not bool(flags.get("wiki_core_writeback", False)) or not bool(wiki_conf.get("enabled", False)):
+def _wiki_core_writeback_enabled(
+    repo_root: Path,
+    *,
+    task_type: str | None,
+    complexity: str | None,
+    registry_workflow_context: dict[str, Any] | None = None,
+) -> tuple[bool, Path | None]:
+    policy = _wiki_core_policy(repo_root)
+    if not bool(policy.get("enabled")) or not bool(policy.get("writeback_enabled")):
         return False, None
-    if not _complexity_at_least(complexity, str(wiki_conf.get("min_complexity") or "C3")):
+    knowledge_policy = (
+        registry_workflow_context.get("knowledge_policy")
+        if isinstance(registry_workflow_context, dict) and isinstance(registry_workflow_context.get("knowledge_policy"), dict)
+        else {}
+    )
+    if not _complexity_at_least(complexity, str(policy.get("writeback_min_complexity") or "C3")):
         return False, None
-    task_types = wiki_conf.get("pre_search_task_types") or []
-    if isinstance(task_types, str):
-        task_types = [part.strip() for part in task_types.split(",") if part.strip()]
-    if task_types and str(task_type or "") not in set(str(item) for item in task_types):
+    task_types = policy.get("pre_search_task_types") or []
+    workflow_forces_writeback = bool(knowledge_policy.get("writeback"))
+    if task_types and str(task_type or "") not in set(str(item) for item in task_types) and not workflow_forces_writeback:
         return False, None
-    config_path = repo_root / str(wiki_conf.get("config") or "configs/tooling/wiki_core.yaml")
+    config_path = Path(policy.get("config_path") or repo_root / "configs/tooling/wiki_core.yaml")
     return config_path.exists(), config_path if config_path.exists() else None
 
 
@@ -621,8 +691,14 @@ def _maybe_wiki_core_writeback(
     task_type: str,
     complexity: str,
     payload: dict[str, Any],
+    registry_workflow_context: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    enabled, config_path = _wiki_core_writeback_enabled(repo_root, task_type=task_type, complexity=complexity)
+    enabled, config_path = _wiki_core_writeback_enabled(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        registry_workflow_context=registry_workflow_context,
+    )
     if not enabled or config_path is None:
         return None
     status = str((payload.get("agent") or {}).get("status") or "").lower()
@@ -640,6 +716,16 @@ def _maybe_wiki_core_writeback(
         f"- Model: `{route.get('primary_model') or 'unknown'}`\n"
         f"- Route: `{route.get('orchestration_path') or route.get('routing_source') or 'unknown'}`\n"
     )
+    if isinstance(registry_workflow_context, dict):
+        handoff = registry_workflow_context.get("handoff") if isinstance(registry_workflow_context.get("handoff"), dict) else {}
+        iteration = registry_workflow_context.get("iteration") if isinstance(registry_workflow_context.get("iteration"), dict) else {}
+        body += (
+            "\n## Workflow Context\n"
+            f"- Workflow: `{registry_workflow_context.get('workflow_name') or registry_workflow_context.get('workflow_id') or 'unknown'}`\n"
+            f"- Stages: `{', '.join(registry_workflow_context.get('stage_ids') or []) or 'unknown'}`\n"
+            f"- Handoff skill: `{handoff.get('skill_id') or 'unknown'}`\n"
+            f"- Iteration skill: `{iteration.get('skill_id') or 'unknown'}`\n"
+        )
     title = f"{run_id} {task_type} {complexity}"
     try:
         return WikiCore(repo_root, config_path=config_path).writeback_answer(
@@ -746,6 +832,21 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         warnings.append("Legacy compat missing: configs/tooling/model_routing.json (ok after full migration)")
     if not legacy_router_yaml_path.exists():
         warnings.append("Legacy compat missing: .agent/config/model_router.yaml (ok after full migration)")
+
+    wiki_core_config_path = repo_root / "configs/tooling/wiki_core.yaml"
+    wiki_core_doctor = None
+    if wiki_core_config_path.exists():
+        try:
+            wiki_core_doctor = WikiCore(repo_root, config_path=wiki_core_config_path).doctor()
+            if wiki_core_doctor.get("status") != "ok":
+                search_info = wiki_core_doctor.get("search") if isinstance(wiki_core_doctor.get("search"), dict) else {}
+                if not bool(search_info.get("qmd_available")):
+                    warnings.append("Wiki-core qmd unavailable; retrieval will use tfidf fallback until `qmd` is installed")
+                missing_paths = wiki_core_doctor.get("missing_required_paths") or []
+                if missing_paths:
+                    failures.append(f"Wiki-core missing required paths: {', '.join(str(x) for x in missing_paths)}")
+        except Exception as e:
+            failures.append(f"Wiki-core doctor failed: {e}")
 
     if legacy_router_yaml_path.exists():
         try:
@@ -1702,10 +1803,24 @@ def cmd_triage(args: argparse.Namespace) -> int:
         "routing_source": route_preview.get("routing_source") or ((route_preview.get("telemetry") or {}).get("routing_source")),
         "orchestration_path": route_preview.get("orchestration_path") or ((route_preview.get("telemetry") or {}).get("v4_path")),
     }
+    registry_context = _resolve_registry_workflow_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        orchestration_path=result.get("orchestration_path"),
+    )
+    if registry_context is not None:
+        result["registry_workflow_context"] = registry_context
     memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
     if memory_recs is not None:
         result["memory_recommendations"] = memory_recs
-    wiki_context = _maybe_wiki_core_context(repo_root, task_type=task_type, complexity=complexity, text=args.text)
+    wiki_context = _maybe_wiki_core_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        text=args.text,
+        registry_workflow_context=registry_context,
+    )
     if wiki_context is not None:
         result["wiki_core_context"] = wiki_context
     emit_event(
@@ -1753,10 +1868,24 @@ def cmd_route(args: argparse.Namespace) -> int:
     payload["mcp_profile"] = route_ctx.get("mcp_profile")
     payload["task_type"] = task_type
     payload["complexity"] = complexity
+    registry_context = _resolve_registry_workflow_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        orchestration_path=payload.get("orchestration_path") or ((payload.get("telemetry") or {}).get("v4_path")),
+    )
+    if registry_context is not None:
+        payload["registry_workflow_context"] = registry_context
     memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
     if memory_recs is not None:
         payload["memory_recommendations"] = memory_recs
-    wiki_context = _maybe_wiki_core_context(repo_root, task_type=task_type, complexity=complexity, text=args.text)
+    wiki_context = _maybe_wiki_core_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        text=args.text,
+        registry_workflow_context=registry_context,
+    )
     if wiki_context is not None:
         payload["wiki_core_context"] = wiki_context
 
@@ -2090,7 +2219,21 @@ def cmd_run(args: argparse.Namespace) -> int:
     route_latency_ms = _duration_ms(route_start)
     route_payload = route_ctx["route"]
     route_payload["mcp_profile"] = route_ctx.get("mcp_profile")
-    wiki_context = _maybe_wiki_core_context(repo_root, task_type=task_type, complexity=complexity, text=args.objective)
+    registry_context = _resolve_registry_workflow_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        orchestration_path=route_payload.get("orchestration_path") or ((route_payload.get("telemetry") or {}).get("v4_path")),
+    )
+    if registry_context is not None:
+        route_payload["registry_workflow_context"] = registry_context
+    wiki_context = _maybe_wiki_core_context(
+        repo_root,
+        task_type=task_type,
+        complexity=complexity,
+        text=args.objective,
+        registry_workflow_context=registry_context,
+    )
     if wiki_context is not None:
         route_payload["wiki_core_context"] = wiki_context
 
@@ -2136,6 +2279,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         task_type=task_type,
         complexity=complexity,
         payload=payload,
+        registry_workflow_context=registry_context,
     )
     if wiki_writeback is not None:
         payload["wiki_core_writeback"] = wiki_writeback
@@ -2624,6 +2768,33 @@ def _harness_report_payload(repo_root: Path, *, task: str) -> dict[str, Any]:
             benchmark_latest = _load_json(benchmark_latest_path)
         except Exception as e:
             benchmark_latest = {"status": "error", "error": str(e)}
+    benchmark_metrics = benchmark_latest.get("metrics", {}) if isinstance(benchmark_latest, dict) else {}
+    benchmark_gate = benchmark_latest.get("gate", {}) if isinstance(benchmark_latest, dict) else {}
+    benchmark_status = (
+        benchmark_latest.get("status")
+        if isinstance(benchmark_latest, dict) and benchmark_latest.get("status") is not None
+        else ("ok" if benchmark_gate.get("status") == "pass" else ("warn" if benchmark_gate.get("status") == "fail" else "missing"))
+    )
+    benchmark_pass_rate = (
+        benchmark_latest.get("pass_rate")
+        if isinstance(benchmark_latest, dict) and benchmark_latest.get("pass_rate") is not None
+        else benchmark_metrics.get("pass_rate")
+    )
+    benchmark_report_confidence = (
+        benchmark_latest.get("report_confidence")
+        if isinstance(benchmark_latest, dict) and benchmark_latest.get("report_confidence") is not None
+        else benchmark_metrics.get("report_confidence")
+    )
+    benchmark_score = (
+        benchmark_latest.get("score")
+        if isinstance(benchmark_latest, dict) and benchmark_latest.get("score") is not None
+        else benchmark_metrics.get("score")
+    )
+    benchmark_suite_name = (
+        benchmark_latest.get("suite_name")
+        if isinstance(benchmark_latest, dict) and benchmark_latest.get("suite_name") is not None
+        else ((benchmark_latest.get("run") or {}).get("suite_name") if isinstance(benchmark_latest, dict) else None)
+    )
 
     gates_path = repo_root / "configs/orchestrator/completion_gates.yaml"
     gates = parse_simple_yaml(gates_path.read_text(encoding="utf-8")) if gates_path.exists() else {}
@@ -2651,10 +2822,147 @@ def _harness_report_payload(repo_root: Path, *, task: str) -> dict[str, Any]:
         },
         "benchmark_latest": {
             "path": str(benchmark_latest_path),
-            "status": benchmark_latest.get("status") if benchmark_latest else "missing",
-            "pass_rate": benchmark_latest.get("pass_rate") if isinstance(benchmark_latest, dict) else None,
+            "status": benchmark_status,
+            "suite_name": benchmark_suite_name,
+            "pass_rate": benchmark_pass_rate,
+            "report_confidence": benchmark_report_confidence,
+            "score": benchmark_score,
         },
         "harness_gates": harness_gates,
+    }
+
+
+def _harness_gardening_report_payload(repo_root: Path, *, task: str) -> dict[str, Any]:
+    harness = _harness_report_payload(repo_root, task=task)
+    candidates: list[dict[str, Any]] = []
+
+    harness_map = harness.get("harness_map", {})
+    if not harness_map.get("exists"):
+        candidates.append(
+            {
+                "id": "missing-harness-map",
+                "severity": "error",
+                "reason": "Repo-local harness entrypoint is missing.",
+                "evidence": {"path": harness_map.get("path")},
+                "suggested_action": "Restore docs/ki/AGENT_HARNESS_MAP.md and re-run catalog generation.",
+            }
+        )
+
+    context_pack = harness.get("context_pack", {})
+    doc_refs = context_pack.get("doc_refs") if isinstance(context_pack, dict) else None
+    if not isinstance(doc_refs, list) or not doc_refs:
+        candidates.append(
+            {
+                "id": "missing-doc-refs",
+                "severity": "warn",
+                "reason": "Context pack did not return repo-local doc refs for the requested task.",
+                "evidence": {"task": task},
+                "suggested_action": "Update catalog/docs metadata so AssetRegistry can retrieve doc_refs for this task.",
+            }
+        )
+
+    doc_drift = harness.get("doc_drift", {})
+    missing_paths_count = int(doc_drift.get("missing_paths_count") or 0)
+    stale_docs_count = int(doc_drift.get("stale_docs_count") or 0)
+    if missing_paths_count or stale_docs_count:
+        candidates.append(
+            {
+                "id": "catalog-doc-drift",
+                "severity": "warn",
+                "reason": "Catalog validation found missing paths or stale docs.",
+                "evidence": {
+                    "missing_paths_count": missing_paths_count,
+                    "stale_docs_count": stale_docs_count,
+                    "missing_paths": doc_drift.get("missing_paths", [])[:10],
+                    "stale_docs": doc_drift.get("stale_docs", [])[:10],
+                },
+                "suggested_action": "Repair missing links, update stale docs, then rerun scripts/re_catalog.py.",
+            }
+        )
+
+    trace = harness.get("trace", {})
+    trace_event_counts = trace.get("event_counts", {}) if isinstance(trace, dict) else {}
+    harness_started = int(trace_event_counts.get("harness_validation_started") or 0)
+    harness_completed = int(trace_event_counts.get("harness_validation_completed") or 0)
+    harness_evidence = int(trace_event_counts.get("harness_evidence_collected") or 0)
+    if harness_started and harness_completed < harness_started:
+        candidates.append(
+            {
+                "id": "incomplete-harness-validations",
+                "severity": "warn",
+                "reason": "Started harness validations do not all complete in trace telemetry.",
+                "evidence": {
+                    "harness_validation_started": harness_started,
+                    "harness_validation_completed": harness_completed,
+                },
+                "suggested_action": "Check validation completion flow and emit harness_validation_completed consistently.",
+            }
+        )
+    if harness_started and harness_evidence == 0:
+        candidates.append(
+            {
+                "id": "missing-harness-evidence",
+                "severity": "warn",
+                "reason": "Harness validations started but no evidence was collected.",
+                "evidence": {
+                    "harness_validation_started": harness_started,
+                    "harness_evidence_collected": harness_evidence,
+                },
+                "suggested_action": "Ensure validation/review/audit outputs emit harness_evidence_collected before completion.",
+            }
+        )
+
+    benchmark_latest = harness.get("benchmark_latest", {})
+    benchmark_status = str(benchmark_latest.get("status") or "missing")
+    benchmark_pass_rate = benchmark_latest.get("pass_rate")
+    if benchmark_status in {"missing", "error"}:
+        candidates.append(
+            {
+                "id": "missing-benchmark-latest",
+                "severity": "warn",
+                "reason": "Latest benchmark summary is missing or unreadable.",
+                "evidence": {"path": benchmark_latest.get("path"), "status": benchmark_status},
+                "suggested_action": "Regenerate benchmark_latest.json via the benchmark pipeline before promoting harness rules.",
+            }
+        )
+    elif isinstance(benchmark_pass_rate, (int, float)) and benchmark_pass_rate < 0.8:
+        candidates.append(
+            {
+                "id": "low-benchmark-pass-rate",
+                "severity": "warn",
+                "reason": "Harness benchmark pass rate is below the rollout threshold.",
+                "evidence": {"pass_rate": benchmark_pass_rate, "path": benchmark_latest.get("path")},
+                "suggested_action": "Inspect failed harness scenarios before changing routing or autonomy defaults.",
+            }
+        )
+
+    jobs_path = repo_root / "configs/tooling/background_jobs.yaml"
+    job_config: dict[str, Any] = {}
+    if jobs_path.exists():
+        jobs_data = parse_simple_yaml(jobs_path.read_text(encoding="utf-8"))
+        jobs = jobs_data.get("jobs", {}) if isinstance(jobs_data, dict) else {}
+        job_config = jobs.get("harness_gardening", {}) if isinstance(jobs, dict) else {}
+    if not isinstance(job_config, dict) or not job_config:
+        candidates.append(
+            {
+                "id": "missing-harness-gardening-job",
+                "severity": "warn",
+                "reason": "Diagnostic harness_gardening background job is not configured.",
+                "evidence": {"path": str(jobs_path)},
+                "suggested_action": "Add a diagnostic-only harness_gardening job to background_jobs.yaml.",
+            }
+        )
+
+    status = "ok" if not candidates else "warn"
+    return {
+        "status": status,
+        "task": task,
+        "candidate_count": len(candidates),
+        "candidates": candidates,
+        "job_config": job_config,
+        "inputs": {
+            "harness_report": harness,
+        },
     }
 
 
@@ -2667,6 +2975,13 @@ def cmd_harness_report(args: argparse.Namespace) -> int:
     if payload["doc_drift"].get("status") == "error":
         return 2
     return 0
+
+
+def cmd_harness_gardening_report(args: argparse.Namespace) -> int:
+    repo_root = _repo_root()
+    payload = _harness_gardening_report_payload(repo_root, task=str(args.task or "agent harness validation observability"))
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if payload.get("status") in {"ok", "warn"} else 2
 
 
 def cmd_rollout_gate(args: argparse.Namespace) -> int:
@@ -3889,6 +4204,16 @@ def main() -> int:
     p_harness = sub.add_parser("harness-report", help="Build read-only harness context, trace, and doc-drift report")
     p_harness.add_argument("--task", default="agent harness validation observability", help="Task query for context-pack doc_refs")
     p_harness.set_defaults(fn=cmd_harness_report)
+    p_harness_gardening = sub.add_parser(
+        "harness-gardening-report",
+        help="Build read-only diagnostic candidates for harness/doc/benchmark gardening",
+    )
+    p_harness_gardening.add_argument(
+        "--task",
+        default="agent harness validation observability",
+        help="Task query for context-pack doc_refs",
+    )
+    p_harness_gardening.set_defaults(fn=cmd_harness_gardening_report)
 
     p_rollout = sub.add_parser("rollout-gate", help="Evaluate critical rollout gate checks from runtime scorecard")
     p_rollout.add_argument("--profile", default="wave1", help="SLO profile from runtime_slo_targets.json")

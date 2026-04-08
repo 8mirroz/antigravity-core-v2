@@ -173,6 +173,11 @@ class TestAnalyzeBenchmark(unittest.TestCase):
             latest_md = (docs_dir / "benchmark_latest.md").read_text(encoding="utf-8")
             history = json.loads((docs_dir / "benchmark_history.json").read_text(encoding="utf-8"))
 
+            self.assertEqual(latest_json["status"], "ok")
+            self.assertEqual(latest_json["suite_name"], "temp_suite")
+            self.assertEqual(latest_json["pass_rate"], 1.0)
+            self.assertEqual(latest_json["report_confidence"], 1.0)
+            self.assertIn("score", latest_json)
             self.assertEqual(latest_json["metrics"]["pass_rate"], 1.0)
             self.assertEqual(latest_json["cases"][0]["total_tokens"], 90)
             self.assertEqual(anomalies, [])

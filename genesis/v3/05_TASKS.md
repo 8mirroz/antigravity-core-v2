@@ -81,21 +81,21 @@ graph TD
   - **Dependencies**: [REG-01], [REG-02]
 
 ### Phase 4: Workflows & Tooling
-- [ ] **[WF-01] Внедрение 3 базовых Workflows**
+- [x] **[WF-01] Внедрение 3 базовых Workflows**
   - **Goal**: Объявить `repo-scout-to-shortlist`, `brief-to-system-design`, `pdf-to-estimate`
   - **Input**: Требования п. 13 (Этап 4)
   - **Output**: Файлы в `configs/registry/workflows/`
   - **Verification**: Валидация файлов по `workflow.schema.yaml`
   - **Dependencies**: [ADP-01]
 
-- [ ] **[TOOL-01] Разработка Registration Linter**
+- [x] **[TOOL-01] Разработка Registration Linter**
   - **Goal**: Написать Python/Node скрипт для валидации агентов и флоу по их схемам
   - **Input**: Схемы `configs/schemas/`
   - **Output**: Скрипт в `sandbox/registry-lint/`
   - **Verification**: Запуск линтера без ошибок на существующих данных
   - **Dependencies**: [WF-01]
 
-- [ ] **[TOOL-02] Написание импортёров внешних пакетов**
+- [x] **[TOOL-02] Написание импортёров внешних пакетов**
   - **Goal**: Утилиты для миграции из `mergisi/awesome-openclaw-agents`, `wshobson/agents` в канонический формат
   - **Input**: Внешние репозитории (п. 1 изначального брифа)
   - **Output**: Скрипты в `sandbox/importers/`

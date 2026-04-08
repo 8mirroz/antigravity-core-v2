@@ -21,6 +21,7 @@ tags: [index, vault]
 |---------|---------|-------|
 | [[knowledge/design/INDEX\|Design Knowledge]] | Design systems, tokens, decisions | `knowledge/design/` |
 | [[knowledge/INDEX\|Knowledge Items]] | Synced docs, ADRs, guides | `knowledge/` |
+| [[knowledge/prompt-cases/nano-banana-2/index\|Prompt Cases]] | External visual prompt cases and taxonomies | `knowledge/prompt-cases/` |
 | [[memory/INDEX\|Agent Memory]] | Decisions, patterns, sessions | `memory/` |
 | [[projects/antigravity-core/status\|Project Status]] | Current state, roadmap | `projects/` |
 
@@ -105,6 +106,7 @@ LIMIT 15
 | `docs/ki/` | `vault/knowledge/ki/` | — | ⏳ Pending |
 | `docs/adr/` | `vault/knowledge/adr/` | — | ⏳ Pending |
 | `docs/guides/` | `vault/knowledge/guides/` | — | ⏳ Pending |
+| `Google Sheet External` | `vault/knowledge/prompt-cases/nano-banana-2/` | — | ⏳ Pending |
 | `build-library/` | `vault/memory/patterns/` | — | ⏳ Pending |
 
 Run `bash scripts/sync_vault.sh` to sync.

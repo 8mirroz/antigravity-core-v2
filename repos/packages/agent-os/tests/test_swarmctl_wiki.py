@@ -23,6 +23,8 @@ class TestSwarmctlWiki(unittest.TestCase):
         td = tempfile.TemporaryDirectory()
         repo = Path(td.name)
         (repo / "configs/tooling").mkdir(parents=True)
+        (repo / "configs/registry/workflows").mkdir(parents=True)
+        (repo / "configs/registry/skills").mkdir(parents=True)
         (repo / "repos/knowledge/wiki-core/raw/inbox").mkdir(parents=True)
         (repo / "repos/knowledge/wiki-core/wiki/_briefs").mkdir(parents=True)
         (repo / "repos/knowledge/wiki-core/.skills/ingest-source").mkdir(parents=True)
@@ -48,6 +50,41 @@ search:
 writeback:
   default_target: "wiki/_briefs"
   allowed_page_types: [brief, decision, log]
+""".strip()
+            + "\n",
+            encoding="utf-8",
+        )
+        (repo / "configs/registry/workflows/path-swarm.yaml").write_text(
+            """
+id: swarm-path-to-completion
+name: Swarm Path (C4-C5)
+handoff_skill: dynamic-handoff
+iteration_skill: ralph-loop-execute
+knowledge_policy:
+  pre_search: true
+  writeback: true
+stages:
+  - id: plan
+    agent: architecture-systems-architect
+""".strip()
+            + "\n",
+            encoding="utf-8",
+        )
+        (repo / "configs/registry/skills/dynamic-handoff.yaml").write_text(
+            """
+id: dynamic-handoff
+outputs: [handoff_contract]
+contract_fields: [objective, evidence]
+""".strip()
+            + "\n",
+            encoding="utf-8",
+        )
+        (repo / "configs/registry/skills/ralph-loop-execute.yaml").write_text(
+            """
+id: ralph-loop-execute
+outputs: [best_solution, comparison_log]
+comparison_mode: score_then_select
+verification_required: true
 """.strip()
             + "\n",
             encoding="utf-8",
@@ -160,6 +197,80 @@ memory:
             path = Path(result["path"])
             self.assertTrue(path.exists())
             self.assertIn("Implement wiki writeback", path.read_text(encoding="utf-8"))
+
+    def test_wiki_core_defaults_work_without_router_wiki_section(self) -> None:
+        with self._repo() as td:
+            repo = Path(td)
+            (repo / "configs/orchestrator").mkdir(parents=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                """
+version: "4.2"
+routing:
+  tiers:
+    C3:
+      name: "Medium"
+memory:
+  retrieval:
+    engine: "hybrid"
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/default-context.md"
+            page.write_text("# Default Context\n\nwiki core default policy", encoding="utf-8")
+
+            c3 = swarmctl._maybe_wiki_core_context(repo, task_type="T3", complexity="C3", text="default policy")
+
+            self.assertEqual(c3["backend"], "tfidf")
+            self.assertEqual(c3["results"][0]["title"], "Default Context")
+
+    def test_registry_workflow_context_enables_swarm_wiki_presearch_for_non_default_task_type(self) -> None:
+        with self._repo() as td:
+            repo = Path(td)
+            (repo / "configs/orchestrator").mkdir(parents=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                """
+version: "4.2"
+routing:
+  tiers:
+    C4:
+      name: "Complex"
+      path: "Swarm Path"
+      workflow: "configs/registry/workflows/path-swarm.yaml"
+      ralph_loop:
+        enabled: true
+        iterations: 5
+  handoff_safeguards:
+    max_chain_depth: 2
+    forbid_cycles: true
+    require_contract: true
+memory:
+  retrieval:
+    engine: "hybrid"
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/swarm.md"
+            page.write_text("# Swarm Note\n\nwiki context for swarm", encoding="utf-8")
+
+            registry_ctx = swarmctl._resolve_registry_workflow_context(
+                repo,
+                task_type="T2",
+                complexity="C4",
+                orchestration_path="Swarm Path",
+            )
+            result = swarmctl._maybe_wiki_core_context(
+                repo,
+                task_type="T2",
+                complexity="C4",
+                text="swarm context",
+                registry_workflow_context=registry_ctx,
+            )
+
+            self.assertEqual(registry_ctx["workflow_id"], "swarm-path-to-completion")
+            self.assertEqual(result["backend"], "tfidf")
+            self.assertEqual(result["results"][0]["title"], "Swarm Note")
 
 
 if __name__ == "__main__":

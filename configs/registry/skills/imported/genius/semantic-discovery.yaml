@@ -1,0 +1,8 @@
+id: semantic-discovery
+name: Semantic Agent Discovery
+version: 1.0.0
+type: orchestration
+description: Finds the best expert agent for a given task query by performing semantic search on the agent registry.
+exec_path: sandbox/tooling/semantic_router.py
+inputs: [query]
+outputs: [agent_id]

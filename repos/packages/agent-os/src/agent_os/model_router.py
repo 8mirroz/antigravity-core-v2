@@ -119,6 +119,19 @@ class UnifiedRouter(ModelRouter):
         return data if isinstance(data, dict) else {}
 
     @staticmethod
+    def _workflow_ref_to_path_name(workflow_ref: str | None) -> str | None:
+        raw = str(workflow_ref or "").strip()
+        if not raw:
+            return None
+        stem = Path(raw).stem
+        if stem.startswith("path-"):
+            suffix = stem[len("path-") :]
+            words = [part for part in suffix.split("-") if part]
+            if words:
+                return f"{' '.join(word.capitalize() for word in words)} Path"
+        return None
+
+    @staticmethod
     def _normalize_complexity(raw: Any) -> str:
         text = str(raw or "C2").strip().upper()
         return text if text in UnifiedRouter._V4_COMPLEXITIES else "C2"
@@ -244,7 +257,11 @@ class UnifiedRouter(ModelRouter):
         if not isinstance(tier_row, dict):
             tier_row = {}
 
-        orchestration_path = str(tier_row.get("path") or "Quality Path")
+        orchestration_path = str(
+            tier_row.get("path")
+            or self._workflow_ref_to_path_name(tier_row.get("workflow"))
+            or "Quality Path"
+        )
         max_tools = int(tier_row.get("max_tools", 12))
         ui_fast_path_cfg = (routing_cfg.get("exceptions") or {}).get("ui_fast_path", {}) if isinstance(routing_cfg, dict) else {}
         if isinstance(ui_fast_path_cfg, dict):

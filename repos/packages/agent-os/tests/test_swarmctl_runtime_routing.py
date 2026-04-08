@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import io
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -224,6 +227,171 @@ class TestSwarmctlRuntimeRouting(unittest.TestCase):
                 self.assertEqual(ctx_enabled["mcp_profile"], "lsp-code")
             finally:
                 os.environ.pop("ENABLE_LSP_BRIDGE", None)
+
+    def test_resolve_route_context_respects_swarm_feature_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/model_providers.json",
+                {
+                    "provider_topology": "hybrid",
+                    "budgets": {"per_complexity": {"C5": {"max_total_tokens": 16000, "max_cost_usd": 0.8}}},
+                    "tiers": {"quality": {"gateway_models": ["openrouter/openai/gpt-4o-mini"], "direct_models": [], "aliases": {}}},
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/mcp_profiles.json",
+                {
+                    "default_profile": "core",
+                    "profiles": {
+                        "core": {},
+                        "swarm": {"feature_flag": "ENABLE_SWARM_V2"},
+                    },
+                    "routing": [{"task_type": ["T4"], "complexity": ["C5"], "profile": "swarm"}],
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True}}},
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                "routing:\n  tiers:\n    C5:\n      name: Deep\n      path: Swarm Path\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/orchestrator/models.yaml").write_text("models: {}\n", encoding="utf-8")
+
+            try:
+                os.environ.pop("ENABLE_SWARM_V2", None)
+                ctx_disabled = swarmctl.resolve_route_context(repo, task_type="T4", complexity="C5", token_budget=16000, cost_budget=0.8)
+                self.assertEqual(ctx_disabled["mcp_profile"], "core")
+
+                os.environ["ENABLE_SWARM_V2"] = "true"
+                ctx_enabled = swarmctl.resolve_route_context(repo, task_type="T4", complexity="C5", token_budget=16000, cost_budget=0.8)
+                self.assertEqual(ctx_enabled["mcp_profile"], "swarm")
+            finally:
+                os.environ.pop("ENABLE_SWARM_V2", None)
+
+    def test_route_command_attaches_registry_workflow_context_for_swarm_path(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/model_providers.json",
+                {
+                    "provider_topology": "hybrid",
+                    "budgets": {"per_complexity": {"C4": {"max_total_tokens": 12000, "max_cost_usd": 0.4}}},
+                    "tiers": {"quality": {"gateway_models": ["openrouter/openai/gpt-4o-mini"], "direct_models": [], "aliases": {}}},
+                },
+            )
+            self._write_json(
+                repo / "configs/tooling/mcp_profiles.json",
+                {"default_profile": "core", "profiles": {"core": {}}, "routing": []},
+            )
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True}}},
+            )
+            (repo / "configs/tooling").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/tooling/wiki_core.yaml").write_text(
+                """
+version: "1.0"
+paths:
+  root: "repos/knowledge/wiki-core"
+  raw: "repos/knowledge/wiki-core/raw"
+  wiki: "repos/knowledge/wiki-core/wiki"
+  manifests: "repos/knowledge/wiki-core/manifests"
+  skills: "repos/knowledge/wiki-core/.skills"
+  local_skill_target: ".agent/skills"
+search:
+  primary_backend: "qmd"
+  fallback_backend: "tfidf"
+  qmd:
+    command: "definitely-not-qmd"
+writeback:
+  default_target: "wiki/_briefs"
+  allowed_page_types: [brief]
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/swarm.md"
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("# Swarm Context\n\nretrieval for swarm route", encoding="utf-8")
+            (repo / "configs/registry/workflows").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/skills").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/workflows/path-swarm.yaml").write_text(
+                """
+id: swarm-path-to-completion
+name: Swarm Path (C4-C5)
+handoff_skill: dynamic-handoff
+iteration_skill: ralph-loop-execute
+knowledge_policy:
+  pre_search: true
+  writeback: true
+stages:
+  - id: plan
+    agent: architecture-systems-architect
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/skills/dynamic-handoff.yaml").write_text(
+                "id: dynamic-handoff\noutputs: [handoff_contract]\ncontract_fields: [objective]\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/skills/ralph-loop-execute.yaml").write_text(
+                "id: ralph-loop-execute\noutputs: [best_solution]\nverification_required: true\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                """
+version: "4.2"
+routing:
+  tiers:
+    C4:
+      name: "Complex"
+      path: "Swarm Path"
+      workflow: "configs/registry/workflows/path-swarm.yaml"
+      max_tools: 35
+      ralph_loop:
+        enabled: true
+        iterations: 5
+  handoff_safeguards:
+    max_chain_depth: 2
+    forbid_cycles: true
+    require_contract: true
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/orchestrator/models.yaml").write_text("models: {}\n", encoding="utf-8")
+
+            with patch.object(swarmctl, "_repo_root", return_value=repo):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    rc = swarmctl.cmd_route(
+                        SimpleNamespace(
+                            text="complex architecture change",
+                            task_type="T2",
+                            complexity="C4",
+                            token_budget=None,
+                            cost_budget=None,
+                            preferred_model=[],
+                            mode=None,
+                            unavailable_model=[],
+                            runtime_provider=None,
+                            runtime_profile=None,
+                            source_tier=None,
+                            request_capability_promotion=False,
+                            execution_channel=None,
+                        )
+                    )
+            payload = json.loads(out.getvalue())
+            self.assertEqual(rc, 0)
+            self.assertEqual(payload["orchestration_path"], "Swarm Path")
+            self.assertEqual(payload["registry_workflow_context"]["workflow_id"], "swarm-path-to-completion")
+            self.assertEqual(payload["wiki_core_context"]["backend"], "tfidf")
 
 
 if __name__ == "__main__":

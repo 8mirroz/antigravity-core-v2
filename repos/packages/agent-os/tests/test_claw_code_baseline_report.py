@@ -25,12 +25,12 @@ class TestClawCodeBaselineReport(unittest.TestCase):
 
     def test_build_baseline_report_counts_fallback_and_recovery(self) -> None:
         rows = [
-            {"event_type": "runtime_provider_selected", "runtime_provider": "claw_code", "runtime_profile": "claw-t3-local"},
-            {"event_type": "runtime_recovery_attempted", "runtime_provider": "claw_code", "data": {"failure_type": "stdio_json_failure"}},
-            {"event_type": "runtime_degraded_mode_entered", "runtime_provider": "claw_code"},
-            {"event_type": "runtime_provider_fallback", "runtime_provider": "claw_code"},
-            {"event_type": "agent_run_completed", "runtime_provider": "claw_code", "duration_ms": 1200},
-            {"event_type": "agent_run_completed", "runtime_provider": "claw_code", "duration_ms": 800},
+            {"event_type": "runtime_provider_selected", "runtime_provider": "claw_code", "runtime_profile": "claw-t3-local", "run_id": "r1", "task_type": "T3"},
+            {"event_type": "runtime_recovery_attempted", "runtime_provider": "claw_code", "run_id": "r1", "data": {"failure_type": "stdio_json_failure"}},
+            {"event_type": "runtime_degraded_mode_entered", "runtime_provider": "claw_code", "run_id": "r1"},
+            {"event_type": "runtime_provider_fallback", "runtime_provider": "claw_code", "run_id": "r1"},
+            {"event_type": "agent_run_completed", "runtime_provider": "claw_code", "run_id": "r1", "duration_ms": 1200},
+            {"event_type": "agent_run_completed", "runtime_provider": "claw_code", "run_id": "r1", "duration_ms": 800},
             {"event_type": "runtime_provider_selected", "runtime_provider": "agent_os_python"},
         ]
         matrix = {
@@ -54,6 +54,10 @@ class TestClawCodeBaselineReport(unittest.TestCase):
         self.assertEqual(report["recovery_by_failure_type"]["stdio_json_failure"], 1)
         self.assertEqual(report["runtime_profile_usage"]["claw-t3-local"], 1)
         self.assertEqual(report["recommended_profiles"][0]["profile_id"], "claw-code-t3-implement-local")
+        self.assertIn("task_type_observations", report)
+        self.assertIn("experimental_candidates", report)
+        self.assertEqual(report["task_type_observations"]["T3"]["selected_runs"], 1)
+        self.assertEqual(report["experimental_candidates"][1]["task_type"], "T3")
 
     def test_main_writes_report_file(self) -> None:
         with tempfile.TemporaryDirectory() as td:

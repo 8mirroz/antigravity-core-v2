@@ -1,40 +1,41 @@
-version: "4.1"
+version: "4.2"
 models:
-  # === Primary Builders (Code Generation) ===
-  AGENT_MODEL_BUILDER_A: "openrouter/qwen/qwen3.6-plus-preview:free"
-  AGENT_MODEL_BUILDER_B: "openrouter/qwen/qwen3.6-plus:free"
-  AGENT_MODEL_BUILDER_C: "openrouter/qwen/qwen3-coder-next"
+  # ==========================================
+  # TIERED MODEL SYSTEM (Agent OS v3.1)
+  # ==========================================
+  
+  # === ARCHITECT (Complex Reasoning / C4-C5) ===
+  MODEL_ARCHITECT_PRIMARY: "deepseek/deepseek-r1:free"
+  MODEL_ARCHITECT_STABILITY: "anthropic/claude-3.5-opus"
+  MODEL_ARCHITECT_POWER: "openai/gpt-4o"
 
-  # === Specialized Roles ===
-  AGENT_MODEL_REVIEWER: "openrouter/qwen/qwen3.6-plus-preview:free"
-  AGENT_MODEL_ORCHESTRATOR: "openrouter/qwen/qwen3.6-plus-preview:free"
-  AGENT_MODEL_ORCHESTRATOR_PRIMARY: "$AGENT_MODEL_ORCHESTRATOR"
-  AGENT_MODEL_COUNCIL: "openrouter/qwen/qwen3.5-plus-02-15"
-  AGENT_MODEL_COUNCIL_PRIMARY: "$AGENT_MODEL_COUNCIL"
-  AGENT_MODEL_RESEARCH: "openrouter/qwen/qwen3.6-plus-preview:free"
-  AGENT_MODEL_DESIGN: "openrouter/qwen/qwen3.6-plus-preview:free"
+  # === ENGINEER (Coding / C2-C3) ===
+  MODEL_ENGINEER_PRIMARY: "deepseek/deepseek-v3:free"
+  MODEL_ENGINEER_STABILITY: "anthropic/claude-3-5-sonnet-20241022"
+  MODEL_ENGINEER_POWER: "openrouter/qwen/qwen2.5-coder-72b-instruct"
 
-  # === Fallback Chain ===
-  AGENT_MODEL_FALLBACK_1: "openrouter/qwen/qwen3.5-plus-02-15"
-  AGENT_MODEL_FALLBACK_2: "openrouter/qwen/qwen3-coder-next"
-  AGENT_MODEL_FALLBACK_3: "deepseek/deepseek-v3:free"
-  AGENT_MODEL_FALLBACK_4: "google/gemini-2.0-flash-exp:free"
+  # === REVIEWER (Security / Quality Audit) ===
+  MODEL_REVIEWER_PRIMARY: "mistralai/mistral-small-24b-instruct-2501"
+  MODEL_REVIEWER_STABILITY: "anthropic/claude-3-5-sonnet-20241022"
+  MODEL_REVIEWER_POWER: "openrouter/qwen/qwen2.5-coder-32b-instruct"
 
-  # === Legacy Workflow Alias Compatibility ===
-  AGENT_MODEL_FAST: "$AGENT_MODEL_BUILDER_A"
-  AGENT_MODEL_FAST_ALT: "$AGENT_MODEL_BUILDER_B"
-  AGENT_MODEL_QUALITY: "$AGENT_MODEL_REVIEWER"
-  AGENT_MODEL_QUALITY_ALT: "$AGENT_MODEL_RESEARCH"
-  AGENT_MODEL_REASONING: "$AGENT_MODEL_COUNCIL"
-  AGENT_MODEL_REVIEW: "$AGENT_MODEL_REVIEWER"
+  # === ROUTINE/FAST (Trivial / UI / C1) ===
+  MODEL_FAST_PRIMARY: "google/gemini-2.0-flash-001"
+  MODEL_FAST_STABILITY: "$MODEL_ENGINEER_PRIMARY"
+  MODEL_FAST_POWER: "openrouter/qwen/qwen2.5-72b-instruct"
 
-  # === Platform-Specific Aliases (Preserved for compatibility) ===
-  AGENT_PLATFORM_CLINE: "cline-m2.5"
-  AGENT_PLATFORM_CODEX: "codex-cli"
-  AGENT_PLATFORM_KIRO: "kiro-cli"
-  AGENT_PLATFORM_OPENCLAUDE: "openclaude"
-  AGENT_LANE_CODEX: "$AGENT_PLATFORM_CODEX --use-skills"
-  AGENT_LANE_KIRO: "/Users/user/.local/bin/kiro-cli chat --no-interactive"
-  AGENT_LANE_OPENCLAUDE_LOCAL: "openclaude --model ollama/qwen2.5-coder:7b --no-interactive"
-  AGENT_LANE_OPENCLAUDE_FREE: "openclaude --model openrouter/$AGENT_MODEL_BUILDER_A --no-interactive"
-  AGENT_LANE_OPENCLAUDE_CI: "openclaude --model github/gpt-4o --no-interactive"
+  # ==========================================
+  # LEGACY ALIASES (Compatibility Layer)
+  # ==========================================
+  AGENT_MODEL_BUILDER_A: "$MODEL_ENGINEER_PRIMARY"
+  AGENT_MODEL_BUILDER_B: "$MODEL_ENGINEER_POWER"
+  AGENT_MODEL_REVIEWER: "$MODEL_REVIEWER_PRIMARY"
+  AGENT_MODEL_ORCHESTRATOR: "$MODEL_ENGINEER_PRIMARY"
+  AGENT_MODEL_COUNCIL: "$MODEL_ARCHITECT_PRIMARY"
+  AGENT_MODEL_DESIGN: "$MODEL_FAST_PRIMARY"
+  AGENT_MODEL_RESEARCH: "$MODEL_ARCHITECT_PRIMARY"
+
+  # === Fallback Chain (Global Defaults) ===
+  AGENT_MODEL_FALLBACK_1: "$MODEL_ENGINEER_STABILITY"
+  AGENT_MODEL_FALLBACK_2: "$MODEL_ENGINEER_POWER"
+  AGENT_MODEL_FALLBACK_3: "$MODEL_FAST_PRIMARY"

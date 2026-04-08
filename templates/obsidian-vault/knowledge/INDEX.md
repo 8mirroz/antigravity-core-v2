@@ -35,6 +35,15 @@ FROM "knowledge/guides"
 SORT created DESC
 ```
 
+## Prompt Cases
+
+```dataview
+TABLE source_row, model, safety_status
+FROM "knowledge/prompt-cases"
+SORT source_row DESC
+LIMIT 20
+```
+
 ## Sync Status
 
 Last synced: _Run `bash scripts/sync_vault.sh` to update_

@@ -130,7 +130,8 @@
         "obsidian-memory",
         "obsidian-disk",
         "openclaude-executor"
-      ]
+      ],
+      "feature_flag": "ENABLE_SWARM_V2"
     },
     "data-scraping": {
       "description": "Data collection and scraping tasks",

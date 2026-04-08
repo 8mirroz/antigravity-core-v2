@@ -134,6 +134,8 @@ class AgentRuntime:
                 "run_id": agent_input.run_id,
                 "component": "agent",
                 "status": "ok",
+                "task_type": enriched_route_decision.get("task_type"),
+                "complexity": enriched_route_decision.get("complexity"),
                 "message": f"Runtime provider selected: {runtime_provider_name}",
                 "runtime_provider": runtime_provider_name,
                 "runtime_profile": runtime_profile,

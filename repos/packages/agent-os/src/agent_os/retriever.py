@@ -23,9 +23,19 @@ class Retriever:
             return RetrieverOutput(chunks=[], citations=[], retrieval_ms=0)
 
         sources = retriever_input.sources or ["docs", "configs"]
-        resolved_sources = [self.repo_root / src for src in sources]
+        for source_name in sources:
+            if len(chunks) >= retriever_input.max_chunks:
+                break
+            if str(source_name).strip() == "wiki_core":
+                self._append_wiki_core_results(
+                    needle,
+                    max_chunks=retriever_input.max_chunks,
+                    chunks=chunks,
+                    citations=citations,
+                )
+                continue
 
-        for source in resolved_sources:
+            source = self.repo_root / str(source_name)
             if not source.exists():
                 continue
             for path in self._iter_text_files(source):
@@ -51,6 +61,43 @@ class Retriever:
 
         elapsed_ms = int((time.perf_counter() - start) * 1000)
         return RetrieverOutput(chunks=chunks, citations=citations, retrieval_ms=elapsed_ms)
+
+    def _append_wiki_core_results(
+        self,
+        query: str,
+        *,
+        max_chunks: int,
+        chunks: list[dict[str, str | int]],
+        citations: list[str],
+    ) -> None:
+        try:
+            from .wiki_core import WikiCore
+
+            config_path = self.repo_root / "configs/tooling/wiki_core.yaml"
+            if not config_path.exists():
+                return
+            result = WikiCore(self.repo_root, config_path=config_path).query(query, limit=max_chunks - len(chunks))
+            for row in result.get("results", []):
+                path = str(row.get("path") or "wiki-core")
+                rel = path
+                path_obj = Path(path)
+                if path and path_obj.is_absolute():
+                    try:
+                        rel = str(path_obj.relative_to(self.repo_root))
+                    except ValueError:
+                        rel = path
+                citations.append(f"{rel}:wiki")
+                chunks.append(
+                    {
+                        "source": rel,
+                        "line": 1,
+                        "content": str(row.get("snippet") or row.get("title") or "")[:500],
+                    }
+                )
+                if len(chunks) >= max_chunks:
+                    break
+        except Exception:
+            return
 
     @staticmethod
     def _iter_text_files(root: Path) -> Iterable[Path]:

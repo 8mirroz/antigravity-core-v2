@@ -181,6 +181,55 @@ class TestSwarmctlDoctor(unittest.TestCase):
             self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json`", err)
             self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json`", err)
 
+    def test_doctor_warns_when_wiki_core_qmd_is_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+            self._write(
+                repo / "configs/tooling/wiki_core.yaml",
+                "\n".join(
+                    [
+                        "paths:",
+                        "  root: repos/knowledge/wiki-core",
+                        "  raw: repos/knowledge/wiki-core/raw",
+                        "  wiki: repos/knowledge/wiki-core/wiki",
+                        "  manifests: repos/knowledge/wiki-core/manifests",
+                        "  skills: repos/knowledge/wiki-core/.skills",
+                        "  local_skill_target: .agent/skills",
+                        "search:",
+                        "  primary_backend: qmd",
+                        "  fallback_backend: tfidf",
+                        "  qmd:",
+                        "    command: qmd",
+                    ]
+                ),
+            )
+            for rel in [
+                "repos/knowledge/wiki-core/raw",
+                "repos/knowledge/wiki-core/wiki",
+                "repos/knowledge/wiki-core/manifests",
+                "repos/knowledge/wiki-core/.skills",
+            ]:
+                (repo / rel).mkdir(parents=True, exist_ok=True)
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "ok"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "ok"}
+            ), patch.object(
+                swarmctl.shutil, "which", side_effect=lambda name: "/usr/bin/qwen" if name == "qwen" else None
+            ), patch.object(
+                swarmctl.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")
+            ), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 0)
+            self.assertIn("WARN: Wiki-core qmd unavailable", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

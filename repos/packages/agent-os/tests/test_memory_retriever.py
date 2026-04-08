@@ -42,6 +42,43 @@ class TestMemoryRetriever(unittest.TestCase):
         self.assertLessEqual(len(out.chunks), 2)
         self.assertGreaterEqual(out.retrieval_ms, 0)
 
+    def test_retriever_can_use_wiki_core_source(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            (repo / "configs/tooling").mkdir(parents=True)
+            (repo / "configs/tooling/wiki_core.yaml").write_text(
+                """
+version: "1.0"
+paths:
+  root: "repos/knowledge/wiki-core"
+  raw: "repos/knowledge/wiki-core/raw"
+  wiki: "repos/knowledge/wiki-core/wiki"
+  manifests: "repos/knowledge/wiki-core/manifests"
+  skills: "repos/knowledge/wiki-core/.skills"
+  local_skill_target: ".agent/skills"
+search:
+  primary_backend: "qmd"
+  fallback_backend: "tfidf"
+  qmd:
+    command: "definitely-not-qmd"
+writeback:
+  default_target: "wiki/_briefs"
+  allowed_page_types: [brief]
+""".strip()
+                + "\n",
+                encoding="utf-8",
+            )
+            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/retrieval.md"
+            page.parent.mkdir(parents=True)
+            page.write_text("# Retrieval Note\n\nwiki core retriever result", encoding="utf-8")
+
+            retriever = Retriever(repo)
+            out = retriever.query(RetrieverInput(query="retriever result", sources=["wiki_core"], max_chunks=2, freshness="workspace"))
+
+            self.assertEqual(len(out.chunks), 1)
+            self.assertIn("retrieval.md", out.chunks[0]["source"])
+            self.assertIn(":wiki", out.citations[0])
+
 
 if __name__ == "__main__":
     unittest.main()

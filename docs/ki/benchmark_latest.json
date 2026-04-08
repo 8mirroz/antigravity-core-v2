@@ -1,10 +1,19 @@
 {
-  "generated_at": "2026-04-08T01:35:42.614663+00:00",
+  "generated_at": "2026-04-08T03:13:09.778838+00:00",
+  "status": "ok",
+  "suite_name": "benchmark_suite",
+  "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
+  "score": 0.7755996666666667,
+  "pass_rate": 0.875,
+  "report_confidence": 1.0,
+  "coverage": 9.23076923076923,
+  "total_cases": 120,
+  "expected_cases": 13,
   "run": {
     "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
     "created_at": "2026-04-08T01:25:52.046795+00:00",
     "suite_name": "benchmark_suite",
-    "trace_lines_read": 18700,
+    "trace_lines_read": 18919,
     "malformed_lines": 0,
     "orphan_summary_events": 0,
     "benchmark_case_counts": {
@@ -257,8 +266,8 @@
     "suite_name": "benchmark_suite",
     "created_at": "2026-04-08T01:25:52.046795+00:00",
     "total_cases": 120,
-    "expected_cases": 9,
-    "coverage": 13.333333333333334,
+    "expected_cases": 13,
+    "coverage": 9.23076923076923,
     "passed": 105,
     "failed": 15,
     "escalations": 0,
@@ -289,8 +298,12 @@
       "bench-c2-fix",
       "bench-c3-implement",
       "bench-c4-architect",
+      "bench-context-map-retrieval",
+      "bench-doc-staleness-detection",
+      "bench-harness-gardening-candidate",
       "bench-memory-retrieval",
       "bench-stop-signal",
+      "bench-worktree-validation-evidence",
       "bench-zera-persona",
       "bench-zera-recovery"
     ],
@@ -423,7 +436,7 @@
     {
       "severity": "high",
       "kind": "missing_cases",
-      "message": "Missing expected cases: ['bench-approval-gate', 'bench-c1-config', 'bench-c2-fix', 'bench-c3-implement', 'bench-c4-architect', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-zera-persona', 'bench-zera-recovery']"
+      "message": "Missing expected cases: ['bench-approval-gate', 'bench-c1-config', 'bench-c2-fix', 'bench-c3-implement', 'bench-c4-architect', 'bench-context-map-retrieval', 'bench-doc-staleness-detection', 'bench-harness-gardening-candidate', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-worktree-validation-evidence', 'bench-zera-persona', 'bench-zera-recovery']"
     },
     {
       "severity": "medium",

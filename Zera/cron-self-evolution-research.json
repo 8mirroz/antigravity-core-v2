@@ -1,0 +1,12 @@
+{
+  "name": "self-evolution-research",
+  "schedule": "0 */12 * * *",
+  "command": "zera",
+  "args": [
+    "chat",
+    "-q",
+    "Запусти полный цикл саморазвития по алгоритму в vault/research/. Прочитай search-targets, найди новые паттерны и конфиги. Оцени кандидатов по scoring-criteria.md. Score >= 50 → sandbox test → integrate. Score 30-49 → prepare discussion with Artem. Обнови evolution-memory.md и создай отчёт."
+  ],
+  "enabled": true,
+  "description": "Zera self-evolution research every 12 hours"
+}

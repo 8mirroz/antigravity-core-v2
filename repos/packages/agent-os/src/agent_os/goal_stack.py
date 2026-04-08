@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,9 @@ class GoalEntry:
     status: str
     created_at: str
     metadata: dict[str, Any]
+    priority: int = 0          # higher = more urgent; default 0
+    depends_on: list[str] = field(default_factory=list)  # ids of blocking goals
+    deadline: str | None = None  # ISO 8601 or None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -29,6 +32,9 @@ class GoalEntry:
             "status": self.status,
             "created_at": self.created_at,
             "metadata": self.metadata,
+            "priority": self.priority,
+            "depends_on": self.depends_on,
+            "deadline": self.deadline,
         }
 
 
@@ -61,6 +67,9 @@ class GoalStack:
                     status=str(row.get("status") or "queued"),
                     created_at=str(row.get("created_at") or _utc_now_iso()),
                     metadata=dict(row.get("metadata") or {}),
+                    priority=int(row.get("priority") or 0),
+                    depends_on=list(row.get("depends_on") or []),
+                    deadline=row.get("deadline"),
                 )
             )
         return out
@@ -72,7 +81,16 @@ class GoalStack:
         }
         self.storage_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    def push(self, title: str, action_type: str, *, metadata: dict[str, Any] | None = None) -> GoalEntry:
+    def push(
+        self,
+        title: str,
+        action_type: str,
+        *,
+        metadata: dict[str, Any] | None = None,
+        priority: int = 0,
+        depends_on: list[str] | None = None,
+        deadline: str | None = None,
+    ) -> GoalEntry:
         goal = GoalEntry(
             id=str(uuid4()),
             title=str(title).strip(),
@@ -80,6 +98,9 @@ class GoalStack:
             status="queued",
             created_at=_utc_now_iso(),
             metadata=dict(metadata or {}),
+            priority=int(priority),
+            depends_on=list(depends_on or []),
+            deadline=deadline,
         )
         self._goals.append(goal)
         self.save()
@@ -89,13 +110,32 @@ class GoalStack:
         return list(self._goals)
 
     def pop(self) -> GoalEntry | None:
-        """Remove and return the next queued goal (FIFO)."""
-        for i, goal in enumerate(self._goals):
-            if goal.status == "queued":
-                self._goals.pop(i)
-                self.save()
-                return goal
-        return None
+        """Remove and return the highest-priority queued goal whose dependencies are all completed."""
+        completed_ids = {g.id for g in self._goals if g.status == "completed"}
+        candidates = [
+            (i, g) for i, g in enumerate(self._goals)
+            if g.status == "queued" and all(dep in completed_ids for dep in g.depends_on)
+        ]
+        if not candidates:
+            return None
+        # Sort by priority desc, then created_at asc (FIFO within same priority)
+        candidates.sort(key=lambda x: (-x[1].priority, x[1].created_at))
+        idx, goal = candidates[0]
+        self._goals.pop(idx)
+        self.save()
+        return goal
+
+    def peek(self) -> GoalEntry | None:
+        """Return next goal without removing it."""
+        completed_ids = {g.id for g in self._goals if g.status == "completed"}
+        candidates = [
+            g for g in self._goals
+            if g.status == "queued" and all(dep in completed_ids for dep in g.depends_on)
+        ]
+        if not candidates:
+            return None
+        candidates.sort(key=lambda x: (-x.priority, x.created_at))
+        return candidates[0]
 
     def complete(self, goal_id: str) -> bool:
         """Mark a goal as completed. Returns True if found."""

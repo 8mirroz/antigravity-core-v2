@@ -2,7 +2,7 @@
   {
     "severity": "high",
     "kind": "missing_cases",
-    "message": "Missing expected cases: ['bench-approval-gate', 'bench-c1-config', 'bench-c2-fix', 'bench-c3-implement', 'bench-c4-architect', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-zera-persona', 'bench-zera-recovery']"
+    "message": "Missing expected cases: ['bench-approval-gate', 'bench-c1-config', 'bench-c2-fix', 'bench-c3-implement', 'bench-c4-architect', 'bench-context-map-retrieval', 'bench-doc-staleness-detection', 'bench-harness-gardening-candidate', 'bench-memory-retrieval', 'bench-stop-signal', 'bench-worktree-validation-evidence', 'bench-zera-persona', 'bench-zera-recovery']"
   },
   {
     "severity": "medium",

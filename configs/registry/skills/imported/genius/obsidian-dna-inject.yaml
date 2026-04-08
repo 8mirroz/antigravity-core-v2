@@ -1,0 +1,8 @@
+id: obsidian-dna-inject
+name: Obsidian DNA Injector
+version: 1.0.0
+type: context
+description: Extracts project-specific architectural decisions and insights from Obsidian and injects them into the agent's DNA.
+exec_path: sandbox/tooling/dna_injector.py
+inputs: [agent_id, task_keywords]
+outputs: [context_snippet]

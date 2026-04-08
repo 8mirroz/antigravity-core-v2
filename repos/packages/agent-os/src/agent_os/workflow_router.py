@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .model_router import UnifiedRouter
+from .routing_vector import RoutingVectorClassifier, RoutingVector
 from .yaml_compat import parse_simple_yaml
 
 
@@ -23,6 +24,7 @@ class WorkflowRouter:
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = Path(repo_root)
         self._unified = UnifiedRouter(repo_root)
+        self._classifier = RoutingVectorClassifier(repo_root)
         self._wf_cache: dict[str, Any] | None = None
         self._mode_cache: dict[str, Any] | None = None
         self._region_cache: dict[str, Any] | None = None
@@ -115,18 +117,30 @@ class WorkflowRouter:
         complexity: str = "C2",
         *,
         context: dict[str, Any] | None = None,
+        routing_vector: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Route by workflow-first logic, then fall back to UnifiedRouter.
 
         Args:
             intent: workflow name (e.g. 'deep_research') or task type (T1-T7)
-            complexity: C1-C5
+            complexity: C1-C5 (overridden if routing_vector is provided)
             context: optional dict with region_profile, platform_mode, etc.
+            routing_vector: optional 9-dim dict; if provided, complexity is
+                            computed via RoutingVectorClassifier instead of
+                            using the complexity string directly.
 
         Returns:
             Enriched routing dict with workflow_name, steps, quality_gates fields.
         """
         ctx = dict(context or {})
+
+        # Auto-classify complexity from routing vector if provided
+        if routing_vector:
+            classification = self._classifier.classify_dict(routing_vector)
+            complexity = classification.complexity
+            ctx["routing_vector_score"] = classification.score
+            ctx["routing_vector_lane"] = classification.lane
+            ctx["routing_vector_reasons"] = classification.reasons
 
         # Base route from UnifiedRouter
         base = self._unified.route(intent, complexity, context=ctx)

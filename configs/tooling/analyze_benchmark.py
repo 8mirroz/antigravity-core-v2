@@ -800,6 +800,15 @@ def build_json_report(
 ) -> dict[str, Any]:
     return {
         "generated_at": datetime.now(tz=timezone.utc).isoformat(),
+        "status": "unknown",
+        "suite_name": run.suite_name,
+        "run_id": run.run_id,
+        "score": metrics["score"],
+        "pass_rate": metrics["pass_rate"],
+        "report_confidence": metrics["report_confidence"],
+        "coverage": metrics["coverage"],
+        "total_cases": metrics["total_cases"],
+        "expected_cases": metrics["expected_cases"],
         "run": {
             "run_id": run.run_id,
             "created_at": run.created_at,
@@ -936,6 +945,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     gate = evaluate_gate(metrics, gate_thresholds)
     json_report = build_json_report(run, metrics, trend, anomalies, suite_diag)
     json_report["gate"] = gate
+    json_report["status"] = "ok" if gate["status"] == "pass" else "warn"
 
     latest_json_path = config.docs_dir / config.latest_json_file
     latest_json_path.write_text(json.dumps(json_report, indent=2, ensure_ascii=False), encoding="utf-8")

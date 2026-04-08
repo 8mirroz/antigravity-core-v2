@@ -34,7 +34,7 @@
     "report_confidence": 1.0
   },
   {
-    "date": "2026-04-08T01:35:42.610662+00:00",
+    "date": "2026-04-08T03:13:09.777497+00:00",
     "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
     "suite_name": "benchmark_suite",
     "score": 0.7755996666666667,
@@ -44,7 +44,7 @@
     "avg_duration": 2.3800666666666666,
     "p95_duration": 3.7285499999999994,
     "token_efficiency": 0.0,
-    "coverage": 13.333333333333334,
+    "coverage": 9.23076923076923,
     "report_confidence": 1.0
   }
 ]

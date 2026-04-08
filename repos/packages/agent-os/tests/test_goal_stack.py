@@ -57,6 +57,40 @@ class TestGoalStackPop:
         result = gs.pop()
         assert result is None
 
+    def test_pop_respects_priority(self, tmp_path):
+        gs = GoalStack(tmp_path, storage_path=tmp_path / "goals.json")
+        gs.push("Low", "implement", priority=0)
+        gs.push("High", "implement", priority=10)
+        gs.push("Medium", "implement", priority=5)
+        popped = gs.pop()
+        assert popped is not None
+        assert popped.title == "High"
+
+    def test_pop_blocks_on_unmet_dependency(self, tmp_path):
+        gs = GoalStack(tmp_path, storage_path=tmp_path / "goals.json")
+        blocker = gs.push("Blocker", "research")
+        gs.push("Dependent", "implement", depends_on=[blocker.id])
+        # Only blocker is eligible
+        popped = gs.pop()
+        assert popped is not None
+        assert popped.title == "Blocker"
+
+    def test_pop_unblocks_after_dependency_completed(self, tmp_path):
+        gs = GoalStack(tmp_path, storage_path=tmp_path / "goals.json")
+        blocker = gs.push("Blocker", "research")
+        gs.push("Dependent", "implement", depends_on=[blocker.id])
+        gs.complete(blocker.id)
+        popped = gs.pop()
+        assert popped is not None
+        assert popped.title == "Dependent"
+
+    def test_peek_does_not_remove(self, tmp_path):
+        gs = GoalStack(tmp_path, storage_path=tmp_path / "goals.json")
+        gs.push("Task", "implement")
+        peeked = gs.peek()
+        assert peeked is not None
+        assert gs.pending_count() == 1
+
 
 class TestGoalStackLifecycle:
     def test_complete_sets_status(self, tmp_path):

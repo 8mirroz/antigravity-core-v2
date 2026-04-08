@@ -266,7 +266,9 @@ safety:
 3. Importer создает Dataview-friendly index `knowledge/prompt-cases/nano-banana-2/index.md`.
 4. Raw prompt не сохраняется по умолчанию; нужен явный флаг `--include-raw-prompt`.
 5. Pattern note добавлен: `templates/obsidian-vault/memory/patterns/P-VISUAL-PROMPT-TECHNICAL-BLUEPRINT.md`.
-6. Включить retrieval только после 20-30 импортированных и размеченных кейсов.
+6. Template vault теперь включает `knowledge/prompt-cases/nano-banana-2/index.md`.
+7. Добавлены базовые pattern notes: `P-VISUAL-PROMPT-STRUCTURED-JSON`, `P-VISUAL-PROMPT-PREMIUM-PRODUCT`, `P-VISUAL-PROMPT-TECHNICAL-BLUEPRINT`.
+8. Включить retrieval только после 20-30 импортированных и размеченных кейсов.
 
 Команда:
 

@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 import urllib.request
 from dataclasses import dataclass
 from datetime import date
@@ -16,6 +17,12 @@ from typing import Iterable
 DEFAULT_CSV_URL = (
     "https://docs.google.com/spreadsheets/d/"
     "1x-uVoOlq2_LnDJiX1qxN8FEMAfQ28qhT5a6PxpgUSXA/gviz/tq?tqx=out:csv&sheet=External"
+)
+FALLBACK_CSV_URLS = (
+    "https://docs.google.com/spreadsheets/d/"
+    "1x-uVoOlq2_LnDJiX1qxN8FEMAfQ28qhT5a6PxpgUSXA/export?format=csv&gid=0",
+    "https://docs.google.com/spreadsheets/d/"
+    "1x-uVoOlq2_LnDJiX1qxN8FEMAfQ28qhT5a6PxpgUSXA/gviz/tq?tqx=out:csv",
 )
 
 CASE_ROOT = Path("knowledge/prompt-cases/nano-banana-2")
@@ -39,9 +46,29 @@ def read_csv_text(csv_path: Path | None, csv_url: str) -> str:
     if csv_path is not None:
         return csv_path.read_text(encoding="utf-8-sig")
 
-    request = urllib.request.Request(csv_url, headers={"User-Agent": "antigravity-prompt-case-importer/1.0"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8-sig")
+    errors: list[str] = []
+    candidates = [csv_url, *FALLBACK_CSV_URLS]
+    seen: set[str] = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        for attempt in range(1, 4):
+            try:
+                request = urllib.request.Request(
+                    candidate,
+                    headers={
+                        "User-Agent": "Mozilla/5.0 (compatible; antigravity-prompt-case-importer/1.0)",
+                        "Connection": "close",
+                    },
+                )
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    return response.read().decode("utf-8-sig")
+            except Exception as exc:
+                errors.append(f"{candidate} [attempt {attempt}]: {exc}")
+                time.sleep(0.25)
+
+    raise RuntimeError("all CSV endpoints failed:\n" + "\n".join(errors))
 
 
 def iter_cases(csv_text: str, first_data_row: int = 2) -> Iterable[PromptCase]:

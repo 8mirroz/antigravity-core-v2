@@ -153,6 +153,231 @@ class TestSwarmctlGovernanceCli(unittest.TestCase):
             self.assertEqual(payload["trace"]["event_counts"]["harness_evidence_collected"], 1)
             self.assertEqual(payload["doc_drift"]["missing_paths_count"], 0)
 
+    def test_harness_report_reads_nested_benchmark_latest_format(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            harness_map = repo / "docs" / "ki" / "AGENT_HARNESS_MAP.md"
+            harness_map.parent.mkdir(parents=True, exist_ok=True)
+            harness_map.write_text("# Agent Harness Map\n", encoding="utf-8")
+            catalog = repo / "configs" / "orchestrator" / "catalog.json"
+            catalog.parent.mkdir(parents=True, exist_ok=True)
+            catalog.write_text(
+                json.dumps(
+                    {
+                        "skills": [],
+                        "rules": [],
+                        "workflows": [],
+                        "configs": [],
+                        "docs": [
+                            {
+                                "name": "AGENT_HARNESS_MAP",
+                                "title": "Agent Harness Map",
+                                "path": "docs/ki/AGENT_HARNESS_MAP.md",
+                                "status": "canonical",
+                                "description": "routing validation observability harness",
+                            }
+                        ],
+                        "validation": {"missing_paths": [], "stale_docs": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            benchmark_latest = repo / "docs" / "ki" / "benchmark_latest.json"
+            benchmark_latest.write_text(
+                json.dumps(
+                    {
+                        "generated_at": "2026-04-08T00:00:00+00:00",
+                        "run": {"suite_name": "benchmark_suite"},
+                        "metrics": {
+                            "pass_rate": 0.875,
+                            "report_confidence": 1.0,
+                            "score": 0.82,
+                        },
+                        "gate": {"status": "pass"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            trace = repo / "logs" / "agent_traces.jsonl"
+            self._write_trace(
+                trace,
+                [
+                    {
+                        "ts": "2026-04-08T00:00:00+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_evidence_collected",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "ok",
+                        "data": {},
+                    }
+                ],
+            )
+
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.dict(
+                os.environ, {"AGENT_OS_TRACE_FILE": str(trace)}, clear=False
+            ):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    rc = swarmctl.cmd_harness_report(SimpleNamespace(task="harness validation observability"))
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["benchmark_latest"]["status"], "ok")
+            self.assertEqual(payload["benchmark_latest"]["suite_name"], "benchmark_suite")
+            self.assertEqual(payload["benchmark_latest"]["pass_rate"], 0.875)
+            self.assertEqual(payload["benchmark_latest"]["report_confidence"], 1.0)
+            self.assertEqual(payload["benchmark_latest"]["score"], 0.82)
+
+    def test_harness_gardening_report_emits_candidates(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            catalog = repo / "configs" / "orchestrator" / "catalog.json"
+            catalog.parent.mkdir(parents=True, exist_ok=True)
+            catalog.write_text(
+                json.dumps(
+                    {
+                        "skills": [],
+                        "rules": [],
+                        "workflows": [],
+                        "configs": [],
+                        "docs": [
+                            {
+                                "name": "BROKEN_DOC",
+                                "title": "Broken Doc",
+                                "path": "docs/ki/MISSING.md",
+                                "status": "stale",
+                                "description": "missing doc",
+                            }
+                        ],
+                        "validation": {
+                            "missing_paths": [{"category": "docs", "path": "docs/ki/MISSING.md"}],
+                            "stale_docs": [{"name": "BROKEN_DOC", "path": "docs/ki/MISSING.md"}],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            trace = repo / "logs" / "agent_traces.jsonl"
+            self._write_trace(
+                trace,
+                [
+                    {
+                        "ts": "2026-04-08T00:00:00+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_validation_started",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "ok",
+                        "data": {},
+                    }
+                ],
+            )
+            benchmark_latest = repo / "docs" / "ki" / "benchmark_latest.json"
+            benchmark_latest.parent.mkdir(parents=True, exist_ok=True)
+            benchmark_latest.write_text(json.dumps({"status": "ok", "pass_rate": 0.5}), encoding="utf-8")
+
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.dict(
+                os.environ, {"AGENT_OS_TRACE_FILE": str(trace)}, clear=False
+            ):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    rc = swarmctl.cmd_harness_gardening_report(SimpleNamespace(task="harness validation observability"))
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["status"], "warn")
+            candidate_ids = {row["id"] for row in payload["candidates"]}
+            self.assertIn("missing-harness-map", candidate_ids)
+            self.assertIn("catalog-doc-drift", candidate_ids)
+            self.assertIn("missing-doc-refs", candidate_ids)
+            self.assertIn("missing-harness-evidence", candidate_ids)
+            self.assertIn("low-benchmark-pass-rate", candidate_ids)
+
+    def test_harness_gardening_report_ok_when_signals_are_clean(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            harness_map = repo / "docs" / "ki" / "AGENT_HARNESS_MAP.md"
+            harness_map.parent.mkdir(parents=True, exist_ok=True)
+            harness_map.write_text("# Agent Harness Map\n", encoding="utf-8")
+            benchmark_latest = repo / "docs" / "ki" / "benchmark_latest.json"
+            benchmark_latest.write_text(json.dumps({"status": "ok", "pass_rate": 1.0}), encoding="utf-8")
+            jobs = repo / "configs" / "tooling" / "background_jobs.yaml"
+            jobs.parent.mkdir(parents=True, exist_ok=True)
+            jobs.write_text(
+                "jobs:\n"
+                "  harness_gardening:\n"
+                "    mode: diagnostic_only\n"
+                "    escalation_rule: queue_review\n",
+                encoding="utf-8",
+            )
+            catalog = repo / "configs" / "orchestrator" / "catalog.json"
+            catalog.parent.mkdir(parents=True, exist_ok=True)
+            catalog.write_text(
+                json.dumps(
+                    {
+                        "skills": [],
+                        "rules": [],
+                        "workflows": [],
+                        "configs": [],
+                        "docs": [
+                            {
+                                "name": "AGENT_HARNESS_MAP",
+                                "title": "Agent Harness Map",
+                                "path": "docs/ki/AGENT_HARNESS_MAP.md",
+                                "status": "canonical",
+                                "description": "routing validation observability harness",
+                            }
+                        ],
+                        "validation": {"missing_paths": [], "stale_docs": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            trace = repo / "logs" / "agent_traces.jsonl"
+            self._write_trace(
+                trace,
+                [
+                    {
+                        "ts": "2026-04-08T00:00:00+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_validation_started",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "ok",
+                        "data": {},
+                    },
+                    {
+                        "ts": "2026-04-08T00:00:01+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_evidence_collected",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "ok",
+                        "data": {},
+                    },
+                    {
+                        "ts": "2026-04-08T00:00:02+00:00",
+                        "run_id": "run-harness",
+                        "event_type": "harness_validation_completed",
+                        "level": "info",
+                        "component": "harness",
+                        "status": "completed",
+                        "data": {},
+                    },
+                ],
+            )
+
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.dict(
+                os.environ, {"AGENT_OS_TRACE_FILE": str(trace)}, clear=False
+            ):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    rc = swarmctl.cmd_harness_gardening_report(SimpleNamespace(task="harness validation observability"))
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["status"], "ok")
+            self.assertEqual(payload["candidate_count"], 0)
+            self.assertEqual(payload["candidates"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
