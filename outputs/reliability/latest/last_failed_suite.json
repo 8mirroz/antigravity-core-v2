@@ -1,13 +1,13 @@
 {
-  "run_id": "42207ef3bf8a",
-  "suite": "contract",
-  "bucket": "registry-contract",
-  "failure_class": "contract_violation",
-  "command": "python3 scripts/validation/lint_registry.py",
-  "cwd": ".",
-  "artifact_dir": "outputs/reliability/runs/42207ef3bf8a/contract/registry-contract",
-  "first_triage_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
-  "doctor_command": "make doctor",
-  "rollback_action": "undo contract or schema drift before rerunning suites",
-  "escalation_path": "reliability-platform-owner"
+  "run_id": "33fb04fb04c7",
+  "suite": "smoke",
+  "bucket": "agent-os-smoke",
+  "failure_class": "routing_logic",
+  "command": "uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py tests/test_zera_hardening_assets.py -q",
+  "cwd": "repos/packages/agent-os",
+  "artifact_dir": "outputs/reliability/runs/33fb04fb04c7/smoke/agent-os-smoke",
+  "first_triage_command": "cd repos/packages/agent-os && uv run pytest tests/test_routing.py -v",
+  "doctor_command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor",
+  "rollback_action": "rollback routing and model alias changes",
+  "escalation_path": "routing-owner"
 }

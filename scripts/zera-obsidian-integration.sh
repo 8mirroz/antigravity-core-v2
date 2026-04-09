@@ -51,7 +51,7 @@ proposal_1() {
     # Copy Antigravity Core ADRs to vault
     log "Step $STEP: Syncing ADRs from Antigravity Core → vault"
     local adr_count=0
-    for adr in /Users/user/antigravity-core-v5-refactor/docs/adr/*.md; do
+    for adr in /Users/user/antigravity-core/docs/adr/*.md; do
         if [ -f "$adr" ]; then
             name=$(basename "$adr")
             if [ "$DRY_RUN" = false ]; then
@@ -65,7 +65,7 @@ proposal_1() {
     # Copy knowledge items
     log "Step $STEP: Syncing knowledge items"
     local ki_count=0
-    for ki in /Users/user/antigravity-core-v5-refactor/docs/ki/*.md; do
+    for ki in /Users/user/antigravity-core/docs/ki/*.md; do
         if [ -f "$ki" ]; then
             name=$(basename "$ki")
             if [ "$DRY_RUN" = false ]; then

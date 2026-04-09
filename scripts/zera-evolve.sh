@@ -10,12 +10,17 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VAULT="${VAULT_PATH:-$HOME/antigravity-vault}"
 CONTROL_DIR="$VAULT/research/_control"
 REPORT_DIR="$VAULT/research/reports"
+BRANCH_DIR="$VAULT/research/branches"
 
 GOVERNANCE_CONFIG="$REPO_ROOT/configs/tooling/zera_growth_governance.json"
+COMMAND_REGISTRY="$REPO_ROOT/configs/tooling/zera_command_registry.yaml"
+CLIENT_PROFILES="$REPO_ROOT/configs/tooling/zera_client_profiles.yaml"
+BRANCH_POLICY="$REPO_ROOT/configs/tooling/zera_branching_policy.yaml"
 PROTOCOL_DOC="$REPO_ROOT/Zera/SELF_EVOLUTION_PROTOCOL.md"
 WORKFLOW_DOC="$REPO_ROOT/Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md"
 EVAL_CASES="$REPO_ROOT/configs/personas/zera/eval_cases.json"
 FREEZE_FILE="$CONTROL_DIR/freeze-state.json"
+COMMAND_BRIDGE="$REPO_ROOT/scripts/zera-command.sh"
 
 DRY_RUN=false
 FORCE=false
@@ -78,7 +83,7 @@ parse_args() {
 
 require_files() {
     local missing=0
-    for path in "$GOVERNANCE_CONFIG" "$PROTOCOL_DOC" "$WORKFLOW_DOC" "$EVAL_CASES"; do
+    for path in "$GOVERNANCE_CONFIG" "$COMMAND_REGISTRY" "$CLIENT_PROFILES" "$BRANCH_POLICY" "$PROTOCOL_DOC" "$WORKFLOW_DOC" "$EVAL_CASES" "$COMMAND_BRIDGE"; do
         if [ ! -f "$path" ]; then
             echo "Missing required file: $path" >&2
             missing=1
@@ -209,31 +214,76 @@ Special constraint for this run:
 EOF
 }
 
+resolve_command_id() {
+    case "$LOOP_MODE" in
+        personality) COMMAND_ID="zera:evolve-personality" ;;
+        capability|dual) COMMAND_ID="zera:evolve-capability" ;;
+        *)
+            echo "Unsupported loop mode: $LOOP_MODE" >&2
+            exit 2
+            ;;
+    esac
+}
+
+resolve_branch_type() {
+    case "$LOOP_MODE" in
+        personality) BRANCH_TYPE="persona_sensitivity_branch" ;;
+        capability) BRANCH_TYPE="research_branch" ;;
+        dual) BRANCH_TYPE="strategy_branch" ;;
+        *)
+            echo "Unsupported loop mode: $LOOP_MODE" >&2
+            exit 2
+            ;;
+    esac
+}
+
 main() {
     parse_args "$@"
     require_files
     check_freeze
     mkdir -p "$REPORT_DIR"
+    mkdir -p "$BRANCH_DIR"
     pick_loop
+    resolve_command_id
+    resolve_branch_type
 
     local prompt
     prompt="$(build_prompt)"
     local prompt_path="$REPORT_DIR/evolution-prompt-${RUN_ID}.txt"
     printf "%s\n" "$prompt" > "$prompt_path"
 
+    local branch_manifest_path="$BRANCH_DIR/branch-${RUN_ID}.json"
+    bash "$COMMAND_BRIDGE" branch-manifest \
+        --client repo_native \
+        --command "$COMMAND_ID" \
+        --branch-type "$BRANCH_TYPE" \
+        --run-id "$RUN_ID" \
+        --objective-file "$prompt_path" \
+        --output "$branch_manifest_path" >/dev/null
+
+    local rendered_prompt
+    rendered_prompt="$(bash "$COMMAND_BRIDGE" render \
+        --client repo_native \
+        --command "$COMMAND_ID" \
+        --objective-file "$prompt_path" \
+        --branch-manifest-path "$branch_manifest_path")"
+
     echo "Run ID      : $RUN_ID"
+    echo "Command ID  : $COMMAND_ID"
     echo "Loop mode   : $LOOP_MODE"
+    echo "Branch type : $BRANCH_TYPE"
     echo "Current loop: $CURRENT_LOOP"
     echo "Next loop   : $NEXT_LOOP"
     echo "Prompt file : $prompt_path"
+    echo "Branch file : $branch_manifest_path"
 
     if [ "$DRY_RUN" = true ] || [ "$PROMPT_ONLY" = true ]; then
         echo ""
-        cat "$prompt_path"
+        printf "%s\n" "$rendered_prompt"
         exit 0
     fi
 
-    zera chat -q "$prompt"
+    zera chat -q "$rendered_prompt"
 }
 
 main "$@"

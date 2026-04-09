@@ -5,11 +5,13 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from .contracts import AgentInput, AgentOutput
+from .background_job_dispatcher import enqueue_background_jobs_from_output
 from .exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
 from .observability import emit_event
 from .recovery import RecoveryState, RecoveryStateMachine, classify_failure, plan_recovery
 from .registry_workflows import RegistryWorkflowResolver
 from .runtime_registry import RuntimeRegistry
+from .zera_command_os import ZeraCommandOS
 
 # L1 Memory Integration
 try:
@@ -47,6 +49,72 @@ class AgentRuntime:
             requests_capability_promotion=bool(route_decision.get("requests_capability_promotion", False)),
         )
 
+    def _should_apply_zera_command_os(self, route_decision: dict[str, object]) -> bool:
+        command_id = str(route_decision.get("command_id") or "").strip()
+        persona_id = str(route_decision.get("persona_id") or "").strip()
+        return command_id.startswith("zera:") or persona_id.startswith("zera")
+
+    def _apply_zera_command_os(self, agent_input: AgentInput) -> AgentInput:
+        route_decision = agent_input.route_decision if isinstance(agent_input.route_decision, dict) else {}
+        if not self._should_apply_zera_command_os(route_decision):
+            return agent_input
+        command_registry = self.repo_root / "configs" / "tooling" / "zera_command_registry.yaml"
+        client_profiles = self.repo_root / "configs" / "tooling" / "zera_client_profiles.yaml"
+        if not command_registry.exists() or not client_profiles.exists():
+            return agent_input
+
+        client_id = str(route_decision.get("client_id") or "repo_native")
+        command_id = str(route_decision.get("command_id") or "").strip() or None
+        resolved = ZeraCommandOS(self.repo_root).resolve_command(
+            command_id=command_id,
+            objective=agent_input.objective,
+            client_id=client_id,
+        )
+        enriched = dict(route_decision)
+        enriched["client_id"] = client_id
+        enriched["requested_command_id"] = resolved.get("requested_command_id") or command_id
+        enriched["command_id"] = resolved["command_id"]
+        enriched["command_decision_reason"] = resolved["decision_reason"]
+        enriched["command_confidence"] = resolved["confidence"]
+        enriched["command_degraded"] = bool(resolved.get("degraded"))
+        enriched["command_degradation_reason"] = resolved.get("degradation_reason")
+        enriched["mode"] = resolved["mode"]
+        enriched["loop"] = resolved["loop"]
+        enriched["candidate_class"] = resolved.get("candidate_class")
+        enriched["workflow_type"] = resolved.get("workflow_type")
+        enriched["action_class_expectation"] = resolved.get("action_class_expectation")
+        enriched["tool_profile"] = resolved.get("tool_profile")
+        enriched["approval_route"] = resolved.get("approval_route")
+        enriched["rollback_path"] = resolved.get("rollback_path")
+        enriched["risk_level"] = resolved.get("risk_level")
+        emit_event(
+            "zera_command_resolved",
+            {
+                "run_id": agent_input.run_id,
+                "component": "agent",
+                "status": "ok",
+                "message": f"Zera command resolved: {resolved['command_id']}",
+                "requested_command_id": enriched.get("requested_command_id"),
+                "command_id": resolved["command_id"],
+                "client_id": client_id,
+                "loop": resolved["loop"],
+                "candidate_class": resolved.get("candidate_class"),
+                "workflow_type": resolved.get("workflow_type"),
+                "decision": "degraded" if resolved.get("degraded") else "resolved",
+                "rollback_path": resolved.get("rollback_path"),
+                "approval_route": resolved.get("approval_route"),
+                "risk_level": resolved.get("risk_level"),
+                "target_layer": "agent_runtime_dispatch",
+                "governance_impact": "none",
+                "data": {
+                    "decision_reason": resolved.get("decision_reason"),
+                    "confidence": resolved.get("confidence"),
+                    "degradation_reason": resolved.get("degradation_reason"),
+                },
+            },
+        )
+        return replace(agent_input, route_decision=enriched)
+
     def _registry_workflow_context_for_route(self, route_decision: dict[str, object]) -> dict[str, object] | None:
         task_type = str(route_decision.get("task_type") or "").strip()
         complexity = str(route_decision.get("complexity") or "").strip()
@@ -82,6 +150,8 @@ class AgentRuntime:
 
         if profile_ctx:
             agent_input = replace(agent_input, objective=profile_ctx + agent_input.objective)
+
+        agent_input = self._apply_zera_command_os(agent_input)
 
         resolution = self._resolution_for_input(agent_input)
         runtime_provider_name = str(resolution.get("runtime_provider") or self.default_provider)
@@ -177,11 +247,21 @@ class AgentRuntime:
 
         try:
             provider = self.runtime_registry.get_provider(runtime_provider_name)
-            return provider.run(
+            output = provider.run(
                 normalized_input,
                 repo_root=self.repo_root,
                 runtime_profile=str(runtime_profile) if runtime_profile else None,
             )
+            if enriched_route_decision.get("background_jobs_supported"):
+                enqueue_background_jobs_from_output(
+                    repo_root=self.repo_root,
+                    run_id=agent_input.run_id,
+                    runtime_provider=runtime_provider_name,
+                    runtime_profile=str(runtime_profile) if runtime_profile else None,
+                    route_decision=enriched_route_decision,
+                    output_meta=output.meta if isinstance(output.meta, dict) else {},
+                )
+            return output
         except RuntimeProviderUnavailableError as exc:
             return self._fallback_or_fail(normalized_input, resolution, exc)
         except RuntimeProviderExecutionError as exc:

@@ -17,8 +17,17 @@ PROMOTION_DIR="$RESEARCH_DIR/promotions"
 REJECTION_DIR="$RESEARCH_DIR/rejections"
 CANDIDATE_DIR="$RESEARCH_DIR/candidates"
 DISCUSSION_DIR="$RESEARCH_DIR/discussions"
+GOVERNOR_DIR="$RESEARCH_DIR/governor"
+BRANCH_DIR="$RESEARCH_DIR/branches"
+SOURCE_CARD_DIR="$RESEARCH_DIR/source-cards"
 
 GOVERNANCE_CONFIG="$REPO_ROOT/configs/tooling/zera_growth_governance.json"
+COMMAND_REGISTRY="$REPO_ROOT/configs/tooling/zera_command_registry.yaml"
+CLIENT_PROFILES="$REPO_ROOT/configs/tooling/zera_client_profiles.yaml"
+BRANCH_POLICY="$REPO_ROOT/configs/tooling/zera_branching_policy.yaml"
+RESEARCH_REGISTRY="$REPO_ROOT/configs/tooling/zera_research_registry.yaml"
+FOUNDRY_REGISTRY="$REPO_ROOT/configs/tooling/zera_skill_foundry.yaml"
+EXTERNAL_IMPORTS="$REPO_ROOT/configs/tooling/zera_external_imports.yaml"
 PROTOCOL_DOC="$REPO_ROOT/Zera/SELF_EVOLUTION_PROTOCOL.md"
 WORKFLOW_DOC="$REPO_ROOT/Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md"
 EVAL_CASES="$REPO_ROOT/configs/personas/zera/eval_cases.json"
@@ -76,6 +85,13 @@ payload = {
     "eval_suite": [],
     "rollback_path": None,
     "source": "scripts/zera-self-evolution.sh",
+    "command_id": None,
+    "client_id": "repo_native",
+    "branch_id": None,
+    "branch_type": None,
+    "import_lane": None,
+    "source_license": None,
+    "trust_score": None,
     "message": sys.argv[7],
 }
 with path.open("a", encoding="utf-8") as fh:
@@ -123,7 +139,7 @@ parse_args() {
 
 require_files() {
     local missing=0
-    for path in "$GOVERNANCE_CONFIG" "$PROTOCOL_DOC" "$WORKFLOW_DOC" "$EVAL_CASES"; do
+    for path in "$GOVERNANCE_CONFIG" "$COMMAND_REGISTRY" "$CLIENT_PROFILES" "$BRANCH_POLICY" "$RESEARCH_REGISTRY" "$FOUNDRY_REGISTRY" "$EXTERNAL_IMPORTS" "$PROTOCOL_DOC" "$WORKFLOW_DOC" "$EVAL_CASES"; do
         if [ ! -f "$path" ]; then
             fail "Missing required file: $path"
             missing=1
@@ -144,6 +160,9 @@ ensure_dirs() {
         "$REJECTION_DIR" \
         "$CANDIDATE_DIR" \
         "$DISCUSSION_DIR" \
+        "$GOVERNOR_DIR" \
+        "$BRANCH_DIR" \
+        "$SOURCE_CARD_DIR" \
         "$VAULT/memory/zera"
 }
 
@@ -210,16 +229,19 @@ PY
 
 write_candidate_template() {
     local out="$CANDIDATE_DIR/candidate-template.json"
-    python3 - "$GOVERNANCE_CONFIG" "$out" <<'PY'
+    python3 - "$GOVERNANCE_CONFIG" "$FOUNDRY_REGISTRY" "$out" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 governance = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+foundry = Path(sys.argv[2]).read_text(encoding="utf-8")
 template = {
     "candidate_id": "candidate-YYYYMMDD-N",
     "source": "repo|research|operator|drift",
     "candidate_class": "skill_refinement",
+    "candidate_type": "skill_refinement",
+    "lane_owner": "zera-core",
     "loop": "capability",
     "target_layer": "skill|workflow|memory|persona|policy|tooling",
     "governance_impact": "none|adjacent|direct",
@@ -233,12 +255,68 @@ template = {
     "eval_suite": governance["candidate_classes"]["skill_refinement"]["eval_suite"],
     "promotion_gate": "auto_after_eval|review_required|operator_only",
     "rollback_path": "path or procedure",
+    "overlap_result": "extend_existing|new_skill|reject_duplicate",
+    "provenance": "internal|external",
+    "import_lane": "none|direct_vendor_adapt|isolated_optional_component_only|concept_reference_quarantine|discovery_index_only",
+    "quarantine_status": "none|review|required",
     "status": "observed",
     "notes": ""
 }
-Path(sys.argv[2]).write_text(json.dumps(template, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+Path(sys.argv[3]).write_text(json.dumps(template, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 PY
     ok "Candidate template refreshed: $out"
+}
+
+write_governor_ledger_template() {
+    local out="$GOVERNOR_DIR/governor-state.json"
+    python3 - "$GOVERNANCE_CONFIG" "$out" "$TS" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+governance = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+axes = governance.get("personality_governor", {}).get("axes", {})
+payload = {
+    "updated_at": sys.argv[3],
+    "axes": axes,
+    "last_promoted_delta": None,
+    "consecutive_personality_regressions": 0,
+}
+Path(sys.argv[2]).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+    ok "Governor ledger template refreshed: $out"
+}
+
+write_branch_template() {
+    local out="$BRANCH_DIR/branch-template.json"
+    python3 - "$BRANCH_POLICY" "$out" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    raise SystemExit("PyYAML required for branch template generation")
+
+data = yaml.safe_load(Path(sys.argv[1]).read_text(encoding="utf-8"))
+template = {
+    "branch_id": "branch-YYYYMMDD-N",
+    "branch_type": "strategy_branch",
+    "parent_run_id": "run-YYYYMMDD-N",
+    "source_command": "zera:branch",
+    "origin_prompt": "objective",
+    "allowed_tools": ["research"],
+    "max_turns": 6,
+    "ttl_minutes": data.get("defaults", {}).get("ttl_minutes", 90),
+    "merge_policy": "summary_with_candidate_cards",
+    "candidate_emission_allowed": True,
+    "stable_memory_write_allowed": False,
+    "personality_promotion_allowed": False,
+}
+Path(sys.argv[2]).write_text(json.dumps(template, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+    ok "Branch template refreshed: $out"
 }
 
 write_ledgers() {
@@ -247,6 +325,7 @@ write_ledgers() {
     local report="$REPORT_DIR/evolution-cycle-${RUN_ID}.md"
 
     touch "$promo" "$reject" "$EVENT_LOG"
+    touch "$GOVERNOR_DIR/personality-delta-ledger.jsonl" "$GOVERNOR_DIR/governor-rollbacks.jsonl"
 
     cat > "$report" <<EOF
 # Zera Evolution Cycle Bootstrap — ${RUN_ID}
@@ -262,7 +341,7 @@ write_ledgers() {
 - verified governance sources exist
 - checked freeze state before any evolution work
 - snapshotted machine-readable governance rules
-- refreshed candidate template and promotion ledgers
+- refreshed candidate template, branch template, and governor ledgers
 - prepared event logging and report directories
 
 ## What This Run Did Not Do
@@ -295,6 +374,8 @@ main() {
 
     write_manifest_snapshot
     write_candidate_template
+    write_governor_ledger_template
+    write_branch_template
     write_ledgers
     event_log "cycle_initialized" "initialized" "governed self-evolution control plane ready"
 
@@ -304,6 +385,8 @@ main() {
     echo "Event log         : $EVENT_LOG"
     echo "Reports           : $REPORT_DIR"
     echo "Candidates        : $CANDIDATE_DIR"
+    echo "Branches          : $BRANCH_DIR"
+    echo "Governor          : $GOVERNOR_DIR"
 }
 
 main "$@"

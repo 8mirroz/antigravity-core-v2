@@ -40,6 +40,16 @@ models:
   MODEL_EXTERNAL_GEMMA_4_31B: "google/gemma-4-31b-it"
   MODEL_ZERA_BRAIN_EZAI: "ezai/anthropic/claude-3-5-sonnet"
 
+  # === HERMES RUNTIME DEFAULTS ===
+  # Free strong models for Hermes agent profiles (zera, antigravity)
+  # Synced with ~/.hermes/profiles/*/config.yaml model.default
+  MODEL_HERMES_DEFAULT: "openrouter/qwen/qwen3.6-plus-preview:free"
+  MODEL_HERMES_FALLBACK_1: "openrouter/qwen/qwen3.6-plus:free"
+  MODEL_HERMES_FALLBACK_2: "openrouter/google/gemma-3-27b-it:free"
+  MODEL_HERMES_COMPRESSION: "openrouter/qwen/qwen3.6-plus-preview:free"
+  # Premium override (requires OpenRouter credits):
+  # MODEL_HERMES_PREMIUM: "qwen/qwen3-235b-a22b"
+
   # ==========================================
   # LEGACY ALIASES (Compatibility Layer)
   # ==========================================
@@ -61,3 +71,14 @@ models:
   AGENT_MODEL_FALLBACK_1: "$MODEL_ENGINEER_STABILITY"
   AGENT_MODEL_FALLBACK_2: "$MODEL_ENGINEER_POWER"
   AGENT_MODEL_FALLBACK_3: "$MODEL_FAST_PRIMARY"
+
+hermes_profiles:
+  # Profiles use MODEL_HERMES_DEFAULT (free) as primary
+  # To revert to premium: hermes config set model.default "qwen/qwen3-235b-a22b"
+  zera:
+    default: "$MODEL_HERMES_DEFAULT"
+    fallback: "$MODEL_HERMES_FALLBACK_1"
+  antigravity:
+    default: "$MODEL_HERMES_DEFAULT"
+    fallback: "$MODEL_HERMES_FALLBACK_1"
+  premium_override: "qwen/qwen3-235b-a22b"  # Requires OpenRouter credits

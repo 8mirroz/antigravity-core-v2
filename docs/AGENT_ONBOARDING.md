@@ -25,6 +25,12 @@ Readiness tiers: **R5** (прямой старт) → **R3** (загрузить
 - `configs/tooling/test_suite_matrix.yaml`
 - `configs/tooling/debug_surface_map.yaml`
 
+Zera command routing is likewise registry-driven:
+
+- `configs/tooling/zera_command_registry.yaml`
+- `configs/tooling/zera_client_profiles.yaml`
+- `configs/tooling/zera_branching_policy.yaml`
+
 Новые обязательные entrypoints:
 
 - `make test-contract`
@@ -40,6 +46,7 @@ Readiness tiers: **R5** (прямой старт) → **R3** (загрузить
 2. При изменениях runtime/test routing запускать `make test-unit`.
 3. При проблемах окружения, doctor surfaces или drift идти через `make doctor`.
 4. После падения suite читать `make reliability-report` и артефакты из `outputs/reliability/latest/`.
+5. Для Zera-specific routing и branching не полагаться на keyword-only mode routing.
 
 `scripts/run_quality_checks.sh` больше не хранит собственную test-логику. Это thin wrapper над reliability orchestrator profile `pre_commit`.
 
@@ -143,6 +150,9 @@ forbidden_from:
 | `configs/tooling/test_reliability_program.yaml` | Reliability program contract |
 | `configs/tooling/test_suite_matrix.yaml` | Suite taxonomy and gate matrix |
 | `configs/tooling/debug_surface_map.yaml` | Failure-class triage map |
+| `configs/tooling/zera_command_registry.yaml` | Canonical Zera command semantics |
+| `configs/tooling/zera_client_profiles.yaml` | Client capability and fallback matrix |
+| `configs/tooling/zera_branching_policy.yaml` | Branch lifecycle and merge policy |
 | `scripts/run_quality_checks.sh` | Thin wrapper over reliability orchestrator |
 
 ## Troubleshooting

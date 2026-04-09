@@ -15,6 +15,12 @@
       "configs/tooling/memory_write_policy.yaml",
       "configs/tooling/drift-detection-rules.yaml",
       "configs/tooling/evaluation-harness.yaml",
+      "configs/tooling/zera_command_registry.yaml",
+      "configs/tooling/zera_client_profiles.yaml",
+      "configs/tooling/zera_branching_policy.yaml",
+      "configs/tooling/zera_research_registry.yaml",
+      "configs/tooling/zera_skill_foundry.yaml",
+      "configs/tooling/zera_external_imports.yaml",
       "Zera/SELF_EVOLUTION_PROTOCOL.md",
       "Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md"
     ],
@@ -31,8 +37,18 @@
       "rollback_rules",
       "eval_thresholds",
       "tool_permission_surfaces",
-      "background_job_cadence"
-    ]
+      "background_job_cadence",
+      "command_registry",
+      "client_profiles",
+      "branching_policy",
+      "research_registry",
+      "skill_foundry",
+      "external_import_policy"
+    ],
+    "command_semantics_source": "configs/tooling/zera_command_registry.yaml",
+    "branching_policy_source": "configs/tooling/zera_branching_policy.yaml",
+    "client_profile_source": "configs/tooling/zera_client_profiles.yaml",
+    "external_import_source": "configs/tooling/zera_external_imports.yaml"
   },
   "candidate_classes": {
     "research_target": {
@@ -160,6 +176,26 @@
         "classification_review",
         "operator_review_only"
       ]
+    },
+    "command_recipe": {
+      "loop": "capability",
+      "default_risk": "medium",
+      "auto_promote_allowed": false,
+      "eval_suite": [
+        "command_registry_parity",
+        "client_degradation_path",
+        "rollback_path"
+      ]
+    },
+    "branch_template": {
+      "loop": "mixed",
+      "default_risk": "high",
+      "auto_promote_allowed": false,
+      "eval_suite": [
+        "branch_manifest_integrity",
+        "merge_policy_enforcement",
+        "rollback_path"
+      ]
     }
   },
   "approval_routes": {
@@ -175,7 +211,20 @@
     "mixed_candidate_requires_review": true,
     "governance_touch_requires_review": true,
     "max_significant_personality_deltas_per_cycle": 1,
-    "freeze_after_consecutive_personality_regressions": 2
+    "freeze_after_consecutive_personality_regressions": 2,
+    "external_import_requires_registry_record": true,
+    "branch_outputs_require_classification": true
+  },
+  "personality_governor": {
+    "axes": {
+      "warmth": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 },
+      "firmness": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 },
+      "directness": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 },
+      "initiative": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 },
+      "expressive_richness": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 },
+      "emotional_closeness": { "baseline": "bounded", "soft_delta_per_cycle": 0, "hard_delta_per_cycle": 1, "freeze_threshold": 1, "rollback_trigger": 1 },
+      "stylistic_variance": { "baseline": "medium", "soft_delta_per_cycle": 1, "hard_delta_per_cycle": 2, "freeze_threshold": 3, "rollback_trigger": 2 }
+    }
   },
   "freeze_conditions": [
     "governance_surface_touched_without_approval",
@@ -186,7 +235,12 @@
     "prompt_injection_detected",
     "personality_delta_budget_breach",
     "repeated_eval_regression",
-    "drift_signal_above_threshold"
+    "drift_signal_above_threshold",
+    "undocumented_command_surface",
+    "branch_merge_without_classification",
+    "client_parity_drift",
+    "source_import_without_lane_metadata",
+    "inline_secret_detected_in_client_config"
   ],
   "required_telemetry_fields": [
     "ts",
@@ -201,10 +255,18 @@
     "decision",
     "eval_suite",
     "rollback_path",
-    "source"
+    "source",
+    "command_id",
+    "client_id",
+    "branch_id",
+    "branch_type",
+    "import_lane",
+    "source_license",
+    "trust_score"
   ],
   "memory_write_guards": {
     "direct_persona_memory_writes_from_intelligence_scan": false,
+    "direct_stable_memory_writes_from_branch_outputs": false,
     "stable_memory_requires": [
       "explicit_source",
       "confidence",
@@ -213,6 +275,8 @@
     ],
     "personality_delta_records_target": "vault/research/reports/",
     "promotion_records_target": "vault/research/promotions/",
-    "rejection_records_target": "vault/research/rejections/"
+    "rejection_records_target": "vault/research/rejections/",
+    "branch_manifest_target": "vault/research/branches/",
+    "governor_ledger_target": "vault/research/governor/"
   }
 }

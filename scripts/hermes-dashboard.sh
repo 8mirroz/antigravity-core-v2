@@ -7,7 +7,7 @@
 set -e
 
 HERMES="hermes"
-PROJECT="/Users/user/antigravity-core-v5-refactor"
+PROJECT="/Users/user/antigravity-core"
 CONFIG="$HOME/.hermes/config.yaml"
 PROFILE="antigravity"
 

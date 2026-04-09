@@ -119,7 +119,7 @@ suites:
       - id: "root-script-smoke"
         owner: "root-scripts"
         kind: "shell"
-        command: "bash -n scripts/cli_tools_check.sh && bash -n scripts/run_quality_checks.sh && bash -n scripts/zera-self-evolution.sh && bash -n scripts/zera-evolve.sh && bash -n scripts/zera-agent-intelligence.sh"
+        command: "bash -n scripts/cli_tools_check.sh && bash -n scripts/run_quality_checks.sh && bash -n scripts/zera-command.sh && python3 -m py_compile scripts/zera_command_runtime.py && bash -n scripts/zera-self-evolution.sh && bash -n scripts/zera-evolve.sh && bash -n scripts/zera-agent-intelligence.sh && bash -n scripts/zera-autonomous-launcher.sh"
 
   doctor:
     blocking: false
@@ -172,6 +172,8 @@ suites:
         cwd: "repos/packages/agent-os"
         include:
           - "tests/test_zera_hardening_assets.py"
+          - "tests/test_zera_hybrid_pilot_contracts.py"
+          - "tests/test_zera_hybrid_pilot_runtime_telemetry.py"
           - "tests/test_autonomy_policy.py"
           - "tests/test_background_jobs.py"
           - "tests/test_persona_eval.py"

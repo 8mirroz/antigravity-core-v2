@@ -17,6 +17,7 @@ from agent_os.agent_runtime import AgentRuntime
 from agent_os.approval_engine import ApprovalEngine
 from agent_os.contracts import AgentInput
 from agent_os.runtime_providers.agent_os_python import AgentOsPythonRuntimeProvider
+from agent_os.runtime_providers.base import RuntimeProvider
 
 
 class TestAgentRuntimeDispatch(unittest.TestCase):
@@ -141,6 +142,88 @@ stages:
             route = captured["route_decision"]
             self.assertEqual(route["orchestration_path"], "Swarm Path")
             self.assertEqual(route["registry_workflow_context"]["workflow_id"], "swarm-path-to-completion")
+
+    def test_runtime_enriches_zera_route_with_command_resolution(self) -> None:
+        runtime = AgentRuntime(repo_root=ROOT)
+        captured: dict[str, object] = {}
+
+        class CapturingProvider(AgentOsPythonRuntimeProvider):
+            def run(self, agent_input, *, repo_root, runtime_profile=None):
+                captured["route_decision"] = agent_input.route_decision
+                return super().run(agent_input, repo_root=repo_root, runtime_profile=runtime_profile)
+
+        with patch.object(
+            runtime,
+            "runtime_registry",
+            SimpleNamespace(
+                default_provider="agent_os_python",
+                resolve=lambda **_: {"runtime_provider": "agent_os_python", "runtime_fallback_chain": []},
+                get_provider=lambda _: CapturingProvider(),
+            ),
+        ):
+            output = runtime.run(
+                AgentInput(
+                    run_id="run-zera-command",
+                    objective="Собери план развития",
+                    plan_steps=["execute"],
+                    route_decision={
+                        "persona_id": "zera-v1",
+                        "client_id": "repo_native",
+                        "command_id": "zera:plan",
+                        "task_type": "T3",
+                        "complexity": "C2",
+                    },
+                )
+            )
+
+        self.assertEqual(output.status, "completed")
+        route = captured["route_decision"]
+        self.assertEqual(route["command_id"], "zera:plan")
+        self.assertEqual(route["command_decision_reason"], "explicit_command")
+        self.assertEqual(route["mode"], "plan")
+        self.assertEqual(route["loop"], "capability")
+        self.assertEqual(route["approval_route"], "allow_low_risk_after_eval")
+        self.assertEqual(route["client_id"], "repo_native")
+
+    def test_runtime_enriches_zera_route_with_gemini_degradation(self) -> None:
+        runtime = AgentRuntime(repo_root=ROOT)
+        captured: dict[str, object] = {}
+
+        class CapturingProvider(AgentOsPythonRuntimeProvider):
+            def run(self, agent_input, *, repo_root, runtime_profile=None):
+                captured["route_decision"] = agent_input.route_decision
+                return super().run(agent_input, repo_root=repo_root, runtime_profile=runtime_profile)
+
+        with patch.object(
+            runtime,
+            "runtime_registry",
+            SimpleNamespace(
+                default_provider="agent_os_python",
+                resolve=lambda **_: {"runtime_provider": "agent_os_python", "runtime_fallback_chain": []},
+                get_provider=lambda _: CapturingProvider(),
+            ),
+        ):
+            output = runtime.run(
+                AgentInput(
+                    run_id="run-zera-gemini",
+                    objective="Запусти bounded capability evolution",
+                    plan_steps=["execute"],
+                    route_decision={
+                        "persona_id": "zera-v1",
+                        "client_id": "gemini",
+                        "command_id": "zera:evolve-capability",
+                        "task_type": "T3",
+                        "complexity": "C2",
+                    },
+                )
+            )
+
+        self.assertEqual(output.status, "completed")
+        route = captured["route_decision"]
+        self.assertEqual(route["requested_command_id"], "zera:evolve-capability")
+        self.assertEqual(route["command_id"], "zera:research")
+        self.assertTrue(route["command_degraded"])
+        self.assertIn("degrades to research-only mode", route["command_degradation_reason"])
 
     def test_zeroclaw_runtime_executes_health_probe_when_enabled(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -365,6 +448,104 @@ stages:
             self.assertTrue(goal_stack_path.exists())
             payload = json.loads(goal_stack_path.read_text(encoding="utf-8"))
             self.assertGreaterEqual(len(payload.get("goals", [])), 1)
+
+    def test_runtime_dispatch_enqueues_background_jobs_for_non_zeroclaw_provider(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            (repo / "configs/tooling").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/tooling/background_jobs.yaml").write_text(
+                "\n".join(
+                    [
+                        "scheduler_profiles:",
+                        "  local-dev:",
+                        "    cadence_policy: debug",
+                        "jobs:",
+                        "  harness_gardening:",
+                        "    cadence_minutes: 60",
+                        "    retry_limit: 1",
+                        "    concurrency_limit: 1",
+                        "    quiet_hours: \"00:00-00:00\"",
+                        "    stop_condition: manual_stop",
+                        "    escalation_rule: queue_review",
+                        "    user_suppressible: false",
+                        "    daily_cap: 1",
+                        "    staleness_minutes: 1440",
+                        "    budget_profile: \"operator-standard\"",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            class FakeBgProvider(RuntimeProvider):
+                name = "fake_bg"
+
+                def run(self, agent_input, *, repo_root, runtime_profile=None):
+                    return type("Out", (), {
+                        "status": "completed",
+                        "diff_summary": "fake provider completed",
+                        "test_report": {"status": "not-run"},
+                        "artifacts": [],
+                        "next_action": "none",
+                        "response_text": None,
+                        "meta": {"selected_mode": "analysis", "background_jobs": ["harness_gardening"]},
+                    })()
+
+            runtime = AgentRuntime(repo_root=repo)
+            with patch.object(
+                runtime,
+                "runtime_registry",
+                SimpleNamespace(
+                    default_provider="fake_bg",
+                    resolve=lambda **_: {
+                        "runtime_provider": "fake_bg",
+                        "runtime_provider_requested": "fake_bg",
+                        "runtime_reason": "forced",
+                        "runtime_fallback_chain": [],
+                        "runtime_profile_data": {},
+                        "capabilities": ["background_jobs"],
+                        "autonomy_level": "bounded_initiative",
+                        "background_jobs_supported": True,
+                        "approval_gates": [],
+                        "resource_limits": {},
+                        "network_policy": None,
+                        "max_chain_length": 2,
+                        "max_cost_usd_per_run": 0.02,
+                        "stop_conditions": [],
+                        "autonomy_mode": "bounded_initiative",
+                        "approval_policy": "operator-standard",
+                        "background_profile": "worker-maintenance",
+                        "scheduler_profile": "local-dev",
+                        "persona_version": "agent-os-v1",
+                        "operator_visibility": "summary",
+                        "cost_budget_usd": 0.02,
+                        "max_actions": 2,
+                        "stop_token": None,
+                        "proof_required": True,
+                        "source_tier_policy": {},
+                    },
+                    get_provider=lambda _: FakeBgProvider(),
+                ),
+            ):
+                output = runtime.run(
+                    AgentInput(
+                        run_id="run-fake-bg",
+                        objective="refresh harness",
+                        plan_steps=["execute"],
+                        route_decision={
+                            "task_type": "T4",
+                            "complexity": "C4",
+                            "runtime_provider": "fake_bg",
+                            "persona_id": "agent-os",
+                        },
+                    )
+                )
+
+            self.assertEqual(output.status, "completed")
+            queue_path = repo / ".agent/runtime/background-jobs.json"
+            payload = json.loads(queue_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(payload.get("queued", [])), 1)
+            self.assertEqual(payload["queued"][0]["job_type"], "harness_gardening")
 
     def test_zeroclaw_runtime_creates_approval_ticket_for_external_contact(self) -> None:
         with tempfile.TemporaryDirectory() as td:

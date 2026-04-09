@@ -294,6 +294,83 @@ class TestSwarmctlDoctor(unittest.TestCase):
             self.assertEqual(rc, 2)
             self.assertIn("FAIL: Registry workflow binding invalid for C4", stderr.getvalue())
 
+    def test_doctor_fails_when_handoff_contract_fields_do_not_match_schema(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._build_min_repo(repo)
+            self._write(
+                repo / "configs/orchestrator/router.yaml",
+                "\n".join(
+                    [
+                        "version: \"4.2\"",
+                        "routing:",
+                        "  tiers:",
+                        "    C1:",
+                        "      name: Simple",
+                        "    C2:",
+                        "      name: Simple",
+                        "    C3:",
+                        "      name: Standard",
+                        "    C4:",
+                        "      name: Advanced",
+                        "      workflow: \"configs/registry/workflows/path-swarm.yaml\"",
+                        "    C5:",
+                        "      name: Advanced",
+                        "  handoff_safeguards:",
+                        "    require_contract: true",
+                        "    contract_schema: \"configs/registry/schemas/task.schema.yaml\"",
+                    ]
+                ),
+            )
+            self._write(
+                repo / "configs/registry/workflows/path-swarm.yaml",
+                "\n".join(
+                    [
+                        "id: swarm-path-to-completion",
+                        "name: Swarm Path (C4-C5)",
+                        "handoff_skill: dynamic-handoff",
+                        "iteration_skill: ralph-loop-execute",
+                        "stages:",
+                        "  - id: plan",
+                        "    agent: architecture-systems-architect",
+                    ]
+                ),
+            )
+            self._write(
+                repo / "configs/registry/schemas/task.schema.yaml",
+                "\n".join(
+                    [
+                        "type: object",
+                        "required: [objective, evidence, next_owner]",
+                    ]
+                ),
+            )
+            (repo / "configs/registry/skills").mkdir(parents=True, exist_ok=True)
+            self._write(
+                repo / "configs/registry/skills/dynamic-handoff.yaml",
+                "id: dynamic-handoff\ncontract_fields: [objective]\n",
+            )
+            self._write(
+                repo / "configs/registry/skills/ralph-loop-execute.yaml",
+                "id: ralph-loop-execute\noutputs: [best_solution]\n",
+            )
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(swarmctl, "_repo_root", return_value=repo), patch.object(
+                swarmctl,
+                "resolve_route_context",
+                return_value={"route": {"primary_model": "google/gemini-2.0-flash-exp:free"}},
+            ), patch.object(swarmctl, "build_skill_drift_report", return_value={"severity": "ok"}), patch.object(
+                swarmctl, "build_workflow_model_alias_report", return_value={"severity": "ok"}
+            ), redirect_stdout(stdout), redirect_stderr(stderr):
+                rc = swarmctl.cmd_doctor(SimpleNamespace())
+
+            self.assertEqual(rc, 2)
+            self.assertIn("missing required schema fields", stderr.getvalue())
+            self.assertIn("evidence", stderr.getvalue())
+            self.assertIn("next_owner", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

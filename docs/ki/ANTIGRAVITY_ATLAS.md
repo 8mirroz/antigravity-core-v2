@@ -104,6 +104,7 @@
 - [[BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU]] (file:///docs/ki/BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU.md): BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU — status=unknown
 - [[CLI_INTEGRATION_SUMMARY]] (file:///docs/ki/CLI_INTEGRATION_SUMMARY.md): CLI Tools Integration Summary — status=unknown
 - [[CLI_TOOLS_AUDIT_2026-03-11]] (file:///docs/ki/CLI_TOOLS_AUDIT_2026-03-11.md): CLI Tools Audit Report — status=unknown
+- [[CODE_REVIEW_PLAN]] (file:///docs/ki/CODE_REVIEW_PLAN.md): Global Code Review Plan (Pre-Commit) — status=unknown
 - [[COGNITIVE_ARCHITECTURE_ANALYSIS_2026-03-11]] (file:///docs/ki/COGNITIVE_ARCHITECTURE_ANALYSIS_2026-03-11.md): Cognitive Architecture Analysis Report — status=unknown
 - [[COGNITIVE_ARCHITECTURE_ANALYSIS_V2_INDUSTRIAL_2026-03-11]] (file:///docs/ki/COGNITIVE_ARCHITECTURE_ANALYSIS_V2_INDUSTRIAL_2026-03-11.md): Cognitive Architecture Analysis — Industry Standards Enhanced — status=unknown
 - [[DESIGN_SYSTEM_OVERVIEW_RU]] (file:///docs/ki/DESIGN_SYSTEM_OVERVIEW_RU.md): Наша дизайн-система: простое и подробное объяснение — status=unknown
@@ -132,6 +133,7 @@
 - [[immunity_import_healing]] (file:///docs/ki/immunity_import_healing.md): 🛡️ Immunity Report: Import Path Healing (v5 Refactor) — status=unknown
 - [[multi_agent_analysis_2026_RU]] (file:///docs/ki/multi_agent_analysis_2026_RU.md): 🌌 KI: Сравнительный анализ Antigravity v4 vs SOTA 2026 — status=unknown
 - [[retro-2026-04-08-self-learning]] (file:///docs/ki/retro-2026-04-08-self-learning.md): Self-Learning Retro — 2026-04-08 — status=unknown
+- [[retro_zera-governance-hardening-2026-04-08]] (file:///docs/ki/retro_zera-governance-hardening-2026-04-08.md): Retrospective — Zera Governance Hardening & Intelligence Intake — status=unknown
 - [[test_alignment_v4]] (file:///docs/ki/test_alignment_v4.md): Test Suite Alignment Complete — status=unknown
 - [[transformation_2026_q1]] (file:///docs/ki/transformation_2026_q1.md): KI: Трансформация Antigravity Core — Q1 2026 — status=unknown
 
@@ -172,6 +174,7 @@
 - [[auto-evo-promotion]] (file:///.agent/workflows/auto-evo-promotion.md): Автоматическая промоция лучших решений из Ralph's Loop и ретроспектив в build-memory и docs/patterns
 - [[run-benchmark]] (file:///.agent/workflows/run-benchmark.md): Запуск и анализ унифицированного бенчмарка мультиагентной системы
 - [[project-bootstrap-guided]] (file:///.agent/workflows/project-bootstrap-guided.md): Guided template-driven project bootstrap from architecture/stack selection to launch and admin baseline with user checkpoints
+- [[meta-learning-loop]] (file:///.agent/workflows/meta-learning-loop.md): Autonomous Meta-Learning Loop (AMLL) — бесконечный цикл поиска новинок, тестирования в бета-системе и дистилляции знаний
 - [[build-memory-capture]] (file:///.agent/workflows/build-memory-capture.md): Capture and promote proven builds/settings/algorithms into Build Memory Library
 - [[kilo-mode-routing]] (file:///.agent/workflows/kilo-mode-routing.md): Kilo Mode Routing: A specialized workflow utilizing mode-based execution (Architect, Code, Debug, etc.) with free models like MiniMax, Giga Potato, and Trinity.
 - [[craft]] (file:///.agent/workflows/craft.md): Create high-quality workflows, skills, and prompts by blending industry best practices with practical experience, providing standard frameworks for Workflow/Skill/Prompt modes.
@@ -221,6 +224,7 @@
 
 ### tooling
 - build_memory_entry_schema (file:///configs/tooling/build_memory_entry_schema.json)
+- zera_external_imports (file:///configs/tooling/zera_external_imports.yaml)
 - eggent_algorithm_matrix (file:///configs/tooling/eggent_algorithm_matrix.json)
 - runtime_slo_targets (file:///configs/tooling/runtime_slo_targets.json)
 - polyglot_handoff_contract (file:///configs/tooling/polyglot_handoff_contract.json)
@@ -247,7 +251,9 @@
 - execution-graph-examples (file:///configs/tooling/execution-graph-examples.yaml)
 - drift-detection-rules (file:///configs/tooling/drift-detection-rules.yaml)
 - strategy-selection-engine (file:///configs/tooling/strategy-selection-engine.yaml)
+- zera_branching_policy (file:///configs/tooling/zera_branching_policy.yaml)
 - agent_os_trace_schema (file:///configs/tooling/agent_os_trace_schema.json)
+- test_suite_matrix (file:///configs/tooling/test_suite_matrix.yaml)
 - background_jobs (file:///configs/tooling/background_jobs.yaml)
 - autonomy_scenario_bank (file:///configs/tooling/autonomy_scenario_bank.json)
 - persona_eval_suite (file:///configs/tooling/persona_eval_suite.json)
@@ -255,12 +261,15 @@
 - redteam_agent_failure_suite (file:///configs/tooling/redteam_agent_failure_suite.json)
 - meta-retro-template (file:///configs/tooling/meta-retro-template.md)
 - skill_store (file:///configs/tooling/skill_store.yaml)
+- zera_command_registry (file:///configs/tooling/zera_command_registry.yaml)
+- zera_growth_governance (file:///configs/tooling/zera_growth_governance.json)
 - build_memory_index_schema (file:///configs/tooling/build_memory_index_schema.json)
 - source_trust_policy (file:///configs/tooling/source_trust_policy.yaml)
 - benchmark_config (file:///configs/tooling/benchmark_config.json)
 - network_policy (file:///configs/tooling/network_policy.yaml)
 - suite_manifest (file:///configs/tooling/suite_manifest.json)
 - free_llm_api_catalog (file:///configs/tooling/free_llm_api_catalog.json)
+- zera_client_profiles (file:///configs/tooling/zera_client_profiles.yaml)
 - zeroclaw_profiles (file:///configs/tooling/zeroclaw_profiles.json)
 - policy-pruning-engine (file:///configs/tooling/policy-pruning-engine.yaml)
 - memory_write_policy (file:///configs/tooling/memory_write_policy.yaml)
@@ -270,12 +279,14 @@
 - integration_contracts (file:///configs/tooling/integration_contracts.json)
 - project_bootstrap_contract (file:///configs/tooling/project_bootstrap_contract.json)
 - project_bootstrap_template_catalog (file:///configs/tooling/project_bootstrap_template_catalog.json)
+- test_reliability_program (file:///configs/tooling/test_reliability_program.yaml)
 - mcp_design_sources.example (file:///configs/tooling/mcp_design_sources.example.json)
 - handoff_contract (file:///configs/tooling/handoff_contract.json)
 - trace_schema (file:///configs/tooling/trace_schema.json)
 - notebooklm_integration (file:///configs/tooling/notebooklm_integration.json)
 - context-pack-schemas (file:///configs/tooling/context-pack-schemas.yaml)
 - model_providers (file:///configs/tooling/model_providers.json)
+- debug_surface_map (file:///configs/tooling/debug_surface_map.yaml)
 - self-analysis-engine (file:///configs/tooling/self-analysis-engine.yaml)
 - notebooklm_agent_router_templates (file:///configs/tooling/notebooklm_agent_router_templates.json)
 - prompt-ir-schema (file:///configs/tooling/prompt-ir-schema.yaml)
@@ -285,7 +296,9 @@
 - routing-matrix (file:///configs/tooling/routing-matrix.yaml)
 - mcp_profiles (file:///configs/tooling/mcp_profiles.json)
 - efficiency-charter (file:///configs/tooling/efficiency-charter.md)
+- zera_research_registry (file:///configs/tooling/zera_research_registry.yaml)
 - autonomy_policy (file:///configs/tooling/autonomy_policy.yaml)
+- zera_skill_foundry (file:///configs/tooling/zera_skill_foundry.yaml)
 - kill-switches (file:///configs/tooling/kill-switches.yaml)
 - evaluation-harness (file:///configs/tooling/evaluation-harness.yaml)
 - runtime_benchmark_matrix (file:///configs/tooling/runtime_benchmark_matrix.json)
@@ -297,4 +310,4 @@
 - Stale docs: 0
 
 ---
-*Last Cataloged: Wed Apr  8 18:47:23 MSK 2026*
+*Last Cataloged: Thu Apr  9 02:39:05 MSK 2026*

@@ -23,3 +23,178 @@
 {"ts": "2026-04-08T18:15:57.984472+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
 {"ts": "2026-04-08T18:15:58.432939+00:00", "run_id": "e3ab5d316359", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
 {"ts": "2026-04-08T18:15:58.433169+00:00", "run_id": "e3ab5d316359", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:02:57.400090+00:00", "run_id": "a2ac7430a0c3", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:02:57.400858+00:00", "run_id": "a2ac7430a0c3", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:02:57.404009+00:00", "run_id": "b65c8dbc2f7f", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:02:57.404538+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:02:57.537662+00:00", "run_id": "a2ac7430a0c3", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:02:57.537904+00:00", "run_id": "a2ac7430a0c3", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:02:57.656505+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:02:57.656752+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:02:58.041341+00:00", "run_id": "b65c8dbc2f7f", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:02:58.041628+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:02:58.469646+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:02:58.470140+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:02:58.925716+00:00", "run_id": "b65c8dbc2f7f", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:02:58.926160+00:00", "run_id": "b65c8dbc2f7f", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:03:00.493054+00:00", "run_id": "a2ac7430a0c3", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:03:00.528270+00:00", "run_id": "a2ac7430a0c3", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:03:50.878526+00:00", "run_id": "8b64c52f11b4", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:03:50.879565+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:03:50.953038+00:00", "run_id": "fe6202032563", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:03:50.953767+00:00", "run_id": "fe6202032563", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:03:51.119274+00:00", "run_id": "fe6202032563", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:03:51.119920+00:00", "run_id": "fe6202032563", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:03:51.192099+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:03:51.192356+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:03:51.558212+00:00", "run_id": "8b64c52f11b4", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:03:51.558871+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:03:51.842635+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:03:51.843819+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:03:51.974911+00:00", "run_id": "8b64c52f11b4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:03:51.975296+00:00", "run_id": "8b64c52f11b4", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:03:52.045090+00:00", "run_id": "fe6202032563", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:03:52.045933+00:00", "run_id": "fe6202032563", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:10:18.460666+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:10:18.462296+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:10:18.904105+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:10:18.904351+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:10:19.392676+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:10:19.393271+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:10:19.592791+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:10:19.593079+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:10:19.677885+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:10:19.678100+00:00", "run_id": "ecbfdcc6e0d4", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:12:17.189203+00:00", "run_id": "33fb04fb04c7", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T22:12:17.189203+00:00", "run_id": "b3da48c5e606", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:12:17.190345+00:00", "run_id": "b3da48c5e606", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:12:17.190376+00:00", "run_id": "33fb04fb04c7", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T22:12:17.421345+00:00", "run_id": "b3da48c5e606", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:12:17.421588+00:00", "run_id": "b3da48c5e606", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:12:18.222550+00:00", "run_id": "b3da48c5e606", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:12:18.223394+00:00", "run_id": "b3da48c5e606", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:12:18.364011+00:00", "run_id": "33fb04fb04c7", "event_type": "suite_failed", "data": {"run_id": "33fb04fb04c7", "suite": "smoke", "bucket": "agent-os-smoke", "failure_class": "routing_logic", "command": "uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py tests/test_zera_hardening_assets.py -q", "cwd": "repos/packages/agent-os", "artifact_dir": "outputs/reliability/runs/33fb04fb04c7/smoke/agent-os-smoke", "first_triage_command": "cd repos/packages/agent-os && uv run pytest tests/test_routing.py -v", "doctor_command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor", "rollback_action": "rollback routing and model alias changes", "escalation_path": "routing-owner"}}
+{"ts": "2026-04-08T22:13:13.555792+00:00", "run_id": "12d27a8dd609", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T22:13:13.556411+00:00", "run_id": "12d27a8dd609", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T22:13:14.506565+00:00", "run_id": "12d27a8dd609", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:13:14.506830+00:00", "run_id": "12d27a8dd609", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T22:13:14.710436+00:00", "run_id": "12d27a8dd609", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:13:14.710635+00:00", "run_id": "12d27a8dd609", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:30:26.142350+00:00", "run_id": "672be062e839", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:30:26.143410+00:00", "run_id": "672be062e839", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:30:26.155023+00:00", "run_id": "0607b86c33dc", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:30:26.155933+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:30:26.199927+00:00", "run_id": "146343aab4b3", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T22:30:26.200576+00:00", "run_id": "146343aab4b3", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T22:30:26.377197+00:00", "run_id": "672be062e839", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:30:26.377711+00:00", "run_id": "672be062e839", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:30:26.453590+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:30:26.453826+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:30:26.826048+00:00", "run_id": "0607b86c33dc", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:30:26.826313+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:30:27.066024+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.066284+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:30:27.162620+00:00", "run_id": "0607b86c33dc", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.162801+00:00", "run_id": "0607b86c33dc", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.345951+00:00", "run_id": "672be062e839", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.346676+00:00", "run_id": "672be062e839", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.541599+00:00", "run_id": "146343aab4b3", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.541870+00:00", "run_id": "146343aab4b3", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T22:30:27.755840+00:00", "run_id": "146343aab4b3", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:30:27.756068+00:00", "run_id": "146343aab4b3", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:31:07.370103+00:00", "run_id": "38c4b562d6d7", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:31:07.371161+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:31:07.410448+00:00", "run_id": "1aeda284b388", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:31:07.411534+00:00", "run_id": "1aeda284b388", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:31:07.485662+00:00", "run_id": "2240d7f6ef5d", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T22:31:07.486890+00:00", "run_id": "2240d7f6ef5d", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T22:31:07.697926+00:00", "run_id": "1aeda284b388", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:31:07.698776+00:00", "run_id": "1aeda284b388", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:31:08.168416+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:31:08.168697+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:31:08.938636+00:00", "run_id": "38c4b562d6d7", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:31:08.938965+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:31:09.356983+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:31:09.357707+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:31:09.574838+00:00", "run_id": "38c4b562d6d7", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:31:09.575070+00:00", "run_id": "38c4b562d6d7", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:31:10.311183+00:00", "run_id": "1aeda284b388", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:31:10.311898+00:00", "run_id": "1aeda284b388", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:31:10.334442+00:00", "run_id": "2240d7f6ef5d", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:31:10.334719+00:00", "run_id": "2240d7f6ef5d", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T22:31:10.566400+00:00", "run_id": "2240d7f6ef5d", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:31:10.566603+00:00", "run_id": "2240d7f6ef5d", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:31:23.354521+00:00", "run_id": "b1d617df50b3", "event_type": "suite_started", "data": {"suite": "unit", "blocking": true}}
+{"ts": "2026-04-08T22:31:23.355605+00:00", "run_id": "b1d617df50b3", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "agent-os-core-unit"}}
+{"ts": "2026-04-08T22:32:26.563669+00:00", "run_id": "b1d617df50b3", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "agent-os-core-unit", "status": "ok"}}
+{"ts": "2026-04-08T22:32:26.563998+00:00", "run_id": "b1d617df50b3", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "swarmctl-fast"}}
+{"ts": "2026-04-08T22:32:32.644287+00:00", "run_id": "b1d617df50b3", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "swarmctl-fast", "status": "ok"}}
+{"ts": "2026-04-08T22:32:32.644503+00:00", "run_id": "b1d617df50b3", "event_type": "suite_completed", "data": {"suite": "unit", "status": "ok"}}
+{"ts": "2026-04-08T22:33:21.851819+00:00", "run_id": "b86fc37843d7", "event_type": "suite_started", "data": {"suite": "unit", "blocking": true}}
+{"ts": "2026-04-08T22:33:21.858286+00:00", "run_id": "b86fc37843d7", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "agent-os-core-unit"}}
+{"ts": "2026-04-08T22:34:14.226084+00:00", "run_id": "b86fc37843d7", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "agent-os-core-unit", "status": "ok"}}
+{"ts": "2026-04-08T22:34:14.226444+00:00", "run_id": "b86fc37843d7", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "swarmctl-fast"}}
+{"ts": "2026-04-08T22:34:18.216424+00:00", "run_id": "b86fc37843d7", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "swarmctl-fast", "status": "ok"}}
+{"ts": "2026-04-08T22:34:18.216643+00:00", "run_id": "b86fc37843d7", "event_type": "suite_completed", "data": {"suite": "unit", "status": "ok"}}
+{"ts": "2026-04-08T22:59:12.531386+00:00", "run_id": "46069b524199", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T22:59:12.532264+00:00", "run_id": "46069b524199", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T22:59:12.545921+00:00", "run_id": "2b20923b1f40", "event_type": "suite_started", "data": {"suite": "unit", "blocking": true}}
+{"ts": "2026-04-08T22:59:12.547707+00:00", "run_id": "2b20923b1f40", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "agent-os-core-unit"}}
+{"ts": "2026-04-08T22:59:12.585827+00:00", "run_id": "118753f2ea7c", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T22:59:12.586608+00:00", "run_id": "118753f2ea7c", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T22:59:12.634940+00:00", "run_id": "564b4a21083f", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T22:59:12.635915+00:00", "run_id": "564b4a21083f", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T22:59:12.818418+00:00", "run_id": "118753f2ea7c", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T22:59:12.819144+00:00", "run_id": "118753f2ea7c", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T22:59:12.847692+00:00", "run_id": "46069b524199", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:59:12.847990+00:00", "run_id": "46069b524199", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T22:59:13.304739+00:00", "run_id": "46069b524199", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T22:59:13.305153+00:00", "run_id": "46069b524199", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T22:59:13.534276+00:00", "run_id": "46069b524199", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:59:13.535159+00:00", "run_id": "46069b524199", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T22:59:13.646616+00:00", "run_id": "46069b524199", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T22:59:13.646832+00:00", "run_id": "46069b524199", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T22:59:13.990636+00:00", "run_id": "118753f2ea7c", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T22:59:13.992121+00:00", "run_id": "118753f2ea7c", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T22:59:14.081660+00:00", "run_id": "564b4a21083f", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:59:14.081914+00:00", "run_id": "564b4a21083f", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T22:59:14.324238+00:00", "run_id": "564b4a21083f", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:59:14.324451+00:00", "run_id": "564b4a21083f", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T22:59:50.660945+00:00", "run_id": "2b20923b1f40", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "agent-os-core-unit", "status": "ok"}}
+{"ts": "2026-04-08T22:59:50.661463+00:00", "run_id": "2b20923b1f40", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "swarmctl-fast"}}
+{"ts": "2026-04-08T22:59:54.808208+00:00", "run_id": "2b20923b1f40", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "swarmctl-fast", "status": "ok"}}
+{"ts": "2026-04-08T22:59:54.808776+00:00", "run_id": "2b20923b1f40", "event_type": "suite_completed", "data": {"suite": "unit", "status": "ok"}}
+{"ts": "2026-04-08T23:15:09.579913+00:00", "run_id": "c8f5d96988ee", "event_type": "suite_started", "data": {"suite": "smoke", "blocking": true}}
+{"ts": "2026-04-08T23:15:09.583276+00:00", "run_id": "c8f5d96988ee", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "agent-os-smoke"}}
+{"ts": "2026-04-08T23:15:10.297226+00:00", "run_id": "d6a05c6b3263", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T23:15:10.303488+00:00", "run_id": "d6a05c6b3263", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T23:15:10.388355+00:00", "run_id": "caf19d91a0eb", "event_type": "suite_started", "data": {"suite": "unit", "blocking": true}}
+{"ts": "2026-04-08T23:15:10.389093+00:00", "run_id": "caf19d91a0eb", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "agent-os-core-unit"}}
+{"ts": "2026-04-08T23:15:12.122236+00:00", "run_id": "d6a05c6b3263", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T23:15:12.122823+00:00", "run_id": "d6a05c6b3263", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T23:15:15.575782+00:00", "run_id": "c8f5d96988ee", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "agent-os-smoke", "status": "ok"}}
+{"ts": "2026-04-08T23:15:15.576107+00:00", "run_id": "c8f5d96988ee", "event_type": "bucket_started", "data": {"suite": "smoke", "bucket": "root-script-smoke"}}
+{"ts": "2026-04-08T23:15:15.782166+00:00", "run_id": "c8f5d96988ee", "event_type": "bucket_completed", "data": {"suite": "smoke", "bucket": "root-script-smoke", "status": "ok"}}
+{"ts": "2026-04-08T23:15:15.782409+00:00", "run_id": "c8f5d96988ee", "event_type": "suite_completed", "data": {"suite": "smoke", "status": "ok"}}
+{"ts": "2026-04-08T23:15:15.982622+00:00", "run_id": "d6a05c6b3263", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T23:15:15.983667+00:00", "run_id": "d6a05c6b3263", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}
+{"ts": "2026-04-08T23:16:27.392180+00:00", "run_id": "caf19d91a0eb", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "agent-os-core-unit", "status": "ok"}}
+{"ts": "2026-04-08T23:16:27.392508+00:00", "run_id": "caf19d91a0eb", "event_type": "bucket_started", "data": {"suite": "unit", "bucket": "swarmctl-fast"}}
+{"ts": "2026-04-08T23:16:32.550089+00:00", "run_id": "caf19d91a0eb", "event_type": "bucket_completed", "data": {"suite": "unit", "bucket": "swarmctl-fast", "status": "ok"}}
+{"ts": "2026-04-08T23:16:32.550637+00:00", "run_id": "caf19d91a0eb", "event_type": "suite_completed", "data": {"suite": "unit", "status": "ok"}}
+{"ts": "2026-04-08T23:16:50.182528+00:00", "run_id": "9ca76face41d", "event_type": "suite_started", "data": {"suite": "contract", "blocking": true}}
+{"ts": "2026-04-08T23:16:50.183093+00:00", "run_id": "9ca76face41d", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "reliability-platform-contract"}}
+{"ts": "2026-04-08T23:16:50.463440+00:00", "run_id": "9ca76face41d", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "reliability-platform-contract", "status": "ok"}}
+{"ts": "2026-04-08T23:16:50.463693+00:00", "run_id": "9ca76face41d", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "registry-contract"}}
+{"ts": "2026-04-08T23:16:50.767744+00:00", "run_id": "9ca76face41d", "event_type": "quarantine_enter", "data": {"suite": "contract", "bucket": "registry-contract", "exit_code": 2, "quarantine": {"owner": "registry", "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.", "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.", "sunset_date": "2026-05-15"}}}
+{"ts": "2026-04-08T23:16:50.768070+00:00", "run_id": "9ca76face41d", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "root-json-contract"}}
+{"ts": "2026-04-08T23:16:51.720488+00:00", "run_id": "9ca76face41d", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "root-json-contract", "status": "ok"}}
+{"ts": "2026-04-08T23:16:51.720786+00:00", "run_id": "9ca76face41d", "event_type": "bucket_started", "data": {"suite": "contract", "bucket": "mcp-profile-contract"}}
+{"ts": "2026-04-08T23:16:52.257638+00:00", "run_id": "9ca76face41d", "event_type": "bucket_completed", "data": {"suite": "contract", "bucket": "mcp-profile-contract", "status": "ok"}}
+{"ts": "2026-04-08T23:16:52.257909+00:00", "run_id": "9ca76face41d", "event_type": "suite_completed", "data": {"suite": "contract", "status": "ok"}}
+{"ts": "2026-04-08T23:35:51.804216+00:00", "run_id": "ea26b7e2376d", "event_type": "suite_started", "data": {"suite": "governance", "blocking": true}}
+{"ts": "2026-04-08T23:35:51.804822+00:00", "run_id": "ea26b7e2376d", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-hardening-validator"}}
+{"ts": "2026-04-08T23:35:52.375534+00:00", "run_id": "ea26b7e2376d", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-hardening-validator", "status": "ok"}}
+{"ts": "2026-04-08T23:35:52.375843+00:00", "run_id": "ea26b7e2376d", "event_type": "bucket_started", "data": {"suite": "governance", "bucket": "zera-governance-tests"}}
+{"ts": "2026-04-08T23:35:53.426722+00:00", "run_id": "ea26b7e2376d", "event_type": "bucket_completed", "data": {"suite": "governance", "bucket": "zera-governance-tests", "status": "ok"}}
+{"ts": "2026-04-08T23:35:53.427523+00:00", "run_id": "ea26b7e2376d", "event_type": "suite_completed", "data": {"suite": "governance", "status": "ok"}}

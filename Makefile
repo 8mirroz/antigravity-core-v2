@@ -91,3 +91,44 @@ clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
 	find . -name "*.pyc" -delete 2>/dev/null || true
+
+# ── LightRAG ───────────────────────────────────────────────────────────────
+LIGHTRAG := repos/mcp/lightrag
+
+lightrag-install:
+	@echo "→ Installing LightRAG dependencies..."
+	cd $(LIGHTRAG) && npm install
+
+lightrag-build:
+	@echo "→ Building LightRAG..."
+	cd $(LIGHTRAG) && npm run build
+
+lightrag-test:
+	@echo "→ Running LightRAG tests..."
+	cd $(LIGHTRAG) && npm test
+
+lightrag-eval:
+	@echo "→ Running LightRAG evaluation suite..."
+	cd $(LIGHTRAG) && node dist/tests/evaluation.js
+
+lightrag-bench:
+	@echo "→ Running LightRAG benchmarks..."
+	cd $(LIGHTRAG) && node dist/tests/benchmarks.js
+
+lightrag-ingest:
+	@if [ -z "$(FILE)" ] && [ -z "$(TEXT)" ]; then echo "Usage: make lightrag-ingest FILE=path/to/file.md or TEXT=\"content\""; exit 2; fi
+	cd $(LIGHTRAG) && npm run ingest -- $(if $(FILE),--file $(FILE)) $(if $(TEXT),--text "$(TEXT)")
+
+lightrag-query:
+	@if [ -z "$(Q)" ]; then echo "Usage: make lightrag-query Q=\"your question\""; exit 2; fi
+	cd $(LIGHTRAG) && npm run query -- --query "$(Q)" $(if $(DEBUG),--debug)
+
+lightrag-stats:
+	@echo "LightRAG stats command requires manual MCP server query or programmatic API"
+	@echo "Use: npm run query in repos/mcp/lightrag/ or call pipeline.stats() directly"
+
+lightrag-rebuild:
+	@echo "LightRAG index rebuild requires MCP server or programmatic API"
+	@echo "Use: pipeline.reBuildIndex() in code or lightrag_rebuild_index via MCP"
+
+lightrag: lightrag-build lightrag-test

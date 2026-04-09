@@ -5,7 +5,7 @@ import datetime
 from pathlib import Path
 
 # --- Configuration & Paths ---
-REPO_ROOT = Path("/Users/user/antigravity-core-v5-refactor")
+REPO_ROOT = Path("/Users/user/antigravity-core")
 SCRIPTS_DIR = REPO_ROOT / "repos/packages/agent-os/scripts"
 REPORTS_DIR = REPO_ROOT / "outputs/reports"
 STATE_FILE = REPO_ROOT / "sandbox/omni_loop_state.json"

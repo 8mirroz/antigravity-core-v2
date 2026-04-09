@@ -9,6 +9,10 @@ set -e
 
 ZERA_CRON="$HOME/.hermes/profiles/zera/cron"
 VAULT="$HOME/antigravity-vault"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMMAND_BRIDGE="$REPO_ROOT/scripts/zera-command.sh"
+COMMAND_REGISTRY="$REPO_ROOT/configs/tooling/zera_command_registry.yaml"
+CLIENT_PROFILES="$REPO_ROOT/configs/tooling/zera_client_profiles.yaml"
 DRY_RUN=false
 
 if [ "$1" = "--dry-run" ]; then
@@ -83,22 +87,35 @@ main() {
     echo "  ❌  Destructive changes (never_autonomous)"
     echo ""
 
+    title "Command OS"
+    echo ""
+    if [ -f "$COMMAND_BRIDGE" ]; then
+        bash "$COMMAND_BRIDGE" catalog
+    else
+        warn "Command bridge not found: $COMMAND_BRIDGE"
+    fi
+    echo ""
+
     title "Quick Commands"
     echo ""
-    echo "  # Run a specific job now:"
-    echo "  zera chat -q \"Создай утренний брифинг\""
+    echo "  # Resolve a canonical Zera command:"
+    echo "  bash scripts/zera-command.sh resolve --client repo_native --command zera:plan --objective \"Собери мне приоритеты\" --json"
     echo ""
-    echo "  # Run self-reflection now:"
-    echo "  zera chat -q \"Проведи саморефлексию\""
+    echo "  # Render a governed research prompt:"
+    echo "  bash scripts/zera-command.sh render --client repo_native --command zera:research --objective \"Собери evidence-backed сравнение\""
     echo ""
-    echo "  # Run vault guardian now:"
-    echo "  zera chat -q \"Vault Guardian: просканируй vault\""
+    echo "  # Run bounded self-evolution:"
+    echo "  bash scripts/zera-evolve.sh --loop capability --dry-run"
     echo ""
     echo "  # Check cron jobs:"
     echo "  hermes cron list"
     echo ""
     echo "  # Full Zera session:"
     echo "  zera chat"
+    echo ""
+
+    echo "  Registry: $COMMAND_REGISTRY"
+    echo "  Clients : $CLIENT_PROFILES"
     echo ""
 
     echo -e "\033[0;32m✅ Zera Autonomous System Ready ($count jobs registered)\033[0m"

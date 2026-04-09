@@ -62,11 +62,14 @@ class BackgroundJobRegistry:
         jobs = self.config.get("jobs", {})
         if not isinstance(jobs, dict):
             return None
-        row = jobs.get(str(job_type or "").strip(), {})
+        key = str(job_type or "").strip()
+        if key not in jobs:
+            return None
+        row = jobs.get(key, {})
         if not isinstance(row, dict):
             return None
         return BackgroundJobSpec(
-            job_type=str(job_type).strip(),
+            job_type=key,
             cadence_minutes=int(row.get("cadence_minutes", 1440)),
             daily_cap=int(row.get("daily_cap", 1)),
             retry_limit=int(row.get("retry_limit", 1)),

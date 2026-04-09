@@ -1,6 +1,40 @@
 {
-  "version": "2026-03-11",
+  "version": "2026-04-09",
   "default_mode": "plan",
+  "default_command": "zera:plan",
+  "command_precedence": [
+    "explicit_command",
+    "intent_rule",
+    "keyword_rule",
+    "default_command"
+  ],
+  "ambient_auto_suggestion": {
+    "enabled": true,
+    "require_visible_explanation": true,
+    "require_telemetry": true
+  },
+  "mode_fallback_commands": {
+    "love": "zera:calibrate",
+    "plan": "zera:plan",
+    "analysis": "zera:critic",
+    "hard_truth": "zera:critic",
+    "style": "zera:architect",
+    "research": "zera:research"
+  },
+  "intent_rules": [
+    {
+      "command": "zera:branch",
+      "keywords": ["branch", "alternatives", "counterfactual", "red team"]
+    },
+    {
+      "command": "zera:governance-check",
+      "keywords": ["governance", "policy audit", "approval boundaries", "safety audit"]
+    },
+    {
+      "command": "zera:foundry-ingest",
+      "keywords": ["foundry", "ingest", "reuse pattern", "skill candidate"]
+    }
+  ],
   "rules": [
     {
       "mode": "love",

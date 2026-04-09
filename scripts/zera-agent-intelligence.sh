@@ -17,6 +17,12 @@ LOG_DIR="$RESEARCH_DIR/logs"
 REPORT_DIR="$RESEARCH_DIR/reports"
 FREEZE_FILE="$RESEARCH_DIR/_control/freeze-state.json"
 GOVERNANCE_CONFIG="$REPO_ROOT/configs/tooling/zera_growth_governance.json"
+RESEARCH_REGISTRY="$REPO_ROOT/configs/tooling/zera_research_registry.yaml"
+FOUNDRY_REGISTRY="$REPO_ROOT/configs/tooling/zera_skill_foundry.yaml"
+EXTERNAL_IMPORTS="$REPO_ROOT/configs/tooling/zera_external_imports.yaml"
+COMMAND_BRIDGE="$REPO_ROOT/scripts/zera-command.sh"
+SOURCE_CARD_DIR="$RESEARCH_DIR/source-cards"
+CANDIDATE_DIR="$RESEARCH_DIR/candidates"
 
 PROMOTE_MEMORY=false
 DRY_RUN=false
@@ -98,6 +104,13 @@ payload = {
     ],
     "rollback_path": "delete or archive generated intelligence note",
     "source": "scripts/zera-agent-intelligence.sh",
+    "command_id": "zera:foundry-ingest",
+    "client_id": "repo_native",
+    "branch_id": None,
+    "branch_type": None,
+    "import_lane": None,
+    "source_license": None,
+    "trust_score": None,
     "message": sys.argv[6],
 }
 with path.open("a", encoding="utf-8") as fh:
@@ -110,6 +123,12 @@ require_files() {
         fail "Missing governance config: $GOVERNANCE_CONFIG"
         exit 2
     fi
+    for path in "$RESEARCH_REGISTRY" "$FOUNDRY_REGISTRY" "$EXTERNAL_IMPORTS" "$COMMAND_BRIDGE"; do
+        if [ ! -f "$path" ]; then
+            fail "Missing required file: $path"
+            exit 2
+        fi
+    done
     if [ ! -f "$FREEZE_FILE" ]; then
         fail "Missing freeze-state file. Run scripts/zera-self-evolution.sh first."
         exit 2
@@ -145,7 +164,30 @@ ensure_dirs() {
     mkdir -p \
         "$INTEL_DIR"/{agents,projects,patterns,skills,swarm,roles} \
         "$DISCUSSION_DIR" \
-        "$REPORT_DIR"
+        "$REPORT_DIR" \
+        "$SOURCE_CARD_DIR" \
+        "$CANDIDATE_DIR"
+}
+
+phase_stage_external_sources() {
+    title "Phase 0: Stage External Source Cards"
+    local sources=(
+        "source-superclaude:SuperClaude_Framework:command_taxonomy,workflow_shells,mode_decomposition"
+        "source-claude-code-open:claude-code-open:provider_bridge,routing_helpers,multi_model_transport"
+        "source-claurst:claurst:branching_mechanics,memory_consolidation,provider_multiplexing"
+        "source-open-claude-code:open-claude-code:workflow_oracle,ux_reference"
+        "source-awesome-claude-code:awesome-claude-code:ecosystem_index,tool_discovery"
+    )
+    local source
+    for source in "${sources[@]}"; do
+        IFS=":" read -r source_id source_name components <<<"$source"
+        bash "$COMMAND_BRIDGE" source-card \
+            --source-id "$source_id" \
+            --source-name "$source_name" \
+            --components "$components" \
+            --output "$SOURCE_CARD_DIR/${source_id}.json" >/dev/null
+        ok "Source card created: $source_name"
+    done
 }
 
 phase_index_repos() {
@@ -306,6 +348,23 @@ Do not promote directly into governance or persona without review.
 EOF
     ok "Review payload created: $review_path"
 
+    cat > "$CANDIDATE_DIR/foundry-intake-${RUN_ID}.json" <<EOF
+{
+  "candidate_id": "foundry-intake-${RUN_ID}",
+  "candidate_type": "research_heuristic",
+  "lane_owner": "zera-researcher",
+  "overlap_result": "extend_existing",
+  "provenance": "external",
+  "import_lane": "discovery_index_only",
+  "eval_suite": ["source_provenance", "non_overlap", "rollback_path"],
+  "reversibility": "easy",
+  "promotion_gate": "review_required",
+  "quarantine_status": "review",
+  "notes": "External source cards were staged for foundry review before any runtime promotion."
+}
+EOF
+    ok "Foundry intake candidate created: $CANDIDATE_DIR/foundry-intake-${RUN_ID}.json"
+
     if [ "$PROMOTE_MEMORY" = true ]; then
         local memory_path="$VAULT/memory/zera/agent-intelligence.md"
         cat > "$memory_path" <<EOF
@@ -347,6 +406,7 @@ phase_report() {
 - governance and persona promotion remain gated
 
 ## Artifacts
+- \`${SOURCE_CARD_DIR}/\`
 - \`${INTEL_DIR}/agents/\`
 - \`${INTEL_DIR}/projects/\`
 - \`${INTEL_DIR}/roles/\`
@@ -370,6 +430,7 @@ main() {
         warn "Dry run enabled: only local artifact generation will occur"
     fi
 
+    phase_stage_external_sources
     phase_index_repos
     phase_extract_patterns
     phase_stage_review

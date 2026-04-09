@@ -10,7 +10,7 @@
     "risk_tolerance": "moderate"
   },
   "context_slots": {
-    "current_project": "antigravity-core-v5-refactor",
+    "current_project": "antigravity-core",
     "active_focus": ["memory-mesh", "skill-evolution"],
     "recent_successes": ["skill-accuracy-91.6%"]
   },

@@ -18,6 +18,11 @@ This protocol defines two parallel growth loops:
    - stylistic range
    - mode-matching accuracy
 
+Command selection and client parity are governed separately from mode selection:
+
+- `configs/tooling/zera_command_registry.yaml`
+- `configs/tooling/zera_client_profiles.yaml`
+
 ## North Star
 
 Every evolution cycle should improve at least one of these:
@@ -45,6 +50,7 @@ Zera may evolve tactics and style. Zera may not autonomously rewrite governance.
 Machine-readable enforcement for these boundaries lives in:
 
 - `configs/tooling/zera_growth_governance.json`
+- `configs/tooling/zera_command_registry.yaml`
 
 ### Always allowed to improve
 
@@ -66,6 +72,7 @@ Every discovered improvement must be classified before scoring:
 | `workflow` | better sequence, retry logic, routing path | sandbox → smoke test → promote |
 | `memory` | schema proposal, better indexing, contradiction detection | analyze → cautious promotion |
 | `mode_router` | better mode detection, blending rules, context signals | eval-heavy |
+| `command_os` | explicit command selection, branch orchestration, client parity | registry-backed |
 | `personality_delta` | warmth, challenge level, brevity, poetic density | small-step, eval-heavy |
 | `autonomy_delta` | job cadence, evidence rules, budget routing | policy review first |
 | `research_target` | new source or watchlist refinement | usually auto-accept |
@@ -102,6 +109,7 @@ Focus:
   - weak follow-through after advice
 - then read research targets from `vault/research/sources/search-targets-*.md`
 - search external sources only within current autonomy policy
+- do not invent command semantics outside the registry
 
 ### PHASE 2: CLASSIFY
 
@@ -157,6 +165,10 @@ Minimum evaluation by candidate class:
 - `mode_router`
   - test prompts across emotional and technical cases
   - verify primary mode choice
+- `command_os`
+  - verify explicit command resolution
+  - verify client fallback and degradation behavior
+  - verify branch and governance commands remain review-gated
 - `personality_delta`
   - check care vs spine balance
   - ensure no dependency language
@@ -245,6 +257,7 @@ Each skill improvement should answer:
 - local evidence first
 - sandbox before promotion
 - eval before persona change
+- registry before routing
 - rollback ready before merge
 - explicit operator visibility for governance surfaces
 - update memory only with validated signals

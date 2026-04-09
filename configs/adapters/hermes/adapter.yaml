@@ -1,6 +1,10 @@
 runtime_id: hermes
 runtime_name: Hermes AI
 version: 1.0.0
+command_registry_ref: configs/tooling/zera_command_registry.yaml
+client_profile_ref: configs/tooling/zera_client_profiles.yaml
+branching_policy_ref: configs/tooling/zera_branching_policy.yaml
+growth_governance_ref: configs/tooling/zera_growth_governance.json
 
 capabilities:
   terminal: false
@@ -20,8 +24,32 @@ strengths:
 weaknesses:
   - heavy-repo-surgery
 
-default_persona: consultant
-default_model_alias: MODEL_ZERA_BRAIN_EZAI
+default_persona: zera
+default_model_alias: MODEL_HERMES_DEFAULT
+default_command_profile: zera:plan
+transport:
+  mode: provider_routed_chat_runtime
+  profile_config_path: /Users/user/.hermes/profiles/antigravity/config.yaml
+  semantics_source: repo
+  degrade_to_command: zera:plan
+
+command_resolution:
+  source_of_truth: configs/tooling/zera_command_registry.yaml
+  fallback_router: configs/tooling/zera_mode_router.json
+  allowed_auto_selection:
+    - zera:plan
+    - zera:research
+    - zera:critic
+  disallowed_auto_selection:
+    - zera:branch
+    - zera:evolve-capability
+    - zera:evolve-personality
+    - zera:governance-check
+    - zera:foundry-ingest
+  degrade_paths:
+    unsupported_command: zera:plan
+    unsupported_transport: repo_native_contract
+    unsupported_tool_surface: propose_and_request_review
 
 supported_artifacts:
   - markdown
@@ -33,3 +61,6 @@ execution_modes:
   - planner
   - reviewer
   - orchestrator
+  - brancher
+  - researcher
+  - governor

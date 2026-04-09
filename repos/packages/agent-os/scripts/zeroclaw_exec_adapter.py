@@ -11,6 +11,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+SRC_DIR = SCRIPT_DIR.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from agent_os.background_job_planner import select_background_jobs
+
 
 def _repo_root() -> Path:
     return Path.cwd()
@@ -84,17 +91,6 @@ def _initiative_proposals(mode: str, objective: str, background_profile: str | N
             }
         )
     return proposals
-
-
-def _background_jobs(background_profile: str | None, mode: str) -> list[str]:
-    if background_profile == "zera-companion":
-        jobs = ["goal_review", "memory_consolidation", "self_reflection"]
-        if mode in {"love", "plan"}:
-            jobs.append("rhythm_check_in")
-        return jobs
-    if background_profile == "worker-maintenance":
-        return ["memory_consolidation", "pending_task_follow_up"]
-    return []
 
 
 def _relative_dependency_ref(path: Path, repo_root: Path) -> str:
@@ -187,7 +183,7 @@ def build_response(payload: dict[str, Any], profile: str) -> dict[str, Any]:
         "selected_mode": mode,
         "persona_id": persona_id,
         "persona_version": persona_version,
-        "background_jobs": _background_jobs(background_profile, mode),
+        "background_jobs": select_background_jobs(background_profile, mode, route),
         "initiative_proposals": _initiative_proposals(mode, objective, background_profile),
         "memory_updates": [
             {

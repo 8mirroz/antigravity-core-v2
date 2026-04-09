@@ -10,8 +10,6 @@ from typing import Any
 
 from ..approval_engine import ApprovalEngine
 from ..autonomy_policy import AutonomyPolicyEngine
-from ..background_jobs import BackgroundJobRegistry
-from ..background_scheduler import BackgroundJobQueue
 from ..contracts import AgentInput, AgentOutput, MemoryStoreInput
 from ..exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
 from ..goal_stack import GoalStack
@@ -475,99 +473,6 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
                         },
                     )
 
-        scheduler_profile = str(route_decision.get("scheduler_profile") or "")
-        registry = BackgroundJobRegistry(repo_root)
-        job_types = meta.get("background_jobs", [])
-        suppress_background_jobs = bool(route_decision.get("suppress_background_jobs"))
-        if isinstance(job_types, list) and not suppress_background_jobs:
-            queue = BackgroundJobQueue(repo_root)
-            for job in registry.materialize([str(item) for item in job_types], scheduler_profile=scheduler_profile or None):
-                objective = self._background_objective(job["job_type"], route_decision=route_decision, selected_mode=selected_mode)
-                queue_item, enqueued = queue.enqueue(
-                    job_type=job["job_type"],
-                    objective=objective,
-                    runtime_provider=self.name,
-                    runtime_profile=str(route_decision.get("runtime_profile") or ""),
-                    persona_id=str(route_decision.get("persona_id") or ""),
-                    scheduler_profile=scheduler_profile or None,
-                    idempotency_key=f"{route_decision.get('persona_id') or 'default'}:{job['job_type']}:{selected_mode}",
-                    budget_limit={"profile": job.get("budget_profile")},
-                    stop_token=str(route_decision.get("stop_token") or "") or None,
-                    quiet_hours_policy=str(job.get("quiet_hours") or "") or None,
-                    escalation_policy=str(job.get("escalation_rule") or "") or None,
-                    payload={
-                        "source_run_id": agent_input.run_id,
-                        "job_spec": job,
-                        "route_decision": {
-                            "task_type": route_decision.get("task_type"),
-                            "complexity": route_decision.get("complexity"),
-                            "approval_policy": route_decision.get("approval_policy"),
-                            "autonomy_mode": route_decision.get("autonomy_mode"),
-                        },
-                    },
-                    delay_seconds=0,
-                    max_attempts=int(job.get("retry_limit", 1)) + 1,
-                )
-                emit_event(
-                    "background_job_started",
-                    {
-                        "run_id": agent_input.run_id,
-                        "component": "agent",
-                        "status": "ok",
-                        "message": f"Background job scheduled: {job['job_type']}",
-                        "runtime_provider": self.name,
-                        "persona_id": route_decision.get("persona_id"),
-                        "mode": selected_mode,
-                        "background_job_type": job["job_type"],
-                        "data": {
-                            **job,
-                            "objective": objective,
-                            "queue_id": queue_item.id,
-                            "queue_state": "enqueued" if enqueued else "duplicate_suppressed",
-                        },
-                    },
-                )
-                if enqueued and route_decision.get("proof_required"):
-                    emit_event(
-                        "proof_of_action_recorded",
-                        {
-                            "run_id": agent_input.run_id,
-                            "component": "agent",
-                            "status": "ok",
-                            "message": f"Proof recorded for background job '{job['job_type']}'",
-                            "runtime_provider": self.name,
-                            "persona_id": route_decision.get("persona_id"),
-                            "mode": selected_mode,
-                            "data": {
-                                "queue_id": queue_item.id,
-                                "job_type": job["job_type"],
-                                "proof": {
-                                    "objective": objective,
-                                    "queued_at": queue_item.queued_at,
-                                },
-                            },
-                        },
-                    )
-                emit_event(
-                    "background_job_completed",
-                    {
-                        "run_id": agent_input.run_id,
-                        "component": "agent",
-                        "status": "completed",
-                        "message": f"Background job accepted into scheduler shadow queue: {job['job_type']}",
-                        "runtime_provider": self.name,
-                        "persona_id": route_decision.get("persona_id"),
-                        "mode": selected_mode,
-                        "background_job_type": job["job_type"],
-                        "data": {
-                            **job,
-                            "objective": objective,
-                            "queue_id": queue_item.id,
-                            "scheduler_state": "enqueued" if enqueued else "duplicate_suppressed",
-                        },
-                    },
-                )
-
     def _emit_persona_eval(
         self,
         *,
@@ -660,21 +565,6 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
             response_text=str(result.get("response_text") or "") or None,
             meta=dict(result.get("meta") or {}),
         )
-
-    @staticmethod
-    def _background_objective(job_type: str, *, route_decision: dict[str, Any], selected_mode: str) -> str:
-        persona_id = str(route_decision.get("persona_id") or "agent")
-        if job_type == "goal_review":
-            return f"Run a concise goal review for {persona_id} in {selected_mode} mode and produce one practical next action."
-        if job_type == "memory_consolidation":
-            return f"Consolidate recent memory for {persona_id} without writing speculative facts."
-        if job_type == "self_reflection":
-            return f"Write an operational self-reflection for {persona_id} focused on actionability and boundaries."
-        if job_type == "rhythm_check_in":
-            return f"Prepare a low-pressure rhythm check-in for {persona_id} with one optional follow-up."
-        if job_type == "pending_task_follow_up":
-            return f"Follow up on pending tasks for {persona_id} and surface the highest-value next step."
-        return f"Execute bounded background job '{job_type}' for {persona_id}."
 
     @staticmethod
     def _resolve_arg(repo_root: Path, value: Any) -> str:

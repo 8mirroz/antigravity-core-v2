@@ -1,1 +1,1 @@
-python3 scripts/validation/lint_registry.py
+uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py tests/test_zera_hardening_assets.py -q

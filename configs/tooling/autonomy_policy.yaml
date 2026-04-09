@@ -39,6 +39,9 @@ action_type_map:
   account_change: never_autonomous
   browser_action: execute_gated
   browser_observation: observe
+  branch_creation: execute_low_risk
+  branch_merge_review: propose
+  command_resolution: execute_low_risk
   content_generation: execute_low_risk
   content_publish: execute_gated
   credential_access: never_autonomous
@@ -56,12 +59,14 @@ action_type_map:
   lead_enrichment: execute_gated
   lead_scoring: execute_low_risk
   memory_consolidation: execute_low_risk
+  external_pattern_intake: execute_low_risk
   pending_task_follow_up: execute_low_risk
   plan_generation: execute_low_risk
   plan_reprioritization: execute_low_risk
   privacy_sensitive_export: never_autonomous
   research_refresh: execute_low_risk
   rhythm_check_in: execute_low_risk
+  source_governance_audit: propose
   self_reflection: execute_low_risk
   system_level_change: never_autonomous
   task_follow_up: execute_low_risk

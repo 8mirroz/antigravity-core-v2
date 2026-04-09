@@ -1,0 +1,23 @@
+{
+  "lightrag": {
+    "description": "LightRAG knowledge base — semantic retrieval + generation",
+    "command": "node",
+    "args": [
+      "${LIGHTRAG_PATH}/dist/index.js"
+    ],
+    "env": {
+      "LIGHTRAG_DATA_DIR": "${ANTIGRAVITY_ROOT}/repos/mcp/lightrag/data",
+      "LIGHTRAG_DEBUG": "false",
+      "LIGHTRAG_TOP_K": "5",
+      "LIGHTRAG_EMBEDDING_PROVIDER": "local",
+      "LIGHTRAG_GENERATOR_PROVIDER": "ollama",
+      "LIGHTRAG_GENERATOR_MODEL": "qwen2.5-coder:7b"
+    },
+    "tools": [
+      "lightrag_ingest_documents",
+      "lightrag_query_knowledge",
+      "lightrag_rebuild_index",
+      "lightrag_stats"
+    ]
+  }
+}

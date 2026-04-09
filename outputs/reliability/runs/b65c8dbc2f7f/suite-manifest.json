@@ -1,0 +1,86 @@
+{
+  "run_id": "b65c8dbc2f7f",
+  "generated_at": "2026-04-08T22:02:58.926377+00:00",
+  "suites": [
+    {
+      "suite": "contract",
+      "blocking": true,
+      "trigger": [
+        "pre-commit",
+        "ci",
+        "manual"
+      ],
+      "timeout_seconds": 900,
+      "expected_artifacts": [
+        "suite-manifest.json",
+        "failure-summary.json",
+        "events.jsonl"
+      ],
+      "buckets": [
+        {
+          "id": "reliability-platform-contract",
+          "owner": "reliability-platform",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
+          "tests": [],
+          "debug_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        },
+        {
+          "id": "registry-contract",
+          "owner": "registry",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 scripts/validation/lint_registry.py",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0,
+            2
+          ],
+          "quarantine": {
+            "owner": "registry",
+            "reason": "Known registry warning debt blocks rollout until orphaned index entries and missing skill references are cleaned up.",
+            "exit_condition": "Remove warning-only debt from configs/registry and restore exit code 0.",
+            "sunset_date": "2026-05-15"
+          }
+        },
+        {
+          "id": "root-json-contract",
+          "owner": "tooling",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 -m json.tool configs/tooling/mcp_profiles.json >/dev/null && python3 -m json.tool configs/tooling/model_providers.json >/dev/null",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        },
+        {
+          "id": "mcp-profile-contract",
+          "owner": "tooling",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 scripts/test_mcp_profiles.py",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        }
+      ]
+    }
+  ],
+  "dry_run": false
+}

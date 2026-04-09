@@ -48,6 +48,8 @@ Use local sources before external discovery:
 - `Zera/HERMES_SOUL.md`
 - `Zera/SELF_EVOLUTION_PROTOCOL.md`
 - `Zera/AUTONOMOUS_CONFIGURATION.md`
+- `configs/tooling/zera_command_registry.yaml`
+- `configs/tooling/zera_client_profiles.yaml`
 - `configs/personas/zera/*`
 - `configs/skills/zera-*/SKILL.md`
 - `configs/tooling/autonomy_policy.yaml`
@@ -72,6 +74,7 @@ Every candidate must be tagged before work starts.
 | `workflow` | new orchestration path, retry strategy, sandbox flow | medium |
 | `memory` | better schema, indexing, contradiction detection | medium-high |
 | `mode_router` | better prompt-to-mode mapping | medium |
+| `command_os` | explicit command selection and client parity | medium-high |
 | `personality_delta` | warmth, directness, poetic density, challenge level | medium-high |
 | `autonomy_delta` | job cadence, evidence rule, action class routing | high |
 | `research_target` | new source, watchlist, repo, feed | low |
@@ -94,6 +97,7 @@ Collect signals from:
 - missed opportunities for useful proactivity
 
 Then scan approved research sources for new external patterns.
+Do not invent command semantics outside the registry.
 
 **Output:** candidate list with one-line thesis per candidate
 
@@ -107,6 +111,7 @@ For each candidate, define:
 - expected win
 - reversibility
 - whether it changes source of truth or only runtime behavior
+- whether it touches command OS, branch policy, or client profile parity
 
 **Output:** structured candidate cards
 
@@ -178,6 +183,12 @@ For every non-rejected candidate create:
   - style/aesthetic
 - inspect wrong-mode cases
 
+#### For `command_os`
+
+- verify explicit command resolution
+- verify client fallback and degradation behavior
+- verify branch and governance commands remain review-gated
+
 #### For `personality_delta`
 
 - compare before/after on:
@@ -213,6 +224,7 @@ Promotion rules:
   - memory schema changes
   - autonomy policy changes
   - new background job behavior
+- command registry and client profile changes require review unless already pre-approved
 - only one significant `personality_delta` may be promoted per cycle
 - do not combine a `mode_router` change and a `personality_delta` change without separate evaluation
 
@@ -228,6 +240,7 @@ Write back:
 - what was rolled back
 - what the next cycle should inspect
 - which signals are becoming reliable
+- command and branch candidate cards in `vault/research/reports/`
 
 Store reflections in:
 

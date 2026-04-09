@@ -1,36 +1,30 @@
 {
-  "run_id": "e3ab5d316359",
-  "generated_at": "2026-04-08T18:15:58.433249+00:00",
+  "run_id": "ea26b7e2376d",
+  "generated_at": "2026-04-08T23:35:53.427608+00:00",
   "suites": [
     {
-      "suite": "smoke",
+      "suite": "governance",
       "blocking": true,
       "trigger": [
-        "local",
         "pre-commit",
         "ci",
         "manual"
       ],
-      "timeout_seconds": 600,
+      "timeout_seconds": 1200,
       "expected_artifacts": [
         "suite-manifest.json",
         "failure-summary.json",
-        "events.jsonl"
+        "events.jsonl",
+        "governance-summary.json"
       ],
       "buckets": [
         {
-          "id": "agent-os-smoke",
-          "owner": "agent-os",
-          "kind": "pytest_list",
-          "cwd": "repos/packages/agent-os",
-          "command": "uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py tests/test_zera_hardening_assets.py -q",
-          "tests": [
-            "tests/test_security.py",
-            "tests/test_config_validation.py",
-            "tests/test_routing.py",
-            "tests/test_global_config_integration.py",
-            "tests/test_zera_hardening_assets.py"
-          ],
+          "id": "zera-hardening-validator",
+          "owner": "zera-governance",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 scripts/validation/check_zera_hardening.py --json",
+          "tests": [],
           "debug_command": null,
           "json_command": null,
           "allowed_exit_codes": [
@@ -39,12 +33,20 @@
           "quarantine": null
         },
         {
-          "id": "root-script-smoke",
-          "owner": "root-scripts",
-          "kind": "shell",
-          "cwd": ".",
-          "command": "bash -n scripts/cli_tools_check.sh && bash -n scripts/run_quality_checks.sh && bash -n scripts/zera-self-evolution.sh && bash -n scripts/zera-evolve.sh && bash -n scripts/zera-agent-intelligence.sh",
-          "tests": [],
+          "id": "zera-governance-tests",
+          "owner": "zera-governance",
+          "kind": "pytest_list",
+          "cwd": "repos/packages/agent-os",
+          "command": "uv run pytest tests/test_zera_hardening_assets.py tests/test_zera_hybrid_pilot_contracts.py tests/test_zera_hybrid_pilot_runtime_telemetry.py tests/test_autonomy_policy.py tests/test_background_jobs.py tests/test_persona_eval.py tests/test_security_policy_runtime.py -q",
+          "tests": [
+            "tests/test_zera_hardening_assets.py",
+            "tests/test_zera_hybrid_pilot_contracts.py",
+            "tests/test_zera_hybrid_pilot_runtime_telemetry.py",
+            "tests/test_autonomy_policy.py",
+            "tests/test_background_jobs.py",
+            "tests/test_persona_eval.py",
+            "tests/test_security_policy_runtime.py"
+          ],
           "debug_command": null,
           "json_command": null,
           "allowed_exit_codes": [

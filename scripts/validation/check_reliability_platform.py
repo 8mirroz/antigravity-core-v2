@@ -18,6 +18,8 @@ QUALITY = ROOT / "scripts/run_quality_checks.sh"
 WORKFLOW = ROOT / ".github/workflows/test.yml"
 REVIEW_PLAN = ROOT / "docs/ki/CODE_REVIEW_PLAN.md"
 ONBOARDING = ROOT / "docs/AGENT_ONBOARDING.md"
+HARNESS = ROOT / "configs/tooling/evaluation-harness.yaml"
+DRIFT = ROOT / "configs/tooling/drift-detection-rules.yaml"
 
 REQUIRED_SUITES = {"unit", "contract", "integration", "smoke", "doctor", "benchmark", "governance", "regression"}
 REQUIRED_FAILURE_CLASSES = {
@@ -31,6 +33,20 @@ REQUIRED_FAILURE_CLASSES = {
     "observability_gap",
     "doc_runtime_drift",
     "flaky_or_nondeterministic",
+}
+REQUIRED_HARNESS_SCENARIOS = {
+    "zera_command_registry_parity",
+    "zera_branch_lifecycle",
+    "zera_client_parity",
+    "zera_governor_budget",
+    "zera_source_import_foundry_safety",
+}
+REQUIRED_DRIFT_SIGNALS = {
+    "zera_command_registry_drift",
+    "zera_branch_policy_drift",
+    "zera_client_parity_drift",
+    "zera_governor_budget_breach",
+    "zera_source_import_foundry_drift",
 }
 REQUIRED_MAKE_TARGETS = {
     "doctor:",
@@ -62,6 +78,8 @@ def validate_configs() -> dict[str, object]:
     program = _load_yaml(PROGRAM)
     matrix = _load_yaml(MATRIX)
     debug_map = _load_yaml(DEBUG_MAP)
+    harness = _load_yaml(HARNESS)
+    drift = _load_yaml(DRIFT)
 
     profiles = set(program.get("profiles", {}))
     if {"local_quick", "pre_commit", "ci_required", "nightly", "all_non_benchmark"} - profiles:
@@ -76,6 +94,22 @@ def validate_configs() -> dict[str, object]:
     missing_classes = REQUIRED_FAILURE_CLASSES - failure_classes
     if missing_classes:
         raise ValidationError(f"debug_surface_map.yaml missing failure classes: {', '.join(sorted(missing_classes))}")
+
+    scenarios = set(harness.get("scenario_coverage", []))
+    missing_scenarios = REQUIRED_HARNESS_SCENARIOS - scenarios
+    if missing_scenarios:
+        raise ValidationError(f"evaluation-harness.yaml missing scenarios: {', '.join(sorted(missing_scenarios))}")
+
+    signals = set(drift.get("signals", []))
+    missing_signals = REQUIRED_DRIFT_SIGNALS - signals
+    if missing_signals:
+        raise ValidationError(f"drift-detection-rules.yaml missing signals: {', '.join(sorted(missing_signals))}")
+    responses = drift.get("responses", {})
+    if not isinstance(responses, dict):
+        raise ValidationError("drift-detection-rules.yaml responses must be a mapping")
+    for signal in REQUIRED_DRIFT_SIGNALS:
+        if signal not in responses:
+            raise ValidationError(f"drift-detection-rules.yaml missing response for {signal}")
 
     for suite_name, suite in matrix["suites"].items():
         buckets = suite.get("buckets", [])
@@ -97,10 +131,20 @@ def validate_configs() -> dict[str, object]:
                 if allowed_exit_codes == [0]:
                     raise ValidationError(f"{suite_name}:{bucket['id']} quarantine requires non-default allowed_exit_codes")
 
+    governance_buckets = matrix["suites"]["governance"].get("buckets", [])
+    if not any("tests/test_zera_hybrid_pilot_contracts.py" in bucket.get("include", []) for bucket in governance_buckets):
+        raise ValidationError("test_suite_matrix.yaml must wire tests/test_zera_hybrid_pilot_contracts.py into governance suite")
+    if not any("tests/test_zera_hybrid_pilot_runtime_telemetry.py" in bucket.get("include", []) for bucket in governance_buckets):
+        raise ValidationError(
+            "test_suite_matrix.yaml must wire tests/test_zera_hybrid_pilot_runtime_telemetry.py into governance suite"
+        )
+
     return {
         "profiles": sorted(profiles),
         "suites": sorted(suites),
         "failure_classes": sorted(failure_classes),
+        "harness_scenarios": sorted(scenarios),
+        "drift_signals": sorted(signals),
     }
 
 

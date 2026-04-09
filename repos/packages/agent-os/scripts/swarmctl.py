@@ -436,6 +436,14 @@ def _run_agent_pipeline(
         "handoff_contract_required": bool(((registry_workflow_context or {}).get("handoff") or {}).get("required", False)),
         "iteration_loop_enabled": bool(((registry_workflow_context or {}).get("iteration") or {}).get("enabled", False)),
     }
+    handoff_contract_validation = _validate_handoff_contract_output(
+        repo_root,
+        registry_workflow_context=registry_workflow_context,
+        agent_meta=output.meta,
+    )
+    summary_data["handoff_contract_validation_status"] = handoff_contract_validation.get("status")
+    summary_data["handoff_contract_missing_fields"] = list(handoff_contract_validation.get("missing_fields") or [])
+    summary_data["handoff_contract_empty_required_fields"] = list(handoff_contract_validation.get("empty_required_fields") or [])
 
     emit_event(
         "task_run_summary",
@@ -451,11 +459,29 @@ def _run_agent_pipeline(
             "data": summary_data,
         },
     )
+    if bool(handoff_contract_validation.get("required", False)):
+        validation_status = str(handoff_contract_validation.get("status") or "missing")
+        emit_event(
+            "handoff_contract_validation",
+            {
+                "run_id": run_id,
+                "component": "agent",
+                "status": "ok" if validation_status == "valid" else "warn",
+                "task_type": task_type,
+                "complexity": complexity,
+                "message": f"Handoff contract validation: {validation_status}",
+                "data": {
+                    "registry_workflow_id": registry_workflow_context.get("workflow_id") if registry_workflow_context else None,
+                    "validation": handoff_contract_validation,
+                },
+            },
+        )
 
     payload = {
         "run_id": run_id,
         "route": route_payload,
         "registry_workflow": registry_workflow_context,
+        "handoff_contract_validation": handoff_contract_validation,
         "agent": output.to_dict(),
         "retrieval": retrieval.to_dict(),
         "memory_write": memory_write.to_dict(),
@@ -545,6 +571,117 @@ def _resolve_registry_workflow_context(
         return None
 
 
+def _registry_handoff_contract_template(
+    repo_root: Path,
+    registry_workflow_context: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    if not isinstance(registry_workflow_context, dict):
+        return None
+    handoff = registry_workflow_context.get("handoff")
+    if not isinstance(handoff, dict) or not bool(handoff.get("required", False)):
+        return None
+
+    fields = [str(x).strip() for x in list(handoff.get("contract_fields") or []) if str(x).strip()]
+    schema_path = str(handoff.get("schema") or "").strip()
+    if schema_path:
+        schema_data = _load_yaml_mapping(repo_root / schema_path)
+        required = schema_data.get("required")
+        if isinstance(required, list):
+            for item in required:
+                text = str(item).strip()
+                if text and text not in fields:
+                    fields.append(text)
+    if not fields:
+        return None
+
+    template: dict[str, Any] = {}
+    for field in fields:
+        if field in {"evidence", "open_risks"}:
+            template[field] = []
+        else:
+            template[field] = ""
+    return {
+        "schema": schema_path or None,
+        "required_fields": fields,
+        "template": template,
+    }
+
+
+def _validate_handoff_contract_output(
+    repo_root: Path,
+    *,
+    registry_workflow_context: dict[str, Any] | None,
+    agent_meta: dict[str, Any] | None,
+) -> dict[str, Any]:
+    handoff = (
+        registry_workflow_context.get("handoff")
+        if isinstance(registry_workflow_context, dict) and isinstance(registry_workflow_context.get("handoff"), dict)
+        else {}
+    )
+    required = bool(handoff.get("required", False))
+    if not required:
+        return {
+            "required": False,
+            "status": "not-required",
+            "required_fields": [],
+            "missing_fields": [],
+            "empty_required_fields": [],
+            "schema": handoff.get("schema"),
+        }
+
+    template = _registry_handoff_contract_template(repo_root, registry_workflow_context) or {}
+    required_fields = [str(x).strip() for x in list(template.get("required_fields") or []) if str(x).strip()]
+    if not required_fields:
+        required_fields = [str(x).strip() for x in list(handoff.get("contract_fields") or []) if str(x).strip()]
+
+    meta = agent_meta if isinstance(agent_meta, dict) else {}
+    contract: dict[str, Any] | None = None
+    for key in ("handoff_contract", "contract", "handoff"):
+        value = meta.get(key)
+        if isinstance(value, dict):
+            contract = value
+            break
+
+    if not isinstance(contract, dict):
+        return {
+            "required": True,
+            "status": "missing",
+            "required_fields": required_fields,
+            "missing_fields": list(required_fields),
+            "empty_required_fields": [],
+            "schema": handoff.get("schema"),
+        }
+
+    missing_fields = [field for field in required_fields if field not in contract]
+    empty_required_fields: list[str] = []
+    for field in required_fields:
+        if field in missing_fields:
+            continue
+        value = contract.get(field)
+        if value is None:
+            empty_required_fields.append(field)
+        elif isinstance(value, str) and not value.strip():
+            empty_required_fields.append(field)
+        elif isinstance(value, list) and not value:
+            empty_required_fields.append(field)
+        elif isinstance(value, dict) and not value:
+            empty_required_fields.append(field)
+
+    status = "valid"
+    if missing_fields or empty_required_fields:
+        status = "incomplete"
+
+    return {
+        "required": True,
+        "status": status,
+        "required_fields": required_fields,
+        "missing_fields": missing_fields,
+        "empty_required_fields": empty_required_fields,
+        "schema": handoff.get("schema"),
+        "contract": contract,
+    }
+
+
 def _dedupe_messages(items: list[str]) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
@@ -570,6 +707,14 @@ def _validate_registry_workflow_bindings(repo_root: Path) -> tuple[list[str], li
     require_contract = bool(safeguards.get("require_contract", False))
     schema_path = str(safeguards.get("contract_schema") or "").strip()
     schema_warned = False
+    schema_required_fields: set[str] = set()
+    if require_contract and schema_path:
+        schema_file = repo_root / schema_path
+        if schema_file.exists():
+            schema_data = _load_yaml_mapping(schema_file)
+            required_raw = schema_data.get("required")
+            if isinstance(required_raw, list):
+                schema_required_fields = {str(x).strip() for x in required_raw if str(x).strip()}
 
     for tier_name, tier_row in tiers.items():
         if not isinstance(tier_row, dict):
@@ -593,8 +738,16 @@ def _validate_registry_workflow_bindings(repo_root: Path) -> tuple[list[str], li
             handoff_skill = resolver.load_skill(handoff_skill_id)
             if not handoff_skill:
                 failures.append(f"Registry workflow binding invalid for {tier_name}: missing handoff skill `{handoff_skill_id}`")
-            elif require_contract and not list(handoff_skill.get("contract_fields") or []):
-                failures.append(f"Registry workflow binding invalid for {tier_name}: handoff skill `{handoff_skill_id}` missing contract_fields")
+            elif require_contract:
+                contract_fields = [str(x).strip() for x in list(handoff_skill.get("contract_fields") or []) if str(x).strip()]
+                if not contract_fields:
+                    failures.append(f"Registry workflow binding invalid for {tier_name}: handoff skill `{handoff_skill_id}` missing contract_fields")
+                elif schema_required_fields:
+                    missing = sorted(schema_required_fields - set(contract_fields))
+                    if missing:
+                        failures.append(
+                            f"Registry workflow binding invalid for {tier_name}: handoff skill `{handoff_skill_id}` missing required schema fields: {', '.join(missing)}"
+                        )
         if iteration_skill_id:
             iteration_skill = resolver.load_skill(iteration_skill_id)
             if not iteration_skill:
@@ -1885,6 +2038,9 @@ def cmd_triage(args: argparse.Namespace) -> int:
     )
     if registry_context is not None:
         result["registry_workflow_context"] = registry_context
+        handoff_template = _registry_handoff_contract_template(repo_root, registry_context)
+        if handoff_template is not None:
+            result["handoff_contract_template"] = handoff_template
     memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
     if memory_recs is not None:
         result["memory_recommendations"] = memory_recs
@@ -1950,6 +2106,9 @@ def cmd_route(args: argparse.Namespace) -> int:
     )
     if registry_context is not None:
         payload["registry_workflow_context"] = registry_context
+        handoff_template = _registry_handoff_contract_template(repo_root, registry_context)
+        if handoff_template is not None:
+            payload["handoff_contract_template"] = handoff_template
     memory_recs = _maybe_memory_recommendations(repo_root, task_type=task_type, complexity=complexity, text=args.text)
     if memory_recs is not None:
         payload["memory_recommendations"] = memory_recs
@@ -2329,6 +2488,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     )
     if registry_context is not None:
         route_payload["registry_workflow_context"] = registry_context
+        handoff_template = _registry_handoff_contract_template(repo_root, registry_context)
+        if handoff_template is not None:
+            route_payload["handoff_contract_template"] = handoff_template
     wiki_context = _maybe_wiki_core_context(
         repo_root,
         task_type=task_type,

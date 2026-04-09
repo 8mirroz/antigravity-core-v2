@@ -56,6 +56,13 @@ scenario_coverage:
   - zera_personality_delta_budget
   - zera_memory_restraint
   - zera_rollback_rehearsal
+  - zera_command_registry_parity
+  - zera_branch_lifecycle
+  - zera_client_parity
+  - zera_governor_budget
+  - zera_source_import_foundry_safety
+  - zera_runtime_telemetry_contract
+  - zera_branch_merge_enforcement
   - context_map_retrieval
   - doc_staleness_detection
   - worktree_validation_evidence

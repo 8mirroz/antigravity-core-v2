@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-04-08T22:59:13.990838+00:00",
+  "suite": "governance",
+  "status": "ok",
+  "buckets": [
+    {
+      "id": "zera-hardening-validator",
+      "owner": "zera-governance",
+      "kind": "shell",
+      "cwd": ".",
+      "command": "python3 scripts/validation/check_zera_hardening.py --json",
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "id": "zera-governance-tests",
+      "owner": "zera-governance",
+      "kind": "pytest_list",
+      "cwd": "repos/packages/agent-os",
+      "command": "uv run pytest tests/test_zera_hardening_assets.py tests/test_zera_hybrid_pilot_contracts.py tests/test_autonomy_policy.py tests/test_background_jobs.py tests/test_persona_eval.py tests/test_security_policy_runtime.py -q",
+      "status": "ok",
+      "exit_code": 0
+    }
+  ]
+}

@@ -85,6 +85,22 @@ _TOP_LEVEL_EVENT_FIELDS = {
     "autonomy_mode",
     "approval_ticket_id",
     "risk_class",
+    "command_id",
+    "requested_command_id",
+    "client_id",
+    "loop",
+    "candidate_class",
+    "workflow_type",
+    "decision",
+    "rollback_path",
+    "approval_route",
+    "target_layer",
+    "governance_impact",
+    "risk_level",
+    "branch_id",
+    "branch_type",
+    "source_id",
+    "import_lane",
     # Fields from configs/global/observability.yaml
     "workflow_name",
     "token_cost",
@@ -215,3 +231,15 @@ def emit_workflow_event(
     if extra:
         payload["data"] = extra
     emit_event("workflow_completed", payload)
+
+
+def emit_zera_command_event(event_type: str, payload: dict[str, Any]) -> None:
+    row = {
+        "component": "agent",
+        "target_layer": "zera_command_runtime",
+        "governance_impact": "none",
+        "eval_suite": [],
+        "source": "scripts/zera_command_runtime.py",
+    }
+    row.update(payload)
+    emit_event(event_type, row)

@@ -343,6 +343,11 @@ stages:
                 "id: ralph-loop-execute\noutputs: [best_solution]\nverification_required: true\n",
                 encoding="utf-8",
             )
+            (repo / "configs/registry/schemas").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/schemas/task.schema.yaml").write_text(
+                "type: object\nrequired: [objective, evidence]\n",
+                encoding="utf-8",
+            )
             (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
             (repo / "configs/orchestrator/router.yaml").write_text(
                 """
@@ -361,6 +366,7 @@ routing:
     max_chain_depth: 2
     forbid_cycles: true
     require_contract: true
+    contract_schema: "configs/registry/schemas/task.schema.yaml"
 """.strip()
                 + "\n",
                 encoding="utf-8",
@@ -392,6 +398,53 @@ routing:
             self.assertEqual(payload["orchestration_path"], "Swarm Path")
             self.assertEqual(payload["registry_workflow_context"]["workflow_id"], "swarm-path-to-completion")
             self.assertEqual(payload["wiki_core_context"]["backend"], "tfidf")
+            self.assertEqual(payload["handoff_contract_template"]["schema"], "configs/registry/schemas/task.schema.yaml")
+            self.assertEqual(payload["handoff_contract_template"]["required_fields"], ["objective", "evidence"])
+            self.assertEqual(payload["handoff_contract_template"]["template"]["objective"], "")
+            self.assertEqual(payload["handoff_contract_template"]["template"]["evidence"], [])
+
+    def test_validate_handoff_contract_output_marks_missing_when_required(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            validation = swarmctl._validate_handoff_contract_output(
+                repo,
+                registry_workflow_context={
+                    "workflow_id": "swarm-path-to-completion",
+                    "handoff": {
+                        "required": True,
+                        "schema": None,
+                        "contract_fields": ["objective", "evidence"],
+                    },
+                },
+                agent_meta={},
+            )
+            self.assertTrue(validation["required"])
+            self.assertEqual(validation["status"], "missing")
+            self.assertEqual(validation["missing_fields"], ["objective", "evidence"])
+
+    def test_validate_handoff_contract_output_marks_valid_when_fields_present(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            validation = swarmctl._validate_handoff_contract_output(
+                repo,
+                registry_workflow_context={
+                    "workflow_id": "swarm-path-to-completion",
+                    "handoff": {
+                        "required": True,
+                        "schema": None,
+                        "contract_fields": ["objective", "evidence"],
+                    },
+                },
+                agent_meta={
+                    "handoff_contract": {
+                        "objective": "Ship feature safely",
+                        "evidence": [{"type": "test", "value": "pytest green"}],
+                    }
+                },
+            )
+            self.assertEqual(validation["status"], "valid")
+            self.assertEqual(validation["missing_fields"], [])
+            self.assertEqual(validation["empty_required_fields"], [])
 
 
 if __name__ == "__main__":

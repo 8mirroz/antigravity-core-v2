@@ -1,5 +1,5 @@
 {
-  "state_hash": "678749392aa85cf55dd20d3b129bc68c",
+  "state_hash": "821e47c76cf780d7bf31c8f62d993142",
   "skills": [
     {
       "name": "using-git-worktrees",
@@ -727,6 +727,11 @@
       "description": "Guided template-driven project bootstrap from architecture/stack selection to launch and admin baseline with user checkpoints"
     },
     {
+      "name": "meta-learning-loop",
+      "path": ".agent/workflows/meta-learning-loop.md",
+      "description": "Autonomous Meta-Learning Loop (AMLL) — бесконечный цикл поиска новинок, тестирования в бета-системе и дистилляции знаний"
+    },
+    {
       "name": "build-memory-capture",
       "path": ".agent/workflows/build-memory-capture.md",
       "description": "Capture and promote proven builds/settings/algorithms into Build Memory Library"
@@ -852,6 +857,12 @@
       "name": "build_memory_entry_schema",
       "path": "configs/tooling/build_memory_entry_schema.json",
       "ext": ".json",
+      "layer": "tooling"
+    },
+    {
+      "name": "zera_external_imports",
+      "path": "configs/tooling/zera_external_imports.yaml",
+      "ext": ".yaml",
       "layer": "tooling"
     },
     {
@@ -1011,9 +1022,21 @@
       "layer": "tooling"
     },
     {
+      "name": "zera_branching_policy",
+      "path": "configs/tooling/zera_branching_policy.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
       "name": "agent_os_trace_schema",
       "path": "configs/tooling/agent_os_trace_schema.json",
       "ext": ".json",
+      "layer": "tooling"
+    },
+    {
+      "name": "test_suite_matrix",
+      "path": "configs/tooling/test_suite_matrix.yaml",
+      "ext": ".yaml",
       "layer": "tooling"
     },
     {
@@ -1059,6 +1082,18 @@
       "layer": "tooling"
     },
     {
+      "name": "zera_command_registry",
+      "path": "configs/tooling/zera_command_registry.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
+      "name": "zera_growth_governance",
+      "path": "configs/tooling/zera_growth_governance.json",
+      "ext": ".json",
+      "layer": "tooling"
+    },
+    {
       "name": "build_memory_index_schema",
       "path": "configs/tooling/build_memory_index_schema.json",
       "ext": ".json",
@@ -1092,6 +1127,12 @@
       "name": "free_llm_api_catalog",
       "path": "configs/tooling/free_llm_api_catalog.json",
       "ext": ".json",
+      "layer": "tooling"
+    },
+    {
+      "name": "zera_client_profiles",
+      "path": "configs/tooling/zera_client_profiles.yaml",
+      "ext": ".yaml",
       "layer": "tooling"
     },
     {
@@ -1149,6 +1190,12 @@
       "layer": "tooling"
     },
     {
+      "name": "test_reliability_program",
+      "path": "configs/tooling/test_reliability_program.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
       "name": "mcp_design_sources.example",
       "path": "configs/tooling/mcp_design_sources.example.json",
       "ext": ".json",
@@ -1182,6 +1229,12 @@
       "name": "model_providers",
       "path": "configs/tooling/model_providers.json",
       "ext": ".json",
+      "layer": "tooling"
+    },
+    {
+      "name": "debug_surface_map",
+      "path": "configs/tooling/debug_surface_map.yaml",
+      "ext": ".yaml",
       "layer": "tooling"
     },
     {
@@ -1239,8 +1292,20 @@
       "layer": "tooling"
     },
     {
+      "name": "zera_research_registry",
+      "path": "configs/tooling/zera_research_registry.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
       "name": "autonomy_policy",
       "path": "configs/tooling/autonomy_policy.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
+      "name": "zera_skill_foundry",
+      "path": "configs/tooling/zera_skill_foundry.yaml",
       "ext": ".yaml",
       "layer": "tooling"
     },
@@ -1443,6 +1508,13 @@
       "description": "**Date:** 2026-03-11"
     },
     {
+      "name": "CODE_REVIEW_PLAN",
+      "title": "Global Code Review Plan (Pre-Commit)",
+      "path": "docs/ki/CODE_REVIEW_PLAN.md",
+      "status": "unknown",
+      "description": "This document defines the **mandatory code review process** that must be completed **before every commit** in the Antigravity Core workspace."
+    },
+    {
       "name": "COGNITIVE_ARCHITECTURE_ANALYSIS_2026-03-11",
       "title": "Cognitive Architecture Analysis Report",
       "path": "docs/ki/COGNITIVE_ARCHITECTURE_ANALYSIS_2026-03-11.md",
@@ -1637,6 +1709,13 @@
       "path": "docs/ki/retro-2026-04-08-self-learning.md",
       "status": "unknown",
       "description": "- **Trigger:** Manual  invocation"
+    },
+    {
+      "name": "retro_zera-governance-hardening-2026-04-08",
+      "title": "Retrospective — Zera Governance Hardening & Intelligence Intake",
+      "path": "docs/ki/retro_zera-governance-hardening-2026-04-08.md",
+      "status": "unknown",
+      "description": "**Task ID:** zera-governance-hardening-2026-04-08"
     },
     {
       "name": "test_alignment_v4",
