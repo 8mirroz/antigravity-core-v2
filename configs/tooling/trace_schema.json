@@ -1,6 +1,6 @@
 {
-  "version": "2026-02-23",
-  "schema_id": "agent_os_trace_event_v2",
+  "version": "2026-04-10",
+  "schema_id": "agent_os_trace_event_v2.1",
   "format": "jsonl",
   "status": "canonical",
   "description": "Unified Trace Event v2 schema for Agent OS runtime, memory, retro, eval, and ML telemetry",
@@ -23,7 +23,7 @@
     "model_tier": "free|light|quality|reasoning",
     "model": "string",
     "tool_name": "string",
-    "status": "ok|error|pass|fail|success|failure|escalated|completed",
+    "status": "ok|error|pass|fail|success|failure|escalated|completed|selected|executed|completed_unverified|warn|degraded|not-run|unknown",
     "duration_ms": "int",
     "message": "string",
     "runtime_provider": "string",
@@ -532,6 +532,116 @@
         "data",
         "data.path",
         "data.issue_type"
+      ]
+    },
+    "zera_command_resolved": {
+      "required": [
+        "status",
+        "command_id",
+        "client_id"
+      ],
+      "optional": [
+        "loop",
+        "candidate_class",
+        "workflow_type",
+        "decision",
+        "rollback_path",
+        "approval_route",
+        "risk_level",
+        "target_layer",
+        "governance_impact",
+        "data"
+      ]
+    },
+    "runtime_provider_completed": {
+      "required": [
+        "status",
+        "runtime_provider"
+      ],
+      "optional": [
+        "runtime_profile",
+        "output_status",
+        "message",
+        "data"
+      ]
+    },
+    "runtime_recovery_attempted": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "runtime_provider",
+        "recovery_state",
+        "failure_type",
+        "degraded_mode",
+        "next_action",
+        "data"
+      ]
+    },
+    "runtime_degraded_mode_entered": {
+      "required": [
+        "status",
+        "runtime_provider"
+      ],
+      "optional": [
+        "failure_type",
+        "attempted",
+        "recovered",
+        "next_action",
+        "recovery_state",
+        "recovery_trace",
+        "data"
+      ]
+    },
+    "runtime_workflow_missing": {
+      "required": [
+        "status",
+        "task_type",
+        "complexity"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "skill_selection_metadata": {
+      "required": [
+        "status",
+        "skill_name"
+      ],
+      "optional": [
+        "mode",
+        "message",
+        "data"
+      ]
+    },
+    "eggent_design_route_decision": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "task_type",
+        "complexity",
+        "message",
+        "data"
+      ]
+    },
+    "eggent_auto_flow": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "auto_update_cycle_completed": {
+      "required": [
+        "status"
+      ],
+      "optional": [
+        "message",
+        "data"
       ]
     }
   },

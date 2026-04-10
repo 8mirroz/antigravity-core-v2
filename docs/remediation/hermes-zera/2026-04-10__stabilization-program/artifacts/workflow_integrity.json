@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-04-10T16:00:00Z",
+  "integrity_ok": true,
+  "catalog_refs_checked": 2,
+  "dangling_references": 0,
+  "actual_workflow_files": [
+    ".agent/workflows/blueprint.md",
+    ".agent/workflows/challenge.md",
+    ".agent/workflows/change.md",
+    ".agent/workflows/craft.md",
+    ".agent/workflows/critic.md",
+    ".agent/workflows/design-system.md",
+    ".agent/workflows/explore.md",
+    ".agent/workflows/genesis.md",
+    ".agent/workflows/qwen-orchestration.md",
+    ".agent/workflows/scout.md",
+    ".agent/workflows/session-memory.md",
+    ".agent/workflows/validate.md"
+  ],
+  "missing_workflows": [],
+  "note": "Workflow catalogs (.agent/config/workflow_sets.active.json, configs/tooling/workflow_sets_catalog.json) do not contain file-path references — they use logical workflow set names. No dangling file references found.",
+  "doctor_check_added": "scripts/validation/check_workflow_integrity.py"
+}

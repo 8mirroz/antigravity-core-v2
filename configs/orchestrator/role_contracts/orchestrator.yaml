@@ -35,6 +35,18 @@ handoff_triggers:
 
 escalation_path: "council"
 
+allowed_tools:
+  policy: "full"
+  agent_pool_policy: "full"
+  explicit:
+    - delegate_task
+    - delegate_to_group
+    - create_pipeline
+    - create_group
+    - get_task_result
+    - list_sessions
+    - signal_step_complete
+
 constraints:
   token_budget: 3000
   max_tool_calls: 10

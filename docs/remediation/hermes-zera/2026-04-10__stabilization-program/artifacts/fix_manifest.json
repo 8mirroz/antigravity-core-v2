@@ -1,4 +1,135 @@
 {
-  "program_date": "2026-04-10",
-  "entries": []
+  "generated_at": "2026-04-10T16:00:00Z",
+  "audit_reference": "docs/audits/agents/hermes-zera/2026-04-10__full-system-audit/",
+  "fixes": [
+    {
+      "id": "FIX-001",
+      "file": "configs/tooling/analyze_benchmark.py",
+      "change": "Added _normalize_case_id() and _case_provenance() to strip ::rN suffixes and classify cases",
+      "audit_finding": "RC-7: Benchmark identity normalization broken",
+      "validation": "Syntax verified via ast.parse",
+      "rollback": "Revert to previous version; benchmark will return to inflated coverage",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-002",
+      "file": "configs/tooling/analyze_benchmark.py",
+      "change": "Rewrote compute_metrics() to count canonical cases, not repeats; coverage uses set intersection",
+      "audit_finding": "RC-7: Coverage inflated by repeat traces",
+      "validation": "Logic reviewed against benchmark_latest.json evidence",
+      "rollback": "Revert compute_metrics to previous version",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-003",
+      "file": "configs/tooling/analyze_benchmark.py",
+      "change": "Rewrote suite_diagnostics() to normalize found IDs before comparing with expected set",
+      "audit_finding": "RC-7: All expected cases reported missing due to ::rN mismatch",
+      "validation": "Suite diagnostics now separates canonical/repeat/real-trace provenance",
+      "rollback": "Revert suite_diagnostics",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-004",
+      "file": "configs/tooling/analyze_benchmark.py",
+      "change": "Added canonical_coverage gate check to evaluate_gate(); gate fails when coverage = 0",
+      "audit_finding": "RC-7: Benchmark gate passed with 0% canonical coverage",
+      "validation": "Gate now fails if no canonical expected cases found",
+      "rollback": "Revert evaluate_gate signature and call",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-005",
+      "file": "scripts/internal/test_mcp_profiles.py",
+      "change": "Added sys.exit(1) when schema errors, missing servers, or routing failures exist",
+      "audit_finding": "CR-2: Validator exits 0 despite failures (false-green)",
+      "validation": "Exit code now reflects actual test results",
+      "rollback": "Revert to always-exit-0 behavior (NOT recommended)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-006",
+      "file": "repos/packages/agent-os/src/agent_os/agent_runtime.py",
+      "change": "Changed runtime_provider_selected status from 'ok' to 'selected'",
+      "audit_finding": "RC-2: Success-washing — status=ok emitted before execution",
+      "validation": "Telemetry now reflects selection state, not completion",
+      "rollback": "Revert status string (NOT recommended)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-007",
+      "file": "repos/packages/agent-os/src/agent_os/agent_runtime.py",
+      "change": "Added runtime_provider_completed event after provider.run() with output_status",
+      "audit_finding": "RC-2: No event emitted for actual execution completion",
+      "validation": "New event type added to trace_schema v2.1",
+      "rollback": "Remove the emit_event call",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-008",
+      "file": "repos/packages/agent-os/src/agent_os/runtime_providers/agent_os_python.py",
+      "change": "verification_result status now reflects verification_state (warn when not-run)",
+      "audit_finding": "RC-2: verification_result emitted status=ok with verification_status=not-run",
+      "validation": "Status = warn when verification not-run, ok only when actually verified",
+      "rollback": "Revert to always-emitting-ok (NOT recommended)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-009",
+      "file": "repos/packages/agent-os/src/agent_os/runtime_providers/agent_os_python.py",
+      "change": "agent_run_completed status = completed_unverified when verification not-run",
+      "audit_finding": "RC-2: Completion event hid verification state",
+      "validation": "Completion status now includes verification state",
+      "rollback": "Revert to always-emitting-completed (NOT recommended)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-010",
+      "file": "repos/packages/agent-os/src/agent_os/runtime_registry.py",
+      "change": "Added is_registered(), is_available(), provider_parity_report(); changed resolve() to use is_available()",
+      "audit_finding": "RC-1: Provider declared but not registered (mlx_lm, hermes, twentyfirst_agents)",
+      "validation": "parity_ok = true after disabling hermes/twentyfirst_agents",
+      "rollback": "Revert runtime_registry.py (but parity will be lost)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-011",
+      "file": "configs/tooling/runtime_providers.json",
+      "change": "Disabled hermes and twentyfirst_agents with _disabled_reason annotations",
+      "audit_finding": "RC-1: Providers declared enabled but no factory exists",
+      "validation": "provider_parity_report() confirms parity_ok = true",
+      "rollback": "Re-enable providers in JSON (but they will still fail at runtime without factories)",
+      "status": "applied"
+    },
+    {
+      "id": "FIX-012",
+      "file": "configs/tooling/trace_schema.json",
+      "change": "Added 9 new event types, expanded status values, bumped version to v2.1",
+      "audit_finding": "RC-8: Schema drift — 10+ emitted events not in schema",
+      "validation": "All currently emitted event types now in schema",
+      "rollback": "Revert to v2 schema (schema drift will return)",
+      "status": "applied"
+    }
+  ],
+  "doctor_checks_added": [
+    {
+      "file": "scripts/validation/check_workflow_integrity.py",
+      "purpose": "Verify all workflow references in catalogs resolve to actual files",
+      "exit_code": "1 if missing workflows found"
+    },
+    {
+      "file": "scripts/validation/check_persona_enforcement.py",
+      "purpose": "Verify persona docs exist, mode router coverage, eval suite coverage, governor callable, skills published",
+      "exit_code": "1 if any persona check fails"
+    }
+  ],
+  "summary": {
+    "total_fixes": 12,
+    "critical_fixes": 4,
+    "high_fixes": 6,
+    "medium_fixes": 2,
+    "doctor_checks_added": 2,
+    "rollback_safe": 12,
+    "rollback_recommended": 0
+  }
 }

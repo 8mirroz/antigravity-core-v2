@@ -49,6 +49,19 @@ complexity_threshold:
   new_dependencies: 2
   trigger_escalation_if_exceeded: true
 
+allowed_tools:
+  policy: "safe-edit"
+  agent_pool_policy: "safe-edit"
+  explicit:
+    - read_file
+    - write_file
+    - list_directory
+    - search_files
+    - run_tests
+    - signal_step_complete
+    - bounce_back
+    - get_task_result
+
 constraints:
   token_budget: 12000
   max_tool_calls: 40

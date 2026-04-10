@@ -43,6 +43,17 @@ handoff_triggers:
 
 escalation_path: "council"
 
+allowed_tools:
+  policy: "read-only"
+  agent_pool_policy: "read-only"
+  explicit:
+    - read_file
+    - list_directory
+    - search_files
+    - get_task_result
+    - list_sessions
+    - bounce_back
+
 constraints:
   token_budget: 6000
   max_tool_calls: 15

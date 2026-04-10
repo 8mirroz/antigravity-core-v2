@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "agentsDir": ".agents",
+  "runners": {
+    "local": {
+      "type": "local"
+    },
+    "remote": {
+      "type": "ssh",
+      "host": "${REMOTE_AGENT_HOST}",
+      "user": "${REMOTE_AGENT_USER}",
+      "geminiPath": "/home/agent/.nvm/versions/node/v22.0.0/bin/gemini"
+    }
+  },
+  "policies": {
+    "read-only": {
+      "description": "Reviewer — только чтение, без модификации файлов",
+      "allowed_tools": [
+        "read_file", "list_directory", "search_files", "get_task_result", "list_sessions"
+      ]
+    },
+    "safe-edit": {
+      "description": "Engineer — правка файлов, без shell-команд",
+      "allowed_tools": [
+        "read_file", "write_file", "list_directory", "search_files",
+        "get_task_result", "signal_step_complete", "bounce_back"
+      ]
+    },
+    "full": {
+      "description": "Architect/Orchestrator — полный доступ",
+      "allowed_tools": ["*"]
+    }
+  },
+  "groups": {
+    "backend": {
+      "runner": "local",
+      "policy": "safe-edit",
+      "max_agents": 3
+    },
+    "reviewers": {
+      "runner": "local",
+      "policy": "read-only",
+      "max_agents": 2
+    },
+    "remote-workers": {
+      "runner": "remote",
+      "policy": "safe-edit",
+      "max_agents": 5
+    }
+  },
+  "pipeline_defaults": {
+    "max_bounces": 3,
+    "fail_fast": true,
+    "results_dir": ".agents/pipeline-results"
+  },
+  "scheduled_results_dir": ".agents/scheduled-results"
+}

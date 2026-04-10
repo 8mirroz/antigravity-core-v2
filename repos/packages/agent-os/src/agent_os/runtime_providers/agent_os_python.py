@@ -46,16 +46,20 @@ class AgentOsPythonRuntimeProvider(RuntimeProvider):
             next_action="Execute CodeEditor.apply with explicit target files and verify commands.",
         )
 
+        # HONEST: verification_result status reflects actual verification_state
+        # Audit finding RC-2: previously emitted status="ok" with verification_status="not-run"
+        verification_status = output.test_report.get("status", "unknown") if isinstance(output.test_report, dict) else "unknown"
+        emit_status = "warn" if verification_status == "not-run" else verification_status
         emit_event(
             "verification_result",
             {
                 "run_id": agent_input.run_id,
                 "component": "verifier",
-                "status": "ok",
+                "status": emit_status,
                 "duration_ms": 0,
-                "message": "Verification not executed in MVP runtime",
+                "message": f"Verification not executed in MVP runtime (status={verification_status})",
                 "data": {
-                    "verification_status": "not-run",
+                    "verification_status": verification_status,
                     "reason": "AgentRuntime MVP does not execute verification commands",
                     "hallucination": {
                         "unsupported_claims": 0,
@@ -70,15 +74,20 @@ class AgentOsPythonRuntimeProvider(RuntimeProvider):
         )
 
         duration_ms = int(time.time() * 1000) - start_ms
+        # HONEST: completion event reflects that verification was not-run
+        completion_status = "completed_unverified" if verification_status == "not-run" else output.status
         emit_event(
             "agent_run_completed",
             {
                 "component": "agent",
                 "run_id": agent_input.run_id,
-                "status": output.status,
+                "status": completion_status,
                 "duration_ms": duration_ms,
-                "message": "Agent runtime completed",
-                "data": {"artifacts_count": len(output.artifacts)},
+                "message": f"Agent runtime completed (verification={verification_status})",
+                "data": {
+                    "artifacts_count": len(output.artifacts),
+                    "verification_status": verification_status,
+                },
                 "runtime_provider": self.name,
                 "runtime_profile": runtime_profile,
             },

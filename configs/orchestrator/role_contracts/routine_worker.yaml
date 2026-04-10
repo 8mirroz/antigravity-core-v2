@@ -38,6 +38,16 @@ complexity_threshold:
   lines_changed: 200
   escalate_if_exceeded: true
 
+allowed_tools:
+  policy: "safe-edit"
+  agent_pool_policy: "safe-edit"
+  explicit:
+    - read_file
+    - write_file
+    - list_directory
+    - signal_step_complete
+    - get_task_result
+
 constraints:
   token_budget: 4000
   max_tool_calls: 15

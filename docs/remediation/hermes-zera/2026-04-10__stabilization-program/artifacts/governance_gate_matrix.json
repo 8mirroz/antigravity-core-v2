@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-04-10T16:30:00Z",
+  "governance_gates": [
+    {
+      "gate": "benchmark_canonical_coverage",
+      "condition": "Canonical coverage > 0%",
+      "enforced_by": "analyze_benchmark.py evaluate_gate()",
+      "status": "active"
+    },
+    {
+      "gate": "provider_parity",
+      "condition": "All enabled providers have registered factories",
+      "enforced_by": "RuntimeRegistry.provider_parity_report()",
+      "status": "active"
+    },
+    {
+      "gate": "workflow_integrity",
+      "condition": "All workflow references resolve to actual files",
+      "enforced_by": "scripts/validation/check_workflow_integrity.py",
+      "status": "active"
+    },
+    {
+      "gate": "persona_enforcement",
+      "condition": "Persona docs exist, modes covered, eval suite has tests, governor callable, skills published",
+      "enforced_by": "scripts/validation/check_persona_enforcement.py",
+      "status": "active"
+    },
+    {
+      "gate": "mcp_validator",
+      "condition": "All routing checks pass, no missing servers",
+      "enforced_by": "scripts/internal/test_mcp_profiles.py",
+      "status": "active"
+    },
+    {
+      "gate": "trace_schema_compliance",
+      "condition": "All emitted event types are in trace_schema.json",
+      "enforced_by": "Manual audit (automation needed)",
+      "status": "manual"
+    }
+  ],
+  "autonomy_ladder": {
+    "level_0_supervised": {
+      "description": "Human approves every action",
+      "minimum_score": 0,
+      "current_state": true
+    },
+    "level_1_bounded_automation": {
+      "description": "Routine tasks auto-execute, complex tasks require approval",
+      "minimum_score": 65,
+      "current_state": false,
+      "requirements": ["Benchmark maturity >= L2", "Runtime reliability >= L2", "Observability >= L2"]
+    },
+    "level_2_delegated_execution": {
+      "description": "Full task execution delegated, human reviews outcomes",
+      "minimum_score": 75,
+      "current_state": false,
+      "requirements": ["All domains >= L2", "Persona enforcement >= L2", "Memory discipline >= L2"]
+    },
+    "level_3_scheduled_loops": {
+      "description": "Scheduled autonomous loops with periodic review",
+      "minimum_score": 85,
+      "current_state": false,
+      "requirements": ["All domains >= L3", "Governance gates automated", "Regression detection active"]
+    },
+    "level_4_adaptive_semi_autonomy": {
+      "description": "System adapts autonomy level based on confidence metrics",
+      "minimum_score": 90,
+      "current_state": false,
+      "requirements": ["L4 production-grade across all domains", "Antifragile recovery proven"]
+    }
+  },
+  "maintenance_cadence": {
+    "benchmark_rerun": "After any routing/provider/analyzer change",
+    "persona_eval_rerun": "After any persona/eval/mode-router change",
+    "memory_contamination_check": "After any memory policy change",
+    "tool_contract_rerun": "After any tool/MCP config change",
+    "full_audit": "Quarterly or after C4-C5 changes",
+    "doctor_checks": "Pre-commit for validation scripts, CI for MCP validator"
+  }
+}

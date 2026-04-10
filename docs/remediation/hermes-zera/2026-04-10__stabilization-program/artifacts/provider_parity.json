@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-04-10T16:00:00Z",
+  "parity_ok": true,
+  "declared_providers": ["agent_os_python", "claw_code", "hermes", "mlx_lm", "twentyfirst_agents", "zeroclaw"],
+  "enabled_providers": ["agent_os_python", "mlx_lm", "zeroclaw"],
+  "registered_providers": ["agent_os_python", "claw_code", "mlx_lm", "zeroclaw"],
+  "enabled_but_unregistered": [],
+  "disabled_for_drift": {
+    "hermes": "No runtime factory in RuntimeRegistry._builtin_factories",
+    "twentyfirst_agents": "No runtime factory in RuntimeRegistry._builtin_factories"
+  },
+  "disabled_but_registered": ["claw_code"],
+  "fix_applied": "Disabled hermes and twentyfirst_agents with audit annotations",
+  "next_action": "Create runtime factories for hermes and twentyfirst_agents if they are needed"
+}

@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-04-10T16:30:00Z",
+  "persona_docs": {
+    "status": "present",
+    "count": 10,
+    "required": 10,
+    "ok": true,
+    "files": ["manifest.yaml", "identity.md", "constitution.md", "tone.md", "safety.md", "relationship_boundaries.md", "modes.yaml", "memory_schema.json", "eval_cases.json", "prompt_assembly.yaml"]
+  },
+  "mode_router": {
+    "status": "partial",
+    "modes_found": ["analysis", "hard_truth", "love", "plan", "research", "style"],
+    "modes_missing": ["critique", "strategize"],
+    "rule_count": 6,
+    "ok": false
+  },
+  "eval_suite": {
+    "status": "gaps",
+    "case_count": 0,
+    "modes_covered": [],
+    "modes_missing": ["critique", "hard_truth", "love", "plan", "research", "strategize", "style"],
+    "ok": false
+  },
+  "governor": {
+    "status": "callable",
+    "callable": true,
+    "sample_result_keys": ["blocked", "freeze", "rollback", "requires_review", "reasons", "significant_axes"],
+    "ok": true
+  },
+  "skills_published": {
+    "status": "not_published",
+    "published": [],
+    "missing": ["zera-core", "zera-muse", "zera-researcher", "zera-rhythm-coach", "zera-strategist", "zera-style-curator"],
+    "ok": false
+  },
+  "overall": {
+    "score": "58/100",
+    "maturity": "L2 workable",
+    "strength": "Strong written contracts, governor callable",
+    "weakness": "No runtime enforcement, no eval coverage, skills not published",
+    "recommended_actions": [
+      "Add critique and strategize modes to zera_mode_router.json",
+      "Author mode-specific eval cases in eval_cases.json",
+      "Run swarmctl.py publish-skills for Zera skills",
+      "Integrate persona docs into runtime prompt assembly"
+    ]
+  }
+}

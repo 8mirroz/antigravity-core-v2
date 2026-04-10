@@ -221,7 +221,7 @@ class AgentRuntime:
             {
                 "run_id": agent_input.run_id,
                 "component": "agent",
-                "status": "ok",
+                "status": "selected",
                 "task_type": enriched_route_decision.get("task_type"),
                 "complexity": enriched_route_decision.get("complexity"),
                 "message": f"Runtime provider selected: {runtime_provider_name}",
@@ -251,6 +251,19 @@ class AgentRuntime:
                 normalized_input,
                 repo_root=self.repo_root,
                 runtime_profile=str(runtime_profile) if runtime_profile else None,
+            )
+            # Emit execution completed event with actual output state
+            emit_event(
+                "runtime_provider_completed",
+                {
+                    "run_id": agent_input.run_id,
+                    "component": "agent",
+                    "status": "executed",
+                    "runtime_provider": runtime_provider_name,
+                    "runtime_profile": runtime_profile,
+                    "output_status": output.status,
+                    "message": f"Runtime provider {runtime_provider_name} completed with status={output.status}",
+                },
             )
             if enriched_route_decision.get("background_jobs_supported"):
                 enqueue_background_jobs_from_output(

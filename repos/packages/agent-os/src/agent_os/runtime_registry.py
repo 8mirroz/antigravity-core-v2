@@ -6,7 +6,13 @@ from pathlib import Path
 from typing import Any
 
 from .exceptions import RuntimeProviderUnavailableError
-from .runtime_providers import AgentOsPythonRuntimeProvider, ClawCodeRuntimeProvider, RuntimeProvider, ZeroClawRuntimeProvider
+from .runtime_providers import (
+    AgentOsPythonRuntimeProvider,
+    ClawCodeRuntimeProvider,
+    MlxLmRuntimeProvider,
+    RuntimeProvider,
+    ZeroClawRuntimeProvider,
+)
 from .source_trust import evaluate_source_tier_policy, load_source_trust_policy
 
 _DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
@@ -98,6 +104,7 @@ class RuntimeRegistry:
         self._builtin_factories: dict[str, type[RuntimeProvider]] = {
             "agent_os_python": AgentOsPythonRuntimeProvider,
             "claw_code": ClawCodeRuntimeProvider,
+            "mlx_lm": MlxLmRuntimeProvider,
             "zeroclaw": ZeroClawRuntimeProvider,
         }
         self._instances: dict[str, RuntimeProvider] = {}
@@ -157,6 +164,32 @@ class RuntimeRegistry:
             return _parse_bool(os.getenv(env_flag), default=False)
         return False
 
+    def is_registered(self, name: str) -> bool:
+        return name in self._builtin_factories
+
+    def is_available(self, name: str) -> bool:
+        return self.is_enabled(name) and self.is_registered(name)
+
+    def provider_parity_report(self) -> dict[str, Any]:
+        declared = sorted(str(name) for name in self._providers_map.keys())
+        registered = sorted(self._builtin_factories.keys())
+        enabled = sorted(name for name in declared if self.is_enabled(name))
+        enabled_and_registered = sorted(name for name in enabled if self.is_registered(name))
+        enabled_but_unregistered = sorted(name for name in enabled if not self.is_registered(name))
+        disabled_but_registered = sorted(
+            name for name in registered
+            if name in self._providers_map and not self.is_enabled(name)
+        )
+        return {
+            "declared_providers": declared,
+            "registered_providers": registered,
+            "enabled_providers": enabled,
+            "enabled_and_registered": enabled_and_registered,
+            "enabled_but_unregistered": enabled_but_unregistered,
+            "disabled_but_registered": disabled_but_registered,
+            "parity_ok": not enabled_but_unregistered,
+        }
+
     def _override_match(self, row: dict[str, Any], *, task_type: str, complexity: str) -> bool:
         task_types = row.get("task_type", [])
         complexities = row.get("complexity", [])
@@ -200,14 +233,14 @@ class RuntimeRegistry:
 
         selected_provider = None
         for candidate in candidates:
-            if self.is_enabled(candidate):
+            if self.is_available(candidate):
                 selected_provider = candidate
                 break
 
         if selected_provider is None:
             default_chain = [self.default_provider, *self._fallback_chain(self.default_provider), "agent_os_python"]
             for candidate in default_chain:
-                if self.is_enabled(candidate):
+                if self.is_available(candidate):
                     selected_provider = candidate
                     break
 
@@ -221,11 +254,11 @@ class RuntimeRegistry:
         )
         if source_policy_eval["blocked"]:
             runtime_profile = None
-            if selected_provider != self.default_provider and self.is_enabled(self.default_provider):
+            if selected_provider != self.default_provider and self.is_available(self.default_provider):
                 selected_provider = self.default_provider
             reason = f"{source_policy_eval['reason']}; runtime constrained to {selected_provider}"
         elif selected_provider != runtime_provider_requested:
-            reason = f"{runtime_provider_requested} disabled/unavailable; fallback to {selected_provider}"
+            reason = f"{runtime_provider_requested} disabled/unavailable/unregistered; fallback to {selected_provider}"
         else:
             reason = f"{selected_provider} selected via {source}"
 

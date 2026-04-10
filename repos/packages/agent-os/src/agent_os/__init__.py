@@ -31,6 +31,8 @@ from .eggent_router_adapter import EggentRouterAdapter
 from .retriever import Retriever
 from .tool_runner import ToolRunner
 from .zera_command_os import ZeraCommandOS
+from .detached_runner import DetachedRunner
+from .pipeline_engine import PipelineEngine
 
 __all__ = [
     "AgentRuntime",
@@ -70,4 +72,6 @@ __all__ = [
     "Retriever",
     "ToolRunner",
     "ZeraCommandOS",
+    "DetachedRunner",
+    "PipelineEngine",
 ]

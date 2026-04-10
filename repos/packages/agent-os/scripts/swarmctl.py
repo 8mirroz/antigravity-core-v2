@@ -4789,6 +4789,97 @@ def cmd_wiki_publish_skills(args: argparse.Namespace) -> int:
     return 0 if payload.get("status") in {"ok", "warn"} else 2
 
 
+# ---------------------------------------------------------------------------
+# Pipeline commands
+# ---------------------------------------------------------------------------
+
+def cmd_pipeline_create(args: argparse.Namespace) -> int:
+    from agent_os.pipeline_engine import PipelineEngine
+    repo_root = _repo_root()
+    steps_path = Path(args.steps)
+    if not steps_path.is_absolute():
+        steps_path = repo_root / steps_path
+    steps = _load_json(steps_path)
+    if not isinstance(steps, list):
+        steps = steps.get("steps", [])
+    result = PipelineEngine(repo_root).create(name=args.name, steps=steps)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_pipeline_status(args: argparse.Namespace) -> int:
+    from agent_os.pipeline_engine import PipelineEngine
+    result = PipelineEngine(_repo_root()).get_status(args.pipeline_id)
+    print(json.dumps(result or {"error": "not found"}, ensure_ascii=False, indent=2))
+    return 0 if result else 2
+
+
+def cmd_pipeline_list(_: argparse.Namespace) -> int:
+    from agent_os.pipeline_engine import PipelineEngine
+    result = PipelineEngine(_repo_root()).list_pipelines()
+    print(json.dumps({"pipelines": result, "count": len(result)}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_pipeline_signal(args: argparse.Namespace) -> int:
+    from agent_os.pipeline_engine import PipelineEngine
+    result = PipelineEngine(_repo_root()).signal_step_complete(args.pipeline_id, args.step_name)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if "error" not in result else 2
+
+
+def cmd_pipeline_bounce(args: argparse.Namespace) -> int:
+    from agent_os.pipeline_engine import PipelineEngine
+    result = PipelineEngine(_repo_root()).bounce_step(args.pipeline_id, args.step_name, reason=args.reason)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if "error" not in result else 2
+
+
+# ---------------------------------------------------------------------------
+# Task (detached runner) commands
+# ---------------------------------------------------------------------------
+
+def cmd_task_run(args: argparse.Namespace) -> int:
+    from agent_os.detached_runner import DetachedRunner
+    result = DetachedRunner(_repo_root()).run(
+        prompt=args.prompt,
+        cli=args.cli,
+        on_complete_prompt=getattr(args, "on_complete_prompt", None),
+        session_id=getattr(args, "session_id", None),
+        policy=getattr(args, "policy", None),
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_task_status(args: argparse.Namespace) -> int:
+    from agent_os.detached_runner import DetachedRunner
+    result = DetachedRunner(_repo_root()).get_status(args.task_id)
+    print(json.dumps(result or {"error": "not found"}, ensure_ascii=False, indent=2))
+    return 0 if result else 2
+
+
+def cmd_task_list(args: argparse.Namespace) -> int:
+    from agent_os.detached_runner import DetachedRunner
+    result = DetachedRunner(_repo_root()).list_tasks(status_filter=getattr(args, "status", None))
+    print(json.dumps({"tasks": result, "count": len(result)}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_task_signal(args: argparse.Namespace) -> int:
+    from agent_os.detached_runner import DetachedRunner
+    result = DetachedRunner(_repo_root()).signal_complete(args.task_id)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if "error" not in result else 2
+
+
+def cmd_task_bounce(args: argparse.Namespace) -> int:
+    from agent_os.detached_runner import DetachedRunner
+    result = DetachedRunner(_repo_root()).bounce_back(args.task_id, reason=args.reason)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if "error" not in result else 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="swarmctl", description="Agent OS v2 utilities")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -5090,6 +5181,61 @@ def main() -> int:
     p_contracts = sub.add_parser("contracts", help="Print machine-readable integration contracts")
     p_contracts.set_defaults(fn=cmd_contracts)
 
+    # Pipeline commands
+    p_pipeline = sub.add_parser("pipeline", help="Event-driven pipeline orchestration")
+    pipeline_sub = p_pipeline.add_subparsers(dest="pipeline_cmd", required=True)
+
+    p_pl_create = pipeline_sub.add_parser("create", help="Create pipeline from JSON steps file")
+    p_pl_create.add_argument("--name", required=True, help="Pipeline name")
+    p_pl_create.add_argument("--steps", required=True, help="JSON file with steps array")
+    p_pl_create.set_defaults(fn=cmd_pipeline_create)
+
+    p_pl_status = pipeline_sub.add_parser("status", help="Get pipeline status")
+    p_pl_status.add_argument("pipeline_id", help="Pipeline ID")
+    p_pl_status.set_defaults(fn=cmd_pipeline_status)
+
+    p_pl_list = pipeline_sub.add_parser("list", help="List all pipelines")
+    p_pl_list.set_defaults(fn=cmd_pipeline_list)
+
+    p_pl_signal = pipeline_sub.add_parser("signal", help="Signal step complete")
+    p_pl_signal.add_argument("pipeline_id")
+    p_pl_signal.add_argument("step_name")
+    p_pl_signal.set_defaults(fn=cmd_pipeline_signal)
+
+    p_pl_bounce = pipeline_sub.add_parser("bounce", help="Bounce step back with reason")
+    p_pl_bounce.add_argument("pipeline_id")
+    p_pl_bounce.add_argument("step_name")
+    p_pl_bounce.add_argument("--reason", required=True)
+    p_pl_bounce.set_defaults(fn=cmd_pipeline_bounce)
+
+    # Task commands
+    p_task = sub.add_parser("task", help="Detached task runner")
+    task_sub = p_task.add_subparsers(dest="task_cmd", required=True)
+
+    p_task_run = task_sub.add_parser("run", help="Run task as detached process")
+    p_task_run.add_argument("--prompt", required=True)
+    p_task_run.add_argument("--cli", default="qwen", choices=["qwen", "codex", "kiro", "claude", "opencode"])
+    p_task_run.add_argument("--on-complete-prompt", default=None)
+    p_task_run.add_argument("--session-id", default=None)
+    p_task_run.add_argument("--policy", default=None)
+    p_task_run.set_defaults(fn=cmd_task_run)
+
+    p_task_status = task_sub.add_parser("status", help="Get task status")
+    p_task_status.add_argument("task_id")
+    p_task_status.set_defaults(fn=cmd_task_status)
+
+    p_task_list = task_sub.add_parser("list", help="List tasks")
+    p_task_list.add_argument("--status", default=None)
+    p_task_list.set_defaults(fn=cmd_task_list)
+
+    p_task_signal = task_sub.add_parser("signal", help="Signal task complete")
+    p_task_signal.add_argument("task_id")
+    p_task_signal.set_defaults(fn=cmd_task_signal)
+
+    p_task_bounce = task_sub.add_parser("bounce", help="Bounce task back")
+    p_task_bounce.add_argument("task_id")
+    p_task_bounce.add_argument("--reason", required=True)
+    p_task_bounce.set_defaults(fn=cmd_task_bounce)
 
     args = parser.parse_args()
     return int(args.fn(args))

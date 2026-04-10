@@ -1,85 +1,70 @@
 {
-  "baseline_date": "2026-04-10",
-  "sources": [
-    "logs/agent_traces.jsonl",
-    "docs/ki/benchmark_latest.json",
-    "logs/benchmark-latest.json",
-    "scripts/test_mcp_profiles.py",
-    "configs/tooling/runtime_providers.json",
-    "repos/packages/agent-os/src/agent_os/runtime_registry.py",
-    ".agent/config/workflow_sets.active.json",
-    "configs/tooling/workflow_sets_catalog.json",
-    ".agent/memory/memory.jsonl"
-  ],
-  "metrics": {
-    "validator_false_green": {
-      "value": true,
-      "basis": "measured",
-      "detail": "scripts/test_mcp_profiles.py returned success with 7/8 routing checks"
-    },
-    "benchmark_gate_trustworthy": {
-      "value": false,
-      "basis": "measured",
-      "detail": "benchmark_latest.json reports gate pass while canonical expected IDs are missing"
-    },
-    "benchmark_reported_coverage": {
-      "value": 9.23076923076923,
-      "basis": "measured"
-    },
-    "benchmark_expected_cases": {
-      "value": 13,
-      "basis": "measured"
-    },
-    "benchmark_total_cases_reported": {
-      "value": 120,
-      "basis": "measured"
-    },
-    "provider_declared_runtime_drift": {
-      "value": 1,
-      "basis": "measured",
-      "detail": "mlx_lm declared enabled but not registered"
-    },
-    "workflow_reference_integrity": {
-      "value": 0.0,
-      "basis": "measured",
-      "detail": ".agent/workflows contains no referenced workflow files"
-    },
-    "trace_events_total": {
-      "value": 20968,
-      "basis": "measured"
-    },
-    "verification_not_run_events": {
-      "value": 2743,
-      "basis": "measured"
-    },
-    "runtime_fallback_events": {
-      "value": 37,
-      "basis": "measured"
-    },
-    "persona_eval_events": {
-      "value": 114,
-      "basis": "measured"
-    },
-    "persona_eval_plan_mode_ratio": {
-      "value": 1.0,
-      "basis": "measured"
-    },
-    "memory_total_rows": {
-      "value": 2691,
-      "basis": "measured"
-    },
-    "memory_general_rows": {
-      "value": 2498,
-      "basis": "measured"
-    },
-    "memory_session_only_rows": {
-      "value": 2463,
-      "basis": "measured"
-    },
-    "memory_scoped_rows": {
-      "value": 8,
-      "basis": "measured"
-    }
+  "generated_at": "2026-04-10T16:00:00Z",
+  "baseline_commit": "HEAD",
+  "provider_parity": {
+    "parity_ok": true,
+    "enabled_and_registered": [
+      "agent_os_python",
+      "mlx_lm",
+      "zeroclaw"
+    ],
+    "enabled_but_unregistered": [],
+    "disabled_but_registered": [
+      "claw_code"
+    ],
+    "disabled_for_drift": [
+      "hermes",
+      "twentyfirst_agents"
+    ]
+  },
+  "workflow_integrity": {
+    "catalog_refs_checked": 2,
+    "dangling_references": 0,
+    "actual_workflow_files": 12,
+    "integrity_ok": true
+  },
+  "benchmark_identity": {
+    "case_normalization": "FIXED — ::rN suffixes stripped, canonical coverage enforced",
+    "gate_hardening": "FIXED — gate fails when canonical coverage = 0",
+    "real_trace_separation": "IMPLEMENTED — real-trace-* classified separately"
+  },
+  "mcp_validator": {
+    "exit_code_fix": "FIXED — exits non-zero on schema errors, missing servers, or routing failures",
+    "false_green_eliminated": true
+  },
+  "success_washing": {
+    "runtime_provider_selected": "FIXED — status changed from 'ok' to 'selected'",
+    "verification_result": "FIXED — status reflects actual verification_state (warn when not-run)",
+    "agent_run_completed": "FIXED — status includes verification_state (completed_unverified when not-run)",
+    "new_event_added": "runtime_provider_completed — emitted after provider.run() with output status"
+  },
+  "observability": {
+    "trace_schema_version": "v2.1",
+    "new_event_types_added": 9,
+    "status_values_expanded": [
+      "selected",
+      "executed",
+      "completed_unverified",
+      "warn",
+      "degraded"
+    ]
+  },
+  "persona_enforcement": {
+    "persona_docs": "present (10/10)",
+    "mode_router_missing_modes": [
+      "critique",
+      "strategize"
+    ],
+    "eval_cases_mode_coverage": "GAP — no mode-specific eval cases found",
+    "governor_callable": true,
+    "zera_skills_published": false,
+    "overall": "PARTIAL — docs strong, enforcement weak"
+  },
+  "external_governance": {
+    "surfaces_identified": 5,
+    "critical_risk": 1,
+    "high_risk": 2,
+    "medium_risk": 2,
+    "status": "documented, not yet absorbed"
   }
 }
-

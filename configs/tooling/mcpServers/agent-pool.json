@@ -1,0 +1,23 @@
+{
+  "agent-pool": {
+    "description": "Fractal agent orchestration — pipelines, bounce-back, SSH runners, cron, session passthrough",
+    "command": "npx",
+    "args": ["-y", "agent-pool-mcp"],
+    "env": {
+      "AGENT_POOL_ROOT": "${ANTIGRAVITY_ROOT}/.agents",
+      "AGENT_POOL_CONFIG": "${ANTIGRAVITY_ROOT}/configs/tooling/agent-pool.config.json"
+    },
+    "tools": [
+      "delegate_task",
+      "delegate_task_readonly",
+      "delegate_to_group",
+      "get_task_result",
+      "create_pipeline",
+      "signal_step_complete",
+      "bounce_back",
+      "create_group",
+      "schedule_task",
+      "list_sessions"
+    ]
+  }
+}

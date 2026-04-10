@@ -218,9 +218,16 @@ def main():
         print(f"   {status} T{test['task_type']}+C{test['complexity']}: expected={expected}, got={actual}")
     
     print(f"\n{YELLOW}{'='*60}{NC}")
-    print(f"{GREEN}✅ All tests passed ({passed}/{total}){NC}")
+    if passed == total:
+        print(f"{GREEN}✅ All tests passed ({passed}/{total}){NC}")
+    else:
+        print(f"{RED}❌ {total - passed}/{total} routing test(s) FAILED{NC}")
+        for result in routing_results:
+            if not result['passed']:
+                test = result['test']
+                print(f"   {RED}FAIL T{test['task_type']}+C{test['complexity']}: expected={test['expected']}, got={result['result']}{NC}")
     print(f"{YELLOW}{'='*60}{NC}")
-    
+
     # Summary
     print(f"\n{YELLOW}Summary:{NC}")
     print(f"   Version: {data['version']}")
@@ -230,6 +237,18 @@ def main():
     print(f"   Routing rules: {len(data.get('routing', []))}")
     print(f"   Default profile: {data['default_profile']}")
     print(f"   Allowlist paths: {len(data.get('allowlist', []))}")
+
+    # CRITICAL: Exit non-zero if any failures (audit finding: false-green)
+    if errors or missing or passed < total:
+        failure_reasons = []
+        if errors:
+            failure_reasons.append(f"{len(errors)} schema error(s)")
+        if missing:
+            failure_reasons.append(f"{len(missing)} missing server(s)")
+        if passed < total:
+            failure_reasons.append(f"{total - passed}/{total} routing test(s) failed")
+        print(f"\n{RED}❌ VALIDATION FAILED: {'; '.join(failure_reasons)}{NC}")
+        sys.exit(1)
 
 if __name__ == '__main__':
     main()

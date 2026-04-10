@@ -169,9 +169,19 @@
         "obsidian-memory",
         "obsidian-disk",
         "openclaude-executor",
-        "google-llm"
+        "google-llm",
+        "agent-pool"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
+    },
+    "pipeline": {
+      "description": "Event-driven pipeline orchestration — fractal agents, bounce-back, cron, SSH runners",
+      "servers": [
+        "filesystem",
+        "github",
+        "memory",
+        "agent-pool"
+      ]
     },
     "data-scraping": {
       "description": "Data collection and scraping tasks",
@@ -206,7 +216,8 @@
         "github",
         "memory",
         "context7",
-        "qwen-context"
+        "qwen-context",
+        "agent-pool"
       ]
     },
     "architect": {
@@ -219,7 +230,8 @@
         "sequential-thinking",
         "mcp-antigravity-context",
         "obsidian-semantic",
-        "obsidian-memory"
+        "obsidian-memory",
+        "agent-pool"
       ]
     },
     "telegram": {
@@ -290,10 +302,18 @@
         "T3"
       ],
       "complexity": [
-        "C3",
-        "C4"
+        "C3"
       ],
       "profile": "core"
+    },
+    {
+      "task_type": [
+        "T3"
+      ],
+      "complexity": [
+        "C4"
+      ],
+      "profile": "pipeline"
     },
     {
       "task_type": [
