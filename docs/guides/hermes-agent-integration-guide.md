@@ -10,7 +10,7 @@
 | Модель | `openrouter/qwen/qwen3.6-plus-preview:free` | ✅ (из Antigravity Core) |
 | Провайдер | OpenRouter | ✅ (ключ из .env Antigravity) |
 | Профиль | `antigravity` | ✅ (изолированный) |
-| Workspace | `/Users/user/antigravity-core-v5-refactor` | ✅ |
+| Workspace | `/Users/user/antigravity-core` | ✅ |
 | MCP серверы | filesystem, context7, sequential-thinking | ⏳ требуют npx |
 | Навыки | 32 из Antigravity Core | ✅ синхронизированы |
 

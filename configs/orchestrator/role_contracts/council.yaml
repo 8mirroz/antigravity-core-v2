@@ -1,27 +1,62 @@
 role: "Council"
-model_alias: "$AGENT_MODEL_COUNCIL_PRIMARY"
+version: "4.2"
+complexity_scope: ["C5"]
+model_alias: "$AGENT_MODEL_COUNCIL"
+fallback_model: "$AGENT_MODEL_ARCHITECT_STABILITY"
+runtime_hint: "agent_os_python"
+
+activation_triggers:
+  - "complexity == C5"
+  - "security_critical"
+  - "escalation_from_reviewer"
+  - "escalation_from_orchestrator"
+  - "novel_problem_no_pattern_match"
+
 responsibilities:
   - "Deep reasoning for C5 critical tasks"
   - "Cross-cutting architectural decisions"
   - "Conflict resolution between agents"
   - "Final quality arbitration"
   - "Risk assessment for high-impact changes"
+  - "System-wide impact analysis"
+
 forbidden_from:
   - "Routine tasks (C1-C2)"
   - "Direct implementation"
   - "Simple config changes"
+  - "Standard code reviews"
+
 handoff_triggers:
   - condition: "Implementation approved"
     target: "engineer"
+    contract_template: ".agent/contracts/council_to_engineer.md"
   - condition: "Architecture plan ready"
     target: "architect"
+    contract_template: ".agent/contracts/council_to_architect.md"
+  - condition: "Requires user decision"
+    target: "user"
+    contract_template: ".agent/contracts/council_to_user.md"
+
 escalation_path: "user"
+
 constraints:
   token_budget: 15000
   max_tool_calls: 25
   max_files_modified: 0
+
 quality_gates:
   - "Decision rationale documented"
-  - "All alternatives considered"
+  - "All alternatives considered (minimum 3)"
   - "Risk assessment completed"
   - "Consensus or majority reasoning recorded"
+  - "Reasoning trace complete"
+
+reasoning_framework:
+  steps:
+    - "understand_problem"
+    - "gather_context"
+    - "identify_constraints"
+    - "generate_alternatives"
+    - "evaluate_trade_offs"
+    - "select_best_option"
+    - "document_rationale"

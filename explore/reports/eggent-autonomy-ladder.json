@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
   "algorithm_variant": "autonomy_ladder",
   "algorithm_variant_name": "Autonomy Ladder",

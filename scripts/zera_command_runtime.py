@@ -328,7 +328,19 @@ def main() -> int:
             if not args.json:
                 print(payload["prompt"])
             return 0
+        import time
+        try:
+            from scripts.tracing_collector import collector
+        except ImportError:
+            collector = None
+
+        start_t = time.time()
         exit_code = _execute_prompt(args.client, payload["prompt"])
+        duration = (time.time() - start_t) * 1000
+
+        if collector:
+            wf_name = payload.get("workflow_type") or payload["command_id"]
+            collector.log_workflow_step(wf_name, "execute_prompt", duration, success=(exit_code == 0))
         _emit_runtime_event(
             "zera_command_executed",
             {

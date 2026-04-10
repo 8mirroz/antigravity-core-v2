@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "2876de29-b6b3-4c84-aaa3-d399e4e146a1",
   "algorithm_variant": "confidence_weighted_escalation",
   "algorithm_variant_name": "Confidence-Weighted Escalation",

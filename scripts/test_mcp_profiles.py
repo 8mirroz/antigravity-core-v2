@@ -88,10 +88,14 @@ def validate_schema(data):
             for path in data['allowlist']:
                 if not isinstance(path, str):
                     errors.append(f"Allowlist path must be string: {path}")
-                elif not path.startswith('/'):
+                    continue
+                resolved = os.path.expanduser(os.path.expandvars(path))
+                if '$' in resolved or '{' in resolved or '}' in resolved:
+                    warnings.append(f"Allowlist path has unresolved variable: {path}")
+                elif not resolved.startswith('/'):
                     warnings.append(f"Allowlist path should be absolute: {path}")
-                elif not os.path.exists(path):
-                    warnings.append(f"Allowlist path does not exist: {path}")
+                elif not os.path.exists(resolved):
+                    warnings.append(f"Allowlist path does not exist: {resolved}")
     
     return errors, warnings
 
@@ -159,8 +163,8 @@ def test_routing_logic(data):
     return results
 
 def main():
-    config_path = '/Users/user/antigravity-core/configs/tooling/mcp_profiles.json'
-    base_dir = '/Users/user/antigravity-core'
+    base_dir = str(Path(__file__).resolve().parents[1])
+    config_path = str(Path(base_dir) / "configs/tooling/mcp_profiles.json")
     
     print(f"{YELLOW}{'='*60}{NC}")
     print(f"{YELLOW}MCP Profiles Validation Test{NC}")

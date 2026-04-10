@@ -1,5 +1,10 @@
 version: 1
 
+# ==============================================================================
+# OBSERVABILITY & TELEMETRY
+# Role: L1 — Metrics Tracking and Output Definitions
+# ==============================================================================
+
 track:
   - workflow_name
   - duration_ms
@@ -12,6 +17,20 @@ track:
   - memory_hit_rate
   - region_profile_used
 
+slo_linkage:
+  latency_slo: 10000ms    # max boundary for core workflows
+  success_slo: 95.0       # percent target
+
+alerting_thresholds:
+  quality_gate_failures:
+    warning: 3_consecutive_fails
+    critical: 5_consecutive_fails
+  retry_count:
+    warning: "> 2 per step"
+    critical: "> 4 per workflow"
+  duration_ms:
+    warning: "> 30000ms API hang"
+
 output:
   trace_path: logs/agent_traces.jsonl
   dashboard_schema: configs/tooling/metrics_dashboard_template.json
@@ -23,5 +42,9 @@ dashboards:
   - artifact_acceptance_rate
   - region_fallback_rate
 
-# Связь с существующим трейсингом
+# ==============================================================================
+# EXTENSION SEMANTICS
+# ==============================================================================
 extends: configs/tooling/agent_os_trace_schema.json
+extension_semantics:
+  merge_strategy: "schema_validation_union"

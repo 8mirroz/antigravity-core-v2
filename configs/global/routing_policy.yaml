@@ -1,5 +1,11 @@
 version: 1
-# Workflow-first arbitration поверх configs/tooling/routing-matrix.yaml
+
+# ==============================================================================
+# GLOBAL ROUTING ARBITRATION POLICY
+# Role: L1 — Strategy Arbitration Layer
+# ==============================================================================
+# Defines the high-level intent-based routing decisions. Overrides and guides
+# the base model/tier mapping defined in configs/orchestrator/router.yaml.
 
 routing:
   prefer_local_when:
@@ -7,26 +13,38 @@ routing:
     - internet_unstable
     - repeated_internal_task
     - region_profile: russia_adapted
+    - sensitive_memory_access
 
   prefer_deep_reasoning_when:
-    - task_complexity_high        # C4-C5 в router.yaml
+    - task_complexity_high       # C4-C5 tiers from router.yaml
     - multi_source_reconciliation
-    - architecture_decision       # T4 в router.yaml
+    - architecture_decision      # T4 category tasks
+    - recursive_resolution_needed
 
   prefer_fast_mode_when:
-    - low_risk                    # C1-C2 в router.yaml
+    - low_risk                   # C1-C2 tiers from router.yaml
     - repetitive_formatting
     - first_pass_needed
+    - immediate_user_feedback_req
 
   prefer_tool_heavy_mode_when:
     - external_verification_needed
     - artifact_generation_needed
     - repository_change_requested
+    - memory_synthesis
 
   workflow_first_override:
     enabled: true
-    # Если workflow_graphs.yaml содержит matching workflow — использовать его steps
-    # вместо прямого model routing
+    # Links directly mapped to workflow_graphs.yaml
+    ruleset_ref: "configs/global/workflow_graphs.yaml"
+    # If the workflow lacks defined steps or hits a blocked connector, fallback to generic model routing
     fallback_to_model_routing: true
 
+# ==============================================================================
+# EXTENSION SEMANTICS
+# ==============================================================================
+# Base file being extended. 
 extends: configs/tooling/routing-matrix.yaml
+extension_semantics:
+  merge_strategy: "deep_merge_override"
+  conflict_resolution: "global_takes_precedence"

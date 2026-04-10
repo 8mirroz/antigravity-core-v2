@@ -1,7 +1,6 @@
 ---
 name: systematic-debugging
 description: Use when investigating a reproducible bug, failing test, or runtime error. Prevents random trial-and-error.
-triggers: [bug, debug, error, crash, fix, logging, reproduction, isolation, hypothesis, regression, CI, failing test, build broken]
 ---
 
 # Systematic Debugging

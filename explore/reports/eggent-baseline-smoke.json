@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "3836a107-9a2f-4970-9d00-9e78e4ff3073",
   "algorithm_variant": "baseline",
   "algorithm_variant_name": "Baseline",

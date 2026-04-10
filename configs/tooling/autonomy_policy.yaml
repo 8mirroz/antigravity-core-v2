@@ -325,8 +325,11 @@ observability:
     - cost
     - expected_result
     - rollback
-policy_name: zera-bounded-agency-v3
+policy_name: zera-bounded-agency-v4
 policy_tier: production
+# Kill switches: configs/tooling/kill-switches.yaml
+# Feature flags: configs/feature_flags.yaml
+# Budget limits: configs/orchestrator/budgets.yaml
 quiet_hours:
   behavior:
     allow_only:
@@ -607,7 +610,7 @@ swarm_architecture:
     - merge_outputs
     - request_approval_when_needed
     role: router-governor
-version: '2026-03-11'
+version: '2026-04-09'
 zera_overrides:
   browser_action: execute_gated
   browser_observation: execute_gated

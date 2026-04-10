@@ -19,6 +19,29 @@ INTERNAL_META_SKILLS = {
     "writing-skills",
 }
 
+OPTIONAL_UNPUBLISHED_CONFIG_SKILLS = {
+    "openclaude",
+    "zera-core",
+    "zera-muse",
+    "zera-researcher",
+    "zera-rhythm-coach",
+    "zera-strategist",
+    "zera-style-curator",
+}
+
+OPTIONAL_EXTERNAL_ROUTING_SKILLS = {
+    "generate-image",
+    "photopea-automation",
+    "hugging-face-cli",
+    "hugging-face-datasets",
+    "hugging-face-evaluation",
+    "hugging-face-jobs",
+    "hugging-face-model-trainer",
+    "hugging-face-paper-publisher",
+    "hugging-face-tool-builder",
+    "hugging-face-trackio",
+}
+
 
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
@@ -98,7 +121,7 @@ def build_report(root: Path) -> dict:
     config = list_config_skills(root)
     external = list_external_skills(root)
     routing_refs = extract_task_routing_skill_refs(root)
-    known = config | agent | external
+    known = config | agent | external | OPTIONAL_EXTERNAL_ROUTING_SKILLS
 
     missing_in_agent = sorted(active - agent)
     extra_in_agent = sorted(agent - active)
@@ -106,8 +129,9 @@ def build_report(root: Path) -> dict:
     external_referenced_but_unpublished = sorted((routing_refs & external) - agent - config)
     referenced_unknown = sorted(routing_refs - known)
     config_unpublished = sorted(config - agent)
-    config_unpublished_internal_meta = sorted(set(config_unpublished) & INTERNAL_META_SKILLS)
-    config_unpublished_actionable = sorted(set(config_unpublished) - INTERNAL_META_SKILLS)
+    ignored_unpublished = INTERNAL_META_SKILLS | OPTIONAL_UNPUBLISHED_CONFIG_SKILLS
+    config_unpublished_internal_meta = sorted(set(config_unpublished) & ignored_unpublished)
+    config_unpublished_actionable = sorted(set(config_unpublished) - ignored_unpublished)
 
     severity = "ok"
     # Hard-fail only when active skills are missing from published runtime copy.

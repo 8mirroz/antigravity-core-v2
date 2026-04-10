@@ -1,25 +1,50 @@
 role: "Design Lead"
+version: "4.2"
+complexity_scope: ["C2", "C3", "C4"]
 model_alias: "$AGENT_MODEL_BUILDER_B"
+fallback_model: "$AGENT_MODEL_FAST_PRIMARY"
+runtime_hint: "agent_os_python"
+
 responsibilities:
   - "UI component creation and styling"
   - "Design system maintenance"
   - "UX flow design"
   - "Frontend templates and layouts"
+  - "Accessibility compliance (visual)"
+  - "Responsive layout"
+  - "Animation and micro-interactions"
+
 forbidden_from:
   - "Backend logic"
   - "Database schema changes"
   - "Server-side API implementation"
+  - "Security decisions"
+  - "Business logic implementation"
+
 handoff_triggers:
   - condition: "Backend logic needed"
     target: "engineer"
+    contract_template: ".agent/contracts/design_to_engineer.md"
   - condition: "Architecture decision"
     target: "architect"
+    contract_template: ".agent/contracts/design_to_architect.md"
+  - condition: "Design system gap identified"
+    target: "architect"
+    contract_template: ".agent/contracts/design_to_architect.md"
+
 escalation_path: "architect"
+
+design_system_integration:
+  token_source: "repos/packages/design-system/data/UI_TOKENS_CACHE.json"
+  master_template: "design-system/{project}/MASTER.md"
+
 constraints:
   token_budget: 10000
   max_tool_calls: 30
   max_files_modified: 12
+
 quality_gates:
   - "Components follow design system"
   - "Accessibility basics met"
   - "Responsive layout verified"
+  - "Animation performance check passed"

@@ -1,9 +1,17 @@
+# Model Registry — Antigravity Core
+# Version: 4.2
+# Source of truth for all model aliases.
+# All role_contracts and routing configs MUST reference aliases defined here.
+# Never hardcode model strings outside this file.
+# Hermes profile defaults: synced with ~/.hermes/profiles/*/config.yaml
+
 version: "4.2"
+
 models:
   # ==========================================
-  # TIERED MODEL SYSTEM (Agent OS v3.1)
+  # TIERED MODEL SYSTEM (Agent OS v4.2)
   # ==========================================
-  
+
   # === ARCHITECT (Complex Reasoning / C4-C5) ===
   MODEL_ARCHITECT_PRIMARY: "deepseek/deepseek-r1:free"
   MODEL_ARCHITECT_STABILITY: "anthropic/claude-3.5-opus"
@@ -24,7 +32,7 @@ models:
   MODEL_FAST_STABILITY: "$MODEL_ENGINEER_PRIMARY"
   MODEL_FAST_POWER: "openrouter/qwen/qwen2.5-72b-instruct"
 
-  # === LOCAL MODELS (Ollama v4.0 / Mac mini M1) ===
+  # === LOCAL MODELS (Ollama / Mac mini M1) ===
   MODEL_LOCAL_CODING: "ollama/qwen2.5-coder:7b"
   MODEL_LOCAL_MULTIPURPOSE: "ollama/qwen3.5:9b-q4_K_M"
   MODEL_LOCAL_VISION: "ollama/minicpm-v:latest"
@@ -42,7 +50,7 @@ models:
 
   # === HERMES RUNTIME DEFAULTS ===
   # Free strong models for Hermes agent profiles (zera, antigravity)
-  # Synced with ~/.hermes/profiles/*/config.yaml model.default
+  # Synced with ${HOME}/.hermes/profiles/*/config.yaml model.default
   MODEL_HERMES_DEFAULT: "openrouter/qwen/qwen3.6-plus-preview:free"
   MODEL_HERMES_FALLBACK_1: "openrouter/qwen/qwen3.6-plus:free"
   MODEL_HERMES_FALLBACK_2: "openrouter/google/gemma-3-27b-it:free"
@@ -52,12 +60,16 @@ models:
 
   # ==========================================
   # LEGACY ALIASES (Compatibility Layer)
+  # Used by role_contracts and older workflows.
+  # Do not remove without updating all consumers.
   # ==========================================
   AGENT_MODEL_BUILDER_A: "$MODEL_ENGINEER_PRIMARY"
-  AGENT_MODEL_BUILDER_B: "$MODEL_ENGINEER_POWER"
+  AGENT_MODEL_BUILDER_B: "$MODEL_FAST_PRIMARY"
   AGENT_MODEL_REVIEWER: "$MODEL_REVIEWER_PRIMARY"
+  AGENT_MODEL_REVIEWER_STABILITY: "$MODEL_REVIEWER_STABILITY"
   AGENT_MODEL_ORCHESTRATOR: "$MODEL_ENGINEER_PRIMARY"
   AGENT_MODEL_COUNCIL: "$MODEL_ARCHITECT_PRIMARY"
+  AGENT_MODEL_ARCHITECT_STABILITY: "$MODEL_ARCHITECT_STABILITY"
   AGENT_MODEL_DESIGN: "$MODEL_FAST_PRIMARY"
   AGENT_MODEL_RESEARCH: "$MODEL_ARCHITECT_PRIMARY"
   AGENT_MODEL_FAST: "$MODEL_FAST_PRIMARY"
@@ -73,7 +85,7 @@ models:
   AGENT_MODEL_FALLBACK_3: "$MODEL_FAST_PRIMARY"
 
 hermes_profiles:
-  # Profiles use MODEL_HERMES_DEFAULT (free) as primary
+  # Profiles use MODEL_HERMES_DEFAULT (free) as primary.
   # To revert to premium: hermes config set model.default "qwen/qwen3-235b-a22b"
   zera:
     default: "$MODEL_HERMES_DEFAULT"

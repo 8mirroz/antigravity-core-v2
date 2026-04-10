@@ -127,6 +127,10 @@
     "repo-memory-refresh",
     "drift-validator"
   ],
+  "validation_gates": {
+    "require_symlink_validity": [".agent/workflows"],
+    "require_file_existence": "sequence_paths"
+  },
   "always_run_post_c3_plus": [
     "self-learning-retro",
     "build-memory-capture"
@@ -137,6 +141,7 @@
     "speed_free_core",
     "quality_guarded_delivery",
     "axel_hybrid_planning_auto",
+    "neo_consilium_free_first",
     "polyglot_autoevo_acceleration",
     "audit_hardening",
     "genesis_flow",

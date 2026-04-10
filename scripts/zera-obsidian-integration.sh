@@ -4,14 +4,16 @@
 # Usage: bash scripts/zera-obsidian-integration.sh [--dry-run]
 # ============================================
 
-set -e
+set -euo pipefail
 
 VAULT="$HOME/antigravity-vault"
 ZERA_PROFILE="$HOME/.hermes/profiles/zera"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DRY_RUN=false
 STEP=0
 
-if [ "$1" = "--dry-run" ]; then
+if [ "${1:-}" = "--dry-run" ]; then
     DRY_RUN=true
     echo "🔍 DRY RUN — no changes will be made"
 fi
@@ -51,7 +53,7 @@ proposal_1() {
     # Copy Antigravity Core ADRs to vault
     log "Step $STEP: Syncing ADRs from Antigravity Core → vault"
     local adr_count=0
-    for adr in /Users/user/antigravity-core/docs/adr/*.md; do
+    for adr in "$PROJECT_ROOT"/docs/adr/*.md; do
         if [ -f "$adr" ]; then
             name=$(basename "$adr")
             if [ "$DRY_RUN" = false ]; then
@@ -65,7 +67,7 @@ proposal_1() {
     # Copy knowledge items
     log "Step $STEP: Syncing knowledge items"
     local ki_count=0
-    for ki in /Users/user/antigravity-core/docs/ki/*.md; do
+    for ki in "$PROJECT_ROOT"/docs/ki/*.md; do
         if [ -f "$ki" ]; then
             name=$(basename "$ki")
             if [ "$DRY_RUN" = false ]; then

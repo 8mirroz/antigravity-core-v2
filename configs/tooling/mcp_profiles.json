@@ -2,9 +2,9 @@
   "version": "2026-07-obsidian",
   "description": "MCP server profiles for Antigravity Agent OS + Obsidian memory layer",
   "allowlist": [
-    "/Users/user/antigravity-core",
-    "/Users/user/projects",
-    "/Users/user/lab",
+    "${HOME}/antigravity-core",
+    "${HOME}/projects",
+    "${HOME}/lab",
     "${VAULT_PATH}"
   ],
   "obsidian_servers": {

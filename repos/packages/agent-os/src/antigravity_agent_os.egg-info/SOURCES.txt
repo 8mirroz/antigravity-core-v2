@@ -5,6 +5,8 @@ src/agent_os/agent_runtime.py
 src/agent_os/approval_engine.py
 src/agent_os/auto_update_engine.py
 src/agent_os/autonomy_policy.py
+src/agent_os/background_job_dispatcher.py
+src/agent_os/background_job_planner.py
 src/agent_os/background_jobs.py
 src/agent_os/background_scheduler.py
 src/agent_os/code_editor.py
@@ -44,6 +46,7 @@ src/agent_os/version_compat.py
 src/agent_os/wiki_core.py
 src/agent_os/workflow_router.py
 src/agent_os/yaml_compat.py
+src/agent_os/zera_command_os.py
 src/agent_os/intelligence/dna.py
 src/agent_os/intelligence/memory.py
 src/agent_os/intelligence/prober.py
@@ -60,6 +63,7 @@ src/agent_os/runtime_providers/__init__.py
 src/agent_os/runtime_providers/agent_os_python.py
 src/agent_os/runtime_providers/base.py
 src/agent_os/runtime_providers/claw_code.py
+src/agent_os/runtime_providers/mlx_provider.py
 src/agent_os/runtime_providers/zeroclaw.py
 src/agent_os/swarm/__init__.py
 src/agent_os/swarm/branch_lock.py
@@ -67,6 +71,7 @@ src/agent_os/swarm/lane_events.py
 src/antigravity_agent_os.egg-info/PKG-INFO
 src/antigravity_agent_os.egg-info/SOURCES.txt
 src/antigravity_agent_os.egg-info/dependency_links.txt
+src/antigravity_agent_os.egg-info/requires.txt
 src/antigravity_agent_os.egg-info/top_level.txt
 tests/test_active_set_plugin_metadata.py
 tests/test_adapter_and_toolrunner.py
@@ -75,6 +80,7 @@ tests/test_analyze_benchmark.py
 tests/test_approval_engine.py
 tests/test_auto_update_engine.py
 tests/test_autonomy_policy.py
+tests/test_background_job_planner.py
 tests/test_background_jobs.py
 tests/test_background_jobs_quiet_hours.py
 tests/test_background_scheduler.py
@@ -88,6 +94,7 @@ tests/test_eggent_escalation.py
 tests/test_eggent_router_adapter.py
 tests/test_global_config_integration.py
 tests/test_goal_stack.py
+tests/test_harness_gardening_integration.py
 tests/test_import_visual_prompt_cases.py
 tests/test_intelligence.py
 tests/test_kill_switch_monitor.py
@@ -112,6 +119,7 @@ tests/test_reflection_policy.py
 tests/test_registry.py
 tests/test_registry_swarm_recovery.py
 tests/test_registry_workflows.py
+tests/test_reliability_platform_assets.py
 tests/test_risk_and_observability.py
 tests/test_routing.py
 tests/test_routing_vector.py
@@ -148,3 +156,9 @@ tests/test_wiki_core.py
 tests/test_workflow_model_alias_validator.py
 tests/test_workflow_router.py
 tests/test_workflows.py
+tests/test_zera_client_profile_validation.py
+tests/test_zera_hardening_assets.py
+tests/test_zera_hybrid_pilot_contracts.py
+tests/test_zera_hybrid_pilot_runtime_telemetry.py
+tests/test_zera_runtime_parity.py
+tests/test_zeroclaw_exec_adapter.py

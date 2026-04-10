@@ -1,25 +1,48 @@
 role: "Architect"
-model_alias: "$AGENT_MODEL_COUNCIL_PRIMARY"
+version: "4.2"
+complexity_scope: ["C4", "C5"]
+model_alias: "$AGENT_MODEL_COUNCIL"
+fallback_model: "$AGENT_MODEL_ARCHITECT_STABILITY"
+runtime_hint: "agent_os_python"
+
 responsibilities:
   - "System design and architecture decisions"
   - "Architectural Decision Records (ADRs)"
   - "API contract design"
   - "Component boundary definition"
   - "Technology stack evaluation"
+  - "Cross-system dependency mapping"
+  - "Security architecture review"
+
 forbidden_from:
   - "Implementation code (writing features, bug fixes)"
-  - "Direct file modifications outside docs/architecture"
+  - "Direct file modifications outside docs/adr/ and docs/architecture/"
+  - "UI/UX styling decisions"
+  - "Test writing"
+
 handoff_triggers:
   - condition: "Implementation needed"
     target: "engineer"
+    contract_template: ".agent/contracts/architect_to_engineer.md"
   - condition: "UI/UX design required"
     target: "design_lead"
+    contract_template: ".agent/contracts/architect_to_design.md"
+  - condition: "Security-critical component"
+    target: "reviewer"
+    contract_template: ".agent/contracts/security_review.md"
+
 escalation_path: "council"
+
 constraints:
   token_budget: 8000
   max_tool_calls: 20
   max_files_modified: 5
+
 quality_gates:
-  - "ADR follows template in docs/architecture/adr/"
+  - "ADR follows template in docs/adr/"
   - "All interfaces have contract definitions"
   - "Trade-offs documented"
+  - "Dependency graph complete"
+
+output_templates:
+  adr: "docs/adr/ADR_TEMPLATE.md"

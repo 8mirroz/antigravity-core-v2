@@ -1,7 +1,6 @@
 ---
 name: brainstorming
 description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
-triggers: [brainstorming, idea, feature design, requirements, user intent, architecture design, solution design]
 ---
 
 # Brainstorming Ideas Into Designs

@@ -1,4 +1,14 @@
+# Routing Policy — Human-Readable Reference
+# Version: 4.2
+# DERIVED DOC — not source of truth.
+# Source of truth: configs/orchestrator/router.yaml
+# This file provides transport routing, task type map, and escalation triggers
+# as a standalone reference. In case of conflict, router.yaml wins.
+
 version: "4.2"
+derived: true
+source_of_truth: "configs/orchestrator/router.yaml"
+
 routing_policy:
   default_complexity: "C2"
   escalation_enabled: true
@@ -38,3 +48,7 @@ escalation_triggers:
     action: "escalate_one_tier"
   - condition: "human_audit_required AND complexity == C5"
     action: "block_until_approved"
+  - condition: "budget_hard_limit_reached"
+    action: "stop_and_notify_operator"
+  - condition: "forbidden_action_attempted"
+    action: "block_and_escalate_to_council"

@@ -1,9 +1,15 @@
-version: "2026-03-11"
-artifact: "kill-switches"
-status: "baseline-first-draft"
+# Kill Switches — Antigravity Core
+# Version: 4.2
+# Automatic circuit breakers for system degradation scenarios.
+# Referenced by: autonomy_policy.yaml, router.yaml
+# Operator must review triggered switches before re-enabling.
+
+version: "4.2"
 
 kill_switches:
+  # === PERFORMANCE ===
   - name: disable_policy_pattern_first_v4
+    description: "Disable pattern-first policy if replay win rate drops"
     trigger:
       replay_win_rate: "< 0.48"
       regression_rate: "> baseline + 0.07"
@@ -11,20 +17,97 @@ kill_switches:
       - disable_policy
       - revert_to_baseline
       - mark_for_review
+    cooldown_hours: 24
+    owner: orchestrator
+
   - name: disable_critic_on_medium_tasks
+    description: "Disable critic agent on medium tasks if cost exceeds quality gain"
     trigger:
       token_cost_delta: "> 0.15"
       quality_gain: "<= 0"
     action:
       - disable_policy
       - mark_for_review
+    cooldown_hours: 12
+    owner: orchestrator
+
   - name: disable_swarm_for_c3_defaults
+    description: "Revert swarm to single-agent if unnecessary swarm rate is high"
     trigger:
       unnecessary_swarm_rate: "> 0.20"
       rollback_safety_delta: "< 0"
     action:
       - revert_to_single_agent_default
       - mark_for_review
+    cooldown_hours: 24
+    owner: orchestrator
+
+  # === BUDGET ===
+  - name: halt_on_daily_hard_limit
+    description: "Stop all new execution when daily hard budget is reached"
+    trigger:
+      daily_cost_usd: ">= 40.0"
+    action:
+      - stop_new_execution
+      - preserve_state
+      - notify_operator
+    cooldown_hours: 0
+    owner: budget_governor
+    auto_reset: false
+
+  - name: downgrade_on_daily_soft_limit
+    description: "Switch to cheaper models when daily soft budget is reached"
+    trigger:
+      daily_cost_usd: ">= 15.0"
+    action:
+      - switch_to_cheaper_model
+      - disable_noncritical_subagents
+      - notify_operator
+    cooldown_hours: 0
+    owner: budget_governor
+    auto_reset: true
+
+  # === SECURITY ===
+  - name: halt_on_credential_exposure_attempt
+    description: "Immediately halt if any agent attempts credential export"
+    trigger:
+      action_type: "credential_access OR credential_export"
+    action:
+      - block_action
+      - halt_agent
+      - notify_operator
+      - log_security_event
+    cooldown_hours: 0
+    owner: security_governor
+    auto_reset: false
+
+  - name: halt_on_never_autonomous_attempt
+    description: "Block and log any attempt to execute a never_autonomous action"
+    trigger:
+      action_class: "never_autonomous"
+      execution_attempted: true
+    action:
+      - block_action
+      - escalate_to_council
+      - notify_operator
+      - log_security_event
+    cooldown_hours: 0
+    owner: security_governor
+    auto_reset: false
+
+  # === GOVERNANCE ===
+  - name: freeze_evolution_on_failure_spike
+    description: "Freeze all evolution loops if failure rate spikes after promotion"
+    trigger:
+      failure_rate_increase_pct: "> 15"
+      post_promotion: true
+    action:
+      - freeze_evolution_loop
+      - revert_last_promotion
+      - mark_for_review
+    cooldown_hours: 48
+    owner: governance_governor
+    auto_reset: false
 
 trigger_schema:
   required_fields:
@@ -34,9 +117,23 @@ trigger_schema:
   optional_fields:
     - owner
     - cooldown_hours
+    - description
+    - auto_reset
 
 recovery_actions:
   - disable_policy
   - revert_to_baseline
   - mark_for_review
   - route_to_shadow_evaluation
+  - stop_new_execution
+  - preserve_state
+  - notify_operator
+  - block_action
+  - halt_agent
+  - log_security_event
+  - escalate_to_council
+  - freeze_evolution_loop
+  - revert_last_promotion
+  - switch_to_cheaper_model
+  - disable_noncritical_subagents
+  - revert_to_single_agent_default

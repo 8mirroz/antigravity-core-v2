@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DesktopAgentActionTrace",
+  "type": "object",
+  "required": [
+    "run_id",
+    "timestamp",
+    "app",
+    "action",
+    "predicted_result",
+    "observed_result",
+    "risk_level"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "app": {
+      "type": "string"
+    },
+    "window_title": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "predicted_result": {
+      "type": "string"
+    },
+    "observed_result": {
+      "type": "string"
+    },
+    "risk_level": {
+      "enum": [
+        "R0",
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    "approval_requested": {
+      "type": "boolean"
+    },
+    "approval_granted": {
+      "type": "boolean"
+    },
+    "screenshot_before": {
+      "type": "string"
+    },
+    "screenshot_after": {
+      "type": "string"
+    },
+    "recovery_attempted": {
+      "type": "boolean"
+    },
+    "recovery_result": {
+      "type": "string"
+    }
+  }
+}

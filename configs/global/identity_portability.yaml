@@ -1,5 +1,10 @@
 version: 1
 
+# ==============================================================================
+# IDENTITY & PORTABILITY CONFIG
+# Role: L1 — User Identity, Preferences, and Profile Export
+# ==============================================================================
+
 identity:
   user_role: strategist_builder
   preferred_language: ru
@@ -17,4 +22,8 @@ portability:
   vendor_neutral_prompts: true
   externalize_preferences: true
   externalize_permissions: true
-  profile_export_path: .agent/memory/build-library/global/identity_export.json
+  export_configuration:
+    profile_export_path: .agent/memory/build-library/global/identity_export.json
+    export_schema_validation: true
+    # Triggers agent to verify path existence before write
+    ensure_path_exists: true

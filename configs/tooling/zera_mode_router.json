@@ -1,5 +1,6 @@
 {
   "version": "2026-04-09",
+  "_status": "DEPRECATED — superseded by configs/tooling/zera_command_registry.yaml. Do not add new commands here. Kept for fallback_router compatibility in adapters/hermes/adapter.yaml only.",
   "default_mode": "plan",
   "default_command": "zera:plan",
   "command_precedence": [

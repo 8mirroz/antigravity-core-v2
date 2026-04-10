@@ -4,6 +4,7 @@ Version: 0.2.0
 Summary: Agent OS runtime contracts, routing, and validation utilities
 Requires-Python: >=3.12
 Description-Content-Type: text/markdown
+Requires-Dist: PyYAML<7.0,>=6.0
 
 # Agent OS v2 (Runtime + Tooling)
 

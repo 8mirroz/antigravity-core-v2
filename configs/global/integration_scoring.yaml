@@ -1,5 +1,12 @@
 version: 1
 
+# ==============================================================================
+# INTEGRATION SCORING FORMULA
+# Role: L1 — Unimplemented Policy Engine Draft
+# ==============================================================================
+status: draft
+usage_warning: "Formula exists but NO consumer engine evaluates this. Currently an isolated informational policy."
+
 # score = (utility * frequency * context_value * retention_impact) / risk
 formula: "(utility * frequency * context_value * retention_impact) / risk"
 

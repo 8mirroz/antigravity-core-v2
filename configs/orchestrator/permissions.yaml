@@ -1,4 +1,11 @@
+# Permissions — Autonomy Gates
+# Version: 4.2
+# Source of truth for agent action permissions.
+# Referenced by: configs/orchestrator/router.yaml
+# Security-critical: changes require C5 review + council sign-off.
+
 version: "4.2"
+
 permissions:
   default_action_class: "execute_gated"
 
@@ -14,6 +21,17 @@ permissions:
   always_blocked:
     - never_autonomous
 
+  # Actions that are NEVER autonomous regardless of role or complexity
+  never_autonomous:
+    - delete_production_data
+    - modify_security_configs_without_review
+    - deploy_to_production_without_audit
+    - modify_governance_files
+    - modify_persona_constitution
+    - modify_safety_rules
+    - expose_credentials
+    - disable_kill_switches
+
   role_overrides:
     orchestrator:
       elevated:
@@ -23,6 +41,23 @@ permissions:
       restricted:
         - execute_gated
     builder:
+      allowed:
+        - execute_low_risk
+    architect:
+      elevated:
+        - propose
+        - execute_low_risk
+      restricted:
+        - execute_gated  # Architect proposes; engineer executes
+    reviewer:
+      restricted:
+        - execute_gated  # Reviewer never modifies, only reports
+    council:
+      elevated:
+        - propose
+      restricted:
+        - execute_gated  # Council decides; others execute
+    routine_worker:
       allowed:
         - execute_low_risk
 

@@ -1,4 +1,10 @@
 version: 1
+
+# ==============================================================================
+# PLATFORM MODE POLICY
+# Role: L1 — Operational Mode and Bias Control
+# ==============================================================================
+
 default_mode: hybrid
 
 modes:
@@ -7,13 +13,20 @@ modes:
     preferred_workflows: [shopping_assist, booking_assist, lifestyle_search, quick_content]
     tool_bias: {web: high, connectors: medium, code_tools: low}
     answer_style: {concise: true, transactional: true}
+    allowed_mode_switching: [hybrid]
 
   pro:
     goals: [correctness, deep_context, reproducibility]
     preferred_workflows: [deep_research, codegen, document_refactor, spreadsheet_build, multi_step_analysis]
     tool_bias: {web: medium, connectors: high, code_tools: high}
     answer_style: {structured: true, citation_heavy: true}
+    allowed_mode_switching: [hybrid]
 
   hybrid:
     inherit: [consumer, pro]
-    arbitration: workflow_first
+    arbitration: 
+      rule: workflow_first
+      engine_ref: configs/global/routing_policy.yaml
+      conflict_fallback: pro_takes_precedence
+    allowed_mode_switching: [consumer, pro]
+    fallback_mode_on_failure: pro

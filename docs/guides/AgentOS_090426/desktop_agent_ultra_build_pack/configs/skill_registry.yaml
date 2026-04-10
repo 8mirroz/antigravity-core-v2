@@ -1,0 +1,29 @@
+version: "2026-04-10"
+storage:
+  candidates_path: memory/skills/candidates/
+  stable_path: memory/skills/stable/
+  retired_path: memory/skills/retired/
+
+taxonomy:
+  primitive:
+    - open_app
+    - focus_window
+    - click_landmark
+    - type_text
+    - press_hotkey
+    - save_copy
+    - dismiss_modal
+  composite:
+    - export_current_file
+    - open_project_and_navigate
+    - collect_selected_assets
+  workflow:
+    - figma_export_pdf
+    - telegram_prepare_draft
+    - antigravity_open_workspace
+
+promotion:
+  require_schema_validation: true
+  require_replay_validation: true
+  require_risk_review: true
+  require_version_bump: true

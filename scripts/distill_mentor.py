@@ -3,13 +3,15 @@ import os
 import sys
 import subprocess
 import logging
+from pathlib import Path
 
 LOG_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/logs/distill_mentor.log")
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
 logging.basicConfig(filename=LOG_FILE, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-TINKER_DIR = "/Users/user/antigravity-core/external/tinker-cookbook"
-PYTHON_EXEC = "/tmp/hermes-agent-clone/venv/bin/python"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+TINKER_DIR = str(PROJECT_ROOT / "external/tinker-cookbook")
+PYTHON_EXEC = os.environ.get("DISTILL_PYTHON_EXEC", sys.executable or "python3")
 
 def generate_mentor_dataset(topic, use_fallback=True):
     """

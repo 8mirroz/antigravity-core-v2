@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -113,8 +114,16 @@ def build_report(root: Path, include_local: bool = True) -> dict[str, Any]:
         fs_cfg = (local.get("mcpServers") or {}).get("filesystem")
         if isinstance(fs_cfg, dict):
             args = [str(x) for x in (fs_cfg.get("args") or [])]
-            actual_paths = {a for a in args if a.startswith("/")}
-            policy_allowlist = set(profiles.get("allowlist") or [])
+            actual_paths = {
+                os.path.expanduser(os.path.expandvars(a))
+                for a in args
+                if os.path.expanduser(os.path.expandvars(a)).startswith("/")
+            }
+            policy_allowlist = {
+                os.path.expanduser(os.path.expandvars(p))
+                for p in (profiles.get("allowlist") or [])
+                if os.path.expanduser(os.path.expandvars(p)).startswith("/")
+            }
             missing_allowlist_paths = sorted(policy_allowlist - actual_paths)
             if missing_allowlist_paths:
                 findings.append(

@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "52e716b2-bd3f-4939-81f3-fe4818cf782a",
   "algorithm_variant": "multi_critic_review",
   "algorithm_variant_name": "Multi-Critic Review",

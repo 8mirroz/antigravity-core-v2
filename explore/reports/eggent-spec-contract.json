@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "84ff6eaa-1522-4bce-98dc-7965a5c83623",
   "algorithm_variant": "spec_to_contract_gate",
   "algorithm_variant_name": "Spec-to-Contract Gate",

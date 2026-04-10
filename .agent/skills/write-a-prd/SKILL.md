@@ -1,7 +1,7 @@
 ---
 name: write-a-prd
 description: Create a PRD through user interview, codebase exploration, and module design, then submit as a GitHub issue. Use when user wants to write a PRD, create a product requirements document, or plan a new feature.
-triggers: [prd, write prd, product requirements document, feature plan, roadmap, requirements interview]
+source: https://github.com/mattpocock/skills/tree/main/write-a-prd
 ---
 
 # Write a PRD

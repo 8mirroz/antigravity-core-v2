@@ -9,7 +9,7 @@
 | **NanoClaw** | Agent system | ~/NanoClaw/nanoclaw/ | Архитектура, swarm config, Ollama оркестрация, channels, groups, skills |
 | **Проекты с конфигами** | 4 проекта | ~/projects/ | CLAUDE.md, AGENTS.md, QWEN.md, .agent/, .claude/ |
 | **CodexA Research** | 20 репозиториев | ~/CodexA/research/ | Ландшафт agent репозиториев |
-| **Antigravity Core** | Platform | ~/antigravity-core-v5-refactor/ | Router, roles, skills, workflows, MCP |
+| **Antigravity Core** | Platform | ~/antigravity-core/ | Router, roles, skills, workflows, MCP |
 | **Hermes Agent** | CLI agent | ~/.hermes/ | Zera profile, cron, MCP, tools |
 
 ### Извлечённые знания

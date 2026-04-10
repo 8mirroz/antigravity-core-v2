@@ -5,7 +5,7 @@
 # Usage: bash scripts/zera-autonomous-launcher.sh [--dry-run]
 # ============================================
 
-set -e
+set -euo pipefail
 
 ZERA_CRON="$HOME/.hermes/profiles/zera/cron"
 VAULT="$HOME/antigravity-vault"
@@ -15,7 +15,7 @@ COMMAND_REGISTRY="$REPO_ROOT/configs/tooling/zera_command_registry.yaml"
 CLIENT_PROFILES="$REPO_ROOT/configs/tooling/zera_client_profiles.yaml"
 DRY_RUN=false
 
-if [ "$1" = "--dry-run" ]; then
+if [ "${1:-}" = "--dry-run" ]; then
     DRY_RUN=true
     echo "🔍 DRY RUN — no jobs will be started"
 fi

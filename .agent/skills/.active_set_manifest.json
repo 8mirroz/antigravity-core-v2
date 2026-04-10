@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-04-07T21:45:01.974422+00:00",
+  "generated_at": "2026-04-09T14:04:23.662003+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -139,43 +139,43 @@
       "name": "write-a-prd",
       "source": "configs/skills/superpowers/write-a-prd",
       "dest": ".agent/skills/write-a-prd",
-      "sha256_tree": null
+      "sha256_tree": "3e7b156c11b4af90571bd866433b3438b4f3e74425adf34193091654aa5e15ef"
     },
     {
       "name": "prd-to-plan",
       "source": "configs/skills/superpowers/prd-to-plan",
       "dest": ".agent/skills/prd-to-plan",
-      "sha256_tree": null
+      "sha256_tree": "a29d9f8cfebe498f3a25f999fb06a6f5caecaaece97debe05351554a910430cb"
     },
     {
       "name": "grill-me",
       "source": "configs/skills/superpowers/grill-me",
       "dest": ".agent/skills/grill-me",
-      "sha256_tree": null
+      "sha256_tree": "df9c1a459b08d439e64bf9083e7c2f411b27a0012f59eb1b8862e9591d1fa2b5"
     },
     {
       "name": "design-an-interface",
       "source": "configs/skills/superpowers/design-an-interface",
       "dest": ".agent/skills/design-an-interface",
-      "sha256_tree": null
+      "sha256_tree": "0b95fd703196723528ce2e5e812d42f0839f7cd2b19ef236c8dd13a7dba0a50a"
     },
     {
       "name": "triage-issue",
       "source": "configs/skills/superpowers/triage-issue",
       "dest": ".agent/skills/triage-issue",
-      "sha256_tree": null
+      "sha256_tree": "dda80eff48fd1635bfd7fcca5c3bcac288e296a50fa1d30a2134e125f213eed5"
     },
     {
       "name": "git-guardrails",
       "source": "configs/skills/superpowers/git-guardrails",
       "dest": ".agent/skills/git-guardrails",
-      "sha256_tree": null
+      "sha256_tree": "02e4e9f4ea1267c1a9219667e0f268cedba0cfe74c6a9c01fc3953f6ce6e9c8a"
     },
     {
       "name": "ubiquitous-language",
       "source": "configs/skills/superpowers/ubiquitous-language",
       "dest": ".agent/skills/ubiquitous-language",
-      "sha256_tree": null
+      "sha256_tree": "8c64c256ecee29a6f5497e0d2dd1c5dbaeee26575edb8a584f39c2a9be9741d8"
     }
   ]
 }

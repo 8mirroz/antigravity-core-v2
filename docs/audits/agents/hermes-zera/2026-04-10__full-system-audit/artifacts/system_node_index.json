@@ -1,0 +1,139 @@
+{
+  "audit_id": "2026-04-10__full-system-audit",
+  "generated_at": "2026-04-10T13:46:04Z",
+  "root": "/Users/user/antigravity-core",
+  "summary": {
+    "indexed_relevant_files": 259,
+    "home_runtime_files_in_scope": 10,
+    "legacy_narrative_zone_present": true,
+    "canonical_audit_dir_created": true
+  },
+  "classes": {
+    "runtime_canonical": [
+      "configs/personas/zera/manifest.yaml",
+      "configs/personas/zera/identity.md",
+      "configs/personas/zera/constitution.md",
+      "configs/personas/zera/safety.md",
+      "configs/personas/zera/relationship_boundaries.md",
+      "configs/personas/zera/tone.md",
+      "configs/personas/zera/modes.yaml",
+      "configs/personas/zera/eval_cases.json",
+      "configs/tooling/zera_command_registry.yaml",
+      "configs/tooling/zera_client_profiles.yaml",
+      "configs/tooling/zera_mode_router.json",
+      "configs/tooling/runtime_providers.json",
+      "configs/tooling/zeroclaw_profiles.json",
+      "configs/tooling/autonomy_policy.yaml",
+      "configs/tooling/background_jobs.yaml",
+      "configs/tooling/trace_schema.json",
+      "configs/tooling/mcp_profiles.json",
+      "configs/global/memory_policy.yaml",
+      "configs/tooling/memory_write_policy.yaml",
+      "configs/tooling/memory_mesh.yaml",
+      "scripts/zera-command.sh",
+      "scripts/zera_command_runtime.py",
+      "repos/packages/agent-os/src/agent_os/agent_runtime.py",
+      "repos/packages/agent-os/src/agent_os/zera_command_os.py",
+      "repos/packages/agent-os/src/agent_os/runtime_registry.py",
+      "repos/packages/agent-os/src/agent_os/observability.py",
+      "logs/agent_traces.jsonl"
+    ],
+    "runtime_consumed_secondary": [
+      "configs/orchestrator/router.yaml",
+      "configs/orchestrator/completion_gates.yaml",
+      "configs/tooling/persona_eval_suite.json",
+      "configs/tooling/benchmark_suite.json",
+      "configs/tooling/benchmark_config.json",
+      "configs/tooling/evaluation-harness.yaml",
+      "configs/tooling/drift-detection-rules.yaml",
+      "configs/tooling/redteam_agent_failure_suite.json",
+      "configs/orchestrator/user_profile.json",
+      ".agent/config/workflow_sets.active.json",
+      ".agent/runtime/background-jobs.json",
+      ".agent/runtime/background-control.json",
+      ".agent/memory/memory.jsonl",
+      ".agent/memory/goal-stack.json",
+      "~/.hermes/profiles/antigravity/config.yaml",
+      "~/.gemini/antigravity/mcp_config.json",
+      "~/.hermes/profiles/zera/cron/*.json"
+    ],
+    "derived_generated": [
+      "docs/ki/benchmark_latest.json",
+      "docs/ki/benchmark_latest.md",
+      "docs/ki/benchmark_history.json",
+      "docs/ki/benchmark_anomalies.json",
+      "outputs/reliability/latest/suite-manifest.json",
+      "outputs/reliability/latest/failure-summary.json",
+      "outputs/reliability/latest/governance-summary.json",
+      "outputs/reliability/runs/*",
+      ".agent/skills/.active_set_manifest.json",
+      "configs/orchestrator/catalog.json"
+    ],
+    "narrative_only_or_operator_docs": [
+      "Zera/HERMES_INTEGRATION.md",
+      "Zera/HERMES_SOUL.md",
+      "Zera/SELF_EVOLUTION_PROTOCOL.md",
+      "Zera/ZERA_SELF_EVOLUTION_WORKFLOW.md",
+      "Zera/AUTONOMOUS_CONFIGURATION.md",
+      "Zera/INTEGRATION_PRIORITIES.md",
+      "docs/guides/hermes-agent-integration-guide.md",
+      "docs/guides/ZEROCLAW_ZERA_INTEGRATION_2026-03-11.md"
+    ],
+    "legacy_or_ambiguous": [
+      "configs/tooling/model_routing.json.DEPRECATED",
+      "scripts/test_mcp_profiles.py.bak",
+      "repos/packages/agent-os/src/logs/agent_traces.jsonl",
+      "logs/benchmark-latest.json"
+    ]
+  },
+  "missing_references": [
+    {
+      "path": ".agent/workflows/multi-agent-routing.md",
+      "reason": "Referenced by repo instructions and workflow indexes, absent in current workspace."
+    },
+    {
+      "path": ".agent/workflows/*",
+      "reason": "Workflow set catalogs reference dozens of workflow markdown files; directory exists but is empty."
+    }
+  ],
+  "drift_zones": [
+    {
+      "id": "runtime-provider-registry-drift",
+      "paths": [
+        "configs/tooling/runtime_providers.json",
+        "repos/packages/agent-os/src/agent_os/runtime_registry.py"
+      ]
+    },
+    {
+      "id": "workflow-catalog-drift",
+      "paths": [
+        ".agent/config/workflow_sets.active.json",
+        "configs/tooling/workflow_sets_catalog.json",
+        ".agent/workflows/"
+      ]
+    },
+    {
+      "id": "skill-publication-drift",
+      "paths": [
+        "configs/skills/ZERA_ACTIVE_SKILLS.md",
+        ".agent/skills/.active_set_manifest.json"
+      ]
+    },
+    {
+      "id": "benchmark-validity-drift",
+      "paths": [
+        "configs/tooling/benchmark_suite.json",
+        "configs/tooling/analyze_benchmark.py",
+        "docs/ki/benchmark_latest.json"
+      ]
+    },
+    {
+      "id": "operator-profile-parity-drift",
+      "paths": [
+        "configs/adapters/hermes/adapter.yaml",
+        "~/.hermes/profiles/antigravity/config.yaml",
+        "~/.gemini/antigravity/mcp_config.json"
+      ]
+    }
+  ]
+}

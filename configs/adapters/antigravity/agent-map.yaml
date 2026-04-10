@@ -1,11 +1,39 @@
-research-repo-scout:
-  runtime_name: repo_scout
+# Antigravity Runtime — Agent Map
+# Version: 4.2
+# Maps canonical registry agents to Antigravity runtime wrappers.
+# All active agents from agents.index.yaml must have an entry here.
+# Canonical definitions: configs/registry/agents/
+# Schema: configs/registry/schemas/adapter.schema.yaml
+
+# === CORE ===
+core-orchestrator:
+  runtime_name: orchestrator
   enabled: true
-  wrapper: templates/research-repo-scout.md
-  tool_profile: web_and_files
+  wrapper: templates/core-orchestrator.md
+  tool_profile: repo_and_terminal
   context_budget: medium
   execution_mode: staged
+  complexity_scope: [C1, C2, C3, C4, C5]
 
+core-memory-steward:
+  runtime_name: memory_steward
+  enabled: true
+  wrapper: templates/core-memory-steward.md
+  tool_profile: files_only
+  context_budget: small
+  execution_mode: direct
+  complexity_scope: [C1, C2, C3]
+
+core-task-router:
+  runtime_name: task_router
+  enabled: true
+  wrapper: templates/core-task-router.md
+  tool_profile: files_only
+  context_budget: small
+  execution_mode: direct
+  complexity_scope: [C1, C2, C3, C4, C5]
+
+# === EXECUTION ===
 execution-builder:
   runtime_name: builder
   enabled: true
@@ -13,7 +41,18 @@ execution-builder:
   tool_profile: repo_and_terminal
   context_budget: medium
   execution_mode: direct
+  complexity_scope: [C2, C3, C4]
 
+execution-integrator:
+  runtime_name: integrator
+  enabled: true
+  wrapper: templates/execution-integrator.md
+  tool_profile: repo_and_terminal
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C3, C4, C5]
+
+# === REVIEW ===
 review-critic:
   runtime_name: critic
   enabled: true
@@ -21,3 +60,78 @@ review-critic:
   tool_profile: files_only
   context_budget: small
   execution_mode: staged
+  complexity_scope: [C3, C4, C5]
+
+review-qa-auditor:
+  runtime_name: qa_auditor
+  enabled: true
+  wrapper: templates/review-qa-auditor.md
+  tool_profile: files_only
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C3, C4, C5]
+
+review-security-audit:
+  runtime_name: security_audit
+  enabled: true
+  wrapper: templates/review-security-audit.md
+  tool_profile: files_only
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C4, C5]
+
+# === RESEARCH ===
+research-repo-scout:
+  runtime_name: repo_scout
+  enabled: true
+  wrapper: templates/research-repo-scout.md
+  tool_profile: web_and_files
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C2, C3, C4]
+
+research-competitor-scanner:
+  runtime_name: competitor_scanner
+  enabled: true
+  wrapper: templates/research-competitor-scanner.md
+  tool_profile: web_and_files
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C3, C4]
+
+research-source-analyst:
+  runtime_name: source_analyst
+  enabled: true
+  wrapper: templates/research-source-analyst.md
+  tool_profile: web_and_files
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C3, C4, C5]
+
+# === ARCHITECTURE ===
+architecture-system-designer:
+  runtime_name: system_designer
+  enabled: true
+  wrapper: templates/architecture-system-designer.md
+  tool_profile: design_tools
+  context_budget: large
+  execution_mode: staged
+  complexity_scope: [C4, C5]
+
+architecture-config-designer:
+  runtime_name: config_designer
+  enabled: true
+  wrapper: templates/architecture-config-designer.md
+  tool_profile: files_only
+  context_budget: medium
+  execution_mode: staged
+  complexity_scope: [C3, C4]
+
+architecture-systems-architect:
+  runtime_name: systems_architect
+  enabled: true
+  wrapper: templates/architecture-systems-architect.md
+  tool_profile: design_tools
+  context_budget: large
+  execution_mode: staged
+  complexity_scope: [C4, C5]

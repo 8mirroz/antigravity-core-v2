@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "suite_path": "/Users/user/antigravity-core-v5-refactor/configs/tooling/benchmark_suite.json",
+  "suite_path": "/Users/user/antigravity-core/configs/tooling/benchmark_suite.json",
   "run_id": "7f18d7de-579d-4815-9584-fc38628fd2d0",
   "algorithm_variant": "self_verify_gate",
   "algorithm_variant_name": "Self-Verify Gate",

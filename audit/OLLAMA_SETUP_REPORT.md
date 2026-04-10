@@ -21,12 +21,12 @@
 ## ⚙️ Конфигурационные изменения
 
 ### 1. Модернизация `models.yaml` 🛠️
-В файл [models.yaml](file:///Users/user/antigravity-core-v5-refactor/configs/orchestrator/models.yaml) добавлены:
+В файл [models.yaml](file:///Users/user/antigravity-core/configs/orchestrator/models.yaml) добавлены:
 - **Локальные алиасы**: Новые переменные `MODEL_LOCAL_*` для прямого обращения к Ollama.
 - **Legacy-совместимость**: Полностью восстановлены алиасы `AGENT_MODEL_*`, что гарантирует работу всех воркфлоу Anthropy.
 
 ### 2. Реестр провайдеров `model_providers.json` 🔌
-Обновлен файл [model_providers.json](file:///Users/user/antigravity-core-v5-refactor/configs/tooling/model_providers.json):
+Обновлен файл [model_providers.json](file:///Users/user/antigravity-core/configs/tooling/model_providers.json):
 - Добавлена **Gemma 4 (4B)** и **Qwen 3.5 (4B)** в пул `direct_models`.
 - Обновлены локальные алиасы для быстрого вызова.
 

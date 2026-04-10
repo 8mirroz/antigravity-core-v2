@@ -1,0 +1,85 @@
+{
+  "baseline_date": "2026-04-10",
+  "sources": [
+    "logs/agent_traces.jsonl",
+    "docs/ki/benchmark_latest.json",
+    "logs/benchmark-latest.json",
+    "scripts/test_mcp_profiles.py",
+    "configs/tooling/runtime_providers.json",
+    "repos/packages/agent-os/src/agent_os/runtime_registry.py",
+    ".agent/config/workflow_sets.active.json",
+    "configs/tooling/workflow_sets_catalog.json",
+    ".agent/memory/memory.jsonl"
+  ],
+  "metrics": {
+    "validator_false_green": {
+      "value": true,
+      "basis": "measured",
+      "detail": "scripts/test_mcp_profiles.py returned success with 7/8 routing checks"
+    },
+    "benchmark_gate_trustworthy": {
+      "value": false,
+      "basis": "measured",
+      "detail": "benchmark_latest.json reports gate pass while canonical expected IDs are missing"
+    },
+    "benchmark_reported_coverage": {
+      "value": 9.23076923076923,
+      "basis": "measured"
+    },
+    "benchmark_expected_cases": {
+      "value": 13,
+      "basis": "measured"
+    },
+    "benchmark_total_cases_reported": {
+      "value": 120,
+      "basis": "measured"
+    },
+    "provider_declared_runtime_drift": {
+      "value": 1,
+      "basis": "measured",
+      "detail": "mlx_lm declared enabled but not registered"
+    },
+    "workflow_reference_integrity": {
+      "value": 0.0,
+      "basis": "measured",
+      "detail": ".agent/workflows contains no referenced workflow files"
+    },
+    "trace_events_total": {
+      "value": 20968,
+      "basis": "measured"
+    },
+    "verification_not_run_events": {
+      "value": 2743,
+      "basis": "measured"
+    },
+    "runtime_fallback_events": {
+      "value": 37,
+      "basis": "measured"
+    },
+    "persona_eval_events": {
+      "value": 114,
+      "basis": "measured"
+    },
+    "persona_eval_plan_mode_ratio": {
+      "value": 1.0,
+      "basis": "measured"
+    },
+    "memory_total_rows": {
+      "value": 2691,
+      "basis": "measured"
+    },
+    "memory_general_rows": {
+      "value": 2498,
+      "basis": "measured"
+    },
+    "memory_session_only_rows": {
+      "value": 2463,
+      "basis": "measured"
+    },
+    "memory_scoped_rows": {
+      "value": 8,
+      "basis": "measured"
+    }
+  }
+}
+

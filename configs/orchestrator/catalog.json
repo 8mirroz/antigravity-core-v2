@@ -1,5 +1,5 @@
 {
-  "state_hash": "821e47c76cf780d7bf31c8f62d993142",
+  "state_hash": "08ff93b9165ee7811e1b58068ac27018",
   "skills": [
     {
       "name": "using-git-worktrees",
@@ -8,52 +8,16 @@
       "description": "Use when starting a new complex task to isolate changes from the main working directory."
     },
     {
-      "name": "answer-from-wiki",
-      "path": ".agent/skills/wiki-answer-from-wiki/SKILL.md",
-      "triggers": [
-        "answer from wiki",
-        "wiki search",
-        "qmd query",
-        "knowledge retrieval"
-      ],
-      "description": "Answer from the maintained wiki layer using qmd first and local fallback when qmd is unavailable."
-    },
-    {
       "name": "ui-premium",
       "path": ".agent/skills/ui-premium/SKILL.md",
       "triggers": [],
       "description": "Create premium interfaces using the unified Antigravity design-system package."
     },
     {
-      "name": "lint-wiki",
-      "path": ".agent/skills/wiki-lint-wiki/SKILL.md",
-      "triggers": [
-        "wiki lint",
-        "provenance check",
-        "broken wiki"
-      ],
-      "description": "Lint wiki-core structure, frontmatter, and provenance health."
-    },
-    {
-      "name": "viral-hooks-threads",
-      "path": ".agent/skills/hooks-threads/SKILL.md",
-      "triggers": [],
-      "description": "Генерирует 5 хуков (первых строк) для постов в Threads. Используй этот скилл, когда пользователь просит написать хуки, первые строки, опенеры или зацепки для постов в Threads, или хочет сделать свой пост более цепляющим. Также триггерь, когда упоминаются \"хуки\", \"вирусные посты\", \"первая строка\", \"зацепка\", \"как начать пост\" в контексте Threads или коротких текстовых постов. Даже если пользователь просто говорит \"помоги написать пост для Тредс\" или \"сделай начало поинтереснее\" — используй этот скилл."
-    },
-    {
       "name": "test-driven-development",
       "path": ".agent/skills/test-driven-development/SKILL.md",
-      "triggers": [
-        "new test",
-        "tdd",
-        "red green refactor",
-        "unit test",
-        "integration test",
-        "pytest",
-        "jest",
-        "vitest"
-      ],
-      "description": "Use when writing NEW logic that needs to be robust, or when defining requirements via tests."
+      "triggers": [],
+      "description": "Use when writing logic that needs to be robust, or when fixing bugs (reproduction test first)."
     },
     {
       "name": "telegram-miniapp",
@@ -64,66 +28,14 @@
     {
       "name": "write-a-prd",
       "path": ".agent/skills/write-a-prd/SKILL.md",
-      "triggers": [
-        "prd",
-        "write prd",
-        "product requirements document",
-        "feature plan",
-        "roadmap",
-        "requirements interview"
-      ],
+      "triggers": [],
       "description": "Create a PRD through user interview, codebase exploration, and module design, then submit as a GitHub issue. Use when user wants to write a PRD, create a product requirements document, or plan a new feature."
     },
     {
       "name": "systematic-debugging",
       "path": ".agent/skills/systematic-debugging/SKILL.md",
-      "triggers": [
-        "bug",
-        "debug",
-        "error",
-        "crash",
-        "fix",
-        "logging",
-        "reproduction",
-        "isolation",
-        "hypothesis",
-        "regression",
-        "CI",
-        "failing test",
-        "build broken"
-      ],
+      "triggers": [],
       "description": "Use when investigating a reproducible bug, failing test, or runtime error. Prevents random trial-and-error."
-    },
-    {
-      "name": "technical-writing",
-      "path": ".agent/skills/technical-writing/SKILL.md",
-      "triggers": [
-        "prd",
-        "documentation",
-        "architecture",
-        "api spec",
-        "guide",
-        "manual",
-        "technical writing",
-        "internal comms",
-        "email",
-        "slack",
-        "announcement",
-        "product requirements document",
-        "technical specification"
-      ],
-      "description": "Drafts clear, professional, and well-structured technical documentation including PRDs, architecture guides, API specs, and change logs. Use this skill when the user needs to document complex technical information, translate requirements into technical specifications, or create user manuals and guides."
-    },
-    {
-      "name": "reconcile-wiki",
-      "path": ".agent/skills/wiki-reconcile-wiki/SKILL.md",
-      "triggers": [
-        "wiki reconcile",
-        "duplicate notes",
-        "stale wiki",
-        "conflicting facts"
-      ],
-      "description": "Reconcile duplicate, stale, or conflicting wiki-core pages."
     },
     {
       "name": "design-system-architect",
@@ -144,16 +56,6 @@
       "description": "Develop Telegram Bots using aiogram 3.x patterns"
     },
     {
-      "name": "refresh-index",
-      "path": ".agent/skills/wiki-refresh-index/SKILL.md",
-      "triggers": [
-        "wiki reindex",
-        "refresh qmd",
-        "rebuild search"
-      ],
-      "description": "Refresh the qmd index for wiki-core or confirm local fallback search readiness."
-    },
-    {
       "name": "prd-to-plan",
       "path": ".agent/skills/prd-to-plan/SKILL.md",
       "triggers": [],
@@ -164,20 +66,6 @@
       "path": ".agent/skills/ubiquitous-language/SKILL.md",
       "triggers": [],
       "description": "Extract a DDD-style ubiquitous language glossary from the current conversation, flagging ambiguities and proposing canonical terms. Use when user wants to define domain terms, build a glossary, harden terminology, or mentions \"domain model\", \"DDD\", \"ubiquitous language\"."
-    },
-    {
-      "name": "office-docx",
-      "path": ".agent/skills/office-docx/SKILL.md",
-      "triggers": [
-        "word",
-        "docx",
-        "document",
-        "office",
-        "letterhead",
-        "ms word",
-        "document formatting"
-      ],
-      "description": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files). Triggers include: any mention of 'Word doc', 'word document', '.docx', or requests to produce professional documents with formatting like tables of contents, headings, page numbers, or letterheads. Also use when extracting or reorganizing content from .docx files, inserting or replacing images in documents, performing find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document."
     },
     {
       "name": "dispatching-parallel-agents",
@@ -198,30 +86,6 @@
       "description": "Use when development is complete and verified. Merges worktree changes back to main branch."
     },
     {
-      "name": "writeback-answer",
-      "path": ".agent/skills/wiki-writeback-answer/SKILL.md",
-      "triggers": [
-        "writeback",
-        "save answer",
-        "wiki note",
-        "decision note"
-      ],
-      "description": "Save valuable final answers back into derived wiki-core markdown."
-    },
-    {
-      "name": "skill-creator",
-      "path": ".agent/skills/skill-creator/SKILL.md",
-      "triggers": [
-        "create skill",
-        "skill creator",
-        "new skill",
-        "skill spec",
-        "skill metadata",
-        "skill development"
-      ],
-      "description": "Use this skill whenever the user wants to create a new skill or modify an existing one."
-    },
-    {
       "name": "visual-intelligence",
       "path": ".agent/skills/visual-intelligence/SKILL.md",
       "triggers": [],
@@ -236,15 +100,7 @@
     {
       "name": "brainstorming",
       "path": ".agent/skills/brainstorming/SKILL.md",
-      "triggers": [
-        "brainstorming",
-        "idea",
-        "feature design",
-        "requirements",
-        "user intent",
-        "architecture design",
-        "solution design"
-      ],
+      "triggers": [],
       "description": "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
     },
     {
@@ -278,36 +134,6 @@
       "description": "Use when you want a second opinion on your code before human review."
     },
     {
-      "name": "ingest-source",
-      "path": ".agent/skills/wiki-ingest-source/SKILL.md",
-      "triggers": [
-        "wiki ingest",
-        "raw source",
-        "provenance",
-        "source summary"
-      ],
-      "description": "Ingest immutable raw files into derived wiki-core markdown with provenance."
-    },
-    {
-      "name": "frontend-design",
-      "path": ".agent/skills/frontend-design/SKILL.md",
-      "triggers": [
-        "ui",
-        "layout",
-        "frontend",
-        "design",
-        "css",
-        "tailwind",
-        "react",
-        "component",
-        "aesthetic",
-        "premium",
-        "professional ui",
-        "beautify"
-      ],
-      "description": "Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications."
-    },
-    {
       "name": "receiving-code-review",
       "path": ".agent/skills/receiving-code-review/SKILL.md",
       "triggers": [],
@@ -318,20 +144,6 @@
       "path": ".agent/skills/react-doctor-analyzer/SKILL.md",
       "triggers": [],
       "description": "Assess and automatically heal React/Next.js projects by fixing performance, architecture, React warnings, and dead code using millionco react-doctor CLI tool."
-    },
-    {
-      "name": "mcp-builder",
-      "path": ".agent/skills/mcp-builder/SKILL.md",
-      "triggers": [
-        "mcp",
-        "mcp server",
-        "protocol",
-        "tool schema",
-        "resource",
-        "context protocol",
-        "mcp inspector"
-      ],
-      "description": "Builds, debugs, and optimizes Model Context Protocol (MCP) servers. Use this skill when the user wants to create new MCP tools, resources, or prompts, or when they need to connect an external API to their AI workflow. Helps with architecture design, protocol compliance, environment configuration, and server implementation in TypeScript/Node.js or Python. Emphasizes security, efficient data handling, and clear schema definitions for tool inputs and outputs."
     },
     {
       "name": "grill-me",
@@ -1370,6 +1182,12 @@
       "layer": "global"
     },
     {
+      "name": "AUDIT_KNOWLEDGE_BASE",
+      "path": "configs/global/AUDIT_KNOWLEDGE_BASE.md",
+      "ext": ".md",
+      "layer": "global"
+    },
+    {
       "name": "identity_portability",
       "path": "configs/global/identity_portability.yaml",
       "ext": ".yaml",
@@ -1543,11 +1361,25 @@
       "description": "> **Status**: ✅ VALIDATED & OPTIMIZED"
     },
     {
+      "name": "HERMES_PROFILE_CONSOLIDATION_2026-04-09",
+      "title": "Консолидация профилей Hermes: antigravity + zera → единый Zera",
+      "path": "docs/ki/HERMES_PROFILE_CONSOLIDATION_2026-04-09.md",
+      "status": "unknown",
+      "description": "**Дата:** 9 апреля 2026"
+    },
+    {
       "name": "INDUSTRY_STANDARDS_BENCHMARK_2026-03-11",
       "title": "Industry Standards Benchmark Report",
       "path": "docs/ki/INDUSTRY_STANDARDS_BENCHMARK_2026-03-11.md",
       "status": "unknown",
       "description": "**Project:** antigravity-core"
+    },
+    {
+      "name": "KI-mcp-env-timeout",
+      "title": "Ошибка: контекстный дедлайн (context deadline exceeded) и ошибка переменных окружения при старте MCP",
+      "path": "docs/ki/KI-mcp-env-timeout.md",
+      "status": "unknown",
+      "description": "При старте системы Antigravity, MCP сервера инициализировались с ошибками (в логах `context deadline exceeded` для npx серверов) и падали процессы (например, `stitch`, `google-developer-knowledge`, `supabase-mcp-server`)"
     },
     {
       "name": "KI_CAPTURE_OMNI_LOOP_V5_2026-04-08",
@@ -1569,6 +1401,13 @@
       "path": "docs/ki/KI_HYBRID_INTEL_INTEGRATION_2026-04-08.md",
       "status": "unknown",
       "description": "- task_id: v4-migration-phase-1-2"
+    },
+    {
+      "name": "LIGHTRAG_INTEGRATION",
+      "title": "LightRAG Integration Guide",
+      "path": "docs/ki/LIGHTRAG_INTEGRATION.md",
+      "status": "unknown",
+      "description": "```bash"
     },
     {
       "name": "MCP_PROFILE_POLICY_RU",
@@ -1655,6 +1494,13 @@
       "description": "Дата: 2026-02-23"
     },
     {
+      "name": "SELF_LEARNING_STRENGTHS_AUDIT_2026-04-09",
+      "title": "Анализ силы скриптов самообучения Zera",
+      "path": "docs/ki/SELF_LEARNING_STRENGTHS_AUDIT_2026-04-09.md",
+      "status": "unknown",
+      "description": "**Дата:** 9 апреля 2026"
+    },
+    {
       "name": "SKILLS_AND_RULES_AUDIT_2026-03-11",
       "title": "Skills and Rules Audit Report",
       "path": "docs/ki/SKILLS_AND_RULES_AUDIT_2026-03-11.md",
@@ -1674,6 +1520,27 @@
       "path": "docs/ki/UI_LIBRARIES_REGISTRY_RU.md",
       "status": "unknown",
       "description": "This registry provides a curated list of UI libraries and resources to accelerate premium design development."
+    },
+    {
+      "name": "ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09",
+      "title": "Zera Self-Evolution Loop — Руководство",
+      "path": "docs/ki/ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09.md",
+      "status": "unknown",
+      "description": "**Дата:** 9 апреля 2026"
+    },
+    {
+      "name": "ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21",
+      "title": "Анализ архитектуры ZeroClaw",
+      "path": "docs/ki/ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21.md",
+      "status": "unknown",
+      "description": "**Дата:** 21 марта 2026"
+    },
+    {
+      "name": "ZEROCLAW_MIGRATION_REPORT_2026-03-21",
+      "title": "Миграция ZeroClaw → Agent OS Python",
+      "path": "docs/ki/ZEROCLAW_MIGRATION_REPORT_2026-03-21.md",
+      "status": "unknown",
+      "description": "**Дата:** 21 марта 2026"
     },
     {
       "name": "benchmark_20260225",
@@ -1730,6 +1597,13 @@
       "path": "docs/ki/transformation_2026_q1.md",
       "status": "unknown",
       "description": "10-фазная трансформация монорепозитория агентной платформы, выполненная в марте 2026."
+    },
+    {
+      "name": "zera-hermes-telegram-profile-sync-2026-04-09",
+      "title": "KI: Zera/Hermes/Telegram Profile Sync (2026-04-09)",
+      "path": "docs/ki/zera-hermes-telegram-profile-sync-2026-04-09.md",
+      "status": "unknown",
+      "description": "- Telegram responses intermittently showed generic Hermes identity (\"Hermes Agent, Nous Research\") instead of Zera persona."
     }
   ],
   "wiki": [

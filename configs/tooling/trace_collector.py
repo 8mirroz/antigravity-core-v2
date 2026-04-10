@@ -1,9 +1,11 @@
 import json
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 import uuid
 
-TRACE_FILE = os.environ.get('AGENT_OS_TRACE_FILE', '/Users/user/antigravity-core/logs/agent_traces.jsonl')
+DEFAULT_TRACE_FILE = str(Path(__file__).resolve().parents[2] / "logs" / "agent_traces.jsonl")
+TRACE_FILE = os.environ.get('AGENT_OS_TRACE_FILE', DEFAULT_TRACE_FILE)
 SCHEMA_VERSION = "2.0"
 
 

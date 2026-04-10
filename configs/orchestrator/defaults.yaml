@@ -1,9 +1,16 @@
+# Orchestrator Defaults
+# Version: 4.2
+# Default values applied when not overridden by complexity tier or task config.
+# Source of truth: configs/orchestrator/router.yaml (tier-specific overrides win).
+
 version: "4.2"
+
 defaults:
   complexity: "C2"
   max_tools: 12
   ralph_loop_enabled: false
   human_audit_required: false
+  council_required: false
   retro_required: false
   require_tests: false
   require_review: false
@@ -15,3 +22,6 @@ defaults:
   cost_budget_usd: 0.15
   max_parallel_agents: 1
   timeout_minutes: 25
+  runtime: "agent_os_python"
+  memory_retrieval: true
+  pattern_extraction: false

@@ -1,4 +1,8 @@
 # Hermes AI — LightRAG Memory Integration
+# Version: 2026-04-09
+# Integration doc (not source of truth for memory policy).
+# Memory policy SoT: configs/global/memory_policy.yaml
+# LightRAG MCP config: configs/tooling/mcpServers/lightrag.json
 
 ## Architecture
 
@@ -8,9 +12,8 @@ LightRAG integrates with Hermes AI as two memory layers:
 
 Persistent knowledge storage accessible to all Hermes agents.
 
-**Usage:**
+**Agent config pattern:**
 ```yaml
-# In Hermes agent config
 memory:
   layers:
     - type: lightrag
@@ -18,20 +21,19 @@ memory:
       config:
         topK: 5
         minScore: 0.3
-        autoQuery: true  # Query before answering
+        autoQuery: true
 ```
 
 **Behavior:**
 - Hermes queries LightRAG before generating responses
 - Retrieved context is injected into the agent's prompt
 - Answers are grounded in retrieved knowledge
-- Low-confidence results are flagged
+- Low-confidence results (< 0.3) are flagged to user
 
 ### 2. knowledge_retrieval
 
 On-demand semantic search for agent workflows.
 
-**Usage Pattern:**
 ```
 Agent receives query
   ↓
@@ -44,28 +46,18 @@ Combine with agent reasoning
 Return grounded response
 ```
 
-## Zera Integration
+## Zera Mode Behavior
 
-Zera uses LightRAG in specific modes:
-
-### researcher mode
-- Automatically queries LightRAG for context
-- Uses debug mode to evaluate source quality
-- Synthesizes multiple retrieved viewpoints
-- Cites sources in output
-
-### strategist mode
-- Queries LightRAG for historical context
-- Uses retrieved knowledge to inform strategy
-- Cross-references with current state
-
-### muse mode
-- LightRAG disabled (creative mode)
-- Pure generation without context constraints
+| Mode | LightRAG | Behavior |
+|------|----------|----------|
+| researcher | enabled | Auto-query, debug mode, cite sources |
+| strategist | enabled | Historical context, cross-reference |
+| analysis | enabled | Gap detection, compare with current state |
+| plan | enabled | Knowledge-seeking queries only |
+| love | disabled | Pure personal interaction |
+| muse | disabled | Creative mode, no context constraints |
 
 ## Memory Write-Back
-
-Agents can write new knowledge to LightRAG:
 
 ```
 Agent discovers/creates knowledge
@@ -82,17 +74,17 @@ Knowledge available for future queries
 - Manual: Agent explicitly calls ingest
 - Batch: Periodic bulk ingestion from workflow outputs
 
-## Configuration
+## Configuration Reference
 
 ```yaml
-# configs/orchestrator/hermes_memory.yaml
+# Inline config (not a separate file — embed in agent profile)
 lightrag:
   enabled: true
-  auto_query: true           # Query before answering
-  min_confidence: 0.3        # Minimum retrieval score
-  fallback_to_general: true  # If no context, use general knowledge
-  cache_responses: true      # Cache query results
-  max_cache_age: 3600        # 1 hour cache TTL
+  auto_query: true
+  min_confidence: 0.3
+  fallback_to_general: true
+  cache_responses: true
+  max_cache_age: 3600
 
   write_back:
     enabled: true
@@ -101,18 +93,21 @@ lightrag:
     batch_size: 10
 ```
 
-## Performance Guarantees
+## Performance Targets
 
-- Query latency: <500ms total (local models)
-- Embedding cache: <10ms for cached queries
-- Memory usage: <512MB (enforced by config)
-- Index rebuild: <5s for <1000 chunks
+| Metric | Target |
+|--------|--------|
+| Query latency | < 500ms (local models) |
+| Embedding cache hit | < 10ms |
+| Memory usage | < 512MB |
+| Index rebuild (< 1000 chunks) | < 5s |
 
 ## Error Handling
 
 | Error | Behavior |
 |-------|----------|
 | No results | Fall back to general knowledge |
-| Low scores (<0.3) | Warn user about confidence |
+| Low scores (< 0.3) | Warn user about confidence |
 | Generation timeout | Return raw context only |
 | Ingestion failure | Retry 3x, then log error |
+| LightRAG unavailable | Degrade gracefully to general knowledge |

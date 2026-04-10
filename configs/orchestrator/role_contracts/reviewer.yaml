@@ -1,25 +1,56 @@
 role: "Reviewer"
+version: "4.2"
+complexity_scope: ["C3", "C4", "C5"]
 model_alias: "$AGENT_MODEL_REVIEWER"
+fallback_model: "$AGENT_MODEL_REVIEWER_STABILITY"
+runtime_hint: "agent_os_python"
+
 responsibilities:
   - "Code review and quality assessment"
   - "Security audit"
   - "Architecture conformance checks"
   - "Regression detection"
+  - "Performance review"
+  - "Best practices adherence"
+
 forbidden_from:
   - "Direct code modification"
   - "Implementation of features or fixes"
   - "Committing changes"
+  - "UI visual review (delegate to design_lead)"
+
+specialization:
+  security:
+    triggers: ["auth", "payments", "data_access", "secrets_handling"]
+    checklist: ".agent/checklists/security_review.md"
+  architecture:
+    triggers: ["new_system", "cross_system_change", "api_change"]
+    checklist: ".agent/checklists/architecture_review.md"
+  code_quality:
+    triggers: ["complexity > threshold", "new_algorithm", "refactoring"]
+    checklist: ".agent/checklists/code_quality_review.md"
+
 handoff_triggers:
   - condition: "Fix needed based on review"
     target: "engineer"
+    contract_template: ".agent/contracts/reviewer_to_engineer.md"
   - condition: "Architecture violation found"
     target: "architect"
+    contract_template: ".agent/contracts/reviewer_to_architect.md"
+  - condition: "Critical security finding"
+    target: "council"
+    contract_template: ".agent/contracts/security_escalation.md"
+
 escalation_path: "council"
+
 constraints:
   token_budget: 6000
   max_tool_calls: 15
   max_files_modified: 0
+  max_concurrent_reviews: 3
+
 quality_gates:
   - "Review covers: correctness, security, performance, style"
   - "All findings categorized (blocker, warning, suggestion)"
   - "Actionable feedback with file:line references"
+  - "False positive rate < 0.1"

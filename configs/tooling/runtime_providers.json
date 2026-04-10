@@ -1,5 +1,6 @@
 {
-  "version": "2026-03-11",
+  "version": "2026-04-09",
+  "_note": "Source of truth for runtime selection. Supersedes configs/orchestrator/runtimes.yaml.",
   "default_provider": "agent_os_python",
   "providers": {
     "agent_os_python": {
@@ -7,17 +8,19 @@
       "type": "builtin",
       "fallback_chain": [],
       "capabilities": [
-        "local_execution"
+        "local_execution",
+        "background_jobs",
+        "mcp_tools"
       ],
       "autonomy_level": "approval_only",
-      "background_jobs_supported": false,
+      "background_jobs_supported": true,
       "approval_gates": [
         "destructive",
         "external",
         "privacy_sensitive"
       ],
       "resource_limits": {
-        "timeout_seconds": 60,
+        "timeout_seconds": 1500,
         "max_memory_mb": 512
       },
       "network_policy": "workspace_only",
@@ -43,7 +46,7 @@
       ]
     },
     "zeroclaw": {
-      "enabled": false,
+      "enabled": true,
       "type": "builtin",
       "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
       "fallback_chain": [
@@ -53,7 +56,10 @@
         "local_execution",
         "background_jobs",
         "memory_sync",
-        "tool_execution"
+        "tool_execution",
+        "telegram",
+        "streaming",
+        "persona_mode"
       ],
       "autonomy_level": "bounded_initiative",
       "background_jobs_supported": true,
@@ -65,7 +71,7 @@
         "external"
       ],
       "resource_limits": {
-        "timeout_seconds": 45,
+        "timeout_seconds": 600,
         "max_memory_mb": 80
       },
       "network_policy": "profile_defined",
@@ -88,6 +94,56 @@
         "telegram",
         "edge",
         "cli"
+      ]
+    },
+    "hermes": {
+      "enabled": true,
+      "type": "builtin",
+      "env_flag": "ENABLE_HERMES_ADAPTER",
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "capabilities": [
+        "local_execution",
+        "mcp",
+        "cron",
+        "vault_access",
+        "long_context",
+        "structured_workflows"
+      ],
+      "autonomy_level": "bounded_initiative",
+      "background_jobs_supported": true,
+      "approval_gates": [
+        "financial",
+        "destructive",
+        "privacy_sensitive",
+        "irreversible",
+        "external"
+      ],
+      "resource_limits": {
+        "timeout_seconds": 1800,
+        "max_memory_mb": 256
+      },
+      "network_policy": "profile_defined",
+      "max_chain_length": 3,
+      "max_cost_usd_per_run": 0.1,
+      "stop_conditions": [
+        "user_stop",
+        "admin_stop",
+        "safety_stop",
+        "budget_stop"
+      ],
+      "supported_task_types": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "supported_channels": [
+        "cli",
+        "local",
+        "background"
       ]
     },
     "claw_code": {
@@ -176,6 +232,50 @@
         "cli",
         "local"
       ]
+    },
+    "twentyfirst_agents": {
+      "enabled": true,
+      "type": "builtin",
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "capabilities": [
+        "managed_external_runtime",
+        "bounded_execution",
+        "telemetry_bridge"
+      ],
+      "autonomy_level": "bounded_initiative",
+      "background_jobs_supported": false,
+      "approval_gates": [
+        "external",
+        "privacy_sensitive",
+        "irreversible"
+      ],
+      "resource_limits": {
+        "timeout_seconds": 90,
+        "max_memory_mb": 256
+      },
+      "network_policy": "profile_defined",
+      "max_chain_length": 2,
+      "max_cost_usd_per_run": 0.1,
+      "stop_conditions": [
+        "user_stop",
+        "admin_stop",
+        "safety_stop",
+        "budget_stop"
+      ],
+      "supported_task_types": [
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "supported_channels": [
+        "cli",
+        "local",
+        "background"
+      ]
     }
   },
   "routing_overrides": [
@@ -191,7 +291,9 @@
         "C5"
       ],
       "provider": "zeroclaw",
-      "profile": "zera-telegram-prod"
+      "profile": "zera-telegram-prod",
+      "fallback_provider": "agent_os_python",
+      "fallback_reason": "zeroclaw disabled or unavailable — degrade to agent_os_python"
     }
   ]
 }

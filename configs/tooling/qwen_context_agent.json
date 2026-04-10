@@ -2,7 +2,7 @@
   "version": "2026-02-22",
   "agent_id": "qwen-code",
   "context_file": "configs/rules/QWEN.md",
-  "context_path": "/Users/user/antigravity-core/configs/rules/QWEN.md",
+  "context_path": "${HOME}/antigravity-core/configs/rules/QWEN.md",
   "status": "active",
   "capabilities": {
     "workspace_discovery": true,

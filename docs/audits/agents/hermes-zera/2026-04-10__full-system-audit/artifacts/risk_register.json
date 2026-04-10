@@ -1,0 +1,60 @@
+{
+  "audit_id": "2026-04-10__full-system-audit",
+  "generated_at": "2026-04-10T13:46:04Z",
+  "risks": [
+    {
+      "id": "R-001",
+      "title": "False confidence from benchmark gate",
+      "severity": "critical",
+      "likelihood": "high",
+      "blast_radius": "operator governance, release decisions, benchmark maturity",
+      "owner_lane": "reliability-platform",
+      "mitigation": "Normalize case identity and fail gate on missing canonical cases."
+    },
+    {
+      "id": "R-002",
+      "title": "Workflow control plane points to missing assets",
+      "severity": "critical",
+      "likelihood": "high",
+      "blast_radius": "orchestration, swarm routing, operator expectations",
+      "owner_lane": "workflow-platform",
+      "mitigation": "Rehydrate or prune workflow references and add existence validation."
+    },
+    {
+      "id": "R-003",
+      "title": "Default execution path is no-op but appears successful",
+      "severity": "high",
+      "likelihood": "high",
+      "blast_radius": "Hermes runtime reliability, benchmark truth, auditability",
+      "owner_lane": "agent-runtime",
+      "mitigation": "Hard-fail unverifiable completion or separate simulation mode from execution mode."
+    },
+    {
+      "id": "R-004",
+      "title": "Runtime provider config and registry can diverge silently",
+      "severity": "high",
+      "likelihood": "medium",
+      "blast_radius": "provider routing, fallback behavior, operator trust",
+      "owner_lane": "agent-runtime",
+      "mitigation": "Add provider registration contract test and fail on unregistered enabled providers."
+    },
+    {
+      "id": "R-005",
+      "title": "Persona and memory governance are stronger in docs than in enforcement",
+      "severity": "high",
+      "likelihood": "medium",
+      "blast_radius": "persona integrity, memory contamination, user safety",
+      "owner_lane": "persona-memory",
+      "mitigation": "Move key constraints from prose to executable validators."
+    },
+    {
+      "id": "R-006",
+      "title": "Operator profile parity drift across repo, Hermes, and Gemini",
+      "severity": "medium",
+      "likelihood": "medium",
+      "blast_radius": "tool exposure, cwd, MCP behavior, command semantics",
+      "owner_lane": "adapters",
+      "mitigation": "Add parity doctor covering cwd, MCP names, disabled servers, and secret policy."
+    }
+  ]
+}

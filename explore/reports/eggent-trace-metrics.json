@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "generated_at": "2026-04-08T01:35:12.028537+00:00",
-  "trace_file": "/Users/user/antigravity-core-v5-refactor/logs/agent_traces.jsonl",
+  "trace_file": "/Users/user/antigravity-core/logs/agent_traces.jsonl",
   "allow_legacy": false,
   "normalization": {
     "lines_total": 18698,

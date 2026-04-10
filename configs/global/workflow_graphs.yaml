@@ -1,5 +1,9 @@
 version: 1
-# Workflow-first routing — расширяет configs/tooling/routing-matrix.yaml
+
+# ==============================================================================
+# WORKFLOW GRAPHS DEFINITION
+# Role: L1 — Strategy Workflow Execution Layer
+# ==============================================================================
 
 workflows:
   deep_research:
@@ -13,7 +17,9 @@ workflows:
       - identify_conflicts
       - produce_thesis
       - attach_citations
-    quality_gates: [factual_verification, source_diversity, duplication_check]
+    on_failure: escalate_to_user
+    # Explicitly matching keys from quality_gates.yaml
+    quality_gates: [factual_verification, citations_required, contradiction_scan, date_freshness_check]
     output_schema: research_report
     complexity_floor: C3
 
@@ -28,6 +34,7 @@ workflows:
       - implement_logic
       - write_tests
       - lint_and_verify
+    on_failure: auto_retry_with_reduced_scope
     quality_gates: [compile_or_lint_check, architecture_match, no_dead_imports]
     output_schema: code_package
     complexity_floor: C2
@@ -43,13 +50,15 @@ workflows:
       - apply_design_system
       - validate_totals
       - export_artifact
-    quality_gates: [formula_integrity, readability_check, structural_consistency]
+    on_failure: prompt_for_schema_validation
+    quality_gates: [formula_integrity, total_reconciliation, structural_consistency]
     output_schema: xlsx_package
     complexity_floor: C2
 
   estimator_build:
     intent_class: domain_workflow
     memory_scope: workspace
+    # NOTE: pdf_parser is added to connectors_registry.yaml for consistency
     tools: [web, drive, pdf_parser]
     steps:
       - parse_project_doc
@@ -58,6 +67,7 @@ workflows:
       - map_price_matrix
       - generate_estimate
       - produce_review_diff
+    on_failure: flag_missing_data
     quality_gates: [item_traceability, missing_data_report, unit_consistency]
     output_schema: estimate_bundle
     complexity_floor: C3
@@ -72,6 +82,7 @@ workflows:
       - apply_template
       - verify_completeness
       - export_artifact
+    on_failure: fallback_to_manual_review
     quality_gates: [structure_consistency, terminology_consistency, no_placeholder_leaks]
     output_schema: document_package
     complexity_floor: C2
@@ -86,9 +97,15 @@ workflows:
       - detect_patterns
       - flag_violations
       - produce_report
+    on_failure: escalate_to_user
     quality_gates: [architecture_match, no_dead_imports, compile_or_lint_check]
     output_schema: audit_report
     complexity_floor: C3
 
-# Связь с существующим routing
+# ==============================================================================
+# EXTENSION SEMANTICS
+# ==============================================================================
 extends: configs/tooling/routing-matrix.yaml
+extension_semantics:
+  merge_strategy: "deep_merge_override"
+  conflict_resolution: "global_takes_precedence"

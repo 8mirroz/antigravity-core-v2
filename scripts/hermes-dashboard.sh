@@ -4,10 +4,11 @@
 # Usage: bash scripts/hermes-dashboard.sh
 # ============================================
 
-set -e
+set -euo pipefail
 
 HERMES="hermes"
-PROJECT="/Users/user/antigravity-core"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CONFIG="$HOME/.hermes/config.yaml"
 PROFILE="antigravity"
 

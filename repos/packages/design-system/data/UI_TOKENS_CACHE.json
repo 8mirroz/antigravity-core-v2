@@ -10,7 +10,8 @@
                 "animated-grid-pattern",
                 "border-beam"
             ],
-            "stitch_prompt": "Fintech dashboard with dark navy glassmorphism, glowing borders, and animated grid background."
+            "stitch_prompt": "Fintech dashboard with dark navy glassmorphism, glowing borders, and animated grid background.",
+            "motion_system": null
         },
         "saas landing": {
             "style": "Minimalism",
@@ -22,7 +23,8 @@
                 "blur-fade",
                 "retro-grid"
             ],
-            "stitch_prompt": "Clean iOS-style SaaS landing page with high-contrast typography, subtle indigo accents, and smooth fade-in animations."
+            "stitch_prompt": "Clean iOS-style SaaS landing page with high-contrast typography, subtle indigo accents, and smooth fade-in animations.",
+            "motion_system": null
         },
         "luxury ecommerce": {
             "style": "Quiet Luxury",
@@ -34,7 +36,8 @@
                 "shiny-button",
                 "dock"
             ],
-            "stitch_prompt": "High-end luxury e-commerce boutique with serif typography, gold accents, and minimal layout."
+            "stitch_prompt": "High-end luxury e-commerce boutique with serif typography, gold accents, and minimal layout.",
+            "motion_system": null
         },
         "premium motion": {
             "style": "Motion Premium (GSAP)",
@@ -47,8 +50,218 @@
                 "gsap-stagger-list",
                 "gsap-magnetic-button"
             ],
-            "stitch_prompt": "Cinematic dark landing page with ultra-smooth GSAP ScrollTrigger animations, magnetic buttons, and staggered text reveals."
+            "stitch_prompt": "Cinematic dark landing page with ultra-smooth GSAP ScrollTrigger animations, magnetic buttons, and staggered text reveals.",
+            "motion_system": {
+                "engine": "gsap",
+                "preset": "premiumMotion",
+                "components": {
+                    "gsap-scroll-reveal": {
+                        "package": "@antigravity/motion-system",
+                        "import": "AnimatedReveal",
+                        "path": "repos/packages/motion-system/src/components/AnimatedReveal.tsx",
+                        "status": "production"
+                    },
+                    "gsap-stagger-list": {
+                        "package": "@antigravity/motion-system",
+                        "import": "StaggerList",
+                        "path": "repos/packages/motion-system/src/components/StaggerList.tsx",
+                        "status": "production"
+                    },
+                    "gsap-magnetic-button": {
+                        "package": "@antigravity/motion-system",
+                        "import": "MagneticButton",
+                        "path": "repos/packages/motion-system/src/components/MagneticButton.tsx",
+                        "status": "production"
+                    }
+                },
+                "hooks": [
+                    "useGsapContext",
+                    "useReducedMotionGate",
+                    "useScrollTriggerRefresh"
+                ],
+                "utilities": [
+                    "safeGsapRegister",
+                    "gsapCleanup",
+                    "motionBudget"
+                ]
+            }
         }
     },
-    "last_updated": "2026-02-23T23:30:00Z"
+    "last_updated": "2026-04-09T12:00:00Z",
+    "motion_system_catalog": {
+        "version": "1.0.0",
+        "package": "@antigravity/motion-system",
+        "path": "repos/packages/motion-system",
+        "components": {
+            "AnimatedReveal": {
+                "type": "entrance-animation",
+                "description": "Section-level entrance animation with cleanup",
+                "status": "production",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0.6,
+                    "triggers_max": 1
+                }
+            },
+            "StaggerList": {
+                "type": "stagger-animation",
+                "description": "Ordered list/grid item reveals with stagger timing",
+                "status": "production",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0.5,
+                    "stagger_default": 0.1,
+                    "triggers_max": 1
+                }
+            },
+            "MagneticButton": {
+                "type": "interaction-animation",
+                "description": "Cursor-following button with physics easing",
+                "status": "production",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_follow": 0.3,
+                    "duration_return": 0.5,
+                    "triggers_max": 0
+                }
+            },
+            "TextSplitReveal": {
+                "type": "text-animation",
+                "description": "Character/word-level text animations",
+                "status": "production",
+                "package": "@antigravity/motion-system",
+                "import": "TextSplitReveal",
+                "path": "repos/packages/motion-system/src/components/TextSplitReveal.tsx",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0.6,
+                    "triggers_max": 0
+                }
+            },
+            "HeroTimeline": {
+                "type": "timeline-animation",
+                "description": "Hero section choreography with coordinated timing",
+                "status": "production",
+                "package": "@antigravity/motion-system",
+                "import": "HeroTimeline",
+                "path": "repos/packages/motion-system/src/components/HeroTimeline.tsx",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0.6,
+                    "triggers_max": 0
+                }
+            },
+            "ParallaxSection": {
+                "type": "scroll-animation",
+                "description": "Multi-layer depth parallax effects",
+                "status": "production",
+                "package": "@antigravity/motion-system",
+                "import": "ParallaxSection",
+                "path": "repos/packages/motion-system/src/components/ParallaxSection.tsx",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0,
+                    "triggers_max": 1
+                }
+            },
+            "PinnedStorySection": {
+                "type": "scroll-animation",
+                "description": "Scroll-driven pinned narrative sections",
+                "status": "production",
+                "package": "@antigravity/motion-system",
+                "import": "PinnedStorySection",
+                "path": "repos/packages/motion-system/src/components/PinnedStorySection.tsx",
+                "accessibility": {
+                    "reduced_motion": true,
+                    "keyboard": true,
+                    "screen_reader": true
+                },
+                "performance": {
+                    "fps_mobile": 55,
+                    "fps_desktop": 60,
+                    "duration_default": 0.6,
+                    "triggers_max": 1
+                }
+            }
+        },
+        "presets": {
+            "premiumMotion": {
+                "use_cases": [
+                    "hero sections",
+                    "premium product pages",
+                    "luxury brands"
+                ],
+                "characteristics": [
+                    "slow smooth animations",
+                    "staggered text reveals",
+                    "magnetic CTAs",
+                    "parallax backgrounds"
+                ],
+                "easing": "power3.out"
+            },
+            "editorialMotion": {
+                "use_cases": [
+                    "editorial sites",
+                    "portfolios",
+                    "content-heavy pages"
+                ],
+                "characteristics": [
+                    "text-focused animations",
+                    "refined easing",
+                    "minimal distraction",
+                    "scroll-driven reveals"
+                ],
+                "easing": "power2.out"
+            },
+            "commerceMotion": {
+                "use_cases": [
+                    "product pages",
+                    "category listings",
+                    "checkout flows"
+                ],
+                "characteristics": [
+                    "fast responsive animations",
+                    "product-focused reveals",
+                    "minimal distraction from purchase"
+                ],
+                "easing": "power2.out"
+            }
+        }
+    }
 }

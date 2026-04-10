@@ -4,7 +4,9 @@ version = "0.2.0"
 description = "Agent OS runtime contracts, routing, and validation utilities"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+  "PyYAML>=6.0,<7.0",
+]
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

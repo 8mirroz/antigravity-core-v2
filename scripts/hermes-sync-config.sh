@@ -6,9 +6,10 @@
 # Usage: bash scripts/hermes-sync-config.sh [--dry-run] [--sync-secrets]
 # ============================================
 
-set -e
+set -euo pipefail
 
-PROJECT="/Users/user/antigravity-core"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
 HERMES_ENV="$HOME/.hermes/.env"
 HERMES_CONFIG="$HOME/.hermes/config.yaml"
 HERMES_PROFILE="$HOME/.hermes/profiles/antigravity/config.yaml"
@@ -303,7 +304,7 @@ sync_workspace() {
     # Check if Hermes is pointed to Antigravity Core
     local hermes_cwd=$(grep "cwd:" "$HERMES_CONFIG" 2>/dev/null | head -1 | awk '{print $2}')
     
-    if [ "$hermes_cwd" = "/Users/user/antigravity-core" ]; then
+    if [ "$hermes_cwd" = "$PROJECT" ]; then
         ok "Hermes workspace already set to Antigravity Core"
     else
         warn "Hermes workspace: $hermes_cwd"

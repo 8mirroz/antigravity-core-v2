@@ -1,5 +1,9 @@
 version: 1
-# Расширяет configs/tooling/memory_write_policy.yaml — добавляет слоевую модель
+
+# ==============================================================================
+# GLOBAL MEMORY POLICY
+# Role: L1 — Strategy Layer for State Retention and Scoping
+# ==============================================================================
 
 memory_layers:
   session:
@@ -7,24 +11,28 @@ memory_layers:
     write_default: true
     path: .agent/memory/session/
     contains: [temporary_task_state, intermediate_assumptions, recent_artifacts]
+    data_classification: ephemeral
 
   project:
     ttl_days: 180
     write_default: true
     path: .agent/memory/projects/
     contains: [project_decisions, architecture_choices, active_standards, accepted_templates]
+    data_classification: durable
 
   workspace:
     ttl_days: 365
     write_default: selective
     path: .agent/memory/build-library/global/
     contains: [global_conventions, reusable_workflows, shared_configs, pack_metadata]
+    data_classification: structural
 
   user_preferences:
     ttl_days: 365
     write_default: selective
     path: .agent/memory/build-library/global/user_prefs.json
     contains: [preferred_language, style_preferences, output_formats, common_tooling]
+    data_classification: persistent
 
 write_rules:
   auto_write:
@@ -43,6 +51,13 @@ retrieval_priority: [session, project, workspace, user_preferences]
 
 conflict_resolution:
   strategy: nearest_valid_scope
+  fallback: discard_conflicting_stale_data
 
-# Связь с существующим router.yaml memory block
+# ==============================================================================
+# EXTENSION SEMANTICS
+# ==============================================================================
 extends: configs/tooling/memory_write_policy.yaml
+extension_semantics:
+  merge_strategy: "deep_merge"
+  conflict_resolution: "global_takes_precedence"
+  integrity_checks_required: true   # System MUST validate structure after merge

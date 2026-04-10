@@ -1,6 +1,6 @@
 {
   "version_pin": "0.3.4",
-  "python_bin": "python3",
+  "python_bin": "/Users/user/.antigravity/venvs/notebooklm-py-0.3.4-arm64/bin/python3",
   "install_extras": "browser,cookies",
   "default_retry": 3,
   "default_timeout": 300,

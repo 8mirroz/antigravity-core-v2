@@ -143,10 +143,18 @@ def load_json(path: Path, default: Any) -> Any:
 
 
 def resolve_path(raw_path: str | None, *, repo_root: Path, fallback: Path) -> Path:
+    """Resolve a config-supplied path, constraining it to repo_root (CWE-22)."""
     if not raw_path:
         return fallback
     path = Path(raw_path)
-    return path if path.is_absolute() else repo_root / path
+    resolved = (path if path.is_absolute() else repo_root / path).resolve()
+    try:
+        resolved.relative_to(repo_root.resolve())
+    except ValueError:
+        raise ValueError(
+            f"Path traversal rejected: '{raw_path}' resolves outside repo_root '{repo_root}'"
+        )
+    return resolved
 
 
 def load_config(path: Path | None, *, repo_root: Path) -> Config:
@@ -885,7 +893,15 @@ def evaluate_gate(metrics: dict[str, Any], thresholds: dict[str, float]) -> dict
 
 def _resolve_manifest_path(args: argparse.Namespace, repo_root: Path) -> Path | None:
     if args.suite_manifest:
-        return Path(args.suite_manifest)
+        candidate = Path(args.suite_manifest).resolve()
+        try:
+            candidate.relative_to(repo_root.resolve())
+        except ValueError:
+            raise ValueError(
+                f"--suite-manifest path traversal rejected: '{args.suite_manifest}' "
+                f"resolves outside repo_root '{repo_root}'"
+            )
+        return candidate
     default_manifest = repo_root / "configs" / "tooling" / "suite_manifest.json"
     if default_manifest.exists():
         return default_manifest

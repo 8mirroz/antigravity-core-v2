@@ -1,29 +1,27 @@
 # Zera — LightRAG Integration
+# Version: 2026-04-09
+# Integration doc (not source of truth for Zera commands).
+# Zera command SoT: configs/tooling/zera_command_registry.yaml
+# Memory policy SoT: configs/global/memory_policy.yaml
 
 ## Overview
 
-Zera uses LightRAG as a knowledge retrieval layer to enhance research quality and provide grounded answers.
+Zera uses LightRAG as a knowledge retrieval layer to enhance research quality and provide grounded answers. Integration is mode-dependent.
 
 ## Mode-Specific Behavior
 
-### plan mode
-```
-User asks question
-  ↓
-Zera checks intent
-  ↓
-If knowledge-seeking → query LightRAG
-  ↓
-Use retrieved context to inform plan
-```
+| Mode | LightRAG | Query Strategy |
+|------|----------|----------------|
+| researcher | enabled | Auto-query with debug=true, cite sources, flag gaps |
+| analysis | enabled | Historical context, compare with current state |
+| strategist | enabled | Query for historical context, inform strategy |
+| plan | enabled | Knowledge-seeking queries only |
+| love | disabled | Pure personal interaction |
+| muse | disabled | Creative mode, no context constraints |
+| hard_truth | enabled | Query for evidence to support honest assessment |
 
-**Example:**
-```
-User: "How do I add a new agent role?"
-Zera: [queries LightRAG] → "Based on the existing role contracts pattern..."
-```
+## Research Mode Flow (Primary Integration)
 
-### research mode (primary integration)
 ```
 Research query received
   ↓
@@ -38,9 +36,8 @@ If scores < 0.3: note knowledge gap
 Synthesize answer with citations
 ```
 
-**Research Registry Extension:**
+**Research Registry config (configs/tooling/zera_research_registry.yaml):**
 ```yaml
-# configs/tooling/zera_research_registry.yaml
 lightrag:
   enabled: true
   default_topK: 5
@@ -50,37 +47,21 @@ lightrag:
   max_context_chunks: 7
 ```
 
-### analysis mode
-- Query LightRAG for historical context
-- Compare retrieved knowledge with current state
-- Identify gaps or outdated information
+## Zera Commands (canonical: zera_command_registry.yaml)
 
-### love mode
-- LightRAG disabled
-- Pure personal interaction
+| Command | Action |
+|---------|--------|
+| `zera:research <topic>` | Query LightRAG, produce detailed research output with citations |
+| `zera:context <topic>` | Quick context lookup with source citations |
+| `zera:foundry-ingest <content>` | Ingest new knowledge into LightRAG |
+| `zera:knowledge-stats` | Show LightRAG index statistics |
 
-## Zera Commands
-
-### `/research <topic>`
-Queries LightRAG and produces detailed research output.
-
-### `/context <topic>`
-Quick context lookup with source citations.
-
-### `/learn <content>`
-Ingests new knowledge into LightRAG.
-
-### `/knowledge-stats`
-Shows LightRAG index statistics.
-
-## Prompt Integration
-
-Add to Zera's system prompt:
+## System Prompt Integration
 
 ```
 When asked factual questions:
-1. First check your knowledge base (LightRAG)
-2. If relevant context found: cite it explicitly
+1. First check knowledge base (LightRAG)
+2. If relevant context found (score > 0.3): cite it explicitly
 3. If no context: say "I don't have specific information about this"
 4. Never fabricate sources or context
 5. Use confidence scores to qualify answers
@@ -88,18 +69,26 @@ When asked factual questions:
 
 ## Growth Loop
 
-Zera's evolve skill integrates with LightRAG:
-
 ```
-Complete task
+Complete task (C4+)
   ↓
 Extract learnings
   ↓
-Format as document
+Format as structured document
   ↓
-Ingest to LightRAG
+Call zera:foundry-ingest
   ↓
-Future tasks benefit from new knowledge
+LightRAG indexes new knowledge
+  ↓
+Future tasks benefit from accumulated knowledge
 ```
 
-This creates a compounding knowledge base that improves Zera's capabilities over time.
+This creates a compounding knowledge base that improves Zera's capabilities over time. Auto-ingest is enabled for C4+ tasks per memory write-back policy.
+
+## Error Handling
+
+| Error | Behavior |
+|-------|----------|
+| LightRAG unavailable | Degrade to general knowledge, log warning |
+| Low confidence (< 0.3) | Flag to user, do not suppress |
+| Ingestion failure | Retry 3x, then log to .agent/memory/errors/ |
