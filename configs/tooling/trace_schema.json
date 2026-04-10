@@ -23,7 +23,7 @@
     "model_tier": "free|light|quality|reasoning",
     "model": "string",
     "tool_name": "string",
-    "status": "ok|error|pass|fail|success|failure|escalated|completed|selected|executed|completed_unverified|warn|degraded|not-run|unknown",
+    "status": "ok|error|pass|fail|success|failure|escalated|completed|selected|executed|completed_unverified|warn|degraded|not-run|unknown|skipped|not_found|timeout|failed",
     "duration_ms": "int",
     "message": "string",
     "runtime_provider": "string",
@@ -638,6 +638,48 @@
     "auto_update_cycle_completed": {
       "required": [
         "status"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "catalog_update_result": {
+      "required": [
+        "status",
+        "catalog_update_status"
+      ],
+      "optional": [
+        "message",
+        "data.error"
+      ]
+    },
+    "profile_context_injected": {
+      "required": [
+        "status",
+        "profile_context_size_bytes"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "context_budget_warn": {
+      "required": [
+        "status",
+        "profile_context_size_bytes",
+        "threshold_bytes"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "runtime_workflow_missing": {
+      "required": [
+        "status",
+        "task_type",
+        "complexity"
       ],
       "optional": [
         "message",

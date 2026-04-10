@@ -194,7 +194,8 @@
       "Bash(velocity.md)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(rmdir *)"
+      "Bash(rmdir *)",
+      "Bash(xargs *)"
     ]
   },
   "$version": 3

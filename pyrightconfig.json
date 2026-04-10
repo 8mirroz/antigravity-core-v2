@@ -1,0 +1,16 @@
+{
+  "extraPaths": [
+    "./repos/packages/agent-os/src",
+    "./repos/packages/design-system/src",
+    "./repos/packages/mcp-profile-manager/src",
+    "./repos/packages/mcp_context/src",
+    "./repos/packages/gsap-public/src"
+  ],
+  "typeCheckingMode": "basic",
+  "pythonVersion": "3.12",
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    ".git"
+  ]
+}

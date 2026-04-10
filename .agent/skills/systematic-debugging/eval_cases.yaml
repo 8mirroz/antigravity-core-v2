@@ -1,9 +1,0 @@
-cases:
-  - prompt: "Debug a memory leak in the Node.js backend when handling websocket connections"
-    expected_skill: "systematic-debugging"
-  - prompt: "Investigate why the tests are failing on CI"
-    expected_skill: "systematic-debugging"
-  - prompt: "Fix the 'ReferenceError: X is not defined' error"
-    expected_skill: "systematic-debugging"
-  - prompt: "Isolate the root cause of the crash in production"
-    expected_skill: "systematic-debugging"

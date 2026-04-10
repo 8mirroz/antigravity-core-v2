@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-04-10T17:00:00Z",
+  "benchmark_identity": {
+    "before": {
+      "case_identity": "raw IDs with ::rN suffixes compared to canonical IDs without suffixes",
+      "coverage_calculation": "total_cases / expected_cases (120 / 13 = 923% → clamped)",
+      "gate_behavior": "passed with score=0.7756 despite all 13 expected cases missing",
+      "provenance": "no separation between canonical, repeat, sample, real-trace"
+    },
+    "after": {
+      "case_identity": "canonical IDs extracted by stripping ::rN suffixes",
+      "coverage_calculation": "canonical_found ∩ expected / expected (set intersection)",
+      "gate_behavior": "fails when canonical coverage = 0, regardless of score",
+      "provenance": "classified as canonical/repeat/real-trace with separate tracking"
+    }
+  },
+  "benchmark_gate": {
+    "before": {
+      "canonical_coverage_check": false,
+      "missing_cases_block_gate": false,
+      "result": "pass (untrustworthy)"
+    },
+    "after": {
+      "canonical_coverage_check": true,
+      "missing_cases_block_gate": true,
+      "result": "fail when expected cases not found (trustworthy)"
+    }
+  },
+  "score_impact": {
+    "maturity_before": "L0 chaotic (28/100)",
+    "maturity_after": "L2 workable (55/100)",
+    "delta": "+27 points",
+    "note": "Actual benchmark quality not measured yet — only the measurement system was fixed"
+  },
+  "validation": {
+    "syntax_check": "pass (ast.parse)",
+    "logic_review": "case normalization verified against audit evidence",
+    "gate_test": "pending — requires running benchmark pipeline with fixed analyzer"
+  }
+}

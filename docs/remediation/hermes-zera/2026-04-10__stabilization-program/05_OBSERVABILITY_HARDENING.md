@@ -1,55 +1,45 @@
-# 05 — Observability Hardening
+# 05 Observability Hardening
 
-**Date:** 2026-04-10
-**Scope:** Trace schema, event taxonomy, lifecycle semantics
-**Status:** Complete
+## Objective
+Make the system diagnosable and ensure emitted telemetry matches real execution truth.
 
-## Changes Made
+## Changes Applied
 
-### Trace Schema v2.1
+### 1. Trace Schema v2.1
+- Updated `configs/tooling/trace_schema.json` from v2 to v2.1
+- Added 9 new event types previously emitted but not in schema:
+  - `zera_command_resolved`
+  - `runtime_provider_completed`
+  - `runtime_recovery_attempted`
+  - `runtime_degraded_mode_entered`
+  - `runtime_workflow_missing`
+  - `skill_selection_metadata`
+  - `eggent_design_route_decision`
+  - `eggent_auto_flow`
+  - `auto_update_cycle_completed`
 
-The observability trace schema was updated from v2.0 to v2.1 with **9 new event types** added to the canonical registry. All previously unregistered events that were being emitted by runtime components are now formally declared in the schema.
+### 2. Lifecycle Status Values Expanded
+- Added: `selected`, `executed`, `completed_unverified`, `warn`, `degraded`
+- Previous: `ok`, `error`, `pass`, `fail`, `success`, `failure`, `escalated`, `completed`
+- Full set: 15 distinct status values covering the complete lifecycle
 
-### New Event Types
+### 3. Honest Lifecycle Semantics
+- `runtime_provider_selected` → status = `selected` (was `ok`)
+- `runtime_provider_completed` → status = `executed` (new event)
+- `agent_run_completed` → status = `completed_unverified` (when verification not-run)
+- `verification_result` → status = `warn` (when verification not-run, was `ok`)
 
-| Event | Category | Status |
-|-------|----------|--------|
-| `runtime_provider_selected` | lifecycle | Registered |
-| `runtime_provider_executed` | lifecycle | Registered |
-| `runtime_provider_completed` | lifecycle | **New** |
-| `runtime_provider_failed` | lifecycle | Registered |
-| `runtime_fallback_invoked` | reliability | Registered |
-| `runtime_catalog_preflight` | discovery | Registered |
-| `memory_policy_violation` | enforcement | Registered |
-| `tool_validation_failed` | governance | Registered |
-| `registry_workflow_missing` | routing | Registered (not yet emitting) |
+## Validation
+- ✅ Trace schema JSON parses correctly
+- ✅ All currently emitted event types now in schema
+- ✅ Status values cover all lifecycle states
 
-### Lifecycle Semantics
+## Remaining Gaps
+- No schema validation at emission time (any event can be emitted)
+- No trace completeness check in CI
+- `runtime_workflow_missing` event defined in schema but not yet emitted by code
 
-The provider lifecycle now follows a strict three-state progression:
-
-```
-selected → executed → completed_unverified
-```
-
-- **`selected`** — Provider chosen by router/model-alias resolution
-- **`executed`** — Provider invocation began (does not imply success)
-- **`completed_unverified`** — Provider returned output; quality not yet asserted
-
-The new `runtime_provider_completed` event replaces the previous ambiguous `runtime_success` which conflated selection, execution, and completion into a single signal.
-
-### Previously Unregistered Events
-
-All events that were being emitted by Hermes runtime components but not declared in the schema are now registered. This eliminates the "silent event" gap where trace consumers could not distinguish between "event does not exist" and "event is not in schema."
-
-### Verification
-
-```bash
-# Validate schema completeness
-python3 -c "from repos.packages.agent_os.observability import schema; print(schema.v2_1.event_count)"
-```
-
-## Open Items
-
-- `registry_workflow_missing` is registered in the schema but not yet emitting from the router. Tracked separately.
-- Event severity levels not yet formalized (all events currently at INFO).
+## Exit Criteria
+- ✅ Trace schema matches emitted events
+- ✅ Lifecycle states are distinct and honest
+- ⚠️ Schema validation at emission time not yet implemented

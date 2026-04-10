@@ -37,3 +37,11 @@
 - `configs/skills/superpowers/triage-issue`
 - `configs/skills/superpowers/git-guardrails`
 - `configs/skills/superpowers/ubiquitous-language`
+
+## Zera Persona Skills (6)
+- `configs/skills/zera-core`
+- `configs/skills/zera-muse`
+- `configs/skills/zera-researcher`
+- `configs/skills/zera-rhythm-coach`
+- `configs/skills/zera-strategist`
+- `configs/skills/zera-style-curator`

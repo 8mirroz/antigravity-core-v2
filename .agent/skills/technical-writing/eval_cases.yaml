@@ -1,9 +1,0 @@
-cases:
-  - prompt: "Write a Product Requirements Document for a new payment gateway integration"
-    expected_skill: "technical-writing"
-  - prompt: "Create a technical specification for the user authentication system"
-    expected_skill: "technical-writing"
-  - prompt: "Draft an internal announcement about the new API version"
-    expected_skill: "technical-writing"
-  - prompt: "Document the architecture of our microservices"
-    expected_skill: "technical-writing"

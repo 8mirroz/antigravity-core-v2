@@ -121,35 +121,120 @@ class AgentRuntime:
         if not task_type or not complexity:
             return None
         try:
-            return RegistryWorkflowResolver(self.repo_root).resolve(
+            result = RegistryWorkflowResolver(self.repo_root).resolve(
                 task_type=task_type,
                 complexity=complexity,
                 orchestration_path=str(route_decision.get("orchestration_path") or "").strip() or None,
             )
+            if result is None:
+                # Registry directory missing — emit warn event (audit finding RC-9)
+                emit_event(
+                    "runtime_workflow_missing",
+                    {
+                        "run_id": getattr(route_decision, "run_id", str(route_decision.get("run_id", ""))),
+                        "component": "agent",
+                        "status": "warn",
+                        "task_type": task_type,
+                        "complexity": complexity,
+                        "message": f"Registry workflow resolution returned None for {task_type}/{complexity}",
+                        "data": {"reason": "configs/registry/ may be missing or resolver failed"},
+                    },
+                )
+            return result
         except Exception:
+            emit_event(
+                "runtime_workflow_missing",
+                {
+                    "run_id": str(route_decision.get("run_id", "")),
+                    "component": "agent",
+                    "status": "warn",
+                    "task_type": task_type,
+                    "complexity": complexity,
+                    "message": f"Registry workflow resolution failed for {task_type}/{complexity}",
+                    "data": {"reason": "exception during resolution"},
+                },
+            )
             return None
 
     def run(self, agent_input: AgentInput) -> AgentOutput:
         # Pre-flight: Auto-update catalog if needed
+        catalog_update_status = "skipped"
+        catalog_update_error = None
         try:
             import subprocess
             cataloger_path = self.repo_root / "scripts/re_catalog.py"
             if cataloger_path.exists():
-                subprocess.run(["python3", str(cataloger_path)], capture_output=True, check=False)
-        except Exception: pass
+                result = subprocess.run(
+                    ["python3", str(cataloger_path)],
+                    capture_output=True,
+                    check=False,
+                    timeout=30,
+                )
+                if result.returncode == 0:
+                    catalog_update_status = "ok"
+                else:
+                    catalog_update_status = "failed"
+                    catalog_update_error = result.stderr.decode("utf-8", errors="replace")[:500]
+            else:
+                catalog_update_status = "not_found"
+        except subprocess.TimeoutExpired:
+            catalog_update_status = "timeout"
+            catalog_update_error = "Catalog update exceeded 30s timeout"
+        except Exception as exc:
+            catalog_update_status = "error"
+            catalog_update_error = str(exc)[:500]
+
+        emit_event(
+            "catalog_update_result",
+            {
+                "run_id": agent_input.run_id,
+                "component": "agent",
+                "status": catalog_update_status if catalog_update_status == "ok" else "warn",
+                "catalog_update_status": catalog_update_status,
+                "message": f"Catalog update: {catalog_update_status}",
+                "data": {"error": catalog_update_error} if catalog_update_error else {},
+            },
+        )
 
         # L1 Memory Injection
         profile_ctx = ""
+        profile_injection_size = 0
         if ProfileManager:
             try:
-                # Resolve profile path relative to repo root if possible
                 profile_path = self.repo_root / "configs/orchestrator/user_profile.json"
                 pm = ProfileManager(profile_path)
                 profile_ctx = pm.get_summary_context() + "\n"
+                profile_injection_size = len(profile_ctx)
             except Exception: pass
 
         if profile_ctx:
             agent_input = replace(agent_input, objective=profile_ctx + agent_input.objective)
+
+        # Context budget check — warn if profile injection is excessive
+        CONTEXT_BUDGET_WARN_THRESHOLD = 4096  # 4KB warning threshold
+        if profile_injection_size > CONTEXT_BUDGET_WARN_THRESHOLD:
+            emit_event(
+                "context_budget_warn",
+                {
+                    "run_id": agent_input.run_id,
+                    "component": "agent",
+                    "status": "warn",
+                    "profile_context_size_bytes": profile_injection_size,
+                    "threshold_bytes": CONTEXT_BUDGET_WARN_THRESHOLD,
+                    "message": f"Profile context ({profile_injection_size} bytes) exceeds warning threshold ({CONTEXT_BUDGET_WARN_THRESHOLD} bytes)",
+                },
+            )
+
+        emit_event(
+            "profile_context_injected",
+            {
+                "run_id": agent_input.run_id,
+                "component": "agent",
+                "status": "ok" if profile_injection_size > 0 else "warn",
+                "profile_context_size_bytes": profile_injection_size,
+                "message": f"Profile context injected: {profile_injection_size} bytes" if profile_injection_size > 0 else "No profile context injected",
+            },
+        )
 
         agent_input = self._apply_zera_command_os(agent_input)
 

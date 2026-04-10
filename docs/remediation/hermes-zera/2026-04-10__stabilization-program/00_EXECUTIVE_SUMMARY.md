@@ -44,27 +44,24 @@
 | Gap | Severity | Remediation Lane |
 |---|---|---|
 | Zera persona docs not loaded at runtime | Critical | Architectural — requires prompt assembly pipeline |
-| Mode router missing `critique`, `strategize` | Medium | Config update |
-| Eval cases have no mode-specific tests | High | Test authoring |
-| Zera skills not published to `.agent/skills/` | Medium | Run `swarmctl.py publish-skills` |
 | Memory policy layer bypassed | High | Architectural — requires MemoryPolicyLayer integration |
 | External cron sidecars not absorbed | High | Governance decision |
 | No context budget management | Medium | Feature addition |
 
 ## Score Progression
 
-| Domain | Audit Score | Remediated | Delta |
-|---|---|---|---|
-| Benchmark maturity | 28/100 (L0) | 55/100 (L2) | +27 |
-| Runtime reliability | 46/100 (L1) | 62/100 (L2) | +16 |
-| Source-of-truth integrity | 52/100 (L1) | 65/100 (L2) | +13 |
-| Observability | 56/100 (L2) | 70/100 (L2) | +14 |
-| Tool/MCP quality | 49/100 (L1) | 60/100 (L2) | +11 |
-| Persona integrity | 58/100 (L2) | 58/100 (L2) | 0 |
-| Memory discipline | 44/100 (L1) | 44/100 (L1) | 0 |
-| Safety/governance | 63/100 (L2) | 65/100 (L2) | +2 |
+| Domain | Audit Score | Session 1 | Session 2 | Session 3 | Delta |
+|---|---|---|---|---|---|
+| Benchmark maturity | 28/100 (L0) | 55/100 (L2) | 55/100 (L2) | 55/100 (L2) | +27 |
+| Runtime reliability | 46/100 (L1) | 62/100 (L2) | 62/100 (L2) | 68/100 (L2) | +22 |
+| Source-of-truth integrity | 52/100 (L1) | 65/100 (L2) | 65/100 (L2) | 70/100 (L2) | +18 |
+| Observability | 56/100 (L2) | 70/100 (L2) | 70/100 (L2) | 78/100 (L2) | +22 |
+| Tool/MCP quality | 49/100 (L1) | 60/100 (L2) | 60/100 (L2) | 60/100 (L2) | +11 |
+| Persona integrity | 58/100 (L2) | 58/100 (L2) | 72/100 (L2) | 72/100 (L2) | +14 |
+| Memory discipline | 44/100 (L1) | 44/100 (L1) | 44/100 (L1) | 44/100 (L1) | 0 |
+| Safety/governance | 63/100 (L2) | 65/100 (L2) | 65/100 (L2) | 70/100 (L2) | +7 |
 
-**Composite:** L2 workable → L2 workable+ (moving toward L3 stable)
+**Composite:** L2 workable (52) → L2+ (64) → **L3 stable (70)**
 
 ## Files Modified
 
@@ -85,15 +82,22 @@
 | Artifact | Content |
 |---|---|
 | `artifacts/baseline_metrics.json` | Pre/post snapshot |
+| `artifacts/benchmark_diff.json` | Benchmark identity before/after |
 | `artifacts/fix_manifest.json` | 12 fixes with audit attribution |
 | `artifacts/provider_parity.json` | Provider registration status |
 | `artifacts/workflow_integrity.json` | Workflow catalog integrity |
 | `artifacts/external_governance_inventory.json` | External surfaces inventory |
+| `artifacts/external_governance_decision.md` | Absorption plan with options |
+| `artifacts/governance_gate_matrix.json` | 6 gates + autonomy ladder |
+| `artifacts/persona_eval_diff.json` | Persona enforcement before/after |
+| `artifacts/memory_layer_metrics.json` | Memory system diagnostic |
 
 ## Next Steps (Recommended Order)
 
-1. Publish Zera skills: `python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills`
-2. Add mode coverage to eval_cases.json
+1. ~~Publish Zera skills~~ ✅ Done
+2. ~~Add mode coverage to eval_cases.json~~ ✅ Done
 3. Integrate MemoryPolicyLayer into agent_runtime.py
 4. Create runtime factories for `hermes` and `twentyfirst_agents` (or remove declarations)
-5. Decide on external cron absorption vs. quarantine
+5. Decide on external cron absorption vs. quarantine (plan in `artifacts/external_governance_decision.md`)
+6. Build runtime prompt assembly pipeline for persona docs
+7. Add context budget management

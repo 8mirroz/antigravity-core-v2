@@ -1,64 +1,56 @@
-# 08 — Memory System Rebuild
+# 08 Memory System Rebuild
 
-**Date:** 2026-04-10
-**Scope:** MemoryPolicyLayer, profile injection, classification accuracy
-**Status:** NOT addressed in stabilization sprint
+## Objective
+Materialize layered memory as a real runtime system.
 
-## Assessment
+## Status: NOT ADDRESSED IN STABILIZATION SPRINT
 
-The memory system was scoped for the stabilization program but received no implementation work. The issues are architectural and require a dedicated effort.
+Memory system rebuild requires architectural changes beyond the scope of truth-layer fixes.
 
-### MemoryPolicyLayer — Exists but Not Called
+## Current State
 
-`MemoryPolicyLayer` is implemented in the codebase but is **never invoked** in the active request path. The layer exists as dead code — defined, importable, but not wired into the retrieval pipeline.
+### Memory Policy Layer
+- **Exists:** `repos/packages/agent-os/src/agent_os/memory_policy_layer.py`
+- **Called by runtime:** No
+- **Imported by agent_runtime.py:** No
+- **Status:** Dead code from runtime perspective
 
-**Root cause:** Profile injection bypasses the policy layer entirely, writing directly to the BM25 index without policy validation.
+### Profile Injection
+- `ProfileManager.get_summary_context()` reads `configs/orchestrator/user_profile.json`
+- Result is blindly string-concatenated to the user's objective
+- No `MemoryPolicyLayer` gate, no schema validation, no staleness check
 
-### Profile Injection Bypass
+### Actual Memory Distribution
+- ~93% `general` classification
+- ~91% `session_only` promotion state
+- ~7% scope-tagged entries
+- Declared layers (8) vs active layers (1): massive gap
 
-The current profile injection path:
+### Retrieval
+- Engine declared: `hybrid` (BM25 + LightRAG)
+- Engine active: BM25 only
+- No LightRAG retrieval events in traces
+- No precision/recall tracking
 
-```
-Profile data → BM25 index (direct)
-```
+## Documented In
+- `artifacts/memory_layer_metrics.json` — full diagnostic
 
-Should be:
+## Gaps
+1. MemoryPolicyLayer not integrated into runtime
+2. Profile injection bypasses all policy gates
+3. No context budget management
+4. Hybrid retrieval not active (BM25 only)
+5. No retrieval precision/recall tracking
+6. No memory contamination checks
 
-```
-Profile data → MemoryPolicyLayer → BM25 index (validated)
-```
+## Recommended Actions
+1. Integrate `MemoryPolicyLayer` into `agent_runtime.run()`
+2. Scope profile injection with session boundaries
+3. Add context budget tracker
+4. Activate LightRAG retrieval or remove declaration
+5. Add retrieval quality events to telemetry
 
-The bypass means:
-- No policy-based filtering on injected profiles
-- No classification validation at write time
-- No enforcement of memory retention rules
-
-### Classification Accuracy
-
-**93% flat general classification.**
-
-The BM25 classifier achieves 93% accuracy on general-purpose queries using lexical matching. This is acceptable but not excellent. The flat rate indicates:
-- No improvement on specialized domains (telegram, MCP, routing)
-- No adaptive learning — same accuracy for all query types
-- Lexical-only matching misses semantic similarity
-
-### Artifact
-
-Full metrics documented in:
-```
-docs/remediation/hermes-zera/2026-04-10__stabilization-program/artifacts/memory_layer_metrics.json
-```
-
-## Why This Was Not Addressed
-
-The memory system rebuild requires:
-1. Wiring `MemoryPolicyLayer` into the retrieval pipeline
-2. Fixing profile injection to route through the policy layer
-3. Domain-specific classification improvements (beyond flat 93%)
-4. Potential move from BM25 lexical to hybrid semantic retrieval
-
-These are architectural changes that cannot be safely made within a stabilization sprint. They require dedicated design, testing, and rollout planning.
-
-## Recommendation
-
-Treat as a standalone epic. Minimum 2-3 days of focused work.
+## Exit Criteria
+- ❌ Layered memory not visible in runtime artifacts
+- ❌ General/session_only dominance not reduced
+- ❌ Retrieval discipline not measurably improved

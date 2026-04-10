@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-04-09T14:04:23.662003+00:00",
+  "generated_at": "2026-04-10T16:20:21.646942+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -176,6 +176,42 @@
       "source": "configs/skills/superpowers/ubiquitous-language",
       "dest": ".agent/skills/ubiquitous-language",
       "sha256_tree": "8c64c256ecee29a6f5497e0d2dd1c5dbaeee26575edb8a584f39c2a9be9741d8"
+    },
+    {
+      "name": "zera-core",
+      "source": "configs/skills/zera-core",
+      "dest": ".agent/skills/zera-core",
+      "sha256_tree": "483775ea0ff880f726f1d719d74c546fc0fe7e3c1a74a6845475ecfa03a3977d"
+    },
+    {
+      "name": "zera-muse",
+      "source": "configs/skills/zera-muse",
+      "dest": ".agent/skills/zera-muse",
+      "sha256_tree": "0d09063bb668ac78171436f0734db3114bcf2a0dfedfb21bacb53d17f4eff38e"
+    },
+    {
+      "name": "zera-researcher",
+      "source": "configs/skills/zera-researcher",
+      "dest": ".agent/skills/zera-researcher",
+      "sha256_tree": "f43a0669dd2e9b16ecccf31dbb01286bb084502be1a7369675e4ebd0e47cf83c"
+    },
+    {
+      "name": "zera-rhythm-coach",
+      "source": "configs/skills/zera-rhythm-coach",
+      "dest": ".agent/skills/zera-rhythm-coach",
+      "sha256_tree": "9e5783bbc9f0d52bc676f093753fb9e9cb75ae1ead0b15f662f7c4712c1df18a"
+    },
+    {
+      "name": "zera-strategist",
+      "source": "configs/skills/zera-strategist",
+      "dest": ".agent/skills/zera-strategist",
+      "sha256_tree": "b3e732f986858e7d578a06fbc60bbfebe173b78868aa833186c46700a7de1f21"
+    },
+    {
+      "name": "zera-style-curator",
+      "source": "configs/skills/zera-style-curator",
+      "dest": ".agent/skills/zera-style-curator",
+      "sha256_tree": "5a9d77652cb7d4e7f67f2304e4ea6deec3f1ceb4efed3172370bf806e0f66b02"
     }
   ]
 }

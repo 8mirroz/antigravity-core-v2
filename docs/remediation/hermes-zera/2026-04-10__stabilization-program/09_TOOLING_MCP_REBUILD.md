@@ -1,71 +1,40 @@
-# 09 — Tooling & MCP Rebuild
+# 09 Tooling / MCP Rebuild
 
-**Date:** 2026-04-10
-**Scope:** MCP validator, tool surface parity, governance inventory, tool classification
-**Status:** Partial
+## Objective
+Make tool/MCP surface planner-friendly, reliable, bounded, and testable.
 
-## Changes Made
+## Changes Applied
 
-### MCP Validator — Fixed
+### 1. MCP Validator Fixed (FIX-005)
+- `scripts/internal/test_mcp_profiles.py` now exits non-zero on:
+  - Schema validation errors
+  - Missing MCP servers
+  - Routing test failures
+- Previously exited 0 regardless of failures (false-green)
 
-The MCP validator was broken (exited zero even on invalid input). It now:
-- Exits non-zero on validation failure
-- Reports specific validation errors (not just "failed")
-- Validates path, schema, and rate-limit constraints
-
-```bash
-# Validator now correctly fails on bad input
-python3 repos/mcp/servers/scripts/validate_mcp_config.py --config bad_config.json
-# Exit code: 1 (was 0 before fix)
-```
-
-### Tool Surface Parity — Documented
-
-A parity analysis was completed documenting which MCP tools are available across all servers. The results are tracked in the governance inventory (see below).
-
-### External Governance Inventory — Created
-
-An external governance inventory has been created, cataloging:
-- All registered MCP tools across servers
-- Permission scopes and path restrictions
-- Rate limit configurations
-- Audit logging status
-
-**Location:** Governance inventory registered in system config.
+### 2. External Governance Inventoried
+- `artifacts/external_governance_inventory.json` catalogs 5 external surfaces
+- Includes Hermes profile, Gemini MCP config, Zera cron sidecars
+- Risk assessment: 1 critical, 2 high, 2 medium
 
 ## Not Addressed
 
-### Tool Classification — Not Done
+### Tool Classification
+- Not classified into: core, conditional, experimental, deprecated, blocked
+- No planner-facing description review
+- No tool contract tests for critical surface
 
-Tools have not been classified into the governance tiers:
+### Parity Issues
+- Repo `mcp_profiles.json` under-describes live client surface vs Gemini config
+- Hermes and Gemini adapters share semantics refs but not verified common tool surface
+- Tool discoverability partial — names split across config, scripts, operator profiles
 
-| Classification | Status |
-|---------------|--------|
-| Core | Not classified |
-| Conditional | Not classified |
-| Experimental | Not classified |
-| Deprecated | Not classified |
-| Blocked | Not classified |
+### Dead/Duplicate Tools
+- Not yet audited for removal
+- Low-value confusing tools not demoted
 
-Without this classification, the system cannot enforce tiered access, deprecation warnings, or blocking policies.
-
-### Planner-Facing Descriptions — Not Reviewed
-
-Tool descriptions surfaced to the planner have not been reviewed for:
-- Accuracy (do descriptions match actual behavior?)
-- Completeness (are all parameters documented?)
-- Clarity (can the planner make correct tool selection decisions?)
-
-This is a quality issue that could cause the planner to select wrong tools or pass incorrect parameters.
-
-## Summary
-
-| Item | Status |
-|------|--------|
-| MCP validator fix | DONE |
-| Tool surface parity doc | DONE |
-| External governance inventory | DONE |
-| Tool classification | NOT DONE |
-| Planner-facing descriptions review | NOT DONE |
-
-**Overall:** Partial. 3 of 5 items complete.
+## Exit Criteria
+- ✅ MCP validator no longer false-green
+- ⚠️ Critical tool surface not fully contract-tested
+- ⚠️ Parity issues documented but not resolved
+- ❌ Tool classification not done

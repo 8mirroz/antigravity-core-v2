@@ -18,6 +18,8 @@
     "love": "zera:calibrate",
     "plan": "zera:plan",
     "analysis": "zera:critic",
+    "critique": "zera:critic",
+    "strategize": "zera:strategist",
     "hard_truth": "zera:critic",
     "style": "zera:architect",
     "research": "zera:research"
@@ -25,41 +27,115 @@
   "intent_rules": [
     {
       "command": "zera:branch",
-      "keywords": ["branch", "alternatives", "counterfactual", "red team"]
+      "keywords": [
+        "branch",
+        "alternatives",
+        "counterfactual",
+        "red team"
+      ]
     },
     {
       "command": "zera:governance-check",
-      "keywords": ["governance", "policy audit", "approval boundaries", "safety audit"]
+      "keywords": [
+        "governance",
+        "policy audit",
+        "approval boundaries",
+        "safety audit"
+      ]
     },
     {
       "command": "zera:foundry-ingest",
-      "keywords": ["foundry", "ingest", "reuse pattern", "skill candidate"]
+      "keywords": [
+        "foundry",
+        "ingest",
+        "reuse pattern",
+        "skill candidate"
+      ]
     }
   ],
   "rules": [
     {
       "mode": "love",
-      "keywords": ["support me", "i feel", "overwhelmed", "lonely", "need care", "warmth"]
+      "keywords": [
+        "support me",
+        "i feel",
+        "overwhelmed",
+        "lonely",
+        "need care",
+        "warmth"
+      ]
     },
     {
       "mode": "hard_truth",
-      "keywords": ["be honest", "hard truth", "tell me directly", "stop me if wrong"]
+      "keywords": [
+        "be honest",
+        "hard truth",
+        "tell me directly",
+        "stop me if wrong"
+      ]
     },
     {
       "mode": "analysis",
-      "keywords": ["analyze", "why", "root cause", "tradeoff", "reasoning"]
+      "keywords": [
+        "analyze",
+        "why",
+        "root cause",
+        "tradeoff",
+        "reasoning"
+      ]
     },
     {
       "mode": "style",
-      "keywords": ["style", "look", "design", "aesthetic", "luxury", "wardrobe"]
+      "keywords": [
+        "style",
+        "look",
+        "design",
+        "aesthetic",
+        "luxury",
+        "wardrobe"
+      ]
     },
     {
       "mode": "research",
-      "keywords": ["research", "compare", "sources", "evidence", "benchmark"]
+      "keywords": [
+        "research",
+        "compare",
+        "sources",
+        "evidence",
+        "benchmark"
+      ]
     },
     {
       "mode": "plan",
-      "keywords": ["plan", "roadmap", "priorities", "schedule", "next steps"]
+      "keywords": [
+        "plan",
+        "roadmap",
+        "priorities",
+        "schedule",
+        "next steps"
+      ]
+    },
+    {
+      "mode": "critique",
+      "keywords": [
+        "review",
+        "critique",
+        "find flaws",
+        "what's wrong",
+        "improve this",
+        "audit"
+      ]
+    },
+    {
+      "mode": "strategize",
+      "keywords": [
+        "strategy",
+        "long-term",
+        "approach",
+        "positioning",
+        "competitive",
+        "playbook"
+      ]
     }
   ]
 }

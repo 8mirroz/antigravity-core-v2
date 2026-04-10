@@ -110,7 +110,7 @@ def check_persona_eval_suite(repo_root: Path) -> dict[str, Any]:
     if data is None:
         return {"ok": False, "error": "eval_cases.json not found", "case_count": 0}
 
-    cases = data.get("eval_cases", []) if isinstance(data, dict) else []
+    cases = data.get("cases", data.get("eval_cases", [])) if isinstance(data, dict) else []
     if not isinstance(cases, list):
         cases = data if isinstance(data, list) else []
 
