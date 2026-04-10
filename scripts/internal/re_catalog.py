@@ -38,8 +38,8 @@ class RepoCataloger:
             "configs/tooling/wiki_core.yaml",
             "docs/ki",
             "brain/experience",
-            "repos/knowledge/wiki-core/wiki",
-            "repos/knowledge/wiki-core/.skills",
+            "repos/data/knowledge/wiki-core/wiki",
+            "repos/data/knowledge/wiki-core/.skills",
         ]
         content = ""
         for p in paths:
@@ -141,7 +141,7 @@ class RepoCataloger:
                 self.catalog["validation"]["stale_docs"].append(row)
 
     def scan_wiki_core(self):
-        wiki_p = self.root / "repos/knowledge/wiki-core/wiki"
+        wiki_p = self.root / "repos/data/knowledge/wiki-core/wiki"
         if not wiki_p.exists():
             return
         for f in sorted(wiki_p.rglob("*.md")):

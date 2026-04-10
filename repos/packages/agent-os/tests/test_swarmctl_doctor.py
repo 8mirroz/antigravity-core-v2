@@ -190,11 +190,11 @@ class TestSwarmctlDoctor(unittest.TestCase):
                 "\n".join(
                     [
                         "paths:",
-                        "  root: repos/knowledge/wiki-core",
-                        "  raw: repos/knowledge/wiki-core/raw",
-                        "  wiki: repos/knowledge/wiki-core/wiki",
-                        "  manifests: repos/knowledge/wiki-core/manifests",
-                        "  skills: repos/knowledge/wiki-core/.skills",
+                        "  root: repos/data/knowledge/wiki-core",
+                        "  raw: repos/data/knowledge/wiki-core/raw",
+                        "  wiki: repos/data/knowledge/wiki-core/wiki",
+                        "  manifests: repos/data/knowledge/wiki-core/manifests",
+                        "  skills: repos/data/knowledge/wiki-core/.skills",
                         "  local_skill_target: .agent/skills",
                         "search:",
                         "  primary_backend: qmd",
@@ -205,10 +205,10 @@ class TestSwarmctlDoctor(unittest.TestCase):
                 ),
             )
             for rel in [
-                "repos/knowledge/wiki-core/raw",
-                "repos/knowledge/wiki-core/wiki",
-                "repos/knowledge/wiki-core/manifests",
-                "repos/knowledge/wiki-core/.skills",
+                "repos/data/knowledge/wiki-core/raw",
+                "repos/data/knowledge/wiki-core/wiki",
+                "repos/data/knowledge/wiki-core/manifests",
+                "repos/data/knowledge/wiki-core/.skills",
             ]:
                 (repo / rel).mkdir(parents=True, exist_ok=True)
 

@@ -1610,7 +1610,7 @@
     {
       "name": "_index",
       "title": "Wiki-Core Index",
-      "path": "repos/knowledge/wiki-core/wiki/_index.md",
+      "path": "repos/data/knowledge/wiki-core/wiki/_index.md",
       "status": "unknown",
       "description": "This wiki layer stores derived markdown knowledge for Antigravity Core. Raw sources stay in `raw/`; maintained synthesis lives in `wiki/`.",
       "layer": "wiki-core"

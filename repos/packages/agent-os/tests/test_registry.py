@@ -26,11 +26,11 @@ class TestAssetRegistryWikiCore(unittest.TestCase):
                 """
 version: "1.0"
 paths:
-  root: "repos/knowledge/wiki-core"
-  raw: "repos/knowledge/wiki-core/raw"
-  wiki: "repos/knowledge/wiki-core/wiki"
-  manifests: "repos/knowledge/wiki-core/manifests"
-  skills: "repos/knowledge/wiki-core/.skills"
+  root: "repos/data/knowledge/wiki-core"
+  raw: "repos/data/knowledge/wiki-core/raw"
+  wiki: "repos/data/knowledge/wiki-core/wiki"
+  manifests: "repos/data/knowledge/wiki-core/manifests"
+  skills: "repos/data/knowledge/wiki-core/.skills"
   local_skill_target: ".agent/skills"
 search:
   primary_backend: "qmd"
@@ -44,7 +44,7 @@ writeback:
                 + "\n",
                 encoding="utf-8",
             )
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/retrieval.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/retrieval.md"
             page.parent.mkdir(parents=True)
             page.write_text("# Wiki Retrieval\n\nqmd fallback retrieval context", encoding="utf-8")
 

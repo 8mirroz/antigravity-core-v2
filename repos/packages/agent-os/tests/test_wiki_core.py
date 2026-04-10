@@ -19,19 +19,19 @@ class TestWikiCore(unittest.TestCase):
         td = tempfile.TemporaryDirectory()
         repo = Path(td.name)
         (repo / "configs/tooling").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/raw/inbox").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/wiki/_briefs").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/manifests").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/raw/inbox").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/wiki/_briefs").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/manifests").mkdir(parents=True)
         (repo / "configs/tooling/wiki_core.yaml").write_text(
             """
 version: "1.0"
 enabled: true
 paths:
-  root: "repos/knowledge/wiki-core"
-  raw: "repos/knowledge/wiki-core/raw"
-  wiki: "repos/knowledge/wiki-core/wiki"
-  manifests: "repos/knowledge/wiki-core/manifests"
-  skills: "repos/knowledge/wiki-core/.skills"
+  root: "repos/data/knowledge/wiki-core"
+  raw: "repos/data/knowledge/wiki-core/raw"
+  wiki: "repos/data/knowledge/wiki-core/wiki"
+  manifests: "repos/data/knowledge/wiki-core/manifests"
+  skills: "repos/data/knowledge/wiki-core/.skills"
   local_skill_target: ".agent/skills"
 search:
   primary_backend: "qmd"
@@ -51,27 +51,27 @@ writeback:
     def test_load_config_and_resolve_paths(self) -> None:
         with self._repo() as td:
             core = WikiCore(Path(td))
-            self.assertEqual(core.config["paths"]["root"], "repos/knowledge/wiki-core")
+            self.assertEqual(core.config["paths"]["root"], "repos/data/knowledge/wiki-core")
             self.assertTrue(core.paths.wiki.is_absolute())
-            self.assertTrue(str(core.paths.raw).endswith("repos/knowledge/wiki-core/raw"))
+            self.assertTrue(str(core.paths.raw).endswith("repos/data/knowledge/wiki-core/raw"))
 
     def test_ingest_dry_run_does_not_write_manifest(self) -> None:
         with self._repo() as td:
             repo = Path(td)
-            src = repo / "repos/knowledge/wiki-core/raw/inbox/source.md"
+            src = repo / "repos/data/knowledge/wiki-core/raw/inbox/source.md"
             src.write_text("# Source\n\nImportant wiki fact.", encoding="utf-8")
             core = WikiCore(repo)
 
             result = core.ingest_source(src, dry_run=True)
 
             self.assertEqual(result["status"], "dry_run")
-            self.assertFalse((repo / "repos/knowledge/wiki-core/manifests/sources.csv").exists())
+            self.assertFalse((repo / "repos/data/knowledge/wiki-core/manifests/sources.csv").exists())
             self.assertFalse(Path(result["wiki_path"]).exists())
 
     def test_ingest_updates_manifest_and_detects_duplicate(self) -> None:
         with self._repo() as td:
             repo = Path(td)
-            src = repo / "repos/knowledge/wiki-core/raw/inbox/source.md"
+            src = repo / "repos/data/knowledge/wiki-core/raw/inbox/source.md"
             src.write_text("# Source\n\nImportant wiki fact.", encoding="utf-8")
             core = WikiCore(repo)
 
@@ -80,7 +80,7 @@ writeback:
 
             self.assertEqual(first["status"], "ok")
             self.assertEqual(second["status"], "duplicate")
-            self.assertTrue((repo / "repos/knowledge/wiki-core/manifests/sources.csv").exists())
+            self.assertTrue((repo / "repos/data/knowledge/wiki-core/manifests/sources.csv").exists())
             self.assertTrue(Path(first["wiki_path"]).exists())
 
     def test_writeback_blocks_raw_targets(self) -> None:
@@ -106,7 +106,7 @@ writeback:
     def test_query_falls_back_to_local_search_when_qmd_missing(self) -> None:
         with self._repo() as td:
             repo = Path(td)
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/qmd-fallback.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/qmd-fallback.md"
             page.write_text("# QMD fallback\n\nLocal semantic fallback search target.", encoding="utf-8")
             core = WikiCore(repo, qmd_which=lambda _cmd: None)
 

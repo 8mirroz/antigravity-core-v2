@@ -29,9 +29,60 @@
 - `runtime_providers.json` declares enabled `mlx_lm`; `RuntimeRegistry` does not register it.
 
 ## Suspected Drift Zones
-1. Runtime provider registry drift.
-2. Workflow catalog drift.
-3. Skill publication drift.
-4. Benchmark validity drift.
-5. Operator profile parity drift.
-6. Memory policy enforcement drift.
+1. Runtime provider registry drift — `runtime_providers.json` declares `mlx_lm` enabled; `RuntimeRegistry._builtin_factories` has no `mlx_lm` key.
+2. Workflow catalog drift — `.agent/workflows/*` is empty; `workflow_sets_catalog.json` and `workflow_sets.active.json` reference non-existent files.
+3. Skill publication drift — `configs/skills/ZERA_ACTIVE_SKILLS.md` declares 6 Zera skills; `.agent/skills/.active_set_manifest.json` publishes none of them.
+4. Benchmark validity drift — `benchmark_latest.json` reports pass while all 13 canonical cases are missing; 120 cases are repeats/samples.
+5. Operator profile parity drift — `~/.hermes/profiles/` and `~/.gemini/antigravity/` operate outside repo governance; `hermes-sync-config.sh` is advisory only.
+6. Memory policy enforcement drift — `memory_policy.yaml`, `memory_write_policy.yaml`, `MemoryPolicyLayer` exist but `agent_runtime.py` never invokes policy checks before memory writes.
+
+## Additional Findings (Deepened Audit)
+
+### Runtime Providers — Canonical vs Declared
+| Provider | Declared Enabled | Factory Registered | Actually Instantiable |
+|---|---|---|---|
+| `agent_os_python` | ✅ yes | ✅ yes | ✅ yes |
+| `zeroclaw` | ❌ disabled (env flag) | ✅ yes | conditional |
+| `claw_code` | ❌ disabled (env flag) | ✅ yes | conditional |
+| `mlx_lm` | ✅ yes in `runtime_providers.json` | ❌ no | ❌ impossible |
+
+### Scripts — Invocation Analysis
+| Script | Invoked By | Status | Risk |
+|---|---|---|---|
+| `zera_command_runtime.py` | `agent_runtime.py` via `ZeraCommandOS` | ✅ active | low |
+| `hermes-sync-config.sh` | manual/advisory | ⚠️ advisory | medium — no parity enforcement |
+| `hermes-dashboard.sh` | manual | ✅ passive | low |
+| `hermes_consolidate_profiles.sh` | manual | ✅ passive | low |
+| `zera-command.sh` | shell entry point | ✅ active | low |
+| `zera-autonomous-launcher.sh` | manual | ⚠️ untested | medium |
+| `zera-self-evolution.sh` | manual/cron | ⚠️ external governance | high |
+| `zera-infinite-loops.sh` | manual | ⚠️ dangerous | high |
+| `zera-evolve.sh` | manual | ⚠️ untested | medium |
+| `zera-agent-intelligence.sh` | manual | ✅ passive | low |
+| `zera-obsidian-integration.sh` | manual | ✅ passive | low |
+| `test_mcp_profiles.py` | benchmark harness | ❌ misleading exit code | critical |
+| `test_mcp_profiles.py.bak` | none | 🗑️ dead | low |
+| `validate_global_configs.py` | quality checks | ✅ active | low |
+| `drift_check.py` | quality checks | ✅ active | low |
+| `kill_switch_check.py` | quality checks | ✅ active | low |
+| `auto_update.py` | catalog pre-flight | ✅ active | low |
+| `re_catalog.py` | runtime pre-flight | ✅ active | low |
+
+### Dead References
+- `.agent/workflows/multi-agent-routing.md` — referenced in AGENTS.md and workflow indexes but does not exist.
+- `.agent/workflows/*` — entire directory effectively empty; all workflow references dangling.
+- `configs/registry/workflows/path-fast.yaml` — referenced in `router.yaml` but directory `configs/registry/` does not exist.
+- `configs/registry/workflows/path-quality.yaml` — same.
+- `configs/registry/workflows/path-swarm.yaml` — same.
+- `configs/registry/schemas/task.schema.yaml` — referenced in `router.yaml` handoff_safeguards but does not exist.
+- `configs/capabilities/gsap_motion.yaml` — referenced in `router.yaml` motion_awareness but does not exist.
+- `.agent/skills/gsap-animation.md`, `gsap-performance-guardrails.md`, etc. — referenced in motion routing but not published.
+
+### Orphan Configs
+- `configs/tooling/model_routing.json.DEPRECATED` — explicitly deprecated but still present.
+- `configs/tooling/eggent_algorithm_matrix.json` — no consumer found in codebase.
+- `configs/tooling/polyglot_execution_matrix.json` — no consumer found.
+- `configs/tooling/notebooklm_agent_router_templates.json` — no consumer found.
+- `configs/tooling/suite_manifest.json` — no consumer found.
+- `configs/tooling/plugin_schema.json` — no consumer found.
+- `configs/tooling/repo_aliases_policy.json` — no consumer found.

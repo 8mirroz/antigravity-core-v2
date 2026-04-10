@@ -25,10 +25,10 @@ class TestSwarmctlWiki(unittest.TestCase):
         (repo / "configs/tooling").mkdir(parents=True)
         (repo / "configs/registry/workflows").mkdir(parents=True)
         (repo / "configs/registry/skills").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/raw/inbox").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/wiki/_briefs").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/.skills/ingest-source").mkdir(parents=True)
-        (repo / "repos/knowledge/wiki-core/.skills/ingest-source/SKILL.md").write_text(
+        (repo / "repos/data/knowledge/wiki-core/raw/inbox").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/wiki/_briefs").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/.skills/ingest-source").mkdir(parents=True)
+        (repo / "repos/data/knowledge/wiki-core/.skills/ingest-source/SKILL.md").write_text(
             "---\nname: ingest-source\ndescription: test\n---\n# ingest-source\n",
             encoding="utf-8",
         )
@@ -36,11 +36,11 @@ class TestSwarmctlWiki(unittest.TestCase):
             """
 version: "1.0"
 paths:
-  root: "repos/knowledge/wiki-core"
-  raw: "repos/knowledge/wiki-core/raw"
-  wiki: "repos/knowledge/wiki-core/wiki"
-  manifests: "repos/knowledge/wiki-core/manifests"
-  skills: "repos/knowledge/wiki-core/.skills"
+  root: "repos/data/knowledge/wiki-core"
+  raw: "repos/data/knowledge/wiki-core/raw"
+  wiki: "repos/data/knowledge/wiki-core/wiki"
+  manifests: "repos/data/knowledge/wiki-core/manifests"
+  skills: "repos/data/knowledge/wiki-core/.skills"
   local_skill_target: ".agent/skills"
 search:
   primary_backend: "qmd"
@@ -104,7 +104,7 @@ verification_required: true
     def test_cmd_wiki_ingest_dry_run(self) -> None:
         with self._repo() as td, patch.object(swarmctl, "_repo_root", return_value=Path(td)):
             repo = Path(td)
-            src = repo / "repos/knowledge/wiki-core/raw/inbox/source.md"
+            src = repo / "repos/data/knowledge/wiki-core/raw/inbox/source.md"
             src.write_text("# Source\n\nBody", encoding="utf-8")
             out = io.StringIO()
             with redirect_stdout(out):
@@ -116,7 +116,7 @@ verification_required: true
     def test_cmd_wiki_query(self) -> None:
         with self._repo() as td, patch.object(swarmctl, "_repo_root", return_value=Path(td)):
             repo = Path(td)
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/search.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/search.md"
             page.write_text("# Search Note\n\nwiki-core retrieval result", encoding="utf-8")
             out = io.StringIO()
             with redirect_stdout(out):
@@ -155,7 +155,7 @@ memory:
                 + "\n",
                 encoding="utf-8",
             )
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/context.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/context.md"
             page.write_text("# Context Note\n\npre-search wiki context", encoding="utf-8")
 
             c2 = swarmctl._maybe_wiki_core_context(repo, task_type="T3", complexity="C2", text="wiki context")
@@ -216,7 +216,7 @@ memory:
                 + "\n",
                 encoding="utf-8",
             )
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/default-context.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/default-context.md"
             page.write_text("# Default Context\n\nwiki core default policy", encoding="utf-8")
 
             c3 = swarmctl._maybe_wiki_core_context(repo, task_type="T3", complexity="C3", text="default policy")
@@ -251,7 +251,7 @@ memory:
                 + "\n",
                 encoding="utf-8",
             )
-            page = repo / "repos/knowledge/wiki-core/wiki/_briefs/swarm.md"
+            page = repo / "repos/data/knowledge/wiki-core/wiki/_briefs/swarm.md"
             page.write_text("# Swarm Note\n\nwiki context for swarm", encoding="utf-8")
 
             registry_ctx = swarmctl._resolve_registry_workflow_context(

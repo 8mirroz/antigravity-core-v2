@@ -268,7 +268,7 @@ class WikiCore:
 
     def _load_paths(self, config: dict[str, Any]) -> WikiCorePaths:
         paths = config.get("paths") if isinstance(config.get("paths"), dict) else {}
-        root = self._resolve_path(paths.get("root", "repos/knowledge/wiki-core"))
+        root = self._resolve_path(paths.get("root", "repos/data/knowledge/wiki-core"))
         return WikiCorePaths(
             root=root,
             raw=self._resolve_path(paths.get("raw", root / "raw")),

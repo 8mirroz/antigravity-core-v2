@@ -134,7 +134,7 @@
 - [[zera-hermes-telegram-profile-sync-2026-04-09]] (file:///docs/ki/zera-hermes-telegram-profile-sync-2026-04-09.md): KI: Zera/Hermes/Telegram Profile Sync (2026-04-09) — status=unknown
 
 ## Wiki-Core Derived Knowledge
-- [[_index]] (file:///repos/knowledge/wiki-core/wiki/_index.md): Wiki-Core Index — status=unknown
+- [[_index]] (file:///repos/data/knowledge/wiki-core/wiki/_index.md): Wiki-Core Index — status=unknown
 
 ## ⚖️ Governance & Rules (Правила)
 - [[QWEN]] (file:///configs/rules/QWEN.md)

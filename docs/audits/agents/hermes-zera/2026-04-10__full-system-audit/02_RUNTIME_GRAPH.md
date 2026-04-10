@@ -42,3 +42,45 @@
 - `prompt_assembly.yaml` описывает persona assembly, но прямой runtime-consumer в найденном пути не выявлен.
 - Большая часть `persona_eval_suite.json` не исполняется как formal harness; `persona_eval.py` использует heuristic token checks.
 - `runtime_providers.json` поле `mlx_lm` не потребляется `RuntimeRegistry`.
+
+## Deepened Findings (Phase 2+)
+
+### Runtime Lifecycle States — Not Modeled
+`agent_runtime.py` conflates three distinct states:
+1. **selected** — provider chosen (emits `runtime_provider_selected` with `status=ok`)
+2. **executed** — `provider.run()` returned (may or may not be valid)
+3. **verified** — output checked against quality gates (never happens in code)
+
+Only state 1 is emitted. States 2 and 3 are assumed. This is the root cause of success-washing.
+
+### Provider Lifecycle — No State Machine
+`RuntimeRegistry.get_provider()` does lazy instantiation with no lifecycle management:
+```
+config exists → is_enabled check → factory lookup → instantiate → cache
+```
+Missing states: `initializing`, `healthy`, `degraded`, `unhealthy`, `recovering`, `draining`.
+
+### Autonomy Boundaries — Soft Only
+`autonomy_policy.yaml` defines autonomy levels but `agent_runtime.py` never checks them before calling `provider.run()`. The autonomy level is read from config, placed in `route_decision`, and emitted as telemetry — but never enforced as a gate.
+
+### Keyword-Only Mode Routing — Fragile
+`PersonaModeRouter.select_mode()` uses substring matching against a flat keyword list per rule. No semantic understanding, no context awareness, no confidence threshold. A single keyword match determines Zera's entire response mode. Scoring is additive (count of matching keywords), which means a rule with 20 keywords can win over a more specific rule with 3 keywords even if the intent is wrong.
+
+### Memory Write Path — Uncontrolled
+`agent_runtime.py` injects `ProfileManager` context into the objective string before routing. There is no `MemoryPolicyLayer` gate, no schema validation against `memory_schema.json`, no staleness check. The `MemoryPolicyLayer` class exists in `memory_policy_layer.py` but is never imported or called by `agent_runtime.py`.
+
+### Motion-Aware Routing — Dead Config Surface
+`router.yaml` contains a full `motion_awareness` block with GSAP/Framer/CSS triggers, skill assignments, and quality gates. However:
+- `configs/capabilities/gsap_motion.yaml` does not exist
+- Referenced skills are not published to `.agent/skills/`
+- No Python code in `agent_os/` consumes `motion_awareness` from the router config
+- This is a declarative surface with zero executable backing
+
+### Registry Workflow Resolution — Silent No-Op
+`RegistryWorkflowResolver` is called in `_registry_workflow_context_for_route()` but the entire `configs/registry/` directory does not exist. The method catches `Exception` and returns `None`, so this failure is invisible in telemetry.
+
+### Pre-flight Catalog Update — Unobservable
+`AgentRuntime.run()` executes `re_catalog.py` via `subprocess.run()` with `capture_output=True`. Any failure is silently swallowed by `except Exception: pass`. No telemetry event is emitted for this step.
+
+### Profile Context Injection — Blind Concatenation
+`ProfileManager.get_summary_context()` output is prepended to the user's objective string with no separator, no schema, no validation. This can change routing decisions, mode selection, and tool eligibility in ways the user cannot see or debug.
