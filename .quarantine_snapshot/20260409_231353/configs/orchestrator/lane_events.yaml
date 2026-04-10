@@ -1,0 +1,34 @@
+# Lane Events — Event-Driven Swarm v2 Contract
+# Version: 2026-04-09
+# Feature flag: ENABLE_SWARM_V2
+# NOTE: ENABLE_SWARM_V2 must be defined in configs/feature_flags.yaml before activation.
+# Storage: .agent/swarm/events/{task_id}.jsonl
+# Consumed by: swarm_recovery.yaml, path-swarm.yaml workflow
+
+version: "2026-04-09"
+feature_flag: "ENABLE_SWARM_V2"
+storage: ".agent/swarm/events/{task_id}.jsonl"
+
+event_types:
+  - Started
+  - Blocked
+  - Failed
+  - Finished
+  - ReadyForPrompt
+  - CollisionDetected
+
+payload_required_fields:
+  - lane_id
+  - task_id
+  - event_type
+  - payload
+  - ts
+
+payload_schema:
+  lane_id: "string"
+  task_id: "string"
+  event_type: "enum[Started,Blocked,Failed,Finished,ReadyForPrompt,CollisionDetected]"
+  payload: "object"
+  ts: "ISO-8601"
+  agent_id: "string (optional)"
+  error: "string (optional, present on Failed)"

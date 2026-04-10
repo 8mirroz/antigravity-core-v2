@@ -1,0 +1,134 @@
+name: Motion System Audit
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # Every Monday at midnight
+  pull_request:
+    paths:
+      - 'repos/packages/motion-system/**'
+      - 'repos/packages/design-system/data/UI_TOKENS_CACHE.json'
+      - 'configs/capabilities/gsap_motion.yaml'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  motion-audit:
+    runs-on: ubuntu-latest
+    name: GSAP Motion Quality Gates
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          cd repos/packages/motion-system
+          npm install
+
+      - name: Run TypeScript compilation
+        run: |
+          cd repos/packages/motion-system
+          npx tsc --noEmit
+
+      - name: Check GSAP usage patterns
+        run: |
+          bash scripts/check_gsap_usage.sh --count
+          bash scripts/check_gsap_usage.sh --anti-patterns
+
+      - name: Validate reduced motion compliance
+        run: |
+          bash scripts/check_reduced_motion.sh --all
+
+      - name: Validate motion performance budgets
+        run: |
+          bash scripts/validate_motion_performance.sh --budget
+
+      - name: Run unit tests
+        run: |
+          cd repos/packages/motion-system
+          npm test -- --run
+
+      - name: Check token-to-code consistency
+        run: |
+          python3 -c "
+          import json
+          import sys
+
+          # Load UI tokens cache
+          with open('repos/packages/design-system/data/UI_TOKENS_CACHE.json') as f:
+              tokens = json.load(f)
+
+          # Check motion system catalog
+          catalog = tokens.get('motion_system_catalog', {})
+          components = catalog.get('components', {})
+
+          declared = len(components)
+          production = sum(1 for c in components.values() if c.get('status') == 'production')
+          planned = sum(1 for c in components.values() if c.get('status') == 'planned')
+
+          print(f'📊 Motion System Catalog:')
+          print(f'  Total components: {declared}')
+          print(f'  Production: {production}')
+          print(f'  Planned: {planned}')
+
+          if production < 3:
+              print('❌ Less than 3 production components')
+              sys.exit(1)
+          else:
+              print('✅ Minimum production components met')
+          "
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-audit-report
+          path: |
+            repos/packages/motion-system/coverage/
+            outputs/audit/
+          retention-days: 30
+
+  config-drift-detection:
+    runs-on: ubuntu-latest
+    name: Configuration Drift Check
+    needs: motion-audit
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for config drift
+        run: |
+          python3 -c "
+          import json
+          import os
+          import sys
+
+          # Load UI tokens cache
+          with open('repos/packages/design-system/data/UI_TOKENS_CACHE.json') as f:
+              tokens = json.load(f)
+
+          catalog = tokens.get('motion_system_catalog', {})
+          components = catalog.get('components', {})
+
+          drift_detected = False
+
+          for comp_name, comp_config in components.items():
+              if comp_config.get('status') == 'production':
+                  path = comp_config.get('path', '')
+                  if path and not os.path.exists(path):
+                      print(f'❌ Config drift: {comp_name} declared but file missing at {path}')
+                      drift_detected = True
+                  else:
+                      print(f'✅ {comp_name}: File exists')
+
+          if drift_detected:
+              print('\\n❌ Configuration drift detected!')
+              sys.exit(1)
+          else:
+              print('\\n✅ No configuration drift detected')
+          "

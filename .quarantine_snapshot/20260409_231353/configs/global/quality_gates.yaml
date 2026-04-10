@@ -1,0 +1,65 @@
+version: 1
+
+# ==============================================================================
+# QUALITY GATES POLICY
+# Role: L1 — Strategy Security & Quality Validation Layer
+# Defines condition floors for structured content output.
+# ==============================================================================
+
+global_gates:
+  research:
+    - citations_required
+    - min_source_count
+    - contradiction_scan
+    - date_freshness_check
+    - source_diversity
+    - duplication_check
+    - factual_verification
+
+  code:
+    - compile_or_lint_check
+    - architecture_match
+    - no_dead_imports
+    - test_pass_verification
+
+  docs:
+    - structure_consistency
+    - terminology_consistency
+    - no_placeholder_leaks
+    - tone_alignment
+
+  spreadsheets:
+    - formula_integrity
+    - merged_cells_policy
+    - printable_layout_check
+    - total_reconciliation
+
+  estimators:
+    - item_traceability
+    - missing_data_report
+    - unit_consistency
+
+severity:
+  block_on_fail:
+    # Any structured task failing these gates MUST abort or retry
+    - factual_verification
+    - formula_integrity
+    - compile_or_lint_check
+    - architecture_match
+    - missing_data_report
+  warn_on_fail:
+    # Task may proceed with user notification
+    - style_consistency
+    - verbosity_bounds
+    - date_freshness_check
+    - source_diversity
+
+# ==============================================================================
+# EXTENSION SEMANTICS
+# ==============================================================================
+extends: configs/orchestrator/completion_gates.yaml
+extension_semantics:
+  # Base completion_gates checks by Tier (C1-C5). This checks by Content-Type.
+  # Strategy: Evaluate BOTH. (AND Condition)
+  merge_strategy: "logical_AND_evaluation"
+  conflict_resolution: "strictest_applies"

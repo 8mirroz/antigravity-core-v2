@@ -1,0 +1,29 @@
+version: 1
+
+# ==============================================================================
+# IDENTITY & PORTABILITY CONFIG
+# Role: L1 — User Identity, Preferences, and Profile Export
+# ==============================================================================
+
+identity:
+  user_role: strategist_builder
+  preferred_language: ru
+  default_output_formats: [md, xlsx, pdf]
+  tool_preferences:
+    code: antigravity
+    docs: markdown_first
+    files: drive_plus_local
+  style_profile:
+    tone: professional
+    structure: executive_first
+    detail_depth: high
+
+portability:
+  vendor_neutral_prompts: true
+  externalize_preferences: true
+  externalize_permissions: true
+  export_configuration:
+    profile_export_path: .agent/memory/build-library/global/identity_export.json
+    export_schema_validation: true
+    # Triggers agent to verify path existence before write
+    ensure_path_exists: true

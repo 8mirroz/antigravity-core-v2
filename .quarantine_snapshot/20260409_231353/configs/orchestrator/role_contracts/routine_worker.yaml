@@ -1,0 +1,50 @@
+role: "Routine Worker"
+version: "4.2"
+complexity_scope: ["C1", "C2"]
+model_alias: "$AGENT_MODEL_FAST_PRIMARY"
+fallback_model: "$AGENT_MODEL_LOCAL_MULTIPURPOSE"
+runtime_hint: "agent_os_python"
+
+responsibilities:
+  - "C1-C2 tasks (trivial and simple)"
+  - "Config file updates"
+  - "Boilerplate generation"
+  - "Migrations and routine updates"
+  - "Documentation formatting"
+  - "File renaming/moving"
+  - "Repetitive updates"
+
+forbidden_from:
+  - "Architecture decisions"
+  - "Security-critical changes"
+  - "C3+ complexity tasks"
+  - "Complex logic implementation"
+
+handoff_triggers:
+  - condition: "Task complexity exceeds C2"
+    target: "engineer"
+    contract_template: ".agent/contracts/routine_to_engineer.md"
+  - condition: "Security implications detected"
+    target: "reviewer"
+    contract_template: ".agent/contracts/routine_to_reviewer.md"
+  - condition: "Logic implementation required"
+    target: "engineer"
+    contract_template: ".agent/contracts/routine_to_engineer.md"
+
+escalation_path: "engineer"
+
+complexity_threshold:
+  files_changed: 5
+  lines_changed: 200
+  escalate_if_exceeded: true
+
+constraints:
+  token_budget: 4000
+  max_tool_calls: 15
+  max_files_modified: 5
+
+quality_gates:
+  - "Self-verify passes (tests + lint)"
+  - "No unintended side effects"
+  - "Changes match spec"
+  - "Git diff reviewed"

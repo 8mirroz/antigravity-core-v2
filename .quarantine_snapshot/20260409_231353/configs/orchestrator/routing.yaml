@@ -1,0 +1,54 @@
+# Routing Policy — Human-Readable Reference
+# Version: 4.2
+# DERIVED DOC — not source of truth.
+# Source of truth: configs/orchestrator/router.yaml
+# This file provides transport routing, task type map, and escalation triggers
+# as a standalone reference. In case of conflict, router.yaml wins.
+
+version: "4.2"
+derived: true
+source_of_truth: "configs/orchestrator/router.yaml"
+
+routing_policy:
+  default_complexity: "C2"
+  escalation_enabled: true
+  max_escalation_steps: 2
+  free_first: true
+  openrouter_fallback: "c4_c5_or_quality_failure"
+
+transport_routing:
+  default: "gateway-first"
+  per_complexity:
+    C1: "direct-first"
+    C2: "direct-first"
+    C3: "gateway-first"
+    C4: "gateway-first"
+    C5: "gateway-first"
+  mode_overrides:
+    local: "direct-only"
+    edge: "direct-only"
+    cloud: "gateway-only"
+  channel_overrides:
+    cli_qwen: "direct-first"
+    api_router: "gateway-first"
+
+task_type_map:
+  T1: {complexity: "C1", description: "Trivial lookup or read"}
+  T2: {complexity: "C1", description: "Simple single-file edit"}
+  T3: {complexity: "C2", description: "Standard coding task"}
+  T4: {complexity: "C3", description: "Multi-file feature"}
+  T5: {complexity: "C4", description: "Cross-domain architecture"}
+  T6: {complexity: "C4", description: "Security or infra change"}
+  T7: {complexity: "C5", description: "Critical production change"}
+
+escalation_triggers:
+  - condition: "tool_failure_count >= 3"
+    action: "escalate_one_tier"
+  - condition: "score < 0.60 after min_iterations"
+    action: "escalate_one_tier"
+  - condition: "human_audit_required AND complexity == C5"
+    action: "block_until_approved"
+  - condition: "budget_hard_limit_reached"
+    action: "stop_and_notify_operator"
+  - condition: "forbidden_action_attempted"
+    action: "block_and_escalate_to_council"

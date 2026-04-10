@@ -1,0 +1,91 @@
+# Completion Gates — Definition of Done (DoD) by Complexity Tier
+# Version: 4.2
+# Source of truth for task completion requirements.
+# Referenced by: configs/orchestrator/router.yaml
+# DO NOT duplicate gate logic in configs/global/quality_gates.yaml — this file is canonical for per-tier DoD.
+
+version: "4.2"
+
+completion_gates:
+  C1:
+    name: "Trivial"
+    require_tests: false
+    require_retro: false
+    require_review: false
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+    block_completion_until: "task_complete"
+
+  C2:
+    name: "Simple"
+    require_tests: true
+    require_retro: false
+    require_review: false
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+    block_completion_until: "tests_pass"
+
+  C3:
+    name: "Medium"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: false
+    require_human_audit: false
+    require_adr_update: false
+    require_council_review: false
+    retro_path: "docs/ki/retro_{task_id}.md"
+    block_completion_until: "retro_written AND review_evidence_collected"
+
+  C4:
+    name: "Complex"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: true
+    require_human_audit: true
+    require_adr_update: false
+    require_council_review: false
+    retro_path: "docs/ki/retro_{task_id}.md"
+    pattern_path: "docs/patterns/"
+    harness:
+      isolated_worktree_expected: true
+      validation_evidence_required: true
+      review_evidence_required: true
+      audit_evidence_required: true
+      acceptable_evidence:
+        - test_output
+        - smoke_check_output
+        - trace_validator_result
+        - benchmark_case_result
+        - runtime_or_browser_proof
+    block_completion_until: "retro_written AND pattern_extracted AND validation_evidence_collected AND review_evidence_collected AND audit_evidence_collected"
+
+  C5:
+    name: "Critical"
+    require_tests: true
+    require_retro: true
+    require_review: true
+    require_pattern_extraction: true
+    require_human_audit: true
+    require_adr_update: true
+    require_council_review: true
+    retro_path: "docs/ki/retro_{task_id}.md"
+    pattern_path: "docs/patterns/"
+    harness:
+      isolated_worktree_expected: true
+      validation_evidence_required: true
+      review_evidence_required: true
+      audit_evidence_required: true
+      acceptable_evidence:
+        - test_output
+        - smoke_check_output
+        - trace_validator_result
+        - benchmark_case_result
+        - runtime_or_browser_proof
+        - policy_audit_result
+    block_completion_until: "all_gates_passed"

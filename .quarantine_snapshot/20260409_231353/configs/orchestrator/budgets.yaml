@@ -1,0 +1,65 @@
+# Token & Cost Budgets
+# Version: 4.2
+# Source of truth for all budget limits.
+# Referenced by: configs/orchestrator/router.yaml
+# Soft limits trigger degradation; hard limits stop execution.
+
+version: "4.2"
+
+budgets:
+  daily_hard_usd: 40.0
+  daily_soft_usd: 15.0
+  per_run_hard_usd: 5.0
+  per_run_soft_usd: 2.0
+
+  token_limits:
+    daily_hard: 5000000
+    daily_soft: 2500000
+    hourly_hard: 700000
+    hourly_soft: 350000
+    per_run_hard: 220000
+    per_run_soft: 120000
+
+  per_complexity:
+    C1:
+      max_total_tokens: 8000
+      max_input_tokens: 6000
+      max_output_tokens: 2000
+      max_cost_usd: 0.05
+      alert_at_pct: 0.80
+    C2:
+      max_total_tokens: 20000
+      max_input_tokens: 16000
+      max_output_tokens: 4000
+      max_cost_usd: 0.15
+      alert_at_pct: 0.80
+    C3:
+      max_total_tokens: 60000
+      max_input_tokens: 48000
+      max_output_tokens: 12000
+      max_cost_usd: 0.50
+      alert_at_pct: 0.80
+    C4:
+      max_total_tokens: 120000
+      max_input_tokens: 96000
+      max_output_tokens: 24000
+      max_cost_usd: 1.50
+      alert_at_pct: 0.80
+    C5:
+      max_total_tokens: 220000
+      max_input_tokens: 176000
+      max_output_tokens: 44000
+      max_cost_usd: 5.00
+      alert_at_pct: 0.80
+
+  degradation_strategy:
+    soft_limit_actions:
+      - switch_to_cheaper_model
+      - reduce_context_window
+      - disable_noncritical_subagents
+      - compress_memory_retrieval
+    hard_limit_actions:
+      - stop_new_execution
+      - preserve_state
+      - request_operator_approval_for_resume
+    on_hard_limit: "block_and_notify_operator"

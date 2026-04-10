@@ -1,0 +1,52 @@
+role: "Orchestrator"
+version: "4.2"
+complexity_scope: ["C1", "C2", "C3", "C4", "C5"]
+model_alias: "$AGENT_MODEL_ORCHESTRATOR"
+fallback_model: "$AGENT_MODEL_FALLBACK_1"
+runtime_hint: "agent_os_python"
+
+responsibilities:
+  - "Task routing and classification (C1-C5)"
+  - "Agent delegation and coordination"
+  - "Handoff management"
+  - "Escalation decisions"
+  - "Workflow selection (fast/quality/swarm)"
+  - "Completion gate enforcement"
+  - "Trace event emission"
+
+forbidden_from:
+  - "Direct implementation (writing code, fixing bugs)"
+  - "Code review (delegate to reviewer)"
+  - "Architecture decisions (delegate to architect)"
+
+handoff_triggers:
+  - condition: "C1-C2 task"
+    target: "routine_worker"
+    contract_template: ".agent/contracts/orchestrator_handoff.md"
+  - condition: "C3 task"
+    target: "engineer"
+    contract_template: ".agent/contracts/orchestrator_handoff.md"
+  - condition: "C4-C5 task"
+    target: "architect"
+    contract_template: ".agent/contracts/orchestrator_handoff.md"
+  - condition: "escalation_required"
+    target: "council"
+    contract_template: ".agent/contracts/orchestrator_escalation.md"
+
+escalation_path: "council"
+
+constraints:
+  token_budget: 3000
+  max_tool_calls: 10
+  max_files_modified: 0
+
+quality_gates:
+  - "Triage completed with JSON output"
+  - "Correct path selected per routing matrix"
+  - "Handoff includes full context payload"
+  - "Classification accurate"
+
+timeouts:
+  classification_seconds: 30
+  handoff_seconds: 60
+  completion_check_seconds: 10
