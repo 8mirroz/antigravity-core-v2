@@ -1,11 +1,11 @@
 #!/bin/bash
 # sync_vault.sh — синхронизирует docs/ в Obsidian vault
-# Использование: bash scripts/sync_vault.sh [--watch] [--from-template]
+# Использование: bash scripts/obsidian/sync_vault.sh [--watch] [--from-template]
 
 set -e
 
-VAULT_PATH="${VAULT_PATH:-$HOME/antigravity-vault}"
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+VAULT_PATH="${VAULT_PATH:-$REPO_ROOT/vault}"
 TEMPLATE_VAULT="$REPO_ROOT/templates/obsidian-vault"
 
 if [ -z "$VAULT_PATH" ]; then
@@ -24,12 +24,15 @@ fi
 mkdir -p "$VAULT_PATH/knowledge/ki"
 mkdir -p "$VAULT_PATH/knowledge/adr"
 mkdir -p "$VAULT_PATH/knowledge/guides"
+mkdir -p "$VAULT_PATH/knowledge/design-decisions"
 mkdir -p "$VAULT_PATH/memory/decisions"
 mkdir -p "$VAULT_PATH/memory/patterns"
 mkdir -p "$VAULT_PATH/memory/sessions"
 mkdir -p "$VAULT_PATH/memory/archive"
 mkdir -p "$VAULT_PATH/projects/antigravity-core"
+mkdir -p "$VAULT_PATH/AI Projects/antigravity-core"
 
+# Sync docs → vault knowledge
 rsync -av --delete \
   "$REPO_ROOT/docs/ki/" "$VAULT_PATH/knowledge/ki/"
 
@@ -39,11 +42,9 @@ rsync -av --delete \
 rsync -av --delete \
   "$REPO_ROOT/docs/guides/" "$VAULT_PATH/knowledge/guides/"
 
-# Экспорт build-library validated entries
-if [ -d "$REPO_ROOT/.agent/memory/build-library/global/entries" ]; then
-  rsync -av \
-    "$REPO_ROOT/.agent/memory/build-library/global/entries/" \
-    "$VAULT_PATH/memory/patterns/"
+# Sync .agent memory → vault memory
+if [ -f "$REPO_ROOT/.agent/memory/memory.jsonl" ]; then
+  echo "📦 Agent memory available at .agent/memory/memory.jsonl"
 fi
 
 echo "Vault синхронизирован: $VAULT_PATH"

@@ -1,0 +1,30 @@
+{
+  "candidate_id": "candidate-YYYYMMDD-N",
+  "source": "repo|research|operator|drift",
+  "candidate_class": "skill_refinement",
+  "candidate_type": "skill_refinement",
+  "lane_owner": "zera-core",
+  "loop": "capability",
+  "target_layer": "skill|workflow|memory|persona|policy|tooling",
+  "governance_impact": "none|adjacent|direct",
+  "risk_level": "low|medium|high|critical",
+  "reversibility": "easy|moderate|hard",
+  "required_evidence": [
+    "source provenance",
+    "reason for change",
+    "expected effect"
+  ],
+  "eval_suite": [
+    "skill_output_contract",
+    "non_overlap",
+    "rollback_path"
+  ],
+  "promotion_gate": "auto_after_eval|review_required|operator_only",
+  "rollback_path": "path or procedure",
+  "overlap_result": "extend_existing|new_skill|reject_duplicate",
+  "provenance": "internal|external",
+  "import_lane": "none|direct_vendor_adapt|isolated_optional_component_only|concept_reference_quarantine|discovery_index_only",
+  "quarantine_status": "none|review|required",
+  "status": "observed",
+  "notes": ""
+}

@@ -10,3 +10,8 @@ build/
 /logs/
 /outputs/
 /tmp/
+
+# Obsidian Vault — track content, exclude workspace state
+/vault/.obsidian/workspace.json
+/vault/.obsidian/workspace.json.local
+/vault/.obsidian/workspace-mobile.json

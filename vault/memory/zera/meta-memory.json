@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "updated": "2026-04-09T09:50:00Z",
+  "cycle": 3,
+  "insights": {
+    "architecture": {
+      "governance_schema": "Source of truth for candidate classification — weights are for RISK, not UCB",
+      "ucb_scoring": "Uses trial/reward history only — correct design",
+      "in_process_evolution": "Eliminates 300s timeout, improves traceability"
+    },
+    "patterns": {
+      "bootstrap": "Empty signals expected initially — populate through cycles",
+      "token_efficiency": "Long multi-cycle sessions are expensive — batch when possible",
+      "config_stability": "router.yaml stable for 3 cycles — no drift detected"
+    },
+    "quality": {
+      "evolution_log": "All 6 mutations accepted, all verified safe",
+      "ralph_trend": "0.856 → 0.884 (+0.028 over 2 cycles)",
+      "governance": "15/15 classes have weights — complete"
+    }
+  },
+  "open_loops": [
+    "EXA_API_KEY: scout_daemon blocked",
+    "Skill splitting: defer until >50 files",
+    "Trend analysis: not yet implemented"
+  ],
+  "next_priorities": [
+    "Cron job: daily governance snapshot",
+    "Trend analysis for signals",
+    "Validate UCB adaptive loop selection"
+  ]
+}

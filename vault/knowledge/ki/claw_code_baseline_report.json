@@ -1,0 +1,80 @@
+{
+  "summary": {
+    "claw_code_selected_runs": 28,
+    "claw_code_fallback_runs": 0,
+    "fallback_rate": 0.0,
+    "recovery_attempts": 0,
+    "degraded_mode_entries": 0,
+    "avg_duration_ms": 154.81
+  },
+  "recovery_by_failure_type": {},
+  "runtime_profile_usage": {
+    "default": 14,
+    "claw-local": 14
+  },
+  "recommended_profiles": [],
+  "task_type_observations": {
+    "T2": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    },
+    "T3": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    },
+    "T4": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    }
+  },
+  "experimental_candidates": [
+    {
+      "candidate_id": "claw_code_t2_experimental_v1",
+      "task_type": "T2",
+      "timeout_seconds": 30,
+      "max_chain_length": 2,
+      "max_cost_usd_per_run": 0.02,
+      "fallback_chain": [
+        "zeroclaw",
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    },
+    {
+      "candidate_id": "claw_code_t3_experimental_v1",
+      "task_type": "T3",
+      "timeout_seconds": 45,
+      "max_chain_length": 3,
+      "max_cost_usd_per_run": 0.03,
+      "fallback_chain": [
+        "zeroclaw",
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    },
+    {
+      "candidate_id": "claw_code_t4_experimental_v1",
+      "task_type": "T4",
+      "timeout_seconds": 60,
+      "max_chain_length": 4,
+      "max_cost_usd_per_run": 0.05,
+      "fallback_chain": [
+        "zeroclaw",
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    }
+  ]
+}

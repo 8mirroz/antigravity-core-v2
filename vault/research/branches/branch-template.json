@@ -1,0 +1,16 @@
+{
+  "branch_id": "branch-YYYYMMDD-N",
+  "branch_type": "strategy_branch",
+  "parent_run_id": "run-YYYYMMDD-N",
+  "source_command": "zera:branch",
+  "origin_prompt": "objective",
+  "allowed_tools": [
+    "research"
+  ],
+  "max_turns": 6,
+  "ttl_minutes": 90,
+  "merge_policy": "summary_with_candidate_cards",
+  "candidate_emission_allowed": true,
+  "stable_memory_write_allowed": false,
+  "personality_promotion_allowed": false
+}

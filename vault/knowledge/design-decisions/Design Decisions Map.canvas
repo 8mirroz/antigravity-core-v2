@@ -1,0 +1,70 @@
+{
+  "nodes": [
+    {
+      "id": "animatedreveal",
+      "type": "text",
+      "text": "AnimatedReveal\nSection entrance animation",
+      "x": 100,
+      "y": 100,
+      "width": 200,
+      "height": 80,
+      "color": 1
+    },
+    {
+      "id": "staggerlist",
+      "type": "text",
+      "text": "StaggerList\nOrdered item reveals",
+      "x": 400,
+      "y": 100,
+      "width": 200,
+      "height": 80,
+      "color": 1
+    },
+    {
+      "id": "reducedmotiongate",
+      "type": "text",
+      "text": "useReducedMotionGate\nUniversal accessibility hook",
+      "x": 250,
+      "y": 300,
+      "width": 250,
+      "height": 80,
+      "color": 3
+    },
+    {
+      "id": "premiummotion",
+      "type": "text",
+      "text": "Premium Motion Preset\npower3.out, cinematic",
+      "x": 250,
+      "y": 500,
+      "width": 250,
+      "height": 80,
+      "color": 4
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge1",
+      "fromNode": "animatedreveal",
+      "fromSide": "bottom",
+      "toNode": "reducedmotiongate",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "edge2",
+      "fromNode": "staggerlist",
+      "fromSide": "bottom",
+      "toNode": "reducedmotiongate",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "edge3",
+      "fromNode": "reducedmotiongate",
+      "fromSide": "bottom",
+      "toNode": "premiummotion",
+      "toSide": "top",
+      "label": "informs"
+    }
+  ]
+}
