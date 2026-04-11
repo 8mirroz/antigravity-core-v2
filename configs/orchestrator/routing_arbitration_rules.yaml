@@ -1,0 +1,58 @@
+version: 1
+
+# ==============================================================================
+# ROUTING ARBITRATION RULES
+# Role: Execution Logic for Task Placement.
+# ==============================================================================
+
+arbitration_logic:
+  strategy_priority:
+    - privacy_preservation
+    - output_quality
+    - system_stability
+    - execution_cost
+    - execution_latency
+
+  lane_selection_overrides:
+    - if: "task_tags contains [privacy_high, security_sensitive]"
+      action: "force_lane: local_quality"
+      reason: "Security constraints take precedence over model capability."
+
+    - if: "retry_count >= 2 AND prior_outcome == failure"
+      action: "upgrade_lane: next_tier" # e.g., quality -> swarm
+      reason: "Repeated failures demand higher-order reasoning or diversity."
+
+    - if: "ambiguity_score > 0.85 OR novelty_score > 0.80"
+      action: "force_lane: swarm"
+      reason: "High uncertainty requires multi-perspective reconciliation."
+
+    - if: "budget_consumed_ratio > 0.85"
+      action: "restrict_lane_to: [fast, quality]"
+      reason: "Budget discipline active near session limits."
+
+  contextual_triggers:
+    privacy_high:
+      triggers:
+        - "file_content matches sensitive_regex"
+        - "directory_path matches [vault/secrets, .config]"
+        - "explicit_user_flag == true"
+
+    swarm_required:
+      triggers:
+        - "role_conflict_detected == true"
+        - "architectural_contradiction_detected == true"
+
+escalation_path:
+  default:
+    - lane: fast
+      on_fail: retry_with_quality
+    - lane: quality
+      on_fail: retry_with_swarm
+    - lane: swarm
+      on_fail: escalate_to_user
+
+  critical_task:
+    - lane: quality
+      on_fail: upgrade_to_swarm
+    - lane: swarm
+      on_fail: escalate_to_user

@@ -163,8 +163,8 @@ def test_routing_logic(data):
     return results
 
 def main():
-    base_dir = str(Path(__file__).resolve().parents[1])
-    config_path = str(Path(base_dir) / "configs/tooling/mcp_profiles.json")
+    base_dir = Path(__file__).resolve().parents[2]
+    config_path = str(base_dir / "configs/tooling/mcp_profiles.json")
     
     print(f"{YELLOW}{'='*60}{NC}")
     print(f"{YELLOW}MCP Profiles Validation Test{NC}")

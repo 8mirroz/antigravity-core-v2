@@ -12,6 +12,7 @@ from typing import Any
 from .model_router import UnifiedRouter
 from .routing_vector import RoutingVectorClassifier, RoutingVector
 from .yaml_compat import parse_simple_yaml
+from .config_loader import ModularConfigLoader, ConfigNode
 
 
 class WorkflowRouter:
@@ -23,6 +24,7 @@ class WorkflowRouter:
 
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = Path(repo_root)
+        self.loader = ModularConfigLoader(str(self.repo_root))
         self._unified = UnifiedRouter(repo_root)
         self._classifier = RoutingVectorClassifier(repo_root)
         self._wf_cache: dict[str, Any] | None = None
@@ -41,15 +43,21 @@ class WorkflowRouter:
     @property
     def _workflows(self) -> dict[str, Any]:
         if self._wf_cache is None:
-            raw = self._load_yaml(self._WORKFLOW_GRAPHS_PATH)
+            raw = self.loader.load_suite(self._WORKFLOW_GRAPHS_PATH)
             self._wf_cache = raw.get("workflows", {}) or {}
         return self._wf_cache
 
     @property
     def _platform_modes(self) -> dict[str, Any]:
         if self._mode_cache is None:
-            raw = self._load_yaml(self._PLATFORM_MODE_PATH)
-            self._mode_cache = raw.get("modes", {}) or {}
+            raw = self.loader.load_suite(self._PLATFORM_MODE_PATH)
+            
+            # Follow components to modes_catalog
+            catalog = ModularConfigLoader.get_component(raw, "modes_catalog")
+            if catalog:
+                self._mode_cache = catalog.get("modes", {}).to_dict()
+            else:
+                self._mode_cache = raw.get("modes", {}) or {}
         return self._mode_cache
 
     @property
@@ -154,6 +162,7 @@ class WorkflowRouter:
             base["memory_scope"] = wf_def.get("memory_scope", "project")
             base["workflow_tools"] = wf_def.get("tools", [])
             base["output_schema"] = wf_def.get("output_schema", "")
+            base["routing_profile"] = wf_def.get("routing_profile", "") # Pass the profile for arbitration
             base["routing_source"] = "workflow_first"
 
             # Enforce complexity floor from workflow definition

@@ -1,70 +1,41 @@
 {
-  "generated_at": "2026-04-10T16:00:00Z",
-  "baseline_commit": "HEAD",
-  "provider_parity": {
-    "parity_ok": true,
-    "enabled_and_registered": [
-      "agent_os_python",
-      "mlx_lm",
-      "zeroclaw"
-    ],
-    "enabled_but_unregistered": [],
-    "disabled_but_registered": [
-      "claw_code"
-    ],
-    "disabled_for_drift": [
-      "hermes",
-      "twentyfirst_agents"
+  "generated_at": "2026-04-10T20:20:00Z",
+  "snapshot_type": "audit_baseline_plus_current_reference",
+  "baseline": {
+    "composite_score": 52,
+    "maturity": "L2 workable",
+    "known_truth_blockers": [
+      "benchmark gate trust",
+      "validator false-green",
+      "provider/runtime drift",
+      "workflow reference drift",
+      "success-washing",
+      "trace schema drift",
+      "persona runtime enforcement gap",
+      "memory layering gap"
     ]
   },
-  "workflow_integrity": {
-    "catalog_refs_checked": 2,
-    "dangling_references": 0,
-    "actual_workflow_files": 12,
-    "integrity_ok": true
-  },
-  "benchmark_identity": {
-    "case_normalization": "FIXED — ::rN suffixes stripped, canonical coverage enforced",
-    "gate_hardening": "FIXED — gate fails when canonical coverage = 0",
-    "real_trace_separation": "IMPLEMENTED — real-trace-* classified separately"
-  },
-  "mcp_validator": {
-    "exit_code_fix": "FIXED — exits non-zero on schema errors, missing servers, or routing failures",
-    "false_green_eliminated": true
-  },
-  "success_washing": {
-    "runtime_provider_selected": "FIXED — status changed from 'ok' to 'selected'",
-    "verification_result": "FIXED — status reflects actual verification_state (warn when not-run)",
-    "agent_run_completed": "FIXED — status includes verification_state (completed_unverified when not-run)",
-    "new_event_added": "runtime_provider_completed — emitted after provider.run() with output status"
-  },
-  "observability": {
-    "trace_schema_version": "v2.1",
-    "new_event_types_added": 9,
-    "status_values_expanded": [
-      "selected",
-      "executed",
-      "completed_unverified",
-      "warn",
-      "degraded"
-    ]
-  },
-  "persona_enforcement": {
-    "persona_docs": "present (10/10)",
-    "mode_router_missing_modes": [
-      "critique",
-      "strategize"
-    ],
-    "eval_cases_mode_coverage": "GAP — no mode-specific eval cases found",
-    "governor_callable": true,
-    "zera_skills_published": false,
-    "overall": "PARTIAL — docs strong, enforcement weak"
-  },
-  "external_governance": {
-    "surfaces_identified": 5,
-    "critical_risk": 1,
-    "high_risk": 2,
-    "medium_risk": 2,
-    "status": "documented, not yet absorbed"
+  "latest_validation": {
+    "benchmark_strict": {
+      "status": "fail",
+      "exit_code": 2
+    },
+    "mcp_profiles": {
+      "status": "fail",
+      "exit_code": 1
+    },
+    "workflow_model_alias_validator": {
+      "status": "fail",
+      "exit_code": 1
+    },
+    "provider_health": {
+      "status": "pass",
+      "exit_code": 0,
+      "parity_ok": true
+    },
+    "trace_schema_runtime_validation": {
+      "status": "fail",
+      "exit_code": 1
+    }
   }
 }

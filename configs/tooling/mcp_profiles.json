@@ -99,12 +99,7 @@
         "memory",
         "sequential-thinking",
         "context7",
-        "perplexity-ask",
-        "exa",
-        "obsidian-semantic",
-        "obsidian-disk",
-        "google-llm",
-        "obsidian-memory"
+        "perplexity-ask"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -112,13 +107,8 @@
       "description": "Deep knowledge retrieval \u2014 semantic search over vault (T5/C3+)",
       "servers": [
         "memory",
-        "exa",
-        "obsidian-semantic",
-        "obsidian-disk",
         "sequential-thinking",
-        "context7",
-        "google-llm",
-        "obsidian-memory"
+        "context7"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -137,8 +127,7 @@
         "filesystem",
         "github",
         "memory",
-        "context7",
-        "lsp-bridge"
+        "context7"
       ],
       "feature_flag": "ENABLE_LSP_BRIDGE"
     },
@@ -149,8 +138,7 @@
         "memory",
         "context7",
         "stitch",
-        "magicui",
-        "browser"
+        "magicui"
       ]
     },
     "swarm": {
@@ -163,14 +151,7 @@
         "qwen-context",
         "sequential-thinking",
         "openrouter",
-        "mcp-antigravity-context",
-        "exa",
-        "obsidian-semantic",
-        "obsidian-memory",
-        "obsidian-disk",
-        "openclaude-executor",
-        "google-llm",
-        "agent-pool"
+        "mcp-antigravity-context"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -179,8 +160,7 @@
       "servers": [
         "filesystem",
         "github",
-        "memory",
-        "agent-pool"
+        "memory"
       ]
     },
     "data-scraping": {
@@ -188,8 +168,7 @@
       "servers": [
         "filesystem",
         "memory",
-        "context7",
-        "browser"
+        "context7"
       ]
     },
     "config": {
@@ -216,8 +195,7 @@
         "github",
         "memory",
         "context7",
-        "qwen-context",
-        "agent-pool"
+        "qwen-context"
       ]
     },
     "architect": {
@@ -228,10 +206,7 @@
         "memory",
         "context7",
         "sequential-thinking",
-        "mcp-antigravity-context",
-        "obsidian-semantic",
-        "obsidian-memory",
-        "agent-pool"
+        "mcp-antigravity-context"
       ]
     },
     "telegram": {
@@ -361,10 +336,18 @@
       ],
       "complexity": [
         "C3",
-        "C4",
         "C5"
       ],
       "profile": "knowledge"
+    },
+    {
+      "task_type": [
+        "T5"
+      ],
+      "complexity": [
+        "C4"
+      ],
+      "profile": "data-scraping"
     },
     {
       "task_type": [

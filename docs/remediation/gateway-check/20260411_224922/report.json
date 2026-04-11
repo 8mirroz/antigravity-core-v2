@@ -1,0 +1,9 @@
+{
+  "gateway_status_output": "✗ Gateway is not running\n\nRecent gateway health:\n  ⚠ Last startup issue: all configured messaging platforms failed to connect\n\nTo start:\n  hermes gateway          # Run in foreground\n  hermes gateway install  # Install as user service\n  sudo hermes gateway install --system  # Install as boot-time system service\n",
+  "gateway_returncode": 0,
+  "adapters_detected": false,
+  "adapters_ok": true,
+  "gateway_config": {},
+  "decision": "ok",
+  "timestamp": "2026-04-11T19:49:22.717080+00:00"
+}

@@ -1,6 +1,12 @@
 {
-  "state_hash": "08ff93b9165ee7811e1b58068ac27018",
+  "state_hash": "abf388c0af2ddadfcfeb624b8bd0ccd0",
   "skills": [
+    {
+      "name": "zera-style-curator",
+      "path": ".agent/skills/zera-style-curator/SKILL.md",
+      "triggers": [],
+      "description": "Refined aesthetic and lifestyle guidance aligned to user preferences and context."
+    },
     {
       "name": "using-git-worktrees",
       "path": ".agent/skills/using-git-worktrees/SKILL.md",
@@ -14,6 +20,18 @@
       "description": "Create premium interfaces using the unified Antigravity design-system package."
     },
     {
+      "name": "zera-core",
+      "path": ".agent/skills/zera-core/SKILL.md",
+      "triggers": [],
+      "description": "Core operating behavior for Zera persona (truthfulness, care, anti-sycophancy, action orientation)."
+    },
+    {
+      "name": "zera-muse",
+      "path": ".agent/skills/zera-muse/SKILL.md",
+      "triggers": [],
+      "description": "Creative support mode for ideation while preserving practicality and coherence."
+    },
+    {
       "name": "test-driven-development",
       "path": ".agent/skills/test-driven-development/SKILL.md",
       "triggers": [],
@@ -24,6 +42,12 @@
       "path": ".agent/skills/telegram-miniapp/SKILL.md",
       "triggers": [],
       "description": "Develop Telegram Mini Apps using React and native SDKs"
+    },
+    {
+      "name": "zera-strategist",
+      "path": ".agent/skills/zera-strategist/SKILL.md",
+      "triggers": [],
+      "description": "Strategic planning mode for turning goals into prioritized execution paths."
     },
     {
       "name": "write-a-prd",
@@ -138,6 +162,12 @@
       "path": ".agent/skills/receiving-code-review/SKILL.md",
       "triggers": [],
       "description": "How to process and apply feedback from code reviews (human or agent)."
+    },
+    {
+      "name": "zera-researcher",
+      "path": ".agent/skills/zera-researcher/SKILL.md",
+      "triggers": [],
+      "description": "Source-aware research mode for reliable synthesis and decision support."
     },
     {
       "name": "react-doctor-analyzer",
@@ -382,286 +412,288 @@
   ],
   "rules": [
     {
-      "name": "QWEN",
-      "path": "configs/rules/QWEN.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "GLOBAL_RULE_RU",
-      "path": "configs/rules/GLOBAL_RULE_RU.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "ANTI_CHAOS",
-      "path": "configs/rules/ANTI_CHAOS.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "AGENT_ONLY",
-      "path": "configs/rules/AGENT_ONLY.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "TASK_ROUTING",
-      "path": "configs/rules/TASK_ROUTING.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "SECURITY_RULES",
-      "path": "configs/rules/SECURITY_RULES.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "META_PROMPT",
-      "path": "configs/rules/META_PROMPT.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "BUILD_PROFILE",
-      "path": "configs/rules/BUILD_PROFILE.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "LEGACY_CODE_PROTECTION",
-      "path": "configs/rules/LEGACY_CODE_PROTECTION.md",
-      "type": "domain_rule"
-    },
-    {
-      "name": "ENGINEERING_STANDARDS",
-      "path": "configs/rules/ENGINEERING_STANDARDS.md",
-      "type": "domain_rule"
+      "name": "GLOBAL_RULES",
+      "path": "RULES.md",
+      "type": "global",
+      "role": "entrypoint_doc",
+      "layer": "L2",
+      "priority": 0,
+      "required": true,
+      "status": "active",
+      "source_of_truth": false
     },
     {
       "name": "WORKSPACE_STANDARD",
       "path": "configs/rules/WORKSPACE_STANDARD.md",
-      "type": "domain_rule"
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 10,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
     },
     {
-      "name": "GLOBAL_RULES",
-      "path": "RULES.md",
-      "type": "global"
+      "name": "AGENT_ONLY",
+      "path": "configs/rules/AGENT_ONLY.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 20,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "ENGINEERING_STANDARDS",
+      "path": "configs/rules/ENGINEERING_STANDARDS.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 30,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "BUILD_PROFILE",
+      "path": "configs/rules/BUILD_PROFILE.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 40,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "GLOBAL_RULE_RU",
+      "path": "configs/rules/GLOBAL_RULE_RU.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 50,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "TASK_ROUTING",
+      "path": "configs/rules/TASK_ROUTING.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 60,
+      "required": true,
+      "status": "active",
+      "source_of_truth": false
+    },
+    {
+      "name": "SECURITY_RULES",
+      "path": "configs/rules/SECURITY_RULES.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 70,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "META_PROMPT",
+      "path": "configs/rules/META_PROMPT.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 80,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "QWEN",
+      "path": "configs/rules/QWEN.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 90,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "LEGACY_CODE_PROTECTION",
+      "path": "configs/rules/LEGACY_CODE_PROTECTION.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 100,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
+    },
+    {
+      "name": "ANTI_CHAOS",
+      "path": "configs/rules/ANTI_CHAOS.md",
+      "type": "domain_rule",
+      "role": "rule_document",
+      "layer": "L2",
+      "priority": 110,
+      "required": true,
+      "status": "active",
+      "source_of_truth": true
     }
   ],
   "workflows": [
     {
       "name": "error-healing",
       "path": ".agent/workflows/error-healing.md",
-      "description": "Протокол лечения ошибок (Error Healing Protocol) с использованием Perplexity"
-    },
-    {
-      "name": "zera-evolve",
-      "path": ".agent/workflows/zera-evolve.md",
-      "description": "Zera infinite self-evolution loop — runs continuously until stopped"
-    },
-    {
-      "name": "skill-install",
-      "path": ".agent/workflows/skill-install.md",
-      "description": "Intelligent skill discovery and installation system for project setup"
+      "description": "Systematic debugging workflow for failures and regressions."
     },
     {
       "name": "explore",
       "path": ".agent/workflows/explore.md",
-      "description": "Explore complex problems deeply using a \"Search Outward + Diverge Inward\" dual-spiral approach to produce structured insights. Ideal for technical research, solution selection, and brainstorming."
-    },
-    {
-      "name": "cli-cline",
-      "path": ".agent/workflows/cli-cline.md",
-      "description": ""
-    },
-    {
-      "name": "cli-kilo",
-      "path": ".agent/workflows/cli-kilo.md",
-      "description": ""
+      "description": "深度探索复杂问题，通过\"向外搜索 + 向内发散\"双向螺旋产出结构化洞察，适用于技术调研、方案选型和头脑风暴。"
     },
     {
       "name": "drift-validator",
       "path": ".agent/workflows/drift-validator.md",
-      "description": "Read-only integrity validation for skills, routing, and MCP profile consistency"
+      "description": "Validate that configs, runtime state, docs, and validators still agree."
+    },
+    {
+      "name": "validate",
+      "path": ".agent/workflows/validate.md",
+      "description": ""
     },
     {
       "name": "infa",
       "path": ".agent/workflows/infa.md",
-      "description": "Отображает полный список доступных workflows в системе Antigravity OS с описанием и рекомендациями по выбору пути."
+      "description": "Show system information and available workflows."
     },
     {
       "name": "repo-memory-refresh",
       "path": ".agent/workflows/repo-memory-refresh.md",
-      "description": "Refresh repository memory catalog and aliases for fast agent navigation"
-    },
-    {
-      "name": "memfree",
-      "path": ".agent/workflows/memfree.md",
-      "description": "Гибридный AI-поиск и наполнение базы знаний (MemFree + Antigravity)"
+      "description": "Refresh repository memory before planning or execution."
     },
     {
       "name": "triage",
       "path": ".agent/workflows/triage.md",
-      "description": ""
+      "description": "Classify incoming tasks by type, complexity, risk, and required gates."
     },
     {
       "name": "self-learning-retro",
       "path": ".agent/workflows/self-learning-retro.md",
-      "description": "Post-task retrospective capture to docs/ki and optional pattern extraction"
+      "description": "Retrospective loop for extracting reliable process improvements."
     },
     {
       "name": "change",
       "path": ".agent/workflows/change.md",
-      "description": "Handle tweak-level change requests via a 7-question assessment. Strictly limited to modifying existing tasks, prohibiting new tasks or features. Guide users to /genesis for new tasks."
-    },
-    {
-      "name": "antiq-v3-audit",
-      "path": ".agent/workflows/antiq-v3-audit.md",
-      "description": "Deterministic UX/UI audit workflow for AntiQ v3 (saas, ecommerce, luxury) with schema-first outputs and routing alignment."
+      "description": "处理微调级变更请求，通过 7 问题法严格评估，仅允许修改已有任务的细节，禁止创建新任务或添加新功能。需要新任务时引导用户运行 /genesis。"
     },
     {
       "name": "challenge",
       "path": ".agent/workflows/challenge.md",
-      "description": "Systematically challenge project decisions via a 3-dimensional review framework (System Design, Runtime Simulation, Engineering Implementation) to prove risks exist with evidence, producing a graded issue list."
+      "description": "对项目决策进行系统性挑战，通过三维度审查框架（系统设计、运行模拟、工程实现）深度分析，用证据证明风险真实存在，产出分级问题清单。"
     },
     {
       "name": "genesis",
       "path": ".agent/workflows/genesis.md",
-      "description": "Full process from 0 to code, transforming vague ideas into clear PRDs, architecture docs, and ADRs. Suitable for new projects, major refactoring, or architecture upgrades."
-    },
-    {
-      "name": "auto-evo-promotion",
-      "path": ".agent/workflows/auto-evo-promotion.md",
-      "description": "Автоматическая промоция лучших решений из Ralph's Loop и ретроспектив в build-memory и docs/patterns"
-    },
-    {
-      "name": "run-benchmark",
-      "path": ".agent/workflows/run-benchmark.md",
-      "description": "Запуск и анализ унифицированного бенчмарка мультиагентной системы"
+      "description": "从 0 到代码的项目启动全流程，将模糊想法转化为清晰的 PRD、架构文档和 ADR，适用于新项目立项、重大功能重构或架构升级。"
     },
     {
       "name": "project-bootstrap-guided",
       "path": ".agent/workflows/project-bootstrap-guided.md",
-      "description": "Guided template-driven project bootstrap from architecture/stack selection to launch and admin baseline with user checkpoints"
-    },
-    {
-      "name": "meta-learning-loop",
-      "path": ".agent/workflows/meta-learning-loop.md",
-      "description": "Autonomous Meta-Learning Loop (AMLL) — бесконечный цикл поиска новинок, тестирования в бета-системе и дистилляции знаний"
+      "description": "Guided project bootstrap with checkpoints and validation."
     },
     {
       "name": "build-memory-capture",
       "path": ".agent/workflows/build-memory-capture.md",
-      "description": "Capture and promote proven builds/settings/algorithms into Build Memory Library"
+      "description": "Capture durable lessons after a completed task."
+    },
+    {
+      "name": "critic",
+      "path": ".agent/workflows/critic.md",
+      "description": ""
     },
     {
       "name": "kilo-mode-routing",
       "path": ".agent/workflows/kilo-mode-routing.md",
-      "description": "Kilo Mode Routing: A specialized workflow utilizing mode-based execution (Architect, Code, Debug, etc.) with free models like MiniMax, Giga Potato, and Trinity."
+      "description": "Role-based planning, coding, debugging, and review flow."
     },
     {
       "name": "craft",
       "path": ".agent/workflows/craft.md",
-      "description": "Create high-quality workflows, skills, and prompts by blending industry best practices with practical experience, providing standard frameworks for Workflow/Skill/Prompt modes."
+      "description": "创建高质量的工作流、技能和提示词，融合行业最佳实践与实战经验，提供 Workflow/Skill/Prompt 三种模式的标准框架。"
+    },
+    {
+      "name": "qwen-orchestration",
+      "path": ".agent/workflows/qwen-orchestration.md",
+      "description": ""
+    },
+    {
+      "name": "session-memory",
+      "path": ".agent/workflows/session-memory.md",
+      "description": "Управление памятью сессии — запись контекста при старте и сохранение summary перед сжатием. Предотвращает деградацию точности при \"Session compressed N times\"."
     },
     {
       "name": "swarm-review",
       "path": ".agent/workflows/swarm-review.md",
-      "description": ""
-    },
-    {
-      "name": "cli-codex",
-      "path": ".agent/workflows/cli-codex.md",
-      "description": ""
+      "description": "Final review gate for multi-file or C3+ changes."
     },
     {
       "name": "multi-agent-routing",
       "path": ".agent/workflows/multi-agent-routing.md",
-      "description": ""
+      "description": "Standard multi-agent routing for complex execution."
     },
     {
       "name": "swarm-plan",
       "path": ".agent/workflows/swarm-plan.md",
-      "description": ""
+      "description": "Plan coordinated multi-agent or multi-lane execution."
     },
     {
       "name": "multi-agent-routing-v3-free-first",
       "path": ".agent/workflows/multi-agent-routing-v3-free-first.md",
-      "description": "Agent OS v3 Free-First build (experimental): /neo planning, architecture council, mid-tier orchestration, Ralph loops for free-agent swarm"
+      "description": "Free-first multi-agent routing with premium escalation gates."
     },
     {
       "name": "design-system",
       "path": ".agent/workflows/design-system.md",
-      "description": "Design detailed technical docs for single systems via best practice research and deep thinking, producing full System Design with architecture diagrams, API design, and trade-offs."
+      "description": "为单个系统设计详细的技术文档，通过调研最佳实践和深度思考产出完整的 System Design，包含架构图、接口设计和 Trade-offs 讨论。"
     },
     {
       "name": "axel",
       "path": ".agent/workflows/axel.md",
-      "description": "Axel hybrid workflow: сначала /neo-style планирование, затем автоматический запуск инструмента ag-auto"
-    },
-    {
-      "name": "photopea-asset-gen",
-      "path": ".agent/workflows/photopea-asset-gen.md",
-      "description": "Автоматическая генерация и обработка ассетов через Photopea API"
-    },
-    {
-      "name": "agent-coordination",
-      "path": ".agent/workflows/agent-coordination.md",
-      "description": ""
+      "description": "Architecture-first execution flow for high-uncertainty changes."
     },
     {
       "name": "ai-bot-kb",
       "path": ".agent/workflows/ai-bot-kb.md",
-      "description": "Build AI-powered chatbots with knowledge bases (RAG, fine-tuning, multi-platform). End-to-end from platform selection to KB maintenance."
-    },
-    {
-      "name": "cli-qwen",
-      "path": ".agent/workflows/cli-qwen.md",
-      "description": ""
+      "description": "Knowledge-base workflow for AI bot and RAG systems."
     },
     {
       "name": "task-blueprint-selection",
       "path": ".agent/workflows/task-blueprint-selection.md",
-      "description": "Select the most effective task-specific architecture, stack, rules, skills, sources, and repos using Antigravity memory"
-    },
-    {
-      "name": "cli-opencode",
-      "path": ".agent/workflows/cli-opencode.md",
-      "description": ""
-    },
-    {
-      "name": "model-ab-testing",
-      "path": ".agent/workflows/model-ab-testing.md",
-      "description": "A/B-тестирование моделей: автоматический выбор варианта, замер метрик, формирование рекомендаций"
+      "description": "Select the best local implementation blueprint for the task."
     },
     {
       "name": "scout",
       "path": ".agent/workflows/scout.md",
-      "description": "Detect system risks, hidden coupling, and \"modify-and-explode\" traps through Git hotspot analysis and Gap Analysis, producing risk reports. Suitable for legacy projects or major changes."
-    },
-    {
-      "name": "cli-kiro",
-      "path": ".agent/workflows/cli-kiro.md",
-      "description": ""
-    },
-    {
-      "name": "browser-use",
-      "path": ".agent/workflows/browser-use.md",
-      "description": "Автоматизация браузера через Antigravity Browser Control (MCP)"
+      "description": "探测系统风险、隐藏耦合和\"改了就炸\"的暗坑，通过 Git 热点分析和 Gap Analysis 产出风险报告，适用于接手遗留项目或重大变更前。"
     },
     {
       "name": "polyglot-autoevo-routing",
       "path": ".agent/workflows/polyglot-autoevo-routing.md",
-      "description": "Polyglot auto-optimization routing for multi-language, multi-model execution with cross-agent handoffs and self-improving memory"
+      "description": "Route multi-language work across bounded lanes."
     },
     {
       "name": "blueprint",
       "path": ".agent/workflows/blueprint.md",
-      "description": "Decompose architecture design into executable WBS task lists, each with acceptance criteria and verification instructions, generating Mermaid dependency graphs. Prerequisite is completing /genesis."
+      "description": "将架构设计拆解为可执行的 WBS 任务清单，每个任务带验收标准和验证说明，生成 Mermaid 依赖图，前提是已完成 /genesis。"
     },
     {
       "name": "ralph-loop",
       "path": ".agent/workflows/ralph-loop.md",
-      "description": "Ralph's Loop — бесконечный цикл самоулучшения с выбором лучшего решения из N итераций"
-    },
-    {
-      "name": "coverage-quality-swarm",
-      "path": ".agent/workflows/coverage-quality-swarm.md",
-      "description": "Coverage-first workflow with quality gate, using free model pool and lightweight reviewer for stabilization."
+      "description": "Bounded evolutionary optimization loop."
     }
   ],
   "configs": [
@@ -675,12 +707,6 @@
       "name": "zera_external_imports",
       "path": "configs/tooling/zera_external_imports.yaml",
       "ext": ".yaml",
-      "layer": "tooling"
-    },
-    {
-      "name": "eggent_algorithm_matrix",
-      "path": "configs/tooling/eggent_algorithm_matrix.json",
-      "ext": ".json",
       "layer": "tooling"
     },
     {
@@ -705,12 +731,6 @@
       "name": "self-refusal-rules",
       "path": "configs/tooling/self-refusal-rules.yaml",
       "ext": ".yaml",
-      "layer": "tooling"
-    },
-    {
-      "name": "polyglot_execution_matrix",
-      "path": "configs/tooling/polyglot_execution_matrix.json",
-      "ext": ".json",
       "layer": "tooling"
     },
     {
@@ -786,8 +806,8 @@
       "layer": "tooling"
     },
     {
-      "name": "repo_aliases_policy",
-      "path": "configs/tooling/repo_aliases_policy.json",
+      "name": "agent-pool.config",
+      "path": "configs/tooling/agent-pool.config.json",
       "ext": ".json",
       "layer": "tooling"
     },
@@ -822,6 +842,12 @@
       "layer": "tooling"
     },
     {
+      "name": "zera_promotion_policy",
+      "path": "configs/tooling/zera_promotion_policy.yaml",
+      "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
       "name": "drift-detection-rules",
       "path": "configs/tooling/drift-detection-rules.yaml",
       "ext": ".yaml",
@@ -831,6 +857,12 @@
       "name": "strategy-selection-engine",
       "path": "configs/tooling/strategy-selection-engine.yaml",
       "ext": ".yaml",
+      "layer": "tooling"
+    },
+    {
+      "name": "zera_promotion_artifact_schema",
+      "path": "configs/tooling/zera_promotion_artifact_schema.json",
+      "ext": ".json",
       "layer": "tooling"
     },
     {
@@ -912,6 +944,12 @@
       "layer": "tooling"
     },
     {
+      "name": "zera_evolution_state.schema",
+      "path": "configs/tooling/zera_evolution_state.schema.json",
+      "ext": ".json",
+      "layer": "tooling"
+    },
+    {
       "name": "source_trust_policy",
       "path": "configs/tooling/source_trust_policy.yaml",
       "ext": ".yaml",
@@ -927,12 +965,6 @@
       "name": "network_policy",
       "path": "configs/tooling/network_policy.yaml",
       "ext": ".yaml",
-      "layer": "tooling"
-    },
-    {
-      "name": "suite_manifest",
-      "path": "configs/tooling/suite_manifest.json",
-      "ext": ".json",
       "layer": "tooling"
     },
     {
@@ -1026,6 +1058,12 @@
       "layer": "tooling"
     },
     {
+      "name": "imported_background_jobs",
+      "path": "configs/tooling/imported_background_jobs.json",
+      "ext": ".json",
+      "layer": "tooling"
+    },
+    {
       "name": "notebooklm_integration",
       "path": "configs/tooling/notebooklm_integration.json",
       "ext": ".json",
@@ -1056,12 +1094,6 @@
       "layer": "tooling"
     },
     {
-      "name": "notebooklm_agent_router_templates",
-      "path": "configs/tooling/notebooklm_agent_router_templates.json",
-      "ext": ".json",
-      "layer": "tooling"
-    },
-    {
       "name": "prompt-ir-schema",
       "path": "configs/tooling/prompt-ir-schema.yaml",
       "ext": ".yaml",
@@ -1076,12 +1108,6 @@
     {
       "name": "repo_memory_catalog_schema",
       "path": "configs/tooling/repo_memory_catalog_schema.json",
-      "ext": ".json",
-      "layer": "tooling"
-    },
-    {
-      "name": "plugin_schema",
-      "path": "configs/tooling/plugin_schema.json",
       "ext": ".json",
       "layer": "tooling"
     },
@@ -1179,12 +1205,6 @@
       "name": "workflow_graphs",
       "path": "configs/global/workflow_graphs.yaml",
       "ext": ".yaml",
-      "layer": "global"
-    },
-    {
-      "name": "AUDIT_KNOWLEDGE_BASE",
-      "path": "configs/global/AUDIT_KNOWLEDGE_BASE.md",
-      "ext": ".md",
       "layer": "global"
     },
     {
@@ -1312,6 +1332,13 @@
       "description": "Дата: 2026-02-22"
     },
     {
+      "name": "CHANGELOG_2026-04-09",
+      "title": "Changelog",
+      "path": "docs/ki/CHANGELOG_2026-04-09.md",
+      "status": "unknown",
+      "description": "- Fixed `scripts/run_quality_checks.sh` root resolution and profile normalization."
+    },
+    {
       "name": "CLI_INTEGRATION_SUMMARY",
       "title": "CLI Tools Integration Summary",
       "path": "docs/ki/CLI_INTEGRATION_SUMMARY.md",
@@ -1380,6 +1407,13 @@
       "path": "docs/ki/KI-mcp-env-timeout.md",
       "status": "unknown",
       "description": "При старте системы Antigravity, MCP сервера инициализировались с ошибками (в логах `context deadline exceeded` для npx серверов) и падали процессы (например, `stitch`, `google-developer-knowledge`, `supabase-mcp-server`)"
+    },
+    {
+      "name": "KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10",
+      "title": "KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10",
+      "path": "docs/ki/KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10.md",
+      "status": "unknown",
+      "description": "- **task_id**: a7adbbcf-6b8b-4d75-b41a-8c2851e772d7"
     },
     {
       "name": "KI_CAPTURE_OMNI_LOOP_V5_2026-04-08",
@@ -1487,6 +1521,13 @@
       "description": "Дата: 2026-02-23"
     },
     {
+      "name": "RULES_ENTRY_ARCH_AUDIT_2026-04-12",
+      "title": "RULES Entry Architecture Audit (2026-04-12)",
+      "path": "docs/ki/RULES_ENTRY_ARCH_AUDIT_2026-04-12.md",
+      "status": "canonical",
+      "description": "`RULES.md` is retained as a human entrypoint, but machine consumers must treat"
+    },
+    {
       "name": "RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23",
       "title": "RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23",
       "path": "docs/ki/RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23.md",
@@ -1522,6 +1563,20 @@
       "description": "This registry provides a curated list of UI libraries and resources to accelerate premium design development."
     },
     {
+      "name": "WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE",
+      "title": "Wave 2+3 — Hermes Shadow Upgrade + Controlled Full Promote (Hardened)",
+      "path": "docs/ki/WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE.md",
+      "status": "unknown",
+      "description": "**Date:** 2026-04-11 (Wave 2), 2026-04-11 (Wave 3 hardening)"
+    },
+    {
+      "name": "WAVE_5_RUNTIME_EVIDENCE_INTEGRITY",
+      "title": "Wave 5 — Hermetic Tests, Real Rehearsal, Runtime Evidence Integrity",
+      "path": "docs/ki/WAVE_5_RUNTIME_EVIDENCE_INTEGRITY.md",
+      "status": "unknown",
+      "description": "**Date:** 2026-04-11"
+    },
+    {
       "name": "ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09",
       "title": "Zera Self-Evolution Loop — Руководство",
       "path": "docs/ki/ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09.md",
@@ -1551,7 +1606,7 @@
     },
     {
       "name": "benchmark_latest",
-      "title": "Benchmark Report: 2026-04-08 06:13:09",
+      "title": "Benchmark Report: 2026-04-10 23:07:35",
       "path": "docs/ki/benchmark_latest.md",
       "status": "unknown",
       "description": "- **Run ID**: `d736ea14-257e-46d5-913b-e258443d05c0`"
@@ -1569,6 +1624,13 @@
       "path": "docs/ki/multi_agent_analysis_2026_RU.md",
       "status": "unknown",
       "description": "> [!INFO]"
+    },
+    {
+      "name": "omniroute-integration",
+      "title": "🌌 OmniRoute Integration — Knowledge Item",
+      "path": "docs/ki/omniroute-integration.md",
+      "status": "unknown",
+      "description": "OmniRoute is an AI gateway providing smart routing, auto-fallbacks, and unified API access. In the Antigravity ecosystem, it serves as a central hub for multi-provider LLM management."
     },
     {
       "name": "retro-2026-04-08-self-learning",
@@ -1606,36 +1668,10 @@
       "description": "- Telegram responses intermittently showed generic Hermes identity (\"Hermes Agent, Nous Research\") instead of Zera persona."
     }
   ],
-  "wiki": [
-    {
-      "name": "_index",
-      "title": "Wiki-Core Index",
-      "path": "repos/data/knowledge/wiki-core/wiki/_index.md",
-      "status": "unknown",
-      "description": "This wiki layer stores derived markdown knowledge for Antigravity Core. Raw sources stay in `raw/`; maintained synthesis lives in `wiki/`.",
-      "layer": "wiki-core"
-    }
-  ],
+  "wiki": [],
   "validation": {
     "missing_paths": [],
     "stale_docs": []
   },
-  "experience": [
-    {
-      "name": "2026-04-08-ui-refactor",
-      "path": "brain/experience/2026-04-08-ui-refactor.md"
-    },
-    {
-      "name": "2026-04-08-omni-evolution-loop",
-      "path": "brain/experience/2026-04-08-omni-evolution-loop.md"
-    },
-    {
-      "name": "2026-04-08-noise-test",
-      "path": "brain/experience/2026-04-08-noise-test.md"
-    },
-    {
-      "name": "2026-04-08-hybrid-intel-v4",
-      "path": "brain/experience/2026-04-08-hybrid-intel-v4.md"
-    }
-  ]
+  "experience": []
 }

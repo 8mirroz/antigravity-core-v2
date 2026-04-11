@@ -111,6 +111,18 @@ _TOP_LEVEL_EVENT_FIELDS = {
     "user_acceptance",
     "memory_hit_rate",
     "region_profile_used",
+    # Modular Suite v2/v3 Fields
+    "intent_class",
+    "arbitration_rule_id",
+    "lane_selected",
+    "risk_score_aggregate",
+    "escalation_triggered",
+    "memory_pollution_index",
+    "gate_id",
+    "gate_status",
+    "slo_breach_detected",
+    "recovery_action_id",
+    "identity_persona_version",
 }
 
 
@@ -143,6 +155,8 @@ def _default_component(event_type: str) -> str:
         return "agent"
     if event_type.startswith("ml_"):
         return "ml"
+    if event_type.startswith("gate_") or event_type.startswith("override_"):
+        return "quality_gates"
     return "agent"
 
 

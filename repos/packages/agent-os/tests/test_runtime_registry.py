@@ -101,6 +101,47 @@ class TestRuntimeRegistry(unittest.TestCase):
             self.assertEqual(decision["max_actions"], 4)
             self.assertTrue(decision["proof_required"])
 
+    def test_provider_parity_report_detects_enabled_unregistered_provider(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {
+                        "agent_os_python": {"enabled": True, "fallback_chain": []},
+                        "hermes": {"enabled": True, "fallback_chain": ["agent_os_python"]},
+                    },
+                    "routing_overrides": [],
+                },
+            )
+            registry = RuntimeRegistry(repo)
+            report = registry.provider_parity_report()
+            self.assertFalse(report["parity_ok"])
+            self.assertIn("hermes", report["enabled_but_unregistered"])
+
+    def test_enabled_unregistered_provider_falls_back_to_registered_default(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {
+                    "default_provider": "agent_os_python",
+                    "providers": {
+                        "agent_os_python": {"enabled": True, "fallback_chain": []},
+                        "hermes": {"enabled": True, "fallback_chain": ["agent_os_python"]},
+                    },
+                    "routing_overrides": [
+                        {"task_type": ["T4"], "complexity": ["C4"], "provider": "hermes"}
+                    ],
+                },
+            )
+            registry = RuntimeRegistry(repo)
+            decision = registry.resolve(task_type="T4", complexity="C4")
+            self.assertEqual(decision["runtime_provider_requested"], "hermes")
+            self.assertEqual(decision["runtime_provider"], "agent_os_python")
+            self.assertIn("unregistered", decision["runtime_reason"])
+
     def test_t7_route_falls_back_when_zeroclaw_disabled(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)

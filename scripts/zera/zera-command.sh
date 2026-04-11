@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# 4. Background pinger to ensure the title sticks in VS Code (overcoming zsh hooks)
+(
+  # Give the shell and hermes a moment to initialize
+  sleep 0.5
+  for i in {1..5}; do
+    printf "\033]0;ZeRa ❤️\007"
+    printf "\033]1;ZeRa ❤️\007"
+    printf "\033]633;P;Icon=heart\007"
+    sleep 0.5
+  done
+) & disown
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 AGENT_OS="$ROOT/repos/packages/agent-os"
 
 if [[ "${AG_SKIP_PREFLIGHT:-0}" != "1" ]]; then
@@ -12,5 +23,10 @@ if [[ "${AG_SKIP_PREFLIGHT:-0}" != "1" ]]; then
   fi
 fi
 
-cd "$AGENT_OS"
-exec uv run python ../../../scripts/zera_command_runtime.py "$@"
+if [ $# -eq 0 ]; then
+  # Default to interactive chat if no arguments
+  exec /Users/user/.local/bin/hermes -p zera chat
+else
+  cd "$AGENT_OS"
+  exec uv run python "../../../scripts/zera/zera_command_runtime.py" "$@"
+fi

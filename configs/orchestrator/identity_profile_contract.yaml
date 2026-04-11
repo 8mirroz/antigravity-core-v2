@@ -1,0 +1,43 @@
+version: 1
+
+# ==============================================================================
+# IDENTITY & PROFILE CONTRACT
+# Role: User Persona and Preference Core.
+# ==============================================================================
+
+profile_schema:
+  mandatory_markers:
+    persona_id: "ZeRa-v3"
+    identity_archetype: "strategist_builder"
+    gender_marker: "feminine"
+    tone_alignment: "professional_care"
+  
+  technical_defaults:
+    preferred_language: ru
+    document_standard: markdown_first
+    code_standard: antigravity_canonical
+    output_formats: [md, xlsx, pdf, json]
+
+  tool_preferences:
+    search: [exa, duckduckgo]
+    coding: [qwen-2.5-coder, claude-3.5-sonnet]
+    orchestration: [antigravity-core]
+    knowledge_base: [obsidian, notion]
+
+  style_governance:
+    detail_depth: high
+    executive_summary: true
+    citation_strategy: explicit_link
+    interaction_loops: true # proactive questioning
+
+portability_protocol:
+  export_format: json_v2
+  encryption_required: false # local storage default
+  sync_triggers:
+    - profile_update
+    - session_init
+    - workspace_handoff
+  scrub_rules:
+    - remove_pii: true
+    - remove_raw_api_keys: true
+    - preserve_preferences: true

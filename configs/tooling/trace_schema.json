@@ -593,17 +593,6 @@
         "data"
       ]
     },
-    "runtime_workflow_missing": {
-      "required": [
-        "status",
-        "task_type",
-        "complexity"
-      ],
-      "optional": [
-        "message",
-        "data"
-      ]
-    },
     "skill_selection_metadata": {
       "required": [
         "status",
@@ -675,11 +664,82 @@
         "data"
       ]
     },
+    "context_budget_exceeded": {
+      "required": [
+        "status",
+        "original_size_bytes",
+        "truncated_size_bytes",
+        "hard_threshold_bytes"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
     "runtime_workflow_missing": {
       "required": [
         "status",
         "task_type",
         "complexity"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "memory_write_blocked": {
+      "required": [
+        "status",
+        "key",
+        "scope"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "memory_write_completed": {
+      "required": [
+        "status",
+        "key",
+        "scope"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "persona_docs_loaded": {
+      "required": [
+        "status",
+        "docs_loaded",
+        "total_docs",
+        "context_size_bytes"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "memory_retrieval_via_policy": {
+      "required": [
+        "status",
+        "items_retrieved",
+        "query",
+        "scopes"
+      ],
+      "optional": [
+        "message",
+        "data"
+      ]
+    },
+    "provider_state_transition": {
+      "required": [
+        "status",
+        "runtime_provider",
+        "provider_state_from",
+        "provider_state_to",
+        "reason"
       ],
       "optional": [
         "message",

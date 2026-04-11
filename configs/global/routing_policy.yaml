@@ -1,50 +1,60 @@
-version: 1
+version: 2
 
 # ==============================================================================
 # GLOBAL ROUTING ARBITRATION POLICY
 # Role: L1 — Strategy Arbitration Layer
 # ==============================================================================
-# Defines the high-level intent-based routing decisions. Overrides and guides
-# the base model/tier mapping defined in configs/orchestrator/router.yaml.
 
-routing:
-  prefer_local_when:
-    - privacy_high
-    - internet_unstable
-    - repeated_internal_task
-    - region_profile: russia_adapted
-    - sensitive_memory_access
+# Governance Suite Integration
+extends: configs/tooling/routing-matrix.yaml
+components:
+  intent_catalog: configs/orchestrator/routing_intent_catalog.yaml
+  arbitration_rules: configs/orchestrator/routing_arbitration_rules.yaml
+  audit_schema: configs/orchestrator/routing_audit_schema.yaml
 
-  prefer_deep_reasoning_when:
-    - task_complexity_high       # C4-C5 tiers from router.yaml
-    - multi_source_reconciliation
-    - architecture_decision      # T4 category tasks
-    - recursive_resolution_needed
+system_role:
+  name: global_routing_policy
+  layer: L1
+  purpose:
+    - define high-level intent-based routing decisions
+    - provide deterministic arbitration between execution lanes (Fast, Quality, Swarm)
+    - optimize task placement for quality, privacy, and cost
+    - ensure traceable and auditable routing outcomes
 
-  prefer_fast_mode_when:
-    - low_risk                   # C1-C2 tiers from router.yaml
-    - repetitive_formatting
-    - first_pass_needed
-    - immediate_user_feedback_req
+strategy_priority:
+  - privacy_preservation
+  - quality_first
+  - deterministic_execution
+  - resource_discipline
 
-  prefer_tool_heavy_mode_when:
-    - external_verification_needed
-    - artifact_generation_needed
-    - repository_change_requested
-    - memory_synthesis
+# Workflow Integration
+workflow_arbitration:
+  enabled: true
+  ruleset_ref: "configs/global/workflow_graphs.yaml"
+  fallback_to_intent_profile: true
+  enforce_complexity_floor: true
 
-  workflow_first_override:
-    enabled: true
-    # Links directly mapped to workflow_graphs.yaml
-    ruleset_ref: "configs/global/workflow_graphs.yaml"
-    # If the workflow lacks defined steps or hits a blocked connector, fallback to generic model routing
-    fallback_to_model_routing: true
+# Arbitration Modes
+modes:
+  standard:
+    intent_driven: true
+    allow_overrides: true
+  strict:
+    require_intent_match: true
+    block_unknown_intents: true
+    audit_all_decisions: true
+  failsafe:
+    default_lane: quality
+    on_error: escalate_to_user
 
 # ==============================================================================
 # EXTENSION SEMANTICS
 # ==============================================================================
-# Base file being extended. 
-extends: configs/tooling/routing-matrix.yaml
 extension_semantics:
-  merge_strategy: "deep_merge_override"
-  conflict_resolution: "global_takes_precedence"
+  merge_strategy: deep_merge_override
+  conflict_resolution: global_takes_precedence
+  integrity_checks_required: true
+  post_merge_actions:
+    - validate_intent_references
+    - validate_lane_availability
+    - emit_routing_init_audit

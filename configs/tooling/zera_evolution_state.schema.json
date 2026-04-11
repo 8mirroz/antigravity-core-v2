@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zera Evolution State",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "current_cycle",
+    "current_algorithm",
+    "next_algorithm",
+    "algorithm_order",
+    "last_error",
+    "consecutive_errors"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["idle", "running", "dry_run", "stopped", "failed", "frozen"]
+    },
+    "current_cycle": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_algorithm": {
+      "type": "string",
+      "minLength": 1
+    },
+    "next_algorithm": {
+      "type": "string",
+      "minLength": 1
+    },
+    "algorithm_order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "last_run": {
+      "type": ["string", "null"]
+    },
+    "last_error": {
+      "type": ["string", "null"]
+    },
+    "consecutive_errors": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_report": {
+      "type": ["string", "null"]
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

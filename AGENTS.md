@@ -36,8 +36,8 @@ The system operates on **4 layers of knowledge**, each accessible on demand:
                             │
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Layer 2 — RULES.md → configs/rules/*                      │
-│  Workspace standards, agent-only rules, security, routing   │
+│  Layer 2 — RULES.md + rules.registry.yaml → configs/rules/* │
+│  Human index + machine manifest for workspace/routing rules  │
 └─────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -73,6 +73,7 @@ The system operates on **4 layers of knowledge**, each accessible on demand:
 | Artifact | Purpose | When to Read |
 |----------|---------|--------------|
 | [`RULES.md`](./RULES.md) | Entry point to rule hierarchy + `swarmctl` commands | Always, before any structural change |
+| [`rules.registry.yaml`](./configs/rules/rules.registry.yaml) | Machine manifest: canonical order/status/consumers of rule docs | Before loader/catalog/runtime rule changes |
 | [`WORKSPACE_STANDARD`](./configs/rules/WORKSPACE_STANDARD.md) | Canonical placement, naming, directory responsibilities | Before creating/moving any file |
 | [`router.yaml`](./configs/orchestrator/router.yaml) | Source of Truth for task routing (C1–C5 tiers) | Before accepting or classifying any task |
 | [`multi-agent-routing`](./.agent/workflows/multi-agent-routing.md) | Swarm coordination protocol (v3.1) | Before spawning or coordinating agents |

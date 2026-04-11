@@ -1,65 +1,115 @@
-version: 1
+version: 3
+policy_id: quality_gates_master
+policy_family: structured_output_validation
+policy_tier: L1
+policy_status: active
+policy_owner: strategy_security_quality_layer
 
 # ==============================================================================
-# QUALITY GATES POLICY
-# Role: L1 — Strategy Security & Quality Validation Layer
-# Defines condition floors for structured content output.
+# POLICY ARCHITECTURE
 # ==============================================================================
+# This file is the primary entry point for quality validation.
+# It delegates definitions and execution rules to modular components.
 
-global_gates:
-  research:
-    - citations_required
-    - min_source_count
-    - contradiction_scan
-    - date_freshness_check
-    - source_diversity
-    - duplication_check
-    - factual_verification
+extends:
+  - configs/orchestrator/completion_gates.yaml
+  - configs/orchestrator/gate_catalog.yaml
+  - configs/orchestrator/gate_runtime_rules.yaml
+  - configs/orchestrator/gate_audit_schema.yaml
 
-  code:
-    - compile_or_lint_check
-    - architecture_match
-    - no_dead_imports
-    - test_pass_verification
-
-  docs:
-    - structure_consistency
-    - terminology_consistency
-    - no_placeholder_leaks
-    - tone_alignment
-
-  spreadsheets:
-    - formula_integrity
-    - merged_cells_policy
-    - printable_layout_check
-    - total_reconciliation
-
-  estimators:
-    - item_traceability
-    - missing_data_report
-    - unit_consistency
-
-severity:
-  block_on_fail:
-    # Any structured task failing these gates MUST abort or retry
-    - factual_verification
-    - formula_integrity
-    - compile_or_lint_check
-    - architecture_match
-    - missing_data_report
-  warn_on_fail:
-    # Task may proceed with user notification
-    - style_consistency
-    - verbosity_bounds
-    - date_freshness_check
-    - source_diversity
-
-# ==============================================================================
-# EXTENSION SEMANTICS
-# ==============================================================================
-extends: configs/orchestrator/completion_gates.yaml
 extension_semantics:
-  # Base completion_gates checks by Tier (C1-C5). This checks by Content-Type.
-  # Strategy: Evaluate BOTH. (AND Condition)
-  merge_strategy: "logical_AND_evaluation"
-  conflict_resolution: "strictest_applies"
+  merge_strategy: deep_merge_override
+  conflict_resolution: global_takes_precedence
+  integrity_checks_required: true # System MUST validate structure after merge
+
+# ==============================================================================
+# SYSTEM ROLE & GOVERNANCE
+# ==============================================================================
+system_role:
+  name: "Unified Quality Validation Layer"
+  purpose: "Deterministic enforcement of content-type quality gates."
+  strict_mode: true  # Unknown gates cause BLOCKING failure
+
+governance:
+  rules:
+    - all_referenced_gates_must_exist_in_catalog
+    - forbid_weakening_inherited_gates
+    - require_evidence_for_all_hard_validation
+    - version_increment_on_policy_change
+
+# ==============================================================================
+# ARTIFACT APPLICABILITY MATRIX
+# ==============================================================================
+# Defines which gates are applied to each artifact class.
+artifact_mapping:
+  research:
+    gates:
+      - citations_required
+      - min_source_count
+      - contradiction_scan
+      - date_freshness_check
+      - source_diversity
+      - duplication_check
+      - factual_verification
+  code:
+    gates:
+      - compile_or_lint_check
+      - architecture_match
+      - no_dead_imports
+      - test_pass_verification
+  docs:
+    gates:
+      - structure_consistency
+      - terminology_consistency
+      - no_placeholder_leaks
+      - tone_alignment
+      - style_consistency
+      - verbosity_bounds
+  spreadsheets:
+    gates:
+      - formula_integrity
+      - merged_cells_policy
+      - printable_layout_check
+      - total_reconciliation
+  estimators:
+    gates:
+      - item_traceability
+      - missing_data_report
+      - unit_consistency
+
+# ==============================================================================
+# COMPLEXITY-BASED DEPTH CONTROL (Inheritance Binding)
+# ==============================================================================
+# Adjusts checking depth based on task complexity tier (C1-C5).
+tier_overrides:
+  C1:
+    validation_mode: "light"
+    skip_heuristic_gates: true
+  C2:
+    validation_mode: "standard"
+  C3:
+    validation_mode: "standard"
+    require_detailed_reason: true
+  C4:
+    validation_mode: "thorough"
+    require_evidence_links: true
+    audit_granularity: "per_gate"
+  C5:
+    validation_mode: "critical"
+    zero_tolerance_on_warnings: true
+    require_multi_agent_consensus: true
+
+# ==============================================================================
+# ORCHESTRATION INTERFACES
+# ==============================================================================
+interfaces:
+  inputs: [task_metadata, artifact_type, artifact_payload, route_context]
+  outputs: [gate_results, overall_decision, audit_record, retry_advice]
+
+# ==============================================================================
+# METRICS & OBSERVABILITY
+# ==============================================================================
+observability:
+  audit_path: "logs/validation/audit_{run_id}.json"
+  trace_event_logging: true
+  metrics_emission: true

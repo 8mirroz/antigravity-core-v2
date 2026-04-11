@@ -11,10 +11,14 @@
 | **Quality & TDD** | [[test-driven-development]], [[run-benchmark]] | ⚪ Initial |
 
 ## 🧪 Agent Skills (Скиллы)
+- **[[zera-style-curator]]** (file:///.agent/skills/zera-style-curator/SKILL.md): Refined aesthetic and lifestyle guidance aligned to user preferences and context....
 - **[[using-git-worktrees]]** (file:///.agent/skills/using-git-worktrees/SKILL.md): Use when starting a new complex task to isolate changes from the main working directory....
 - **[[ui-premium]]** (file:///.agent/skills/ui-premium/SKILL.md): Create premium interfaces using the unified Antigravity design-system package....
+- **[[zera-core]]** (file:///.agent/skills/zera-core/SKILL.md): Core operating behavior for Zera persona (truthfulness, care, anti-sycophancy, action orientation)....
+- **[[zera-muse]]** (file:///.agent/skills/zera-muse/SKILL.md): Creative support mode for ideation while preserving practicality and coherence....
 - **[[test-driven-development]]** (file:///.agent/skills/test-driven-development/SKILL.md): Use when writing logic that needs to be robust, or when fixing bugs (reproduction test first)....
 - **[[telegram-miniapp]]** (file:///.agent/skills/telegram-miniapp/SKILL.md): Develop Telegram Mini Apps using React and native SDKs...
+- **[[zera-strategist]]** (file:///.agent/skills/zera-strategist/SKILL.md): Strategic planning mode for turning goals into prioritized execution paths....
 - **[[write-a-prd]]** (file:///.agent/skills/write-a-prd/SKILL.md): Create a PRD through user interview, codebase exploration, and module design, then submit as a GitHu...
 - **[[systematic-debugging]]** (file:///.agent/skills/systematic-debugging/SKILL.md): Use when investigating a reproducible bug, failing test, or runtime error. Prevents random trial-and...
 - **[[design-system-architect]]** (file:///.agent/skills/design-system-architect/SKILL.md): Generate and maintain design systems with token governance, page overrides, and adaptive source rout...
@@ -34,6 +38,7 @@
 - **[[design-an-interface]]** (file:///.agent/skills/design-an-interface/SKILL.md): Generate multiple radically different interface designs for a module using parallel sub-agents. Use ...
 - **[[requesting-code-review]]** (file:///.agent/skills/requesting-code-review/SKILL.md): Use when you want a second opinion on your code before human review....
 - **[[receiving-code-review]]** (file:///.agent/skills/receiving-code-review/SKILL.md): How to process and apply feedback from code reviews (human or agent)....
+- **[[zera-researcher]]** (file:///.agent/skills/zera-researcher/SKILL.md): Source-aware research mode for reliable synthesis and decision support....
 - **[[react-doctor-analyzer]]** (file:///.agent/skills/react-doctor-analyzer/SKILL.md): Assess and automatically heal React/Next.js projects by fixing performance, architecture, React warn...
 - **[[grill-me]]** (file:///.agent/skills/grill-me/SKILL.md): Interview the user relentlessly about a plan or design until reaching shared understanding, resolvin...
 - **[[subagent-driven-development]]** (file:///.agent/skills/subagent-driven-development/SKILL.md): Use when a task is complex (C5) and requires high quality. Orchestrates specialized sub-agents....
@@ -75,12 +80,6 @@
 - **[[claude-code-patterns]]** (file:///configs/skills/superpowers/claude-code-patterns/SKILL.md): Адаптированные паттерны из awesome-claude-code для локальной (offline-first) интеграции в Antigravit...
 - **[[memfree-engine]]** (file:///configs/skills/memfree-engine/SKILL.md): Hybrid AI Search Engine (Internet + Project Context + Docs)...
 
-## 📜 Recent Experience (Живой Опыт)
-- [[2026-04-08-ui-refactor]] (file:///brain/experience/2026-04-08-ui-refactor.md)
-- [[2026-04-08-omni-evolution-loop]] (file:///brain/experience/2026-04-08-omni-evolution-loop.md)
-- [[2026-04-08-noise-test]] (file:///brain/experience/2026-04-08-noise-test.md)
-- [[2026-04-08-hybrid-intel-v4]] (file:///brain/experience/2026-04-08-hybrid-intel-v4.md)
-
 ## 🗺️ Agent Harness Docs (Progressive Disclosure)
 - [[ADAPTATION_SYSTEM_V1_2026-04-07]] (file:///docs/ki/ADAPTATION_SYSTEM_V1_2026-04-07.md): KI: Adaptation System — Система адаптации агента — status=unknown
 - [[AGENT_EXPERIENCE_GRAPH]] (file:///docs/ki/AGENT_EXPERIENCE_GRAPH.md): 🧠 Agent Experience & Mastery Graph — status=unknown
@@ -90,6 +89,7 @@
 - [[ANTIGRAVITY_CORE_V4_OPTIMIZATION_2026-02-24]] (file:///docs/ki/ANTIGRAVITY_CORE_V4_OPTIMIZATION_2026-02-24.md): KI_CAPTURE_ANTIGRAVITY_CORE_V4_OPTIMIZATION_2026-02-24 — status=unknown
 - [[ANTIGRAVITY_V3_1_SYNC_CAPTURE_2026-02-22]] (file:///docs/ki/ANTIGRAVITY_V3_1_SYNC_CAPTURE_2026-02-22.md): KI_CAPTURE_ANTIGRAVITY_V3_1_SYNC_AND_QWEN_INTEGRATION_2026-02-22 — status=unknown
 - [[BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU]] (file:///docs/ki/BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU.md): BUILD_MEMORY_LIBRARY_ARCHITECTURE_V1_RU — status=unknown
+- [[CHANGELOG_2026-04-09]] (file:///docs/ki/CHANGELOG_2026-04-09.md): Changelog — status=unknown
 - [[CLI_INTEGRATION_SUMMARY]] (file:///docs/ki/CLI_INTEGRATION_SUMMARY.md): CLI Tools Integration Summary — status=unknown
 - [[CLI_TOOLS_AUDIT_2026-03-11]] (file:///docs/ki/CLI_TOOLS_AUDIT_2026-03-11.md): CLI Tools Audit Report — status=unknown
 - [[CODE_REVIEW_PLAN]] (file:///docs/ki/CODE_REVIEW_PLAN.md): Global Code Review Plan (Pre-Commit) — status=unknown
@@ -100,6 +100,7 @@
 - [[HERMES_PROFILE_CONSOLIDATION_2026-04-09]] (file:///docs/ki/HERMES_PROFILE_CONSOLIDATION_2026-04-09.md): Консолидация профилей Hermes: antigravity + zera → единый Zera — status=unknown
 - [[INDUSTRY_STANDARDS_BENCHMARK_2026-03-11]] (file:///docs/ki/INDUSTRY_STANDARDS_BENCHMARK_2026-03-11.md): Industry Standards Benchmark Report — status=unknown
 - [[KI-mcp-env-timeout]] (file:///docs/ki/KI-mcp-env-timeout.md): Ошибка: контекстный дедлайн (context deadline exceeded) и ошибка переменных окружения при старте MCP — status=unknown
+- [[KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10]] (file:///docs/ki/KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10.md): KI_CAPTURE_HERMES_MCP_ACCESS_2026-04-10 — status=unknown
 - [[KI_CAPTURE_OMNI_LOOP_V5_2026-04-08]] (file:///docs/ki/KI_CAPTURE_OMNI_LOOP_V5_2026-04-08.md): KI_CAPTURE_OMNI_LOOP_V5_2026-04-08 — status=unknown
 - [[KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11]] (file:///docs/ki/KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11.md): KI_CAPTURE_V4_ROUTING_STABILIZATION_2026-03-11 — status=unknown
 - [[KI_HYBRID_INTEL_INTEGRATION_2026-04-08]] (file:///docs/ki/KI_HYBRID_INTEL_INTEGRATION_2026-04-08.md): KI_HYBRID_INTEL_INTEGRATION_2026-04-08 — status=unknown
@@ -115,86 +116,73 @@
 - [[RECOVERY_RESILIENCE_INTEGRATION_PROPOSAL]] (file:///docs/ki/RECOVERY_RESILIENCE_INTEGRATION_PROPOSAL.md): Recovery & Resilience Integration Proposal — status=unknown
 - [[REPO_MEMORY_NAVIGATION_V1_RU]] (file:///docs/ki/REPO_MEMORY_NAVIGATION_V1_RU.md): REPO_MEMORY_NAVIGATION_V1_RU — status=unknown
 - [[ROUTING_CONSUMERS_INVENTORY_2026-02-23]] (file:///docs/ki/ROUTING_CONSUMERS_INVENTORY_2026-02-23.md): ROUTING_CONSUMERS_INVENTORY_2026-02-23 — status=unknown
+- [[RULES_ENTRY_ARCH_AUDIT_2026-04-12]] (file:///docs/ki/RULES_ENTRY_ARCH_AUDIT_2026-04-12.md): RULES Entry Architecture Audit (2026-04-12) — status=canonical
 - [[RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23]] (file:///docs/ki/RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23.md): RULES_SOURCE_OF_TRUTH_MATRIX_2026-02-23 — status=unknown
 - [[SELF_LEARNING_STRENGTHS_AUDIT_2026-04-09]] (file:///docs/ki/SELF_LEARNING_STRENGTHS_AUDIT_2026-04-09.md): Анализ силы скриптов самообучения Zera — status=unknown
 - [[SKILLS_AND_RULES_AUDIT_2026-03-11]] (file:///docs/ki/SKILLS_AND_RULES_AUDIT_2026-03-11.md): Skills and Rules Audit Report — status=unknown
 - [[SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23]] (file:///docs/ki/SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23.md): SKILLS_WORKFLOWS_PIPELINE_MAP_2026-02-23 — status=unknown
 - [[UI_LIBRARIES_REGISTRY_RU]] (file:///docs/ki/UI_LIBRARIES_REGISTRY_RU.md): UI Library Registry — status=unknown
+- [[WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE]] (file:///docs/ki/WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE.md): Wave 2+3 — Hermes Shadow Upgrade + Controlled Full Promote (Hardened) — status=unknown
+- [[WAVE_5_RUNTIME_EVIDENCE_INTEGRITY]] (file:///docs/ki/WAVE_5_RUNTIME_EVIDENCE_INTEGRITY.md): Wave 5 — Hermetic Tests, Real Rehearsal, Runtime Evidence Integrity — status=unknown
 - [[ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09]] (file:///docs/ki/ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09.md): Zera Self-Evolution Loop — Руководство — status=unknown
 - [[ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21]] (file:///docs/ki/ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21.md): Анализ архитектуры ZeroClaw — status=unknown
 - [[ZEROCLAW_MIGRATION_REPORT_2026-03-21]] (file:///docs/ki/ZEROCLAW_MIGRATION_REPORT_2026-03-21.md): Миграция ZeroClaw → Agent OS Python — status=unknown
 - [[benchmark_20260225]] (file:///docs/ki/benchmark_20260225.md): Benchmark Report: 2026-02-25 01:23:05 — status=unknown
-- [[benchmark_latest]] (file:///docs/ki/benchmark_latest.md): Benchmark Report: 2026-04-08 06:13:09 — status=unknown
+- [[benchmark_latest]] (file:///docs/ki/benchmark_latest.md): Benchmark Report: 2026-04-10 23:07:35 — status=unknown
 - [[immunity_import_healing]] (file:///docs/ki/immunity_import_healing.md): 🛡️ Immunity Report: Import Path Healing (v5 Refactor) — status=unknown
 - [[multi_agent_analysis_2026_RU]] (file:///docs/ki/multi_agent_analysis_2026_RU.md): 🌌 KI: Сравнительный анализ Antigravity v4 vs SOTA 2026 — status=unknown
+- [[omniroute-integration]] (file:///docs/ki/omniroute-integration.md): 🌌 OmniRoute Integration — Knowledge Item — status=unknown
 - [[retro-2026-04-08-self-learning]] (file:///docs/ki/retro-2026-04-08-self-learning.md): Self-Learning Retro — 2026-04-08 — status=unknown
 - [[retro_zera-governance-hardening-2026-04-08]] (file:///docs/ki/retro_zera-governance-hardening-2026-04-08.md): Retrospective — Zera Governance Hardening & Intelligence Intake — status=unknown
 - [[test_alignment_v4]] (file:///docs/ki/test_alignment_v4.md): Test Suite Alignment Complete — status=unknown
 - [[transformation_2026_q1]] (file:///docs/ki/transformation_2026_q1.md): KI: Трансформация Antigravity Core — Q1 2026 — status=unknown
 - [[zera-hermes-telegram-profile-sync-2026-04-09]] (file:///docs/ki/zera-hermes-telegram-profile-sync-2026-04-09.md): KI: Zera/Hermes/Telegram Profile Sync (2026-04-09) — status=unknown
 
-## Wiki-Core Derived Knowledge
-- [[_index]] (file:///repos/data/knowledge/wiki-core/wiki/_index.md): Wiki-Core Index — status=unknown
-
 ## ⚖️ Governance & Rules (Правила)
-- [[QWEN]] (file:///configs/rules/QWEN.md)
-- [[GLOBAL_RULE_RU]] (file:///configs/rules/GLOBAL_RULE_RU.md)
-- [[ANTI_CHAOS]] (file:///configs/rules/ANTI_CHAOS.md)
+- [[GLOBAL_RULES]] (file:///RULES.md)
+- [[WORKSPACE_STANDARD]] (file:///configs/rules/WORKSPACE_STANDARD.md)
 - [[AGENT_ONLY]] (file:///configs/rules/AGENT_ONLY.md)
+- [[ENGINEERING_STANDARDS]] (file:///configs/rules/ENGINEERING_STANDARDS.md)
+- [[BUILD_PROFILE]] (file:///configs/rules/BUILD_PROFILE.md)
+- [[GLOBAL_RULE_RU]] (file:///configs/rules/GLOBAL_RULE_RU.md)
 - [[TASK_ROUTING]] (file:///configs/rules/TASK_ROUTING.md)
 - [[SECURITY_RULES]] (file:///configs/rules/SECURITY_RULES.md)
 - [[META_PROMPT]] (file:///configs/rules/META_PROMPT.md)
-- [[BUILD_PROFILE]] (file:///configs/rules/BUILD_PROFILE.md)
+- [[QWEN]] (file:///configs/rules/QWEN.md)
 - [[LEGACY_CODE_PROTECTION]] (file:///configs/rules/LEGACY_CODE_PROTECTION.md)
-- [[ENGINEERING_STANDARDS]] (file:///configs/rules/ENGINEERING_STANDARDS.md)
-- [[WORKSPACE_STANDARD]] (file:///configs/rules/WORKSPACE_STANDARD.md)
-- [[GLOBAL_RULES]] (file:///RULES.md)
+- [[ANTI_CHAOS]] (file:///configs/rules/ANTI_CHAOS.md)
 
 ## ⚙️ Workflows (Воркфлоу/Алгоритмы)
-- [[error-healing]] (file:///.agent/workflows/error-healing.md): Протокол лечения ошибок (Error Healing Protocol) с использованием Perplexity
-- [[zera-evolve]] (file:///.agent/workflows/zera-evolve.md): Zera infinite self-evolution loop — runs continuously until stopped
-- [[skill-install]] (file:///.agent/workflows/skill-install.md): Intelligent skill discovery and installation system for project setup
-- [[explore]] (file:///.agent/workflows/explore.md): Explore complex problems deeply using a "Search Outward + Diverge Inward" dual-spiral approach to produce structured insights. Ideal for technical research, solution selection, and brainstorming.
-- [[cli-cline]] (file:///.agent/workflows/cli-cline.md): 
-- [[cli-kilo]] (file:///.agent/workflows/cli-kilo.md): 
-- [[drift-validator]] (file:///.agent/workflows/drift-validator.md): Read-only integrity validation for skills, routing, and MCP profile consistency
-- [[infa]] (file:///.agent/workflows/infa.md): Отображает полный список доступных workflows в системе Antigravity OS с описанием и рекомендациями по выбору пути.
-- [[repo-memory-refresh]] (file:///.agent/workflows/repo-memory-refresh.md): Refresh repository memory catalog and aliases for fast agent navigation
-- [[memfree]] (file:///.agent/workflows/memfree.md): Гибридный AI-поиск и наполнение базы знаний (MemFree + Antigravity)
-- [[triage]] (file:///.agent/workflows/triage.md): 
-- [[self-learning-retro]] (file:///.agent/workflows/self-learning-retro.md): Post-task retrospective capture to docs/ki and optional pattern extraction
-- [[change]] (file:///.agent/workflows/change.md): Handle tweak-level change requests via a 7-question assessment. Strictly limited to modifying existing tasks, prohibiting new tasks or features. Guide users to /genesis for new tasks.
-- [[antiq-v3-audit]] (file:///.agent/workflows/antiq-v3-audit.md): Deterministic UX/UI audit workflow for AntiQ v3 (saas, ecommerce, luxury) with schema-first outputs and routing alignment.
-- [[challenge]] (file:///.agent/workflows/challenge.md): Systematically challenge project decisions via a 3-dimensional review framework (System Design, Runtime Simulation, Engineering Implementation) to prove risks exist with evidence, producing a graded issue list.
-- [[genesis]] (file:///.agent/workflows/genesis.md): Full process from 0 to code, transforming vague ideas into clear PRDs, architecture docs, and ADRs. Suitable for new projects, major refactoring, or architecture upgrades.
-- [[auto-evo-promotion]] (file:///.agent/workflows/auto-evo-promotion.md): Автоматическая промоция лучших решений из Ralph's Loop и ретроспектив в build-memory и docs/patterns
-- [[run-benchmark]] (file:///.agent/workflows/run-benchmark.md): Запуск и анализ унифицированного бенчмарка мультиагентной системы
-- [[project-bootstrap-guided]] (file:///.agent/workflows/project-bootstrap-guided.md): Guided template-driven project bootstrap from architecture/stack selection to launch and admin baseline with user checkpoints
-- [[meta-learning-loop]] (file:///.agent/workflows/meta-learning-loop.md): Autonomous Meta-Learning Loop (AMLL) — бесконечный цикл поиска новинок, тестирования в бета-системе и дистилляции знаний
-- [[build-memory-capture]] (file:///.agent/workflows/build-memory-capture.md): Capture and promote proven builds/settings/algorithms into Build Memory Library
-- [[kilo-mode-routing]] (file:///.agent/workflows/kilo-mode-routing.md): Kilo Mode Routing: A specialized workflow utilizing mode-based execution (Architect, Code, Debug, etc.) with free models like MiniMax, Giga Potato, and Trinity.
-- [[craft]] (file:///.agent/workflows/craft.md): Create high-quality workflows, skills, and prompts by blending industry best practices with practical experience, providing standard frameworks for Workflow/Skill/Prompt modes.
-- [[swarm-review]] (file:///.agent/workflows/swarm-review.md): 
-- [[cli-codex]] (file:///.agent/workflows/cli-codex.md): 
-- [[multi-agent-routing]] (file:///.agent/workflows/multi-agent-routing.md): 
-- [[swarm-plan]] (file:///.agent/workflows/swarm-plan.md): 
-- [[multi-agent-routing-v3-free-first]] (file:///.agent/workflows/multi-agent-routing-v3-free-first.md): Agent OS v3 Free-First build (experimental): /neo planning, architecture council, mid-tier orchestration, Ralph loops for free-agent swarm
-- [[design-system]] (file:///.agent/workflows/design-system.md): Design detailed technical docs for single systems via best practice research and deep thinking, producing full System Design with architecture diagrams, API design, and trade-offs.
-- [[axel]] (file:///.agent/workflows/axel.md): Axel hybrid workflow: сначала /neo-style планирование, затем автоматический запуск инструмента ag-auto
-- [[photopea-asset-gen]] (file:///.agent/workflows/photopea-asset-gen.md): Автоматическая генерация и обработка ассетов через Photopea API
-- [[agent-coordination]] (file:///.agent/workflows/agent-coordination.md): 
-- [[ai-bot-kb]] (file:///.agent/workflows/ai-bot-kb.md): Build AI-powered chatbots with knowledge bases (RAG, fine-tuning, multi-platform). End-to-end from platform selection to KB maintenance.
-- [[cli-qwen]] (file:///.agent/workflows/cli-qwen.md): 
-- [[task-blueprint-selection]] (file:///.agent/workflows/task-blueprint-selection.md): Select the most effective task-specific architecture, stack, rules, skills, sources, and repos using Antigravity memory
-- [[cli-opencode]] (file:///.agent/workflows/cli-opencode.md): 
-- [[model-ab-testing]] (file:///.agent/workflows/model-ab-testing.md): A/B-тестирование моделей: автоматический выбор варианта, замер метрик, формирование рекомендаций
-- [[scout]] (file:///.agent/workflows/scout.md): Detect system risks, hidden coupling, and "modify-and-explode" traps through Git hotspot analysis and Gap Analysis, producing risk reports. Suitable for legacy projects or major changes.
-- [[cli-kiro]] (file:///.agent/workflows/cli-kiro.md): 
-- [[browser-use]] (file:///.agent/workflows/browser-use.md): Автоматизация браузера через Antigravity Browser Control (MCP)
-- [[polyglot-autoevo-routing]] (file:///.agent/workflows/polyglot-autoevo-routing.md): Polyglot auto-optimization routing for multi-language, multi-model execution with cross-agent handoffs and self-improving memory
-- [[blueprint]] (file:///.agent/workflows/blueprint.md): Decompose architecture design into executable WBS task lists, each with acceptance criteria and verification instructions, generating Mermaid dependency graphs. Prerequisite is completing /genesis.
-- [[ralph-loop]] (file:///.agent/workflows/ralph-loop.md): Ralph's Loop — бесконечный цикл самоулучшения с выбором лучшего решения из N итераций
-- [[coverage-quality-swarm]] (file:///.agent/workflows/coverage-quality-swarm.md): Coverage-first workflow with quality gate, using free model pool and lightweight reviewer for stabilization.
+- [[error-healing]] (file:///.agent/workflows/error-healing.md): Systematic debugging workflow for failures and regressions.
+- [[explore]] (file:///.agent/workflows/explore.md): 深度探索复杂问题，通过"向外搜索 + 向内发散"双向螺旋产出结构化洞察，适用于技术调研、方案选型和头脑风暴。
+- [[drift-validator]] (file:///.agent/workflows/drift-validator.md): Validate that configs, runtime state, docs, and validators still agree.
+- [[validate]] (file:///.agent/workflows/validate.md): 
+- [[infa]] (file:///.agent/workflows/infa.md): Show system information and available workflows.
+- [[repo-memory-refresh]] (file:///.agent/workflows/repo-memory-refresh.md): Refresh repository memory before planning or execution.
+- [[triage]] (file:///.agent/workflows/triage.md): Classify incoming tasks by type, complexity, risk, and required gates.
+- [[self-learning-retro]] (file:///.agent/workflows/self-learning-retro.md): Retrospective loop for extracting reliable process improvements.
+- [[change]] (file:///.agent/workflows/change.md): 处理微调级变更请求，通过 7 问题法严格评估，仅允许修改已有任务的细节，禁止创建新任务或添加新功能。需要新任务时引导用户运行 /genesis。
+- [[challenge]] (file:///.agent/workflows/challenge.md): 对项目决策进行系统性挑战，通过三维度审查框架（系统设计、运行模拟、工程实现）深度分析，用证据证明风险真实存在，产出分级问题清单。
+- [[genesis]] (file:///.agent/workflows/genesis.md): 从 0 到代码的项目启动全流程，将模糊想法转化为清晰的 PRD、架构文档和 ADR，适用于新项目立项、重大功能重构或架构升级。
+- [[project-bootstrap-guided]] (file:///.agent/workflows/project-bootstrap-guided.md): Guided project bootstrap with checkpoints and validation.
+- [[build-memory-capture]] (file:///.agent/workflows/build-memory-capture.md): Capture durable lessons after a completed task.
+- [[critic]] (file:///.agent/workflows/critic.md): 
+- [[kilo-mode-routing]] (file:///.agent/workflows/kilo-mode-routing.md): Role-based planning, coding, debugging, and review flow.
+- [[craft]] (file:///.agent/workflows/craft.md): 创建高质量的工作流、技能和提示词，融合行业最佳实践与实战经验，提供 Workflow/Skill/Prompt 三种模式的标准框架。
+- [[qwen-orchestration]] (file:///.agent/workflows/qwen-orchestration.md): 
+- [[session-memory]] (file:///.agent/workflows/session-memory.md): Управление памятью сессии — запись контекста при старте и сохранение summary перед сжатием. Предотвращает деградацию точности при "Session compressed N times".
+- [[swarm-review]] (file:///.agent/workflows/swarm-review.md): Final review gate for multi-file or C3+ changes.
+- [[multi-agent-routing]] (file:///.agent/workflows/multi-agent-routing.md): Standard multi-agent routing for complex execution.
+- [[swarm-plan]] (file:///.agent/workflows/swarm-plan.md): Plan coordinated multi-agent or multi-lane execution.
+- [[multi-agent-routing-v3-free-first]] (file:///.agent/workflows/multi-agent-routing-v3-free-first.md): Free-first multi-agent routing with premium escalation gates.
+- [[design-system]] (file:///.agent/workflows/design-system.md): 为单个系统设计详细的技术文档，通过调研最佳实践和深度思考产出完整的 System Design，包含架构图、接口设计和 Trade-offs 讨论。
+- [[axel]] (file:///.agent/workflows/axel.md): Architecture-first execution flow for high-uncertainty changes.
+- [[ai-bot-kb]] (file:///.agent/workflows/ai-bot-kb.md): Knowledge-base workflow for AI bot and RAG systems.
+- [[task-blueprint-selection]] (file:///.agent/workflows/task-blueprint-selection.md): Select the best local implementation blueprint for the task.
+- [[scout]] (file:///.agent/workflows/scout.md): 探测系统风险、隐藏耦合和"改了就炸"的暗坑，通过 Git 热点分析和 Gap Analysis 产出风险报告，适用于接手遗留项目或重大变更前。
+- [[polyglot-autoevo-routing]] (file:///.agent/workflows/polyglot-autoevo-routing.md): Route multi-language work across bounded lanes.
+- [[blueprint]] (file:///.agent/workflows/blueprint.md): 将架构设计拆解为可执行的 WBS 任务清单，每个任务带验收标准和验证说明，生成 Mermaid 依赖图，前提是已完成 /genesis。
+- [[ralph-loop]] (file:///.agent/workflows/ralph-loop.md): Bounded evolutionary optimization loop.
 
 ## 🛠️ System Configs (Конфиги и Тулсы)
 
@@ -204,7 +192,6 @@
 - region_profiles (file:///configs/global/region_profiles.yaml)
 - integration_scoring (file:///configs/global/integration_scoring.yaml)
 - workflow_graphs (file:///configs/global/workflow_graphs.yaml)
-- AUDIT_KNOWLEDGE_BASE (file:///configs/global/AUDIT_KNOWLEDGE_BASE.md)
 - identity_portability (file:///configs/global/identity_portability.yaml)
 - quality_gates (file:///configs/global/quality_gates.yaml)
 - connectors_registry (file:///configs/global/connectors_registry.yaml)
@@ -222,12 +209,10 @@
 ### tooling
 - build_memory_entry_schema (file:///configs/tooling/build_memory_entry_schema.json)
 - zera_external_imports (file:///configs/tooling/zera_external_imports.yaml)
-- eggent_algorithm_matrix (file:///configs/tooling/eggent_algorithm_matrix.json)
 - runtime_slo_targets (file:///configs/tooling/runtime_slo_targets.json)
 - polyglot_handoff_contract (file:///configs/tooling/polyglot_handoff_contract.json)
 - mcp_design_sources (file:///configs/tooling/mcp_design_sources.json)
 - self-refusal-rules (file:///configs/tooling/self-refusal-rules.yaml)
-- polyglot_execution_matrix (file:///configs/tooling/polyglot_execution_matrix.json)
 - tool_execution_policy (file:///configs/tooling/tool_execution_policy.yaml)
 - PROMPT_TEMPLATES_OPTIMIZED (file:///configs/tooling/PROMPT_TEMPLATES_OPTIMIZED.md)
 - memory_evaluation (file:///configs/tooling/memory_evaluation.yaml)
@@ -240,14 +225,16 @@
 - memory_mesh (file:///configs/tooling/memory_mesh.yaml)
 - confidence-calibration-rules (file:///configs/tooling/confidence-calibration-rules.yaml)
 - workflow_sets_catalog (file:///configs/tooling/workflow_sets_catalog.json)
-- repo_aliases_policy (file:///configs/tooling/repo_aliases_policy.json)
+- agent-pool.config (file:///configs/tooling/agent-pool.config.json)
 - zera_mode_router (file:///configs/tooling/zera_mode_router.json)
 - reflection_agent_system (file:///configs/tooling/reflection_agent_system.md)
 - optional_adapters (file:///configs/tooling/optional_adapters.json)
 - self_reflection_schema (file:///configs/tooling/self_reflection_schema.json)
 - execution-graph-examples (file:///configs/tooling/execution-graph-examples.yaml)
+- zera_promotion_policy (file:///configs/tooling/zera_promotion_policy.yaml)
 - drift-detection-rules (file:///configs/tooling/drift-detection-rules.yaml)
 - strategy-selection-engine (file:///configs/tooling/strategy-selection-engine.yaml)
+- zera_promotion_artifact_schema (file:///configs/tooling/zera_promotion_artifact_schema.json)
 - zera_branching_policy (file:///configs/tooling/zera_branching_policy.yaml)
 - agent_os_trace_schema (file:///configs/tooling/agent_os_trace_schema.json)
 - test_suite_matrix (file:///configs/tooling/test_suite_matrix.yaml)
@@ -261,10 +248,10 @@
 - zera_command_registry (file:///configs/tooling/zera_command_registry.yaml)
 - zera_growth_governance (file:///configs/tooling/zera_growth_governance.json)
 - build_memory_index_schema (file:///configs/tooling/build_memory_index_schema.json)
+- zera_evolution_state.schema (file:///configs/tooling/zera_evolution_state.schema.json)
 - source_trust_policy (file:///configs/tooling/source_trust_policy.yaml)
 - benchmark_config (file:///configs/tooling/benchmark_config.json)
 - network_policy (file:///configs/tooling/network_policy.yaml)
-- suite_manifest (file:///configs/tooling/suite_manifest.json)
 - free_llm_api_catalog (file:///configs/tooling/free_llm_api_catalog.json)
 - zera_client_profiles (file:///configs/tooling/zera_client_profiles.yaml)
 - zeroclaw_profiles (file:///configs/tooling/zeroclaw_profiles.json)
@@ -280,16 +267,15 @@
 - mcp_design_sources.example (file:///configs/tooling/mcp_design_sources.example.json)
 - handoff_contract (file:///configs/tooling/handoff_contract.json)
 - trace_schema (file:///configs/tooling/trace_schema.json)
+- imported_background_jobs (file:///configs/tooling/imported_background_jobs.json)
 - notebooklm_integration (file:///configs/tooling/notebooklm_integration.json)
 - context-pack-schemas (file:///configs/tooling/context-pack-schemas.yaml)
 - model_providers (file:///configs/tooling/model_providers.json)
 - debug_surface_map (file:///configs/tooling/debug_surface_map.yaml)
 - self-analysis-engine (file:///configs/tooling/self-analysis-engine.yaml)
-- notebooklm_agent_router_templates (file:///configs/tooling/notebooklm_agent_router_templates.json)
 - prompt-ir-schema (file:///configs/tooling/prompt-ir-schema.yaml)
 - cli_tools (file:///configs/tooling/cli_tools.json)
 - repo_memory_catalog_schema (file:///configs/tooling/repo_memory_catalog_schema.json)
-- plugin_schema (file:///configs/tooling/plugin_schema.json)
 - routing-matrix (file:///configs/tooling/routing-matrix.yaml)
 - mcp_profiles (file:///configs/tooling/mcp_profiles.json)
 - efficiency-charter (file:///configs/tooling/efficiency-charter.md)
@@ -307,4 +293,4 @@
 - Stale docs: 0
 
 ---
-*Last Cataloged: Thu Apr  9 17:04:15 MSK 2026*
+*Last Cataloged: Sun Apr 12 00:48:57 MSK 2026*

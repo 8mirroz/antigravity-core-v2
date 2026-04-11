@@ -2,11 +2,6 @@
 
 Reads lane_thresholds from configs/tooling/routing-matrix.yaml and maps
 a 9-dimensional task vector to a complexity tier.
-
-Dimensions (all 0.0–1.0 unless noted):
-  ambiguity, blast_radius, novelty, reversibility (inverted: 1=irreversible),
-  external_dependency_risk, verification_cost, task_complexity (0.0–1.0 proxy),
-  known_pattern_match (bool→float), uncertainty
 """
 from __future__ import annotations
 
@@ -15,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .yaml_compat import parse_simple_yaml
+from .config_loader import ModularConfigLoader
 
 
 @dataclass
@@ -48,6 +44,37 @@ class RoutingVector:
             known_pattern_match=_f("known_pattern_match", 1.0),
             uncertainty=_f("uncertainty", 0.0),
         )
+
+    @classmethod
+    def from_intent(cls, repo_root: Path, intent_class: str) -> "RoutingVector":
+        """Load a RoutingVector from a standardized intent class in the catalog."""
+        loader = ModularConfigLoader(str(repo_root))
+        catalog_path = "configs/orchestrator/routing_intent_catalog.yaml"
+        catalog = loader.load_suite(catalog_path)
+        profiles = catalog.get("intent_profiles", {})
+        
+        if intent_class not in profiles:
+            # Fallback to generic defaults if intent not found
+            return cls()
+            
+        profile = profiles[intent_class]
+        dims = profile.get("dimensions", {})
+        
+        # Merge profile dimensions with defaults
+        return cls.from_dict(dims)
+
+    def to_dict(self) -> dict[str, float]:
+        return {
+            "ambiguity": self.ambiguity,
+            "blast_radius": self.blast_radius,
+            "novelty": self.novelty,
+            "reversibility": self.reversibility,
+            "external_dependency_risk": self.external_dependency_risk,
+            "verification_cost": self.verification_cost,
+            "task_complexity": self.task_complexity,
+            "known_pattern_match": self.known_pattern_match,
+            "uncertainty": self.uncertainty,
+        }
 
 
 @dataclass
@@ -96,17 +123,21 @@ class RoutingVectorClassifier:
 
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = Path(repo_root)
+        self.loader = ModularConfigLoader(str(self.repo_root))
         self._thresholds = self._load_thresholds()
 
     def _load_thresholds(self) -> dict[str, Any]:
         path = self.repo_root / self._MATRIX_PATH
         if not path.exists():
             return {}
-        data = parse_simple_yaml(path.read_text(encoding="utf-8")) or {}
-        return data.get("lane_thresholds", {}) or {}
+        try:
+            from .yaml_compat import parse_simple_yaml
+            data = parse_simple_yaml(path.read_text(encoding="utf-8")) or {}
+            return data.get("lane_thresholds", {}) or {}
+        except Exception:
+            return {}
 
     def _aggregate_score(self, vec: RoutingVector) -> float:
-        """Compute weighted aggregate risk score (0.0–1.0)."""
         raw = {
             "ambiguity": vec.ambiguity,
             "blast_radius": vec.blast_radius,
@@ -152,7 +183,6 @@ class RoutingVectorClassifier:
         return reasons
 
     def classify(self, vec: RoutingVector) -> ClassificationResult:
-        """Classify a RoutingVector into a complexity tier."""
         score = self._aggregate_score(vec)
         complexity = self._score_to_complexity(score)
         lane = self._score_to_lane(score)
@@ -162,19 +192,8 @@ class RoutingVectorClassifier:
             score=score,
             lane=lane,
             reasons=reasons,
-            vector={
-                "ambiguity": vec.ambiguity,
-                "blast_radius": vec.blast_radius,
-                "novelty": vec.novelty,
-                "reversibility": vec.reversibility,
-                "external_dependency_risk": vec.external_dependency_risk,
-                "verification_cost": vec.verification_cost,
-                "task_complexity": vec.task_complexity,
-                "known_pattern_match": vec.known_pattern_match,
-                "uncertainty": vec.uncertainty,
-            },
+            vector=vec.to_dict(),
         )
 
     def classify_dict(self, d: dict[str, Any]) -> ClassificationResult:
-        """Convenience: classify from a plain dict."""
         return self.classify(RoutingVector.from_dict(d))

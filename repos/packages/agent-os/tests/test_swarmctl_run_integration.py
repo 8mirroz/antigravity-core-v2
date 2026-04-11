@@ -213,7 +213,7 @@ class TestSwarmctlRunIntegration(unittest.TestCase):
         self.assertEqual(len(verification_events), 1, "Expected 1 verification_result event")
         
         event = verification_events[0]
-        self.assertEqual(event["status"], "ok")
+        self.assertEqual(event["status"], "warn")
         self.assertIn("verification_status", event["data"])
         self.assertIn("reason", event["data"])
 

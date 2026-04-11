@@ -517,19 +517,43 @@ class ZeroClawRuntimeProvider(RuntimeProvider):
         updates = meta.get("memory_updates", [])
         if not isinstance(updates, list):
             return
-        store = MemoryStore(repo_root)
+
+        # Route memory writes through MemoryPolicyLayer for scope enforcement (R-002 fix)
+        try:
+            from ..memory_policy_layer import MemoryPolicyLayer
+            policy = MemoryPolicyLayer(repo_root)
+        except Exception:
+            policy = None
+
         for row in updates:
             if not isinstance(row, dict):
                 continue
-            store.operate(
-                MemoryStoreInput(
-                    op="write",
-                    key=str(row.get("key") or f"run:{agent_input.run_id}"),
-                    payload=dict(row.get("payload") or {}),
-                    correlation_id=agent_input.run_id,
-                    options=dict(row.get("options") or {}),
+            key = str(row.get("key") or f"run:{agent_input.run_id}")
+            payload = dict(row.get("payload") or {})
+            options = dict(row.get("options") or {})
+            scope = str(options.get("scope") or options.get("memory_class") or "session")
+
+            if policy is not None:
+                # Write through policy layer — enforces scope, TTL, write_rules
+                policy.write(
+                    key=key,
+                    payload=payload,
+                    scope=scope,
                 )
-            )
+            else:
+                # Fallback: direct store write (degraded mode)
+                from ..memory_store import MemoryStore
+                from ..contracts import MemoryStoreInput
+                store = MemoryStore(repo_root)
+                store.operate(
+                    MemoryStoreInput(
+                        op="write",
+                        key=key,
+                        payload=payload,
+                        correlation_id=agent_input.run_id,
+                        options=options,
+                    )
+                )
 
     def _emit_stop_signal_events(
         self,

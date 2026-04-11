@@ -1,0 +1,42 @@
+version: 1
+
+# ==============================================================================
+# ROUTING AUDIT & OBSERVABILITY SCHEMA
+# Role: Tracking system routing efficiency and drift.
+# ==============================================================================
+
+routing_audit_contract:
+  event_types:
+    - task_submitted
+    - intent_classified
+    - arbitration_triggered
+    - lane_selected
+    - lane_override_applied
+    - routing_failed
+    - escalation_triggered
+
+  required_log_fields:
+    - timestamp
+    - task_id
+    - intent_class
+    - input_vector           # [complexity, ambiguity, etc.]
+    - selected_lane
+    - arbiter_logic_applied  # ID of the rule from arbitration_rules.yaml
+    - override_reason
+    - budget_delta
+    - outcome_status         # [success, failure]
+
+metrics_definitions:
+  routing_accuracy:
+    description: "Ratio of successful first-pass executions per lane."
+    target_min: 0.85
+  swarm_efficiency:
+    description: "Success rate of Swarm lane vs. aggregate cost."
+  escalation_rate:
+    description: "Percentage of tasks requiring lane upgrades."
+  latency_overhead:
+    description: "Time spent in arbitration vs. total task execution."
+
+reporting_intervals:
+  real_time: [lane_selected, routing_failed, escalation_triggered]
+  batch_daily: [metrics_summary, swarm_efficiency_report]

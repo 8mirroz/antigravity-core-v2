@@ -86,6 +86,61 @@ class TestAnalyzeBenchmark(unittest.TestCase):
         self.assertEqual(suite_diag["duplicate_cases"], ["case_001"])
         self.assertEqual(suite_diag["missing_cases"], ["case_002"])
 
+    def test_evaluate_gate_fails_on_unexpected_and_real_trace_cases(self) -> None:
+        metrics = {
+            "score": 0.95,
+            "pass_rate": 1.0,
+            "p95_duration": 0.1,
+            "report_confidence": 1.0,
+            "coverage": 1.0,
+        }
+        thresholds = {
+            "score_min": 0.7,
+            "pass_rate_min": 0.8,
+            "p95_duration_max": 40.0,
+            "report_confidence_min": 0.75,
+        }
+        suite_diag = {
+            "missing_cases": [],
+            "unexpected_cases": ["real-trace-abc"],
+            "duplicate_cases": [],
+            "real_trace_cases": ["real-trace-abc"],
+        }
+        gate = ab.evaluate_gate(metrics, thresholds, suite_diag)
+        self.assertEqual(gate["status"], "fail")
+        self.assertIn("unexpected_cases", gate["failed_metrics"])
+        self.assertIn("real_trace_case_mix", gate["failed_metrics"])
+
+    def test_canonical_repeat_ids_do_not_inflate_coverage(self) -> None:
+        events = [
+            {
+                "ts": "2026-03-11T10:00:00+00:00",
+                "run_id": "bench-repeat",
+                "event_type": "benchmark_run_completed",
+                "status": "ok",
+                "data": {"case_id": "case_001::r1"},
+            },
+            {
+                "ts": "2026-03-11T10:00:01+00:00",
+                "run_id": "bench-repeat",
+                "event_type": "benchmark_run_completed",
+                "status": "ok",
+                "data": {"case_id": "case_001::r2"},
+            },
+        ]
+        run = ab.reconstruct_run(
+            run_id="bench-repeat",
+            run_events=events,
+            all_events=events,
+            total_lines=2,
+            malformed=0,
+        )
+        metrics = ab.compute_metrics(run, ab.default_config(ROOT), ["case_001", "case_002"])
+        suite_diag = ab.suite_diagnostics(run, ["case_001", "case_002"])
+        self.assertEqual(metrics["coverage"], 0.5)
+        self.assertEqual(metrics["total_cases"], 1)
+        self.assertEqual(suite_diag["duplicate_cases"], ["case_001"])
+
     def test_main_writes_latest_json_markdown_and_anomalies(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

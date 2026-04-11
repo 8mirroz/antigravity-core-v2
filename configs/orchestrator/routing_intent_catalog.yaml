@@ -1,0 +1,83 @@
+version: 1
+
+# ==============================================================================
+# ROUTING INTENT CATALOG
+# Role: Canonical mapping of Task Intents to Routing Vectors.
+# ==============================================================================
+
+intent_profiles:
+  analysis:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.60
+      blast_radius: 0.30
+      novelty: 0.40
+    priority: medium
+
+  artifact:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.40
+      blast_radius: 0.60
+      novelty: 0.50
+    priority: high
+
+  research:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.80
+      blast_radius: 0.20
+      novelty: 0.70
+    priority: medium
+
+  refactor:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.40
+      blast_radius: 0.70
+      novelty: 0.30
+    priority: critical
+
+  formatting:
+    default_lane: fast
+    dimensions:
+      ambiguity: 0.10
+      blast_radius: 0.10
+      novelty: 0.05
+    priority: low
+
+  security_audit:
+    default_lane: swarm
+    dimensions:
+      ambiguity: 0.70
+      blast_radius: 0.90
+      novelty: 0.60
+    priority: critical
+    required_tags: [security_sensitive]
+
+  domain_workflow:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.50
+      blast_radius: 0.40
+      novelty: 0.35
+    priority: medium
+
+# Standardized Routing Profiles for Workflows
+routing_profiles:
+  deep_research_profile:
+    intent_ref: research
+    overrides:
+      ambiguity_min: 0.75
+      lane_min: quality
+
+  codegen_profile:
+    intent_ref: artifact
+    overrides:
+      blast_radius_min: 0.50
+
+  standardization_profile:
+    intent_ref: domain_workflow
+    overrides:
+      priority: high
+      blast_radius: 0.80

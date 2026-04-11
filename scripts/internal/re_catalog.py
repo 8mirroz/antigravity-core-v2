@@ -75,7 +75,40 @@ class RepoCataloger:
                         })
 
     def scan_rules(self):
-        # Scan configs/rules and root RULES.md
+        # Prefer machine manifest; fallback to legacy filesystem scan.
+        registry_path = self.root / "configs/rules/rules.registry.yaml"
+        if registry_path.exists():
+            try:
+                raw = yaml.safe_load(registry_path.read_text(encoding="utf-8"))
+                entries = raw.get("entries", []) if isinstance(raw, dict) else []
+                if isinstance(entries, list):
+                    sorted_entries = sorted(
+                        [row for row in entries if isinstance(row, dict)],
+                        key=lambda row: int(row.get("priority", 9999)),
+                    )
+                    for row in sorted_entries:
+                        path_value = str(row.get("path", "")).strip()
+                        if not path_value:
+                            continue
+                        if str(row.get("status", "active")).lower() not in {"active", "experimental"}:
+                            continue
+                        type_value = "global" if path_value == "RULES.md" else "domain_rule"
+                        self.catalog["rules"].append({
+                            "name": str(row.get("id") or Path(path_value).stem),
+                            "path": path_value,
+                            "type": type_value,
+                            "role": row.get("role"),
+                            "layer": row.get("layer"),
+                            "priority": row.get("priority"),
+                            "required": row.get("required"),
+                            "status": row.get("status"),
+                            "source_of_truth": row.get("source_of_truth"),
+                        })
+                    return
+            except Exception:
+                pass
+
+        # Legacy fallback: scan configs/rules and root RULES.md
         rules_p = self.root / "configs/rules"
         if rules_p.exists():
             for f in rules_p.glob("*.md"):

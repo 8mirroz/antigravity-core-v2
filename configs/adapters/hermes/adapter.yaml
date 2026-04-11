@@ -6,7 +6,7 @@
 # RULE: All paths MUST use ${HOME} — never hardcoded absolute paths.
 
 runtime_id: hermes
-runtime_name: "Hermes AI"
+runtime_name: "ZeRa AI"
 version: "4.2"
 
 command_registry_ref: "configs/tooling/zera_command_registry.yaml"

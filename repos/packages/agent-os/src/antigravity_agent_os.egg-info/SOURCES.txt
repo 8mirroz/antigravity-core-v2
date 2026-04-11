@@ -11,6 +11,7 @@ src/agent_os/background_jobs.py
 src/agent_os/background_scheduler.py
 src/agent_os/code_editor.py
 src/agent_os/contracts.py
+src/agent_os/detached_runner.py
 src/agent_os/eggent_algorithm.py
 src/agent_os/eggent_contracts.py
 src/agent_os/eggent_design_guard.py
@@ -27,6 +28,7 @@ src/agent_os/model_router.py
 src/agent_os/observability.py
 src/agent_os/persona_eval.py
 src/agent_os/persona_mode_router.py
+src/agent_os/pipeline_engine.py
 src/agent_os/plugin_contracts.py
 src/agent_os/profile_manager.py
 src/agent_os/ralph_loop.py
@@ -150,6 +152,7 @@ tests/test_telegram_runtime_bridge.py
 tests/test_tool_runner.py
 tests/test_trace_metrics_materializer.py
 tests/test_trace_metrics_primary_sources.py
+tests/test_trace_schema_mirror.py
 tests/test_trace_validator.py
 tests/test_validator_and_editor.py
 tests/test_wiki_core.py

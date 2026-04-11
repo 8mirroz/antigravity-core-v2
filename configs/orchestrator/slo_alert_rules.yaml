@@ -1,0 +1,42 @@
+version: 1
+
+# ==============================================================================
+# SLO & ALERTING RULES
+# Role: Real-time health governance and recovery.
+# ==============================================================================
+
+service_level_objectives:
+  latency_core:
+    target: 15s
+    measurement: "95th_percentile_workflow_duration"
+    impact: high
+
+  success_rate:
+    target: 0.95
+    measurement: "workflow_completion_success"
+    impact: critical
+
+alert_runtime_rules:
+  - if: "quality_gate_fails > 3_consecutive"
+    action: "trigger_swarm_recovery"
+    notification: "Structural gate failure detected. Launching swarm for remediation."
+
+  - if: "retry_count > 4"
+    action: "escalate_to_p0"
+    notification: "Workflow stuck in retry loop. Human intervention required."
+
+  - if: "token_cost_delta > 50%"
+    action: "pause_and_report"
+    notification: "Unexpected cost spike detected. Pausing execution for review."
+
+  - if: "connector_health_failure == true"
+    action: "failover_to_local_cache"
+    notification: "External connector down. Operating in offline-first mode."
+
+degradation_modes:
+  active: true
+  rules:
+    - if: "global_api_latency > 2x_target"
+      enable: "caching_intensive_mode"
+    - if: "system_load_high == true"
+      disable: "background_indexing"

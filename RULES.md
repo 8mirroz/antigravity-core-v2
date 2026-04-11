@@ -1,14 +1,21 @@
 # Точка входа в правила Antigravity
 
+`RULES.md` — человекочитаемый индекс.  
+Машинный источник истины для порядка, статусов и потребителей правил:
+`configs/rules/rules.registry.yaml`.
+
 Читать в таком порядке:
 1. `configs/rules/WORKSPACE_STANDARD.md`
 2. `configs/rules/AGENT_ONLY.md`
-3. `configs/rules/BUILD_PROFILE.md`
-4. `configs/rules/GLOBAL_RULE_RU.md` (только workspace-дополнения)
-5. `configs/rules/TASK_ROUTING.md`
-6. `configs/rules/SECURITY_RULES.md`
-7. `configs/rules/META_PROMPT.md`
-8. `configs/rules/QWEN.md`
+3. `configs/rules/ENGINEERING_STANDARDS.md`
+4. `configs/rules/BUILD_PROFILE.md`
+5. `configs/rules/GLOBAL_RULE_RU.md` (только workspace-дополнения)
+6. `configs/rules/TASK_ROUTING.md`
+7. `configs/rules/SECURITY_RULES.md`
+8. `configs/rules/META_PROMPT.md`
+9. `configs/rules/QWEN.md`
+10. `configs/rules/LEGACY_CODE_PROTECTION.md`
+11. `configs/rules/ANTI_CHAOS.md`
 
 ## Как запускать Agent OS v2
 

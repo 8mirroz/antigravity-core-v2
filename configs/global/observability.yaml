@@ -1,50 +1,36 @@
-version: 1
+version: 2
 
 # ==============================================================================
-# OBSERVABILITY & TELEMETRY
-# Role: L1 — Metrics Tracking and Output Definitions
+# OBSERVABILITY & TELEMETRY POLICY
+# Role: L1 — System Health and Monitoring Control
 # ==============================================================================
 
-track:
-  - workflow_name
-  - duration_ms
-  - token_cost
-  - tool_calls
-  - success_rate
-  - retry_count
-  - quality_gate_failures
-  - user_acceptance
-  - memory_hit_rate
-  - region_profile_used
+# Governance Suite Integration
+components:
+  metrics_catalog: configs/orchestrator/metrics_telemetry_catalog.yaml
+  monitoring_rules: configs/orchestrator/slo_alert_rules.yaml
 
-slo_linkage:
-  latency_slo: 10000ms    # max boundary for core workflows
-  success_slo: 95.0       # percent target
+system_role:
+  name: global_observability_policy
+  layer: L1
+  purpose:
+    - define the metrics and events necessary for system monitoring
+    - enforce service level objectives (SLOs) and alerting thresholds
+    - govern the structure and storage of system traces and audit logs
+    - drive automated recovery actions based on health signals
 
-alerting_thresholds:
-  quality_gate_failures:
-    warning: 3_consecutive_fails
-    critical: 5_consecutive_fails
-  retry_count:
-    warning: "> 2 per step"
-    critical: "> 4 per workflow"
-  duration_ms:
-    warning: "> 30000ms API hang"
+# Core Telemetry Settings
+tracing:
+  enabled: true
+  path: logs/agent_traces.jsonl
+  sampling_rate: 1.0 # monitor all L1 events
 
-output:
-  trace_path: logs/agent_traces.jsonl
-  dashboard_schema: configs/tooling/metrics_dashboard_template.json
+reporting:
+  dashboard_template: configs/tooling/metrics_dashboard_template.json
+  alerting_active: true
 
-dashboards:
-  - workflow_efficiency
-  - connector_roi
-  - memory_hit_rate
-  - artifact_acceptance_rate
-  - region_fallback_rate
-
-# ==============================================================================
-# EXTENSION SEMANTICS
-# ==============================================================================
+# Extension Semantics
 extends: configs/tooling/agent_os_trace_schema.json
 extension_semantics:
-  merge_strategy: "schema_validation_union"
+  merge_strategy: schema_validation_union
+  integrity_checks_required: true

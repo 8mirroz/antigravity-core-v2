@@ -13,10 +13,10 @@ updated: 2026-04-08
 
 ## Entry Points
 
-- Global rules: `RULES.md`, затем `configs/rules/WORKSPACE_STANDARD.md` и `configs/rules/AGENT_ONLY.md`.
+- Global rules: `RULES.md` (human index) + `configs/rules/rules.registry.yaml` (machine manifest), затем `configs/rules/WORKSPACE_STANDARD.md` и `configs/rules/AGENT_ONLY.md`.
 - Routing: `configs/orchestrator/router.yaml`, `configs/orchestrator/models.yaml`, `repos/packages/agent-os/src/agent_os/model_router.py`.
 - Completion: `configs/orchestrator/completion_gates.yaml`.
-- Skills/workflows catalog: `configs/orchestrator/catalog.json`, `docs/ki/ANTIGRAVITY_ATLAS.md`, `scripts/re_catalog.py`.
+- Skills/workflows catalog: `configs/orchestrator/catalog.json`, `docs/ki/ANTIGRAVITY_ATLAS.md`, `scripts/internal/re_catalog.py`.
 - Context pack API: `repos/packages/agent-os/src/agent_os/registry.py`.
 - Observability: `configs/tooling/trace_schema.json`, `repos/packages/agent-os/scripts/trace_validator.py`, `repos/packages/agent-os/scripts/trace_metrics_materializer.py`.
 - Evaluation: `configs/tooling/evaluation-harness.yaml`, `configs/tooling/benchmark_suite.json`, `repos/packages/agent-os/scripts/swarmctl.py benchmark`.

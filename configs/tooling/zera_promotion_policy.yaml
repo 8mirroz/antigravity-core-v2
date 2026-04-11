@@ -1,0 +1,78 @@
+# Zera Promotion Policy — Wave 6
+# Machine-checkable gates for controlled promotion in the Zera Hermes profile.
+# Version: 6.0.0
+
+version: "6.0.0"
+description: >
+  Wave 6: Production-grade control plane.
+  Real rehearsal with no-mutate enforcement, session-bound smoke,
+  evidence chain validation, provider health, rate limiting,
+  promotion calendar and metrics.
+
+gates:
+  swarmctl_doctor:
+    required: true
+    warning_only: false
+  check_zera_hardening:
+    required: true
+  trace_validator:
+    required: true
+  test_mcp_profiles:
+    required: true
+  shadow_smoke:
+    required: true
+    description: "Attempt-bound shadow-smoke report with session_id or probe_marker fallback"
+  rollback_snapshot:
+    required: true
+  gateway_check:
+    required: true
+
+gateway:
+  mode: disabled_allowed
+  disabled_intent_required: true
+  required_adapters: []
+
+artifact_schema:
+  required: true
+  path: "configs/tooling/zera_promotion_artifact_schema.json"
+  max_report_age_minutes: 60
+  evidence_chain_validation: true
+
+snapshot:
+  root: "~/.hermes/profiles/.backups/zera-promote-snapshots"
+
+test_isolation:
+  real_runtime_writes_forbidden: true
+  hermes_root_forbidden: "~/.hermes"
+  remediation_forbidden: "docs/remediation"
+
+rehearsal:
+  required_before_real_promote: true
+  no_mutate_code_rehearsal_required: true
+  max_ttl_minutes: 10
+  bounded_cycle_required: true
+  no_mutate_env_enforced: true
+
+rate_limiting:
+  max_attempts_per_hour: 3
+  window_minutes: 60
+
+provider_health:
+  check_before_promotion: true
+  ping_timeout_seconds: 30
+
+promotion:
+  require_active_window: true
+  max_ttl_minutes: 120
+  default_ttl_minutes: 30
+  require_policy_check_before_enable: true
+  require_snapshot_before_enable: true
+  auto_disable_on_expiry: true
+  input_validation_required: true
+
+rollback:
+  must_displace_current_profile: true
+  must_restore_vault_state: true
+  must_restore_cron_jobs: true
+  must_disable_promotion_after_rollback: true
+  refuse_internal_snapshots: true

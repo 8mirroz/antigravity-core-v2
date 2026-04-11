@@ -47,7 +47,7 @@ from typing import Any
 
 # ── Constants ──────────────────────────────────────────────────────────
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 HERMES_PROFILES = Path.home() / ".hermes/profiles"
 GOVERNANCE_PATH = REPO_ROOT / "configs/tooling/zera_growth_governance.json"
 EVO_STATE_PATH = REPO_ROOT / ".agent/evolution/state.json"
@@ -756,6 +756,9 @@ def _score_via_llm(candidate: EvolutionCandidate, observations: dict[str, Any]) 
 
     Returns dict of scores or None if LLM unavailable.
     """
+    if os.getenv("ZERA_EVO_DISABLE_LLM_SCORING", "").strip().lower() in {"1", "true", "yes", "on"}:
+        return None
+
     risk_val = '0.2' if candidate.risk_level == 'high' else '0.5' if candidate.risk_level == 'medium' else '0.8'
 
     prompt = (
@@ -1084,9 +1087,23 @@ def basic_eval_checks(
 
 # ── Phase 7: PROMOTE ──────────────────────────────────────────────────
 
-def phase_promote(candidate: EvolutionCandidate) -> str:
-    """Phase 7: Promote or rollback based on eval results."""
+def phase_promote(candidate: EvolutionCandidate, no_promote: bool = False) -> str:
+    """Phase 7: Promote or rollback based on eval results.
+
+    Wave 6: Also checks ZERA_EVO_NO_MUTATE env var — when set, promotion
+    is logged but NOT executed (for safe rehearsal).
+    """
     logger.info("═══ PHASE 7: PROMOTE ═══")
+
+    # Wave 6: no-mutate enforcement (env var from rehearsal controller)
+    no_mutate_env = os.environ.get("ZERA_EVO_NO_MUTATE", "0") == "1"
+    if no_mutate_env:
+        logger.info("  → NO-MUTATE MODE: promotion skipped (ZERA_EVO_NO_MUTATE=1)")
+        result = "no_mutate_skipped"
+        candidate.status = CandidateStatus.APPROVED
+        log_telemetry({"phase": "promote", "action": "no_mutate", "result": result,
+                       "no_mutate_mode": True})
+        return result
 
     beta_manager = REPO_ROOT / "scripts/beta_manager.py"
     result = "no_beta_available"
@@ -1110,6 +1127,13 @@ def phase_promote(candidate: EvolutionCandidate) -> str:
             candidate.status = CandidateStatus.REJECTED
 
         log_telemetry({"phase": "promote", "action": "rollback", "result": result})
+        return result
+
+    if no_promote:
+        result = "promotion_disabled"
+        candidate.status = CandidateStatus.APPROVED
+        logger.info("  → Eval passed, but promotion is disabled for this run")
+        log_telemetry({"phase": "promote", "action": "no_promote", "result": result})
         return result
 
     # Eval passed — promote
@@ -1226,7 +1250,12 @@ def generate_self_reflection(
 
 # ── Main Cycle ────────────────────────────────────────────────────────
 
-def run_cycle(state: EvolutionState, governance: dict[str, Any], dry_run: bool = False) -> CycleResult:
+def run_cycle(
+    state: EvolutionState,
+    governance: dict[str, Any],
+    dry_run: bool = False,
+    no_promote: bool = False,
+) -> CycleResult:
     """Run one complete evolution cycle."""
     cycle_start = time.monotonic()
     cycle_number = state.current_cycle + 1
@@ -1290,7 +1319,7 @@ def run_cycle(state: EvolutionState, governance: dict[str, Any], dry_run: bool =
         phases_completed.append("eval")
 
         # Phase 7: PROMOTE
-        phase_promote(candidate)
+        phase_promote(candidate, no_promote=no_promote)
         phases_completed.append("promote")
 
         duration = time.monotonic() - cycle_start
@@ -1310,7 +1339,12 @@ def run_cycle(state: EvolutionState, governance: dict[str, Any], dry_run: bool =
 
 # ── Main Loop ─────────────────────────────────────────────────────────
 
-def run_loop(max_cycles: int = 0, cycle_interval_seconds: int = 300, dry_run: bool = False) -> None:
+def run_loop(
+    max_cycles: int = 0,
+    cycle_interval_seconds: int = 300,
+    dry_run: bool = False,
+    no_promote: bool = False,
+) -> None:
     """Run the infinite evolution loop.
 
     Args:
@@ -1323,6 +1357,7 @@ def run_loop(max_cycles: int = 0, cycle_interval_seconds: int = 300, dry_run: bo
     logger.info("║     Mode: %s                                      ║", "DRY RUN" if dry_run else "LIVE   ")
     logger.info("║     Max cycles: %s                                  ║", "∞" if max_cycles == 0 else str(max_cycles))
     logger.info("║     Interval: %ds                                    ║", cycle_interval_seconds)
+    logger.info("║     Promotion: %s                                  ║", "disabled" if no_promote else "enabled ")
     logger.info("╚══════════════════════════════════════════════════════╝")
 
     state = load_state()
@@ -1354,7 +1389,7 @@ def run_loop(max_cycles: int = 0, cycle_interval_seconds: int = 300, dry_run: bo
                 continue
 
             # Run cycle
-            result = run_cycle(state, governance, dry_run=dry_run)
+            result = run_cycle(state, governance, dry_run=dry_run, no_promote=no_promote)
 
             # Update state
             state.current_cycle = result.cycle_number
@@ -1504,6 +1539,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cycles", type=int, default=0, help="Max cycles to run (0 = infinite)")
     parser.add_argument("--interval", type=int, default=300, help="Seconds between cycles (default: 300)")
     parser.add_argument("--dry-run", action="store_true", help="Simulate without executing")
+    parser.add_argument("--no-promote", action="store_true", help="Run eval and reflection but never promote beta changes")
     parser.add_argument("--status", action="store_true", help="Show current state")
     parser.add_argument("--reset", action="store_true", help="Reset evolution state")
     return parser.parse_args()
@@ -1520,7 +1556,12 @@ def main() -> int:
         reset_state()
         return 0
 
-    run_loop(max_cycles=args.cycles, cycle_interval_seconds=args.interval, dry_run=args.dry_run)
+    run_loop(
+        max_cycles=args.cycles,
+        cycle_interval_seconds=args.interval,
+        dry_run=args.dry_run,
+        no_promote=args.no_promote,
+    )
     return 0
 
 

@@ -1,0 +1,86 @@
+version: 1
+
+# ==============================================================================
+# MEMORY CATALOG & SCHEMA CONTRACT
+# Role: Canonical registry of memory types, enums, and record contracts.
+# ==============================================================================
+
+memory_record_contract:
+  description: "The core schema for all persistent memory entries."
+  required_fields:
+    - memory_id       # UUID or Deterministic Hash
+    - layer           # [session, project, workspace, user_preferences]
+    - scope_id        # Task ID, Project ID, or 'global'
+    - memory_type     # See enum below
+    - title           # Human readable summary
+    - content         # Actual memory content (string or structured dict)
+    - source_type     # [trace, manual_entry, model_inference, evaluation]
+    - source_ref      # Path to source file or trace event ID
+    - created_at      # ISO8601
+    - updated_at      # ISO8601
+    - validation_status # See enum below
+    - trust_level     # See enum below
+    - freshness_class # See enum below
+    - owner_agent     # Agent ID that created the entry
+    - tags            # List of semantic tags
+  optional_fields:
+    - expires_at
+    - supersedes      # ID of the memory item replaced by this one
+    - superseded_by   # ID of the memory item that replaced this one
+    - derived_from    # ID of the parent memory item
+    - usage_count     # Tracks successful retrieval/reuse
+    - last_accessed_at
+    - promotion_history # List of layer transitions
+    - rejection_reason
+    - confidence_score
+    - semantic_hash   # For deduplication
+    - canonical_key   # For stable Lookups
+
+  enums:
+    memory_type:
+      - temporary_task_state    # Ephemeral run context
+      - intermediate_assumption # Hypothesis undergoing testing
+      - artifact_reference      # Link to generated code/docs
+      - project_decision        # Approved choice (equivalent to ADR-lite)
+      - architecture_choice     # High-level structural decision
+      - standard                # Local or global convention
+      - template                # Reusable code or prompt block
+      - reusable_workflow       # Process/Chain of tools
+      - user_preference         # Style, language, or behavior choice
+      - run_summary             # Distilled outcome of a task
+      - evaluation_result       # Checkpoint or audit result
+      - warning_pattern         # "Don't do this" memory
+      - failure_pattern         # Post-mortem lesson
+
+    validation_status:
+      - unverified              # Fresh write, awaiting confirmation
+      - inferred                # Detected via model but not confirmed
+      - validated               # Confirmed by a 'Validator' agent
+      - promoted                # Successfully moved to a higher layer
+      - deprecated              # Stale or superseded
+      - rejected                # Failed quality gates (moved to quarantine)
+      - archived                # Moved to cold storage
+
+    trust_level:
+      - low                     # Noisy or untrusted source
+      - medium                  # Standard run record
+      - high                    # Validated by multiple runs or expert agents
+      - critical                # Immutable global standards
+
+    freshness_class:
+      - hot                     # Relevant to the current/recent session
+      - warm                    # Frequently accessed in the current project
+      - stable                  # Canonical long-term knowledge
+      - stale                   # Likely outdated
+      - expired                 # Past TTL, pending purge
+
+# Quaratine Constraints
+quarantine_rules:
+  auto_quarantine_on:
+    - schema_failure
+    - sensitivity_block
+    - contradiction_with_critical_memory
+    - low_confidence_score_threshold: 0.3
+  rejection_handling:
+    retention_days: 14
+    required_metadata: [rejection_reason, original_payload_draft]

@@ -34,17 +34,17 @@
     "report_confidence": 1.0
   },
   {
-    "date": "2026-04-08T03:13:09.777497+00:00",
+    "date": "2026-04-10T20:07:35.705769+00:00",
     "run_id": "d736ea14-257e-46d5-913b-e258443d05c0",
     "suite_name": "benchmark_suite",
-    "score": 0.7755996666666667,
-    "pass_rate": 0.875,
-    "first_pass_success": 0.875,
+    "score": 0.66660875,
+    "pass_rate": 0.6666666666666666,
+    "first_pass_success": 0.6666666666666666,
     "escalation_rate": 0.0,
-    "avg_duration": 2.3800666666666666,
-    "p95_duration": 3.7285499999999994,
+    "avg_duration": 3.3449166666666668,
+    "p95_duration": 4.46045,
     "token_efficiency": 0.0,
-    "coverage": 9.23076923076923,
-    "report_confidence": 1.0
+    "coverage": 0.6923076923076923,
+    "report_confidence": 0.5
   }
 ]

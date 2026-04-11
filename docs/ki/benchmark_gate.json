@@ -1,6 +1,13 @@
 {
-  "status": "pass",
-  "failed_metrics": [],
+  "status": "fail",
+  "failed_metrics": [
+    "score",
+    "pass_rate",
+    "report_confidence",
+    "canonical_coverage",
+    "duplicate_cases",
+    "real_trace_case_mix"
+  ],
   "thresholds": {
     "score_min": 0.7,
     "pass_rate_min": 0.8,
@@ -9,32 +16,39 @@
   },
   "checks": [
     {
+      "metric": "canonical_coverage",
+      "value": 0.6923076923076923,
+      "op": ">",
+      "threshold": 0.0,
+      "status": "pass"
+    },
+    {
       "metric": "score",
-      "value": 0.7755996666666667,
+      "value": 0.66660875,
       "op": ">=",
       "threshold": 0.7,
-      "status": "pass"
+      "status": "fail"
     },
     {
       "metric": "pass_rate",
-      "value": 0.875,
+      "value": 0.6666666666666666,
       "op": ">=",
       "threshold": 0.8,
-      "status": "pass"
+      "status": "fail"
     },
     {
       "metric": "p95_duration",
-      "value": 3.7285499999999994,
+      "value": 4.46045,
       "op": "<=",
       "threshold": 40.0,
       "status": "pass"
     },
     {
       "metric": "report_confidence",
-      "value": 1.0,
+      "value": 0.5,
       "op": ">=",
       "threshold": 0.75,
-      "status": "pass"
+      "status": "fail"
     }
   ]
 }

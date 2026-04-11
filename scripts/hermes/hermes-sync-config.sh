@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================
-# Hermes ↔ Antigravity Core Integration
+# ZeRa ↔ Antigravity Core Integration
 # Syncs runtime-adjacent configs from Antigravity Core → Hermes.
 # Secret value copying is opt-in; default mode only validates references.
 # Usage: bash scripts/hermes-sync-config.sh [--dry-run] [--sync-secrets]
@@ -339,7 +339,7 @@ show_model_mapping() {
 main() {
     echo ""
     echo -e "\033[0;36m╔══════════════════════════════════════════════════════════╗\033[0m"
-    echo -e "\033[0;36m║  ⚕  Hermes ↔ Antigravity Core Configuration Sync        ║\033[0m"
+    echo -e "\033[0;36m║  ⚕  ZeRa ↔ Antigravity Core Configuration Sync            ║\033[0m"
     echo -e "\033[0;36m╚══════════════════════════════════════════════════════════╝\033[0m"
     echo ""
     

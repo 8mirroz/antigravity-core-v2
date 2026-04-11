@@ -1,0 +1,43 @@
+version: 2
+schema_id: gate_audit_schema
+last_updated: 2026-04-12
+
+# ==============================================================================
+# AUDIT RECORD STRUCTURE
+# ==============================================================================
+audit_record_definition:
+  metadata:
+    run_id: "uuid-v4"
+    task_id: "string"
+    policy_id: "string"
+    policy_version: "string"
+    timestamp: "iso-8601-utc"
+    artifact_type: "enum[research|code|docs|spreadsheets|estimators]"
+    evaluator_identity: "string"  # model_name or agent_role
+
+  result_summary:
+    overall_status: "enum[pass|warn|fail|escalate]"
+    total_gates_evaluated: "int"
+    passed_count: "int"
+    warning_count: "int"
+    failed_count: "int"
+    trust_score: "float[0.0-1.0]"
+
+  per_gate_details:
+    item_schema:
+      gate_name: "string"
+      status: "enum[pass|warn|fail|skipped]"
+      severity: "enum[block|retry|warn]"
+      execution_time_ms: "int"
+      evidence_ref: "uri|path"
+      reason: "string"
+      retry_count: "int"
+
+# ==============================================================================
+# VALIDATION RULES FOR RECORDS
+# ==============================================================================
+validation_rules:
+  require_evidence_on_hard_gates: true
+  min_trust_score_for_pass: 0.90
+  allow_missing_evaluator: false
+  max_record_size_kb: 512

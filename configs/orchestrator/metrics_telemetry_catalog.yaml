@@ -1,0 +1,36 @@
+version: 1
+
+# ==============================================================================
+# METRICS & TELEMETRY CATALOG
+# Role: Registry of System Observability Points.
+# ==============================================================================
+
+telemetry_domains:
+  quality_gates:
+    events: [gate_submission, gate_fail, gate_pass, override_detected]
+    metrics: [failure_rate, latency_per_gate, bypass_ratio]
+
+  memory:
+    events: [memory_write, retrieval_hit, retrieval_miss, quarantine_event]
+    metrics: [hit_rate, pollution_index, promotion_velocity]
+
+  routing:
+    events: [lane_selected, arbitration_triggered, escalation_event]
+    metrics: [routing_accuracy, lane_efficiency_ratio, cost_per_task]
+
+  operations:
+    events: [session_init, workflow_start, workflow_end, error_unhandled]
+    metrics: [token_throughput, success_rate_workflow, active_session_time]
+
+kpi_targets:
+  system_reliability:
+    formula: "successful_workflow_sum / total_workflow_sum"
+    target: 0.98
+  architectural_integrity:
+    formula: "1 - (bypass_gate_sum / total_gate_sum)"
+    target: 1.00 # Zero bypass tolerated in L1
+
+data_retention:
+  trace_logs: 30d
+  aggregated_metrics: 365d
+  quarantined_artifacts: indefinite_until_review

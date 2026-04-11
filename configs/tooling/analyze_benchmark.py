@@ -437,7 +437,8 @@ def reconstruct_run(
         suite_name = suite_name or event_suite_name(event)
         event_type = str(event.get("event_type") or "")
         data = _safe_data(event)
-        case_id = str(data.get("case_id") or "").strip()
+        raw_case_id = str(data.get("case_id") or "").strip()
+        case_id = _normalize_case_id(raw_case_id)
 
         if event_type != "benchmark_run_completed":
             continue
@@ -479,7 +480,8 @@ def reconstruct_run(
         if str(event.get("event_type") or "") != "task_run_summary":
             continue
         data = _safe_data(event)
-        case_id = str(data.get("case_id") or "").strip()
+        raw_case_id = str(data.get("case_id") or "").strip()
+        case_id = _normalize_case_id(raw_case_id)
         if not case_id:
             orphan_summary_events += 1
             continue
@@ -527,19 +529,24 @@ def percentile(values: list[float], p: float) -> float:
 
 
 def compute_metrics(run: BenchmarkRun, config: Config, expected_case_ids: list[str] | None) -> dict[str, Any]:
-    # Count unique canonical cases (strip ::rN suffixes)
-    canonical_case_ids: set[str] = set()
-    for case in run.cases:
-        canon = _normalize_case_id(case.case_id)
-        canonical_case_ids.add(canon)
+    # Unique canonical cases (bench-* IDs, without ::rN inflation)
+    canonical_case_ids: set[str] = {_normalize_case_id(case.case_id) for case in run.cases}
+    expected_set = set(expected_case_ids or [])
+    expected_cases = len(expected_set) if expected_set else config.expected_cases_default
 
-    total = len(canonical_case_ids)  # unique canonical cases, not repeats
-    expected_cases = len(expected_case_ids) if expected_case_ids else config.expected_cases_default
+    # Scope metrics to expected canonical suite IDs when manifest is provided.
+    if expected_set:
+        scoped_ids = sorted(canonical_case_ids & expected_set)
+    else:
+        scoped_ids = sorted(canonical_case_ids)
+    total = len(scoped_ids)
 
-    # Count passed/failed on canonical basis (if any repeat passes, the case passes)
+    # Count passed/failed on canonical basis (if any repeat passes, the canonical case passes)
     case_best_status: dict[str, str] = {}
     for case in run.cases:
         canon = _normalize_case_id(case.case_id)
+        if expected_set and canon not in expected_set:
+            continue
         current = case_best_status.get(canon, "unknown")
         new_status = normalize_status(case.status)
         # Best status wins: ok > unknown > error
@@ -552,6 +559,8 @@ def compute_metrics(run: BenchmarkRun, config: Config, expected_case_ids: list[s
     first_pass_cases: set[str] = set()
     for case in run.cases:
         canon = _normalize_case_id(case.case_id)
+        if expected_set and canon not in expected_set:
+            continue
         if canon not in first_pass_cases and normalize_status(case.status) == "ok" and case.attempts <= 1:
             first_pass_cases.add(canon)
     first_pass = len(first_pass_cases)
@@ -567,8 +576,8 @@ def compute_metrics(run: BenchmarkRun, config: Config, expected_case_ids: list[s
     pass_rate = passed / total if total else 0.0
     first_pass_success = first_pass / total if total else 0.0
     escalation_rate = escalations / total if total else 0.0
-    # Coverage: how many expected canonical cases we actually found
-    coverage = len(canonical_case_ids & set(expected_case_ids)) / expected_cases if expected_cases else 1.0
+    # Coverage: expected canonical cases covered by canonical observed IDs.
+    coverage = len(canonical_case_ids & expected_set) / expected_cases if expected_set and expected_cases else (1.0 if expected_cases else 0.0)
 
     norm_latency = clamp(avg_duration / config.latency_bad_threshold_sec) if config.latency_bad_threshold_sec > 0 else 1.0
 
@@ -612,6 +621,7 @@ def compute_metrics(run: BenchmarkRun, config: Config, expected_case_ids: list[s
         "suite_name": run.suite_name,
         "created_at": run.created_at,
         "total_cases": total,
+        "scoped_case_ids": scoped_ids,
         "expected_cases": expected_cases,
         "coverage": coverage,
         "passed": passed,
@@ -651,32 +661,27 @@ def _case_provenance(raw_id: str) -> str:
 def suite_diagnostics(run: BenchmarkRun, expected_case_ids: list[str] | None) -> dict[str, Any]:
     expected_set = set(expected_case_ids or [])
 
-    # Build normalized found IDs (strip ::rN suffixes)
     found_canonical: set[str] = set()
-    found_raw: list[str] = []
     repeat_counts: Counter[str] = Counter()
     sample_cases: list[str] = []
     real_trace_cases: list[str] = []
 
     for case in run.cases:
         raw_id = case.case_id
-        found_raw.append(raw_id)
         provenance = _case_provenance(raw_id)
-
         if provenance == "real-trace":
             real_trace_cases.append(raw_id)
-        elif provenance == "repeat":
-            canon = _normalize_case_id(raw_id)
-            found_canonical.add(canon)
-            repeat_counts[canon] += 1
         else:
             found_canonical.add(raw_id)
+    for case_id, count in run.benchmark_case_counts.items():
+        if count > 1:
+            repeat_counts[case_id] = count
 
     # Check which canonical expected cases are actually covered
     missing_cases = sorted(expected_set - found_canonical) if expected_set else []
     unexpected_cases = sorted(found_canonical - expected_set) if expected_set else []
 
-    duplicate_cases = sorted(case_id for case_id, count in run.benchmark_case_counts.items() if count > 1)
+    duplicate_cases = sorted(repeat_counts.keys())
     duplicate_summary_cases = sorted(case_id for case_id, count in run.linked_summary_counts.items() if count > 1)
 
     return {
@@ -978,10 +983,16 @@ def evaluate_gate(metrics: dict[str, Any], thresholds: dict[str, float], suite_d
 
     failed = [check["metric"] for check in checks if check["status"] != "pass"]
 
-    # Additional gate block: if suite_diag shows missing canonical cases, gate fails
+    # Additional gate blocks: canonical suite integrity must be intact.
     if suite_diag and suite_diag.get("missing_cases"):
         if "canonical_coverage" not in failed:
             failed.append("canonical_coverage")
+    if suite_diag and suite_diag.get("unexpected_cases"):
+        failed.append("unexpected_cases")
+    if suite_diag and suite_diag.get("duplicate_cases"):
+        failed.append("duplicate_cases")
+    if suite_diag and suite_diag.get("real_trace_cases"):
+        failed.append("real_trace_case_mix")
 
     return {
         "status": "pass" if not failed else "fail",

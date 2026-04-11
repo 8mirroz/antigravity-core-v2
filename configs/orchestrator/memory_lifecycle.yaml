@@ -1,0 +1,77 @@
+version: 1
+
+# ==============================================================================
+# MEMORY LIFECYCLE & PROMOTION RULES
+# Role: Strategy for Knowledge Maturation and Retention.
+# ==============================================================================
+
+promotion_pipeline:
+  session_to_project:
+    trigger: "task_completion"
+    criteria:
+      - validation_status == validated
+      - reuse_count >= 1
+      - type_in: [project_decision, architecture_choice, artifact_reference]
+    process:
+      - run_contradiction_scan
+      - bind_to_project_scope
+      - update_freshness_class: warm
+
+  project_to_workspace:
+    trigger: "successful_multi_run_validation"
+    criteria:
+      - validation_status == promoted
+      - reuse_count >= 3
+      - type_in: [reusable_workflow, standard, template, canonical_pattern]
+    process:
+      - deep_deduplication_check
+      - consensus_validation_gate
+      - update_freshness_class: stable
+
+  any_to_archive:
+    triggers:
+      - ttl_exceeded
+      - superseded_by_newer_entry
+      - manual_deprecation_signal
+    actions:
+      - link_supersession_chain
+      - move_to_jsonl_archive
+      - update_validation_status: archived
+
+retention_policy:
+  session:
+    ttl_hours: 24
+    purge_behavior: hard_purge
+  project:
+    ttl_days: 180
+    purge_behavior: archive_then_prune
+  workspace:
+    ttl_days: 365
+    purge_behavior: permanent_knowledge_retention
+  user_preferences:
+    ttl_days: 730
+    purge_behavior: permanent_knowledge_retention
+
+conflict_resolution:
+  strategy: weighted_scope_arbitration
+  weights:
+    scope_affinity: 0.40
+    validation_status: 0.25
+    trust_level: 0.15
+    freshness: 0.10
+    usage_count: 0.10
+  arbitration_logic:
+    - nearest_valid_scope_wins_on_tie
+    - user_explicit_preference_overrides_global
+    - validated_always_beats_unverified
+    - stable_knowledge_beats_hot_inferred_noise
+
+invalidation_triggers:
+  source_corruption:
+    severity: high
+    action: immediate_quarantine
+  repeated_execution_failure:
+    threshold_count: 3
+    action: downgrade_trust_level
+  supersession_detected:
+    action: mark_deprecated_and_link

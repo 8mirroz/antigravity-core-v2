@@ -1,63 +1,96 @@
-version: 1
+version: 3
 
 # ==============================================================================
 # GLOBAL MEMORY POLICY
 # Role: L1 — Strategy Layer for State Retention and Scoping
 # ==============================================================================
 
+# Governance Suite Integration
+extends: configs/tooling/memory_write_policy.yaml
+components:
+  catalog: configs/orchestrator/memory_catalog.yaml
+  lifecycle: configs/orchestrator/memory_lifecycle.yaml
+  audit: configs/orchestrator/memory_audit_schema.yaml
+
+system_role:
+  name: global_memory_policy
+  layer: L1
+  purpose:
+    - define scoped memory architecture across session, project, workspace, and user preference domains
+    - govern write, read, promotion, archival, invalidation, and purge behavior
+    - protect the system from stale, duplicated, low-trust, or noisy memory
+    - provide deterministic routing for agent memory usage
+  design_principles:
+    - scope_first_resolution
+    - deterministic_retrieval
+    - traceable_writes
+    - validation_before_promotion
+    - anti_pollution
+
+# Layer Scoping & Retrieval Weights
+# Note: Details like TTL and Promotion Logic are moved to lifecycle.yaml
 memory_layers:
   session:
-    ttl_hours: 24
-    write_default: true
+    write_enabled: true
+    read_default: true
     path: .agent/memory/session/
-    contains: [temporary_task_state, intermediate_assumptions, recent_artifacts]
     data_classification: ephemeral
+    read_weight: 1.0
 
   project:
-    ttl_days: 180
-    write_default: true
+    write_enabled: true
+    read_default: true
     path: .agent/memory/projects/
-    contains: [project_decisions, architecture_choices, active_standards, accepted_templates]
     data_classification: durable
+    read_weight: 0.95
 
   workspace:
-    ttl_days: 365
-    write_default: selective
+    write_enabled: selective
+    read_default: true
     path: .agent/memory/build-library/global/
-    contains: [global_conventions, reusable_workflows, shared_configs, pack_metadata]
     data_classification: structural
+    read_weight: 0.70
 
   user_preferences:
-    ttl_days: 365
-    write_default: selective
+    write_enabled: selective
+    read_default: true
     path: .agent/memory/build-library/global/user_prefs.json
-    contains: [preferred_language, style_preferences, output_formats, common_tooling]
     data_classification: persistent
+    read_weight: 0.85
 
+retrieval_policy:
+  retrieval_priority: [session, project, workspace, user_preferences]
+  modes:
+    fast_path: [session, project]
+    balanced: [session, project, workspace, user_preferences]
+    deep_recovery: [session, project, workspace, user_preferences, archive]
+
+# Write Constraints (Delegated to Write Gates)
 write_rules:
   auto_write:
-    - durable_preference
     - accepted_project_decision
     - validated_reusable_pattern
   require_confirmation:
     - sensitive_personal_details
-    - irreversible_project_assumptions
+    - workspace_level_promotion
   never_write:
     - temporary_credentials
     - transient_debugging_noise
     - unverified_claims
 
-retrieval_priority: [session, project, workspace, user_preferences]
-
+# Conflict Resolution Strategy
 conflict_resolution:
-  strategy: nearest_valid_scope
+  strategy: weighted_scope_arbitration
   fallback: discard_conflicting_stale_data
 
 # ==============================================================================
 # EXTENSION SEMANTICS
 # ==============================================================================
-extends: configs/tooling/memory_write_policy.yaml
 extension_semantics:
-  merge_strategy: "deep_merge"
-  conflict_resolution: "global_takes_precedence"
+  merge_strategy: deep_merge
+  conflict_resolution: global_takes_precedence
   integrity_checks_required: true   # System MUST validate structure after merge
+  post_merge_actions:
+    - validate_schema
+    - validate_layer_paths
+    - emit_policy_load_audit

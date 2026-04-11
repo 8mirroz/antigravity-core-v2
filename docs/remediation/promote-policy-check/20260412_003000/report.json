@@ -1,0 +1,66 @@
+{
+  "command": "promote-policy-check",
+  "attempt_id": null,
+  "ok": false,
+  "gates": [
+    {
+      "gate": "swarmctl_doctor",
+      "ok": true,
+      "returncode": 0,
+      "stdout_tail": "OK: doctor passed\n",
+      "stderr_tail": "y the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\nWARN: Legacy compat missing: configs/tooling/model_routing.json (ok after full migration)\nWARN: Legacy compat missing: .agent/config/model_router.yaml (ok after full migration)\n"
+    },
+    {
+      "gate": "check_zera_hardening",
+      "ok": true,
+      "returncode": 0,
+      "stdout_tail": "governor_budget_breach\",\n      \"zera_runtime_telemetry_drift\",\n      \"zera_source_import_foundry_drift\"\n    ]\n  },\n  \"scripts\": {\n    \"scripts_checked\": [\n      \"scripts/zera-self-evolution.sh\",\n      \"scripts/zera-evolve.sh\",\n      \"scripts/zera-agent-intelligence.sh\"\n    ]\n  },\n  \"status\": \"ok\"\n}\n",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "trace_validator",
+      "ok": true,
+      "returncode": 0,
+      "stdout_tail": "ok\",\n  \"trace_file\": \"/Users/user/antigravity-core/logs/agent_traces.jsonl\",\n  \"schema_file\": \"/Users/user/antigravity-core/configs/tooling/trace_schema.json\",\n  \"lines_total\": 21361,\n  \"v2_valid_count\": 21361,\n  \"legacy_valid_count\": 0,\n  \"errors_count\": 0,\n  \"allow_legacy\": true,\n  \"errors\": []\n}\n",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "test_mcp_profiles",
+      "ok": true,
+      "returncode": 0,
+      "stdout_tail": "ervers\n      • swarm: 8 servers\n      • pipeline: 3 servers\n      • data-scraping: 3 servers\n      • config: 2 servers\n      • fix: 5 servers\n      • implement: 5 servers\n      • architect: 6 servers\n      • telegram: 4 servers\n   Routing rules: 16\n   Default profile: research\n   Allowlist paths: 4\n",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "shadow_smoke",
+      "ok": false,
+      "returncode": 1,
+      "note": "no passing smoke report found",
+      "report_path": null
+    },
+    {
+      "gate": "rollback_snapshot",
+      "ok": false,
+      "returncode": 1,
+      "note": "no snapshot found — run promote-rollback or create one"
+    },
+    {
+      "gate": "gateway_check",
+      "ok": true,
+      "returncode": 0,
+      "report": {
+        "mode": "disabled_allowed",
+        "running": true,
+        "not_running": true,
+        "adapters_ready": false,
+        "disabled_intent_required": false,
+        "required_adapters": [],
+        "raw_output_tail": "✗ Gateway is not running\n\nRecent gateway health:\n  ⚠ Last startup issue: all configured messaging platforms failed to connect\n\nTo start:\n  hermes gateway          # Run in foreground\n  hermes gateway install  # Install as user service\n  sudo hermes gateway install --system  # Install as boot-time system service\n",
+        "attempt_id": null,
+        "decision": "ok",
+        "reason": "gateway not running (allowed, no intent required)"
+      }
+    }
+  ],
+  "timestamp": "2026-04-11T21:30:00.882781+00:00"
+}

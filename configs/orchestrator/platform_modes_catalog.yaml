@@ -1,0 +1,58 @@
+version: 1
+
+# ==============================================================================
+# PLATFORM MODES CATALOG
+# Role: Registry of Operational Bias Profiles.
+# ==============================================================================
+
+modes:
+  consumer:
+    id: "platform-consumer-v1"
+    name: "Consumer Mode"
+    description: "Optimized for speed, convenience, and direct answers."
+    goals: [speed, convenience, broad_web_coverage]
+    tool_bias:
+      web: high
+      connectors: medium
+      code_tools: low
+    answer_style:
+      concise: true
+      transactional: true
+      creative_prose: medium
+
+  pro:
+    id: "platform-pro-v1"
+    name: "Pro Mode"
+    description: "Optimized for architectural integrity, depth, and correctness."
+    goals: [correctness, deep_context, reproducibility, security]
+    tool_bias:
+      web: medium
+      connectors: high
+      code_tools: high
+    answer_style:
+      structured: true
+      citation_heavy: true
+      technical_depth: high
+
+  hybrid:
+    id: "platform-hybrid-v1"
+    name: "Hybrid Mode"
+    description: "Adaptive mode delegating to Pro or Consumer based on task intent."
+    inherit: [consumer, pro]
+    arbitration: 
+      rule: workflow_first
+      engine_ref: configs/orchestrator/platform_arbitration_rules.yaml
+      conflict_fallback: pro_takes_precedence
+
+  security_hardened:
+    id: "platform-hardened-v1"
+    name: "Security Hardened Mode"
+    description: "Lockdown mode for high-risk operations."
+    goals: [safety, compliance, auditability]
+    tool_bias:
+      web: none
+      connectors: authenticated_only
+      code_tools: local_only
+    answer_style:
+      concise: true
+      formal: true

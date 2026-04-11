@@ -195,7 +195,14 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(rmdir *)",
-      "Bash(xargs *)"
+      "Bash(xargs *)",
+      "Read(//Users/user/Documents/Obsidian Vault/**)",
+      "Read(//Users/user/antigravity-vault/**)",
+      "Bash(git log *)",
+      "Bash(cp *)",
+      "Bash(rsync *)",
+      "Bash(touch *)",
+      "Bash(scripts/zera/zera-evolutionctl *)"
     ]
   },
   "$version": 3

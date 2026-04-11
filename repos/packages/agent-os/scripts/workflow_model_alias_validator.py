@@ -32,7 +32,7 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
-def _load_active_workflow_paths(root: Path) -> list[Path]:
+def _load_active_workflow_paths(root: Path) -> tuple[list[Path], list[str]]:
     cfg = json.loads((root / ".agent/config/workflow_sets.active.json").read_text(encoding="utf-8"))
     rels: list[str] = []
 
@@ -52,6 +52,7 @@ def _load_active_workflow_paths(root: Path) -> list[Path]:
 
     # de-duplicate preserving order
     out: list[Path] = []
+    missing: list[str] = []
     seen: set[str] = set()
     for rel in rels:
         if rel in seen:
@@ -60,7 +61,9 @@ def _load_active_workflow_paths(root: Path) -> list[Path]:
         p = root / rel
         if p.exists() and p.is_file():
             out.append(p)
-    return out
+        else:
+            missing.append(rel)
+    return out, missing
 
 
 def _load_active_skill_files(root: Path) -> list[Path]:
@@ -121,7 +124,7 @@ def _scan_file(path: Path, root: Path, defined_aliases: set[str]) -> dict[str, A
 
 def build_report(root: Path) -> dict[str, Any]:
     defined_aliases = _load_defined_model_aliases(root)
-    workflow_files = _load_active_workflow_paths(root)
+    workflow_files, missing_workflows = _load_active_workflow_paths(root)
     skill_files = _load_active_skill_files(root)
 
     scanned = [{"kind": "workflow", "path": p} for p in workflow_files] + [{"kind": "skill", "path": p} for p in skill_files]
@@ -129,6 +132,16 @@ def build_report(root: Path) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     unknown_alias_total = 0
     hardcoded_total = 0
+
+    for missing in missing_workflows:
+        findings.append(
+            {
+                "severity": "error",
+                "code": "MISSING_WORKFLOW_FILE",
+                "kind": "workflow",
+                "path": missing,
+            }
+        )
 
     for item in scanned:
         scan = _scan_file(item["path"], root, defined_aliases)
@@ -170,6 +183,7 @@ def build_report(root: Path) -> dict[str, Any]:
         "severity": severity,
         "summary": {
             "workflow_files_scanned": len(workflow_files),
+            "workflow_files_missing": len(missing_workflows),
             "skill_files_scanned": len(skill_files),
             "defined_model_aliases": len(defined_aliases),
             "unknown_alias_refs": unknown_alias_total,

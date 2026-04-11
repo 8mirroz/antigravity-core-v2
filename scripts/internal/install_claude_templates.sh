@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SOURCE_DIR="$REPO_ROOT/templates/claude-code"
 TARGET_ROOT="$(cd "$TARGET" && pwd)"
 TARGET_CLAUDE_DIR="$TARGET_ROOT/.claude"

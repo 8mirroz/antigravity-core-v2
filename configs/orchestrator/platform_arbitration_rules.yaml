@@ -1,0 +1,41 @@
+version: 1
+
+# ==============================================================================
+# PLATFORM ARBITRATION RULES
+# Role: Execution Logic for Mode Switching.
+# ==============================================================================
+
+arbitration_logic:
+  active_strategy: intent_first
+
+  mode_selection_overrides:
+    - if: "intent_class in [codegen, research, security_audit, analysis]"
+      action: "force_mode: pro"
+      reason: "High complexity intents require Pro-level architectural depth."
+
+    - if: "intent_class in [formatting, lifestyle_search, greeting]"
+      action: "force_mode: consumer"
+      reason: "Low-overhead tasks prioritize speed and conciseness."
+
+    - if: "task_tags contains [privacy_high, security_sensitive]"
+      action: "force_mode: security_hardened"
+      reason: "Regulatory or privacy constraints override standard modes."
+
+    - if: "user_mentions_direct_mode in [consumer, pro]"
+      action: "apply_user_preference"
+      reason: "Explicit user intent takes precedence over arbitration logic."
+
+  transition_rules:
+    - from: consumer
+      to: pro
+      on_trigger: "complexity > C2 OR ambiguity > 0.40"
+      notification: "Switching to Pro Mode for deep architectural analysis."
+
+    - from: pro
+      to: consumer
+      on_trigger: "complexity == C1 AND task_duration_est < 5s"
+      notification: "Switching to Consumer Mode for quick task completion."
+
+fallback_logic:
+  default_mode: hybrid
+  on_arbitration_error: pro

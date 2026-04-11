@@ -46,6 +46,14 @@ def parse_simple_yaml(yaml_text: str) -> dict[str, Any]:
     - lists (`- item`)
     - scalar bool/int/string values
     """
+    try:
+        import yaml  # type: ignore
+
+        data = yaml.safe_load(yaml_text)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
 
     cleaned_lines: list[tuple[int, str]] = []
     for raw in yaml_text.splitlines():

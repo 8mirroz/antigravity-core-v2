@@ -1,29 +1,38 @@
-version: 1
+version: 2
 
 # ==============================================================================
-# IDENTITY & PORTABILITY CONFIG
-# Role: L1 — User Identity, Preferences, and Profile Export
+# IDENTITY & PORTABILITY POLICY
+# Role: L1 — User Identity and Preference Control
 # ==============================================================================
 
-identity:
-  user_role: strategist_builder
-  preferred_language: ru
-  default_output_formats: [md, xlsx, pdf]
-  tool_preferences:
-    code: antigravity
-    docs: markdown_first
-    files: drive_plus_local
-  style_profile:
-    tone: professional
-    structure: executive_first
-    detail_depth: high
+# Governance Suite Integration
+components:
+  profile_contract: configs/orchestrator/identity_profile_contract.yaml
 
-portability:
-  vendor_neutral_prompts: true
-  externalize_preferences: true
-  externalize_permissions: true
-  export_configuration:
-    profile_export_path: .agent/memory/build-library/global/identity_export.json
-    export_schema_validation: true
-    # Triggers agent to verify path existence before write
-    ensure_path_exists: true
+system_role:
+  name: global_identity_policy
+  layer: L1
+  purpose:
+    - define the user's primary persona and preferences
+    - ensure identity continuity across projects and sessions
+    - govern the secure export and portability of user metadata
+    - align interactive behavior with the "ZeRa" identity standard
+
+# Core Identity Settings
+user_identity:
+  id_ref: identity_profile_contract.yaml
+  enforce_persona_stability: true
+  auto_sync_enabled: true
+
+# Portability & Export
+export_rules:
+  path: .agent/memory/build-library/global/identity_export.json
+  schema_validation: true
+  encryption: none # local only
+  scrubbing_level: standard
+
+# Extension Semantics
+extension_semantics:
+  merge_strategy: deep_merge_override
+  conflict_resolution: global_takes_precedence
+  integrity_checks_required: true

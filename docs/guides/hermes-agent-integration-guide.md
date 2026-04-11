@@ -1,11 +1,11 @@
-# Hermes Agent — Antigravity Core Integration Guide
+# ZeRa Agent — Antigravity Core Integration Guide
 
 ## Что установлено и настроено
 
 ### Версия и статус
 | Компонент | Версия | Статус |
 |-----------|--------|--------|
-| Hermes Agent | v0.7.0 | ✅ Установлен |
+| ZeRa Agent | v0.7.0 | ✅ Установлен |
 | Python | 3.12.12 (uv) | ✅ |
 | Модель | `openrouter/qwen/qwen3.6-plus-preview:free` | ✅ (из Antigravity Core) |
 | Провайдер | OpenRouter | ✅ (ключ из .env Antigravity) |
@@ -25,9 +25,9 @@ bash scripts/hermes-dashboard.sh
 Интерактивное меню: статус, чат, синхронизация навыков, диагностика, логи.
 
 ### Вариант 2: Open WebUI (требует Docker)
-Hermes поддерживает подключение Open WebUI через API сервер:
+ZeRa поддерживает подключение Open WebUI через API сервер:
 ```bash
-# 1. Запустить Hermes API сервер
+# 1. Запустить ZeRa API сервер
 hermes config set api_server.enabled true
 hermes config set api_server_port 8000
 
@@ -40,9 +40,9 @@ docker run -d -p 3000:8080 \
 **Минусы:** Требует Docker (не установлен).
 
 ### Вариант 3: LobeChat / LibreChat / ChatBox
-Любой OpenAI-совместимый фронтенд можно подключить к Hermes API:
+Любой OpenAI-совместимый фронтенд можно подключить к ZeRa API:
 ```bash
-# Hermes работает как OpenAI-compatible бэкенд
+# ZeRa работает как OpenAI-compatible бэкенд
 # URL: http://localhost:8000/v1
 # Key: OPENROUTER_API_KEY из .env
 ```
@@ -114,7 +114,7 @@ hermes skills list   # проверить
 ## Управление через Dashboard
 
 ```
-┌─── Hermes Agent Dashboard ───┐
+┌─── ZeRa Agent Dashboard ───┐
 │                               │
 │  1) Full Status               — полный статус системы
 │  2) Quick Chat                — быстрый вопрос
@@ -131,7 +131,7 @@ hermes skills list   # проверить
 
 ---
 
-## Доступные инструменты Hermes
+## Доступные инструменты ZeRa
 
 | Инструмент | Статус | Описание |
 |------------|--------|----------|
@@ -197,9 +197,9 @@ hermes version              # текущая версия
 
 ## Интеграция в рабочие процессы Antigravity Core
 
-### Как Hermes дополняет Antigravity Core
+### Как ZeRa дополняет Antigravity Core
 
-| Сценарий | Antigravity Core | Hermes Agent |
+| Сценарий | Antigravity Core | ZeRa Agent |
 |----------|-----------------|--------------|
 | C1-C2 задачи | ✅ Через CLI tools | ✅ Интерактивный чат |
 | C3-C4 задачи | ✅ Swarm режим | ✅ С навыками и MCP |
@@ -230,4 +230,4 @@ hermes version              # текущая версия
 ---
 
 *Документ создан: 2026-04-08*
-*Hermes v0.7.0 + Antigravity Core v4.1*
+*ZeRa v0.7.0 + Antigravity Core v4.1*

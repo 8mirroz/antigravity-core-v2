@@ -10,58 +10,53 @@ import os
 import sys
 
 # Resolve from repo root, not script location
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-CONFIG_DIR = os.path.join(REPO_ROOT, 'configs', 'global')
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+CONFIG_DIRS = {
+    "global": os.path.join(REPO_ROOT, 'configs', 'global'),
+    "orchestrator": os.path.join(REPO_ROOT, 'configs', 'orchestrator'),
+}
 
 SCHEMA_DEF = {
-    "connectors_registry.yaml": {
-        "required_keys": ["connectors", "version"],
-        "node_schema": {
-            "type": str,
-            "access": lambda x: x in ["read_only", "read_write"],
-            "auth_strategy": str,
-            "rate_limit": dict,
-            "health_check_required": bool,
-        },
-    },
-    "routing_policy.yaml": {
-        "required_keys": ["routing", "version"],
-        "node_schema": None,
-    },
-    "workflow_graphs.yaml": {
-        "required_keys": ["workflows", "version"],
-        "node_schema": {
-            "intent_class": str,
-            "tools": list,
-            "steps": list,
-            "on_failure": str,
-            "quality_gates": list,
-        },
-    },
-    "memory_policy.yaml": {
-        "required_keys": ["memory_layers", "write_rules", "version"],
-        "node_schema": None,
-    },
-    "quality_gates.yaml": {
-        "required_keys": ["global_gates", "severity", "version"],
-        "node_schema": None,
-    },
-    "observability.yaml": {
-        "required_keys": ["track", "output", "version"],
-        "node_schema": None,
-    },
-    "region_profiles.yaml": {
-        "required_keys": ["profiles", "version"],
-        "node_schema": None,
-    },
-    "platform_mode.yaml": {
-        "required_keys": ["modes", "version"],
-        "node_schema": None,
-    },
-    "identity_portability.yaml": {
-        "required_keys": ["identity", "portability", "version"],
-        "node_schema": None,
-    },
+    # GATE SUITE (L1)
+    "quality_gates.yaml": { "required_keys": ["artifact_mapping", "tier_overrides", "policy_id", "version"] },
+    "gate_catalog.yaml": { "required_keys": ["gates", "catalog_id", "version"] },
+    "gate_runtime_rules.yaml": { "required_keys": ["execution_model", "severity_mapping", "control_flow", "rules_id", "version"] },
+    "gate_audit_schema.yaml": { "required_keys": ["audit_record_definition", "validation_rules", "schema_id", "version"] },
+
+    # MEMORY SUITE (L1)
+    "memory_policy.yaml": { "required_keys": ["components", "memory_layers", "retrieval_policy", "version"] },
+    "memory_catalog.yaml": { "required_keys": ["memory_record_contract", "version"] },
+    "memory_lifecycle.yaml": { "required_keys": ["promotion_pipeline", "retention_policy", "version"] },
+    "memory_audit_schema.yaml": { "required_keys": ["audit_log_contract", "metrics_definitions", "version"] },
+
+    # ROUTING SUITE (L1)
+    "routing_policy.yaml": { "required_keys": ["components", "system_role", "strategy_priority", "version"] },
+    "routing_intent_catalog.yaml": { "required_keys": ["intent_profiles", "routing_profiles", "version"] },
+    "routing_arbitration_rules.yaml": { "required_keys": ["arbitration_logic", "escalation_path", "version"] },
+    "routing_audit_schema.yaml": { "required_keys": ["routing_audit_contract", "metrics_definitions", "version"] },
+    "workflow_graphs.yaml": { "required_keys": ["workflows", "version"] },
+
+    # PLATFORM SUITE (L1)
+    "platform_mode.yaml": { "required_keys": ["components", "system_role", "default_mode", "version"] },
+    "platform_modes_catalog.yaml": { "required_keys": ["modes", "version"] },
+    "platform_arbitration_rules.yaml": { "required_keys": ["arbitration_logic", "fallback_logic", "version"] },
+
+    # IDENTITY SUITE (L1)
+    "identity_portability.yaml": { "required_keys": ["components", "system_role", "user_identity", "version"] },
+    "identity_profile_contract.yaml": { "required_keys": ["profile_schema", "portability_protocol", "version"] },
+
+    # CONNECTOR SUITE (L1)
+    "connectors_registry.yaml": { "required_keys": ["components", "system_role", "usage_mode", "version"] },
+    "connector_capability_registry.yaml": { "required_keys": ["connectors", "categories", "version"] },
+    "connector_risk_policy.yaml": { "required_keys": ["scoring_formula", "thresholds", "gating_rules", "version"] },
+
+    # OBSERVABILITY SUITE (L1)
+    "observability.yaml": { "required_keys": ["components", "system_role", "tracing", "version"] },
+    "metrics_telemetry_catalog.yaml": { "required_keys": ["telemetry_domains", "kpi_targets", "version"] },
+    "slo_alert_rules.yaml": { "required_keys": ["service_level_objectives", "alert_runtime_rules", "version"] },
+
+    # REMAINING GLOBAL CONFIGS
+    "region_profiles.yaml": { "required_keys": ["profiles", "version"] },
 }
 
 
@@ -73,18 +68,6 @@ def load_yaml(filepath):
     """Load a YAML file safely."""
     with open(filepath, 'r') as f:
         return yaml.safe_load(f)
-
-
-def deep_merge(base, override):
-    """Deep merge two dicts. Override wins on conflict."""
-    if isinstance(base, dict) and isinstance(override, dict):
-        for k, v in override.items():
-            if k in base:
-                base[k] = deep_merge(base[k], v)
-            else:
-                base[k] = v
-        return base
-    return override
 
 
 def validate_schema(file_key, data):
@@ -99,62 +82,51 @@ def validate_schema(file_key, data):
                 f"Missing required root key '{rk}' in {file_key}"
             )
 
-    if file_key == "connectors_registry.yaml":
-        for conn_name, conn_data in data.get("connectors", {}).items():
-            for key, val_type in schema["node_schema"].items():
-                if key not in conn_data:
-                    raise ConfigValidationError(
-                        f"Connector '{conn_name}' missing '{key}'"
-                    )
-                # Types like bool, str, int are callable but should be checked via isinstance
-                if isinstance(val_type, type):
-                    if not isinstance(conn_data[key], val_type):
-                        raise ConfigValidationError(
-                            f"Type mismatch for '{key}' in connector '{conn_name}': "
-                            f"expected {val_type.__name__}, got {type(conn_data[key]).__name__}"
-                        )
-                elif callable(val_type):
-                    if not val_type(conn_data[key]):
-                        raise ConfigValidationError(
-                            f"Invalid value for '{key}' in connector '{conn_name}'"
-                        )
-
 
 def validate_all():
-    """Run validation against all global config files."""
-    print("Running Global Config Validation...")
-    print(f"Config directory: {CONFIG_DIR}")
+    """Run validation against all global and orchestrator config files."""
+    print("Running Repository Config Validation...")
     errors = []
 
-    if not os.path.isdir(CONFIG_DIR):
-        print(f"❌ Config directory not found: {CONFIG_DIR}")
-        sys.exit(1)
-
-    for filename in sorted(os.listdir(CONFIG_DIR)):
-        if not filename.endswith('.yaml'):
+    for dir_name, dir_path in CONFIG_DIRS.items():
+        print(f"Checking {dir_name} directory: {dir_path}")
+        if not os.path.isdir(dir_path):
+            print(f"❌ {dir_name.capitalize()} directory not found: {dir_path}")
+            errors.append(f"Directory not found: {dir_path}")
             continue
 
-        filepath = os.path.join(CONFIG_DIR, filename)
-        try:
-            data = load_yaml(filepath)
-            if data is None:
-                errors.append(f"❌ [{filename}] Empty or invalid YAML")
+        for filename in sorted(os.listdir(dir_path)):
+            if not filename.endswith('.yaml'):
                 continue
 
-            # Check extension semantics
-            if 'extends' in data and 'extension_semantics' not in data:
-                errors.append(
-                    f"⚠️  [{filename}] Uses 'extends' but lacks 'extension_semantics'"
-                )
+            # Special case: ignore legacy files subsumed by modular suites
+            if filename == "integration_scoring.yaml":
+                print(f"  ⏭️  {filename} (Subsumed by Connector Suite)")
+                continue
 
-            validate_schema(filename, data)
-            print(f"  ✅ {filename}")
-        except ConfigValidationError as e:
-            errors.append(f"❌ [{filename}] SCHEMA: {str(e)}")
-        except yaml.YAMLError as e:
-            errors.append(f"❌ [{filename}] YAML PARSE: {str(e)}")
-        except Exception as e:
-            errors.append(f"❌ [{filename}] FAIL: {str(e)}")
+            filepath = os.path.join(dir_path, filename)
+            try:
+                data = load_yaml(filepath)
+                if data is None:
+                    errors.append(f"❌ [{filename}] Empty or invalid YAML")
+                    continue
+
+                # Check extension semantics
+                if 'extends' in data and 'extension_semantics' not in data:
+                    # Note: master policy and entry points skip if they use components
+                    if 'components' not in data:
+                        errors.append(
+                            f"⚠️  [{filename}] Uses 'extends' but lacks 'extension_semantics'"
+                        )
+
+                validate_schema(filename, data)
+                print(f"  ✅ {filename}")
+            except ConfigValidationError as e:
+                errors.append(f"❌ [{filename}] SCHEMA: {str(e)}")
+            except yaml.YAMLError as e:
+                errors.append(f"❌ [{filename}] YAML PARSE: {str(e)}")
+            except Exception as e:
+                errors.append(f"❌ [{filename}] FAIL: {str(e)}")
 
     if errors:
         print("\n--- ISSUES FOUND ---")

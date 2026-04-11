@@ -1,0 +1,143 @@
+version: 2
+catalog_id: gate_catalog
+last_updated: 2026-04-12
+
+# ==============================================================================
+# GATE TAXONOMY
+# ==============================================================================
+# hard_validation: absolute pass/fail based on objective proof
+# threshold_validation: comparison against numeric bounds
+# consistency_validation: cross-referencing internal or external nodes
+# integrity_validation: checking for completeness or structure
+# quality_heuristic: subjective or probabilistic check via LLM/LMM
+
+gates:
+  # RESEARCH GATES
+  citations_required:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Claims requiring sourcing must include explicit citations."
+  min_source_count:
+    type: threshold_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Research outputs must meet minimum source count threshold."
+  contradiction_scan:
+    type: consistency_validation
+    execution_mode: async
+    evidence_required: true
+    description: "Sources and claims must be checked for meaningful contradiction."
+  date_freshness_check:
+    type: recency_validation
+    execution_mode: async
+    evidence_required: true
+    description: "Time-sensitive claims must be validated for freshness."
+  source_diversity:
+    type: quality_heuristic
+    execution_mode: async
+    evidence_required: true
+    description: "Research should avoid over-reliance on a narrow source cluster."
+  duplication_check:
+    type: integrity_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Output should not contain duplicated sections, repeated evidence, or repeated rows."
+  factual_verification:
+    type: hard_validation
+    execution_mode: async
+    evidence_required: true
+    description: "Core factual claims must be validated against trustworthy sources."
+
+  # CODE GATES
+  compile_or_lint_check:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Code must compile or pass lint gates relevant to the target stack."
+  architecture_match:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Generated code must respect the target architecture and repository conventions."
+  no_dead_imports:
+    type: integrity_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Code should not include unused or dead imports."
+  test_pass_verification:
+    type: hard_validation
+    execution_mode: async
+    evidence_required: true
+    description: "Required tests must pass or be explicitly marked unavailable."
+
+  # DOCS GATES
+  structure_consistency:
+    type: structural_validation
+    execution_mode: sync
+    evidence_required: false
+    description: "Document structure must follow expected template or schema."
+  terminology_consistency:
+    type: consistency_validation
+    execution_mode: sync
+    evidence_required: false
+    description: "Terms, labels, and naming must remain internally consistent."
+  no_placeholder_leaks:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: false
+    description: "No TODO, TBD, lorem ipsum, dummy labels, or unresolved markers may leak."
+  tone_alignment:
+    type: quality_heuristic
+    execution_mode: async
+    evidence_required: false
+    description: "Tone must align with the requested audience, role, and communication mode."
+  style_consistency:
+    type: quality_heuristic
+    execution_mode: async
+    evidence_required: false
+    description: "Writing style should remain stable within the artifact."
+  verbosity_bounds:
+    type: quality_heuristic
+    execution_mode: sync
+    evidence_required: false
+    description: "Output length should respect target verbosity bounds."
+
+  # DATA/SPREADSHEET GATES
+  formula_integrity:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Spreadsheet formulas must be intact, correct, and not overwritten by static values."
+  merged_cells_policy:
+    type: structural_validation
+    execution_mode: sync
+    evidence_required: false
+    description: "Merged cells must follow readability and downstream-processing rules."
+  printable_layout_check:
+    type: layout_validation
+    execution_mode: sync
+    evidence_required: false
+    description: "Spreadsheet output must remain printable and reviewable."
+  total_reconciliation:
+    type: consistency_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Totals, subtotals, and rolled-up values must reconcile."
+
+  # ESTIMATOR GATES
+  item_traceability:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Estimator items must map back to source scope, extraction, or input evidence."
+  missing_data_report:
+    type: hard_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Missing or inferred data must be surfaced explicitly."
+  unit_consistency:
+    type: consistency_validation
+    execution_mode: sync
+    evidence_required: true
+    description: "Units of measure must be internally consistent and conversion-safe."

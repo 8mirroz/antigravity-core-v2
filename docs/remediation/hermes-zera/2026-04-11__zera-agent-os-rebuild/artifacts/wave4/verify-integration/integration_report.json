@@ -1,0 +1,52 @@
+{
+  "command": "verify_zera_promotion_control_plane_wave5",
+  "passed": 11,
+  "failed": 0,
+  "timestamp": "2026-04-11T22:16:10.214590+00:00",
+  "tests": [
+    {
+      "test": "promote-disable runs",
+      "result": "pass"
+    },
+    {
+      "test": "audit-runtime-state runs",
+      "result": "pass"
+    },
+    {
+      "test": "refusal without active window (rc=2)",
+      "result": "pass"
+    },
+    {
+      "test": "promote-rehearsal command exists with flags",
+      "result": "pass"
+    },
+    {
+      "test": "promote-policy-check accepts --attempt-id",
+      "result": "pass"
+    },
+    {
+      "test": "validate-artifacts command exists",
+      "result": "pass"
+    },
+    {
+      "test": "cleanup-attempts command exists with flags",
+      "result": "pass"
+    },
+    {
+      "test": "promote-rollback has --allow-legacy-internal-snapshot",
+      "result": "pass"
+    },
+    {
+      "test": "Policy v6.0.0 valid with all required sections",
+      "result": "pass"
+    },
+    {
+      "test": "Artifact schema exists and valid",
+      "result": "pass"
+    },
+    {
+      "test": "Scoped artifact base directory exists",
+      "result": "pass"
+    }
+  ]
+}

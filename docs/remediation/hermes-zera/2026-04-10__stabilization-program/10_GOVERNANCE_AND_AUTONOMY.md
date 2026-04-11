@@ -1,58 +1,25 @@
-# Governance and Controlled Autonomy
+# 10 Governance and Controlled Autonomy
 
-**Date:** 2026-04-10
-**Phase 8 Report**
+## Objective
+Define executable governance gates and autonomy constraints after stabilization work.
 
-## Governance Gates Defined
+## Changes Applied
 
-6 gates are now active or tracked:
+1. Governance gate matrix updated with `last_result` per gate.
+2. Rerun requirements defined for benchmark/persona/memory/tool contracts.
+3. Autonomy ladder retained with threshold-based lockout.
 
-| Gate | Enforced By | Status |
-|---|---|---|
-| Benchmark canonical coverage | `analyze_benchmark.py` | ✅ Active |
-| Provider parity | `RuntimeRegistry.provider_parity_report()` | ✅ Active |
-| Workflow integrity | `check_workflow_integrity.py` | ✅ Active |
-| Persona enforcement | `check_persona_enforcement.py` | ✅ Active |
-| MCP validator | `test_mcp_profiles.py` | ✅ Active |
-| Trace schema compliance | Manual audit | ⚠️ Manual |
+## Validation
 
-## Autonomy Ladder
+See `artifacts/governance_gate_matrix.json`:
+- Pass: provider parity, trace schema parity
+- Fail: benchmark strict gate, MCP contract, workflow integrity, trace field compliance
 
-Current state: **Level 0 — Supervised** (human approves every action)
+## Exit Criteria
 
-| Level | Description | Minimum Score | Requirements | Current |
-|---|---|---|---|---|
-| L0 | Supervised | 0 | — | ✅ Current |
-| L1 | Bounded automation | 65 | Benchmark ≥ L2, Runtime ≥ L2, Observability ≥ L2 | ❌ Missing persona + memory |
-| L2 | Delegated execution | 75 | All domains ≥ L2 | ❌ Not yet |
-| L3 | Scheduled loops | 85 | All domains ≥ L3 | ❌ Not yet |
-| L4 | Adaptive semi-autonomy | 90 | L4 production-grade | ❌ Not yet |
+- ✅ Governance structure exists and is executable.
+- ❌ Threshold conditions for autonomy expansion are not met.
 
-## External Governance
+## Rollback Notes
 
-5 external surfaces identified, none yet absorbed:
-
-| Surface | Risk | Recommended Action |
-|---|---|---|
-| `~/.hermes/profiles/antigravity/config.yaml` | Medium | Import critical fields or add doctor check |
-| `~/.gemini/antigravity/mcp_config.json` | Medium | Document as external dependency |
-| `~/.hermes/profiles/zera/cron/jobs.json` | High | Import into background_jobs.yaml or quarantine |
-| `~/.hermes/profiles/zera/cron/*.json` | High | Catalog each job, decide import vs quarantine |
-| `~/.hermes/profiles/zera/system_prompt.md` | Critical | Import into runtime prompt assembly |
-
-## Maintenance Cadence
-
-| Check | Trigger | Frequency |
-|---|---|---|
-| Benchmark rerun | Routing/provider/analyzer change | Per change |
-| Persona eval rerun | Persona/eval/mode-router change | Per change |
-| Memory contamination check | Memory policy change | Per change |
-| Tool contract rerun | Tool/MCP config change | Per change |
-| Full audit | Quarterly or after C4-C5 changes | Quarterly |
-| Doctor checks | Pre-commit / CI | Continuous |
-
-## Risk Assessment
-
-- **Autonomy expansion blocked:** System does not meet L1 thresholds (persona + memory gaps)
-- **No uncontrolled autonomy path:** Growth requires score thresholds and domain maturity
-- **External surfaces remain uncontrolled:** Must be governed before autonomy increases
+Revert `artifacts/governance_gate_matrix.json` to previous snapshot if needed.

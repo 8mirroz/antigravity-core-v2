@@ -1,91 +1,36 @@
-version: 1
+version: 2
 
 # ==============================================================================
-# CONNECTORS REGISTRY
+# CONNECTORS REGISTRY POLICY
 # Role: L1 — External System Integration Control
 # ==============================================================================
 
-connectors:
-  notion:
-    type: knowledge
-    access: read_write
-    auth_strategy: oauth2
-    rate_limit: { requests_per_minute: 60 }
-    context_cost: medium
-    risk_level: medium
-    business_value: high
-    allowed_phases: [discovery, planning, reporting]
-    preferred_workflows: [deep_research, knowledge_sync]
-    health_check_required: false
+# Governance Suite Integration
+components:
+  capability_registry: configs/orchestrator/connector_capability_registry.yaml
+  risk_policy: configs/orchestrator/connector_risk_policy.yaml
 
-  google_drive:
-    type: files
-    access: read_write
-    auth_strategy: oauth2
-    rate_limit: { requests_per_minute: 100 }
-    context_cost: low
-    risk_level: medium
-    business_value: high
-    allowed_phases: [planning, execution, reporting]
-    preferred_workflows: [doc_refactor, spreadsheet_build, slides_build]
-    health_check_required: false
+system_role:
+  name: global_connectors_policy
+  layer: L1
+  purpose:
+    - define the catalog of available external integrations
+    - enforce risk-based gating and scoring for connector usage
+    - align tool availability with workflow authorization
+    - ensure rate-limit and health discipline across sessions
 
-  github:
-    type: code
-    access: read_write
-    auth_strategy: pat_or_oauth2
-    rate_limit: { requests_per_minute: 30 }
-    context_cost: medium
-    risk_level: high
-    business_value: high
-    allowed_phases: [execution, audit]
-    preferred_workflows: [codegen, repo_audit, fix_pack]
-    health_check_required: true
+# Master Configuration
+usage_mode: balanced
+enforce_risk_policy: true
+auto_discovery_enabled: false # require explicit registry match
 
-  gmail:
-    type: communication
-    access: read_write
-    auth_strategy: oauth2
-    rate_limit: { requests_per_minute: 20 }
-    context_cost: medium
-    risk_level: high
-    business_value: medium
-    allowed_phases: [execution, followup]
-    preferred_workflows: [outreach, reply_drafting]
-    health_check_required: false
+# Integration Scoring Status
+# Note: configs/global/integration_scoring.yaml is now legacy.
+# Logic has been subsumed by configs/orchestrator/connector_risk_policy.yaml.
+subsumes: configs/global/integration_scoring.yaml
 
-  calendar:
-    type: scheduling
-    access: read_write
-    auth_strategy: oauth2
-    rate_limit: { requests_per_minute: 40 }
-    context_cost: low
-    risk_level: medium
-    business_value: medium
-    allowed_phases: [planning, execution]
-    preferred_workflows: [meeting_prep, coordination]
-    health_check_required: false
-
-  telegram:
-    type: messaging
-    access: read_write
-    auth_strategy: api_key_env
-    rate_limit: { requests_per_second: 30 } # Telegram strict bounds
-    context_cost: low
-    risk_level: medium
-    business_value: high
-    allowed_phases: [execution, followup]
-    preferred_workflows: [bot_dispatch, notification, user_interaction]
-    health_check_required: true
-
-  pdf_parser:
-    type: document_processing
-    access: read_only
-    auth_strategy: local_or_api_key
-    rate_limit: { requests_per_minute: 50 }
-    context_cost: high
-    risk_level: low
-    business_value: medium
-    allowed_phases: [discovery, execution]
-    preferred_workflows: [estimator_build, doc_refactor]
-    health_check_required: false
+# Extension Semantics
+extension_semantics:
+  merge_strategy: deep_merge_override
+  conflict_resolution: global_takes_precedence
+  integrity_checks_required: true

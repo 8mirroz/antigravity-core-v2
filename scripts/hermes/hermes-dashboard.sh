@@ -19,7 +19,7 @@ NC='\033[0m'
 
 print_header() {
     echo -e "\n${CYAN}╔══════════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║${BOLD}  ⚕  Hermes Agent — Antigravity Core Dashboard  ${NC}${CYAN}║${NC}"
+    echo -e "${CYAN}║${BOLD}   ⚕  ZeRa Agent — Antigravity Core Dashboard   ${NC}${CYAN}║${NC}"
     echo -e "${CYAN}╚══════════════════════════════════════════════════╝${NC}\n"
 }
 
@@ -141,7 +141,7 @@ test_mcp() {
 # MAIN MENU
 # ============================================
 print_menu() {
-    echo -e "\n${BOLD}┌─── Hermes Agent Dashboard ───┐${NC}"
+    echo -e "\n${BOLD}┌──── ZeRa Agent Dashboard ────┐${NC}"
     echo -e "${BOLD}│${NC}                               ${BOLD}│${NC}"
     echo -e "${BOLD}│${NC}  ${GREEN}1)${NC} Full Status              ${BOLD}│${NC}"
     echo -e "${BOLD}│${NC}  ${GREEN}2)${NC} Quick Chat (one question) ${BOLD}│${NC}"

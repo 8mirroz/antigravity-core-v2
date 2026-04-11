@@ -167,7 +167,7 @@ check_env_consistency() {
     add_warn "env_file_missing"
     return
   fi
-  if ! grep -q '^OPENROUTER_API_KEY=' "$ROOT/.env"; then
+  if ! grep -q '^[[:space:]]*\(export[[:space:]]\+\)\?OPENROUTER_API_KEY=' "$ROOT/.env"; then
     add_warn "openrouter_key_missing"
   else
     add_check "openrouter_key_present"

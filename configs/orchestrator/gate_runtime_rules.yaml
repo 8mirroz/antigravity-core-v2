@@ -1,0 +1,110 @@
+version: 2
+rules_id: gate_runtime_rules
+last_updated: 2026-04-12
+
+# ==============================================================================
+# DECISION LOGIC
+# ==============================================================================
+execution_model:
+  evaluation_order: parallel_by_category_then_sequential_merge
+  conflict_resolution: strictest_applies
+  unknown_gate_policy: block  # FAIL-SAFE: block if gate not in catalog
+  duplicate_gate_policy: deduplicate_then_warn
+  missing_evidence_policy: fail_gate
+  unsupported_artifact_type_policy: escalate
+
+# ==============================================================================
+# SEVERITY SEMANTICS
+# ==============================================================================
+severity_mapping:
+  block_on_fail:
+    gates:
+      - factual_verification
+      - formula_integrity
+      - compile_or_lint_check
+      - architecture_match
+      - missing_data_report
+      - citations_required
+      - no_placeholder_leaks
+      - item_traceability
+    action: "IMMEDIATE_STOP_AND_REPORT"
+    interrupt_pipeline: true
+
+  retry_before_block:
+    gates:
+      - contradiction_scan
+      - min_source_count
+      - test_pass_verification
+      - total_reconciliation
+      - unit_consistency
+      - terminology_consistency
+    action: "TRIGGER_AUTONOMOUS_REPAIR"
+    max_retries: 2
+    interrupt_pipeline: false
+
+  warn_on_fail:
+    gates:
+      - style_consistency
+      - verbosity_bounds
+      - date_freshness_check
+      - source_diversity
+      - tone_alignment
+      - merged_cells_policy
+      - printable_layout_check
+      - no_dead_imports
+      - duplication_check
+      - structure_consistency
+    action: "APPEND_WARNING_TO_METADATA"
+    interrupt_pipeline: false
+
+# ==============================================================================
+# CONTROL FLOW (RETRY & ESCALATION)
+# ==============================================================================
+control_flow:
+  retry_policy:
+    default_max_retries: 2
+    backoff_strategy: jittered_exponential
+    retry_context_injection: true # provide error feedback to generator
+
+  escalation_policy:
+    escalate_on:
+      - repeated_failure_after_max_retries
+      - unknown_gate_detected
+      - security_policy_violation
+    targets:
+      - human_reviewer
+      - orchestration_supervisor_L2
+
+  abort_policy:
+    abort_on:
+      - policy_schema_invalid
+      - logic_loop_detected
+      - system_resource_exhaustion
+
+# ==============================================================================
+# METRICS & SUCCESS CRITERIA
+# ==============================================================================
+performance_thresholds:
+  gate_pass_rate_min: 0.95
+  block_rate_max: 0.10
+  recovery_rate_min: 0.50
+
+# ==============================================================================
+# GATE PROFILES
+# ==============================================================================
+gate_profiles:
+  standard:
+    gates:
+      - citations_required
+      - duplication_check
+      - factual_verification
+      - style_consistency
+      - tone_alignment
+  critical:
+    gates:
+      - citations_required
+      - factual_verification
+      - compile_or_lint_check
+      - architecture_match
+      - test_pass_verification
+      - no_placeholder_leaks

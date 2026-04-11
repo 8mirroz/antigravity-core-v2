@@ -1,3 +1,24 @@
 {
-    "chatgpt.openOnStartup": true
+    "chatgpt.openOnStartup": true,
+    "terminal.integrated.profiles.osx": {
+        "Cline 🤖": {
+            "path": "zsh",
+            "icon": "robot",
+            "color": "terminal.ansiCyan"
+        },
+        "Claude ✨": {
+            "path": "zsh",
+            "args": [
+                "-c",
+                "bash /Users/user/antigravity-core/docs/claudecode_free.bat"
+            ],
+            "icon": "sparkle",
+            "color": "terminal.ansiGreen"
+        },
+        "Zera ❤️": {
+            "path": "zsh",
+            "icon": "heart",
+            "color": "terminal.ansiRed"
+        }
+    }
 }

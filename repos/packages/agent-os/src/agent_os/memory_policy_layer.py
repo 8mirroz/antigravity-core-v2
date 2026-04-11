@@ -13,6 +13,7 @@ from typing import Any
 from .contracts import MemoryStoreInput, MemoryStoreOutput
 from .memory_store import MemoryStore
 from .yaml_compat import parse_simple_yaml
+from .config_loader import ModularConfigLoader, ConfigNode
 
 _SCOPE_TTL_HOURS = {
     "session": 24,
@@ -42,27 +43,28 @@ class MemoryPolicyLayer:
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = Path(repo_root)
         self._store = MemoryStore(repo_root)
+        self.loader = ModularConfigLoader(str(self.repo_root))
         self._policy: dict[str, Any] = {}
         self._load_policy()
 
     def _load_policy(self) -> None:
-        path = self.repo_root / self._POLICY_PATH
-        if not path.exists():
-            return
         try:
-            self._policy = parse_simple_yaml(path.read_text(encoding="utf-8")) or {}
+            self._policy = self.loader.load_suite(self._POLICY_PATH)
         except Exception:
             self._policy = {}
 
     def _scope_ttl_seconds(self, scope: str) -> int | None:
-        layers = self._policy.get("memory_layers", {})
-        if isinstance(layers, dict) and scope in layers:
-            layer = layers[scope]
-            if isinstance(layer, dict):
-                if "ttl_hours" in layer:
-                    return int(layer["ttl_hours"]) * 3600
-                if "ttl_days" in layer:
-                    return int(layer["ttl_days"]) * 86400
+        lifecycle = ModularConfigLoader.get_component(self._policy, "memory_lifecycle")
+        if lifecycle:
+            layers = lifecycle.get("memory_layers", {})
+            if isinstance(layers, ConfigNode) and scope in layers._data:
+                layer = layers._data[scope]
+                if isinstance(layer, dict):
+                    if "ttl_hours" in layer:
+                        return int(layer["ttl_hours"]) * 3600
+                    if "ttl_days" in layer:
+                        return int(layer["ttl_days"]) * 86400
+        
         # Fallback to hardcoded defaults
         hours = _SCOPE_TTL_HOURS.get(scope)
         return hours * 3600 if hours else None

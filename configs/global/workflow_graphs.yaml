@@ -1,4 +1,4 @@
-version: 1
+version: 2
 
 # ==============================================================================
 # WORKFLOW GRAPHS DEFINITION
@@ -7,7 +7,8 @@ version: 1
 
 workflows:
   deep_research:
-    intent_class: analysis
+    intent_class: research
+    routing_profile: deep_research_profile
     memory_scope: project
     tools: [web, notion, drive]
     steps:
@@ -18,13 +19,13 @@ workflows:
       - produce_thesis
       - attach_citations
     on_failure: escalate_to_user
-    # Explicitly matching keys from quality_gates.yaml
     quality_gates: [factual_verification, citations_required, contradiction_scan, date_freshness_check]
     output_schema: research_report
     complexity_floor: C3
 
   codegen:
     intent_class: artifact
+    routing_profile: codegen_profile
     memory_scope: project
     tools: [github, drive]
     steps:
@@ -41,6 +42,7 @@ workflows:
 
   spreadsheet_build:
     intent_class: artifact
+    routing_profile: codegen_profile
     memory_scope: project
     tools: [drive]
     steps:
@@ -57,8 +59,8 @@ workflows:
 
   estimator_build:
     intent_class: domain_workflow
+    routing_profile: standardization_profile
     memory_scope: workspace
-    # NOTE: pdf_parser is added to connectors_registry.yaml for consistency
     tools: [web, drive, pdf_parser]
     steps:
       - parse_project_doc
@@ -74,6 +76,7 @@ workflows:
 
   doc_refactor:
     intent_class: artifact
+    routing_profile: codegen_profile
     memory_scope: project
     tools: [drive, notion]
     steps:
@@ -89,6 +92,7 @@ workflows:
 
   repo_audit:
     intent_class: analysis
+    routing_profile: deep_research_profile
     memory_scope: workspace
     tools: [github]
     steps:
@@ -107,5 +111,6 @@ workflows:
 # ==============================================================================
 extends: configs/tooling/routing-matrix.yaml
 extension_semantics:
-  merge_strategy: "deep_merge_override"
-  conflict_resolution: "global_takes_precedence"
+  merge_strategy: deep_merge_override
+  conflict_resolution: global_takes_precedence
+  integrity_checks_required: true   # System MUST validate structure after merge

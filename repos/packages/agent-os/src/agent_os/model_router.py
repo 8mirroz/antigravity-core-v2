@@ -9,6 +9,23 @@ from .contracts import ModelRouteInput, ModelRouteOutput
 from .exceptions import ModelRouterError, BudgetExceededError
 from .yaml_compat import parse_simple_yaml
 
+try:
+    import yaml as _yaml_mod
+except ImportError:
+    _yaml_mod = None
+
+
+def _safe_yaml_load(text: str) -> dict[str, Any]:
+    """Use real YAML parser when available, fall back to simple parser."""
+    if _yaml_mod is not None:
+        try:
+            result = _yaml_mod.safe_load(text)
+            if isinstance(result, dict):
+                return result
+        except Exception:
+            pass
+    return parse_simple_yaml(text)
+
 _ALLOWED_ENV_PREFIXES = ["AGENT_MODEL_", "OPENROUTER_", "GEMINI_"]
 
 @dataclass
@@ -103,7 +120,7 @@ class UnifiedRouter(ModelRouter):
         if not path.exists():
             return {}
         try:
-            data = parse_simple_yaml(path.read_text(encoding="utf-8"))
+            data = _safe_yaml_load(path.read_text(encoding="utf-8"))
         except Exception:
             return {}
         return data if isinstance(data, dict) else {}
