@@ -1,4 +1,0 @@
-# 🗺️ Roadmap
-
-## 🎯 Milestones
-- TBD

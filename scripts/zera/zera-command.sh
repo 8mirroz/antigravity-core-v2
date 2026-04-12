@@ -5,9 +5,17 @@ set -euo pipefail
   # Give the shell and hermes a moment to initialize
   sleep 0.5
   for i in {1..5}; do
-    printf "\033]0;ZeRa ❤️\007"
-    printf "\033]1;ZeRa ❤️\007"
+    # Standard xterm sequences
+    printf "\033]0;ZeRa\007"
+    printf "\033]1;ZeRa\007"
+    printf "\033]2;ZeRa\007"
+    
+    # VS Code specific shell integration sequences
     printf "\033]633;P;Icon=heart\007"
+    printf "\033]633;P;TerminalIcon=heart\007"
+    printf "\033]633;P;Color=terminal.ansiRed\007"
+    printf "\033]633;P;TerminalColor=terminal.ansiRed\007"
+    
     sleep 0.5
   done
 ) & disown

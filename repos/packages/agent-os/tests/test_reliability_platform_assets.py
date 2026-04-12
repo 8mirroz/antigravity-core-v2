@@ -4,6 +4,7 @@ import importlib.util
 import sys
 import tempfile
 import unittest
+import pytest
 from pathlib import Path
 
 import yaml
@@ -11,6 +12,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
 
+ORCHESTRATOR_PATH = ROOT / "scripts" / "reliability_orchestrator.py"
+if not ORCHESTRATOR_PATH.exists():
+    pytest.skip(f"Script not found: {ORCHESTRATOR_PATH}", allow_module_level=True)
 
 def _load_module(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)

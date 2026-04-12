@@ -34,6 +34,17 @@ handoff_triggers:
 
 escalation_path: "architect"
 
+allowed_tools:
+  policy: "safe-edit"
+  agent_pool_policy: "safe-edit"
+  explicit:
+    - read_file
+    - write_file
+    - list_directory
+    - search_files
+    - write_ui_component
+    - apply_design_tokens
+
 design_system_integration:
   token_source: "repos/packages/design-system/data/UI_TOKENS_CACHE.json"
   master_template: "design-system/{project}/MASTER.md"

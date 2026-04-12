@@ -94,12 +94,21 @@ class MlxLmRuntimeProvider(RuntimeProvider):
             # Model loading (MLX caches models in ~/.cache/huggingface)
             model, tokenizer = load(model_id)
             
-            # Simple prompt construction (using chat template if possible)
-            messages = [{"role": "user", "content": agent_input.objective}]
+            # Persona and Prompt assembly
+            persona_context = route_decision.get("persona_context") or ""
+            
+            # Construct messages with persona if available
+            messages = []
+            if persona_context:
+                # Some models prefer the identity in the first user message or as a system prompt
+                messages.append({"role": "user", "content": f"{persona_context}\n\n[USER OBJECTIVE]\n{agent_input.objective}"})
+            else:
+                messages.append({"role": "user", "content": agent_input.objective})
+
             if hasattr(tokenizer, "apply_chat_template"):
                 prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
             else:
-                prompt = agent_input.objective
+                prompt = messages[0]["content"]
 
             input_ids = mx.array(tokenizer.encode(prompt))
             

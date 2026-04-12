@@ -1,8 +1,21 @@
 {
-  "command": "verify_zera_promotion_control_plane_wave5",
-  "passed": 11,
+  "command": "verify_zera_promotion_control_plane_wave12",
+  "waves_covered": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+  ],
+  "passed": 15,
   "failed": 0,
-  "timestamp": "2026-04-11T22:16:10.214590+00:00",
+  "timestamp": "2026-04-11T23:29:22.170285+00:00",
   "tests": [
     {
       "test": "promote-disable runs",
@@ -17,27 +30,43 @@
       "result": "pass"
     },
     {
-      "test": "promote-rehearsal command exists with flags",
-      "result": "pass"
-    },
-    {
-      "test": "promote-policy-check accepts --attempt-id",
-      "result": "pass"
-    },
-    {
       "test": "validate-artifacts command exists",
       "result": "pass"
     },
     {
-      "test": "cleanup-attempts command exists with flags",
+      "test": "promote-rehearsal command exists",
       "result": "pass"
     },
     {
-      "test": "promote-rollback has --allow-legacy-internal-snapshot",
+      "test": "MCP test harness exists",
       "result": "pass"
     },
     {
-      "test": "Policy v6.0.0 valid with all required sections",
+      "test": "MCP security tests exist",
+      "result": "pass"
+    },
+    {
+      "test": "MCP deploy script exists",
+      "result": "pass"
+    },
+    {
+      "test": "Zero collection errors in Agent OS tests",
+      "result": "pass"
+    },
+    {
+      "test": "All role contracts compliant",
+      "result": "pass"
+    },
+    {
+      "test": "Workflows and memory integrity valid",
+      "result": "pass"
+    },
+    {
+      "test": "Observability: structured logging configured",
+      "result": "pass"
+    },
+    {
+      "test": "Policy v12.0.0 valid with all sections",
       "result": "pass"
     },
     {

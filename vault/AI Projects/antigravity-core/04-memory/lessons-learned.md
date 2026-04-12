@@ -1,4 +1,0 @@
-# 📈 Lessons Learned
-
-## 💡 Learnings
-- TBD

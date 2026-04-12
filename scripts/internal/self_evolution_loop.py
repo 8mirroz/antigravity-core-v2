@@ -980,7 +980,7 @@ def phase_sandbox(candidate: EvolutionCandidate) -> str:
 
 # ── Phase 6: EVAL ─────────────────────────────────────────────────────
 
-def phase_eval(candidate: EvolutionCandidate) -> bool:
+def phase_eval(candidate: EvolutionCandidate, governance: dict[str, Any], state: EvolutionState) -> bool:
     """Phase 6: Run evaluation suite."""
     logger.info("═══ PHASE 6: EVAL ═══")
 
@@ -1024,8 +1024,8 @@ def phase_eval(candidate: EvolutionCandidate) -> bool:
 
 def basic_eval_checks(
     governance: dict,
-    candidate: "EvolutionCandidate | None" = None,
-    state: "State | None" = None,
+    candidate: EvolutionCandidate | None = None,
+    state: EvolutionState | None = None,
 ) -> bool:
     """Basic evaluation checks when validator unavailable.
 
@@ -1315,7 +1315,7 @@ def run_cycle(
         phases_completed.append("sandbox")
 
         # Phase 6: EVAL
-        phase_eval(candidate)
+        phase_eval(candidate, governance, state)
         phases_completed.append("eval")
 
         # Phase 7: PROMOTE

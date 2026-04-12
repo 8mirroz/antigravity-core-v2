@@ -1,13 +1,12 @@
-# Zera Promotion Policy — Wave 6
-# Machine-checkable gates for controlled promotion in the Zera Hermes profile.
-# Version: 6.0.0
+# Zera Promotion Policy — Wave 12 (Final)
+# Version: 12.0.0
+# Complete production-grade control plane
 
-version: "6.0.0"
+version: "12.0.0"
 description: >
-  Wave 6: Production-grade control plane.
-  Real rehearsal with no-mutate enforcement, session-bound smoke,
-  evidence chain validation, provider health, rate limiting,
-  promotion calendar and metrics.
+  Waves 2-12: Complete control plane with evidence binding,
+  MCP integrity, Agent OS runtime health, role contract compliance,
+  workflow integrity, memory quality, and observability.
 
 gates:
   swarmctl_doctor:
@@ -21,7 +20,6 @@ gates:
     required: true
   shadow_smoke:
     required: true
-    description: "Attempt-bound shadow-smoke report with session_id or probe_marker fallback"
   rollback_snapshot:
     required: true
   gateway_check:
@@ -60,6 +58,46 @@ rate_limiting:
 provider_health:
   check_before_promotion: true
   ping_timeout_seconds: 30
+
+mcp_integrity:
+  protocol_test_required: true
+  security_audit_required: true
+  deployment_workflow_required: true
+  test_harness_path: "scripts/mcp_test_harness.py"
+  security_tests_path: "scripts/mcp_security_tests.py"
+  deploy_script_path: "scripts/mcp-deploy.sh"
+  minimum_handshake_pass: true
+  minimum_tool_discovery_pass: true
+  minimum_unknown_tool_rejection_pass: true
+  minimum_graceful_shutdown_pass: true
+
+agent_os_runtime:
+  test_collection_errors: 0
+  test_pass_rate_min: 0.90
+  python_39_compatible: true
+  missing_external_scripts_skipped: true
+
+role_contracts:
+  compliance_checker: "scripts/role_contract_checker.py"
+  required_validity: true      # All contracts must be valid
+  allowed_tools_required: true  # All contracts must have allowed_tools
+
+workflow_integrity:
+  checker: "scripts/workflow_and_memory_checker.py"
+  all_valid_required: true     # All workflows must be valid
+  workflows_dir: ".agent/workflows"
+
+memory_quality:
+  checker: "scripts/workflow_and_memory_checker.py"
+  no_duplicates_required: true
+  no_invalid_json_required: true
+  memory_file: ".agent/memory/memory.jsonl"
+
+observability:
+  structured_logging_required: true
+  metrics_module_recommended: true
+  alert_rules_recommended: true
+  health_checks_recommended: true
 
 promotion:
   require_active_window: true

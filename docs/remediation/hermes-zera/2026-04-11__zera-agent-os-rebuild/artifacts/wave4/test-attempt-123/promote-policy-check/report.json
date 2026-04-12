@@ -21,7 +21,7 @@
       "gate": "trace_validator",
       "ok": false,
       "returncode": 1,
-      "stdout_tail": "\n    {\n      \"line\": 21369,\n      \"error\": \"event runtime_provider_completed: missing required field runtime_provider\",\n      \"format\": \"v2\"\n    },\n    {\n      \"line\": 21374,\n      \"error\": \"event runtime_provider_completed: missing required field runtime_provider\",\n      \"format\": \"v2\"\n    }\n  ]\n}\n",
+      "stdout_tail": "\n    {\n      \"line\": 21427,\n      \"error\": \"event runtime_provider_completed: missing required field runtime_provider\",\n      \"format\": \"v2\"\n    },\n    {\n      \"line\": 21436,\n      \"error\": \"event runtime_provider_completed: missing required field runtime_provider\",\n      \"format\": \"v2\"\n    }\n  ]\n}\n",
       "stderr_tail": ""
     },
     {
@@ -62,5 +62,5 @@
       }
     }
   ],
-  "timestamp": "2026-04-11T22:16:08.733224+00:00"
+  "timestamp": "2026-04-11T23:17:32.054272+00:00"
 }

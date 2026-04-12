@@ -1,4 +1,6 @@
 """Tests for memory system: WorkingMemory, MemoryPruner, BM25Retriever."""
+from __future__ import annotations
+
 import json
 import time
 from datetime import datetime, timedelta

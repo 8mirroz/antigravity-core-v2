@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 """BM25 keyword-based retrieval for agent memory."""
+
 import json
 import pickle
 from pathlib import Path

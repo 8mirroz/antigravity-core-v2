@@ -9,6 +9,7 @@ source_files:
   tone: "tone.md"
   safety: "safety.md"
   relationship_boundaries: "relationship_boundaries.md"
+  known_people: "known_people.md"
   modes: "modes.yaml"
   prompt_assembly: "prompt_assembly.yaml"
   memory_schema: "memory_schema.json"

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """LayeredMemoryRetriever — unified retrieval across all memory layers.
 
 Implements the 4-layer model from configs/global/memory_policy.yaml:
@@ -6,7 +8,6 @@ Implements the 4-layer model from configs/global/memory_policy.yaml:
 Each layer is searched with BM25. Results are merged and re-ranked by:
   layer_priority_score * bm25_score
 """
-from __future__ import annotations
 
 import json
 from dataclasses import dataclass

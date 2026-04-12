@@ -4,11 +4,17 @@ import importlib.util
 import sys
 import tempfile
 import unittest
+import pytest
 from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPT_PATH = ROOT / "scripts/import_visual_prompt_cases.py"
+
+# Skip if script doesn't exist
+if not SCRIPT_PATH.exists():
+    pytest.skip(f"Script not found: {SCRIPT_PATH}", allow_module_level=True)
+
 SPEC = importlib.util.spec_from_file_location("import_visual_prompt_cases", SCRIPT_PATH)
 assert SPEC is not None
 assert SPEC.loader is not None

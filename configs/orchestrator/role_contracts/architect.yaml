@@ -33,6 +33,16 @@ handoff_triggers:
 
 escalation_path: "council"
 
+allowed_tools:
+  policy: "safe-edit"
+  agent_pool_policy: "safe-edit"
+  explicit:
+    - read_file
+    - write_file
+    - list_directory
+    - search_files
+    - delegate_task
+
 constraints:
   token_budget: 8000
   max_tool_calls: 20

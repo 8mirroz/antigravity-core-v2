@@ -1,4 +1,0 @@
-# 🧾 Backlog
-
-## 🧩 Candidate Tasks
-- TBD

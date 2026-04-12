@@ -1,4 +1,0 @@
-# 🔎 Research Notes
-
-## 📝 Notes
-- TBD

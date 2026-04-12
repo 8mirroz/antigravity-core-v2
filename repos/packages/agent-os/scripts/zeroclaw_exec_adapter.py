@@ -18,6 +18,13 @@ if str(SRC_DIR) not in sys.path:
 
 from agent_os.background_job_planner import select_background_jobs
 
+try:
+    import mlx_lm
+    from mlx_lm import load
+    HAS_MLX = True
+except ImportError:
+    HAS_MLX = False
+
 
 def _repo_root() -> Path:
     return Path.cwd()
@@ -174,10 +181,41 @@ def build_response(payload: dict[str, Any], profile: str) -> dict[str, Any]:
     background_profile = str(route.get("background_profile") or "") or None
     scheduler_profile = str(route.get("scheduler_profile") or "") or None
     self_reflection = _build_self_reflection(route, repo_root)
-    response_text = (
-        f"Zera runtime handled the request in {mode} mode. "
-        "I may be wrong on details, so let's verify external assumptions and keep the next step concrete."
-    )
+    
+    # Smart Response Generation for ZeRa profiles
+    is_zera_profile = profile.startswith("zera-")
+    response_text = None
+    
+    if is_zera_profile and HAS_MLX:
+        try:
+            model_id = route.get("primary_model", "mlx-community/quantized-gemma-2b-it")
+            if ":" in model_id:
+                 model_id = model_id.split(":")[-1]
+            
+            model, tokenizer = load(model_id)
+            persona_context = route.get("persona_context") or ""
+            
+            messages = []
+            if persona_context:
+                messages.append({"role": "user", "content": f"{persona_context}\n\n[USER OBJECTIVE]\n{objective}"})
+            else:
+                messages.append({"role": "user", "content": objective})
+            
+            if hasattr(tokenizer, "apply_chat_template"):
+                prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            else:
+                prompt = messages[0]["content"]
+            
+            # Simple sync generate for the adapter
+            response_text = mlx_lm.generate(model, tokenizer, prompt=prompt, max_tokens=1024)
+        except Exception as e:
+            response_text = f"Error during local inference: {e}"
+
+    if not response_text:
+        response_text = (
+            f"Zera runtime handled the request in {mode} mode. "
+            "I may be wrong on details, so let's verify external assumptions and keep the next step concrete."
+        )
     meta: dict[str, Any] = {
         "adapter_version": "2026-03-11",
         "selected_mode": mode,

@@ -1,7 +1,7 @@
 {
     "chatgpt.openOnStartup": true,
     "terminal.integrated.profiles.osx": {
-        "Cline 🤖": {
+        "Cline": {
             "path": "zsh",
             "icon": "robot",
             "color": "terminal.ansiCyan"
@@ -15,7 +15,7 @@
             "icon": "sparkle",
             "color": "terminal.ansiGreen"
         },
-        "Zera ❤️": {
+        "ZeRa": {
             "path": "zsh",
             "icon": "heart",
             "color": "terminal.ansiRed"

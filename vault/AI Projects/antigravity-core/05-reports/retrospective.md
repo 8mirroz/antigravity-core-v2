@@ -1,4 +1,0 @@
-# 🪞 Retrospective
-
-## 🔄 Retro Notes
-- TBD

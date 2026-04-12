@@ -3,6 +3,7 @@ pyproject.toml
 src/agent_os/__init__.py
 src/agent_os/agent_runtime.py
 src/agent_os/approval_engine.py
+src/agent_os/arbitration_engine.py
 src/agent_os/auto_update_engine.py
 src/agent_os/autonomy_policy.py
 src/agent_os/background_job_dispatcher.py
@@ -10,6 +11,8 @@ src/agent_os/background_job_planner.py
 src/agent_os/background_jobs.py
 src/agent_os/background_scheduler.py
 src/agent_os/code_editor.py
+src/agent_os/config_loader.py
+src/agent_os/connector_gater.py
 src/agent_os/contracts.py
 src/agent_os/detached_runner.py
 src/agent_os/eggent_algorithm.py
@@ -29,8 +32,10 @@ src/agent_os/observability.py
 src/agent_os/persona_eval.py
 src/agent_os/persona_mode_router.py
 src/agent_os/pipeline_engine.py
+src/agent_os/platform_controller.py
 src/agent_os/plugin_contracts.py
 src/agent_os/profile_manager.py
+src/agent_os/quality_gate_manager.py
 src/agent_os/ralph_loop.py
 src/agent_os/reflection_policy.py
 src/agent_os/registry.py
@@ -108,6 +113,7 @@ tests/test_memory_retriever.py
 tests/test_memory_store_jsonl.py
 tests/test_memory_store_memu_cloud.py
 tests/test_model_router.py
+tests/test_modular_loading.py
 tests/test_notebooklm_doctor.py
 tests/test_notebooklm_router_prompt.py
 tests/test_observability_trace_v2.py

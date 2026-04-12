@@ -39,6 +39,19 @@ handoff_triggers:
 
 escalation_path: "user"
 
+allowed_tools:
+  policy: "full"
+  agent_pool_policy: "full"
+  explicit:
+    - delegate_task
+    - delegate_to_group
+    - read_file
+    - write_file
+    - list_directory
+    - search_files
+    - approve_change
+    - reject_change
+
 constraints:
   token_budget: 15000
   max_tool_calls: 25
