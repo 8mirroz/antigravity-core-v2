@@ -1,0 +1,8 @@
+{
+  "run_id": "3137d94b5abc",
+  "status": "failed",
+  "suite_count": 2,
+  "failed_suites": [
+    "smoke"
+  ]
+}

@@ -125,8 +125,6 @@
 - [[WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE]] (file:///docs/ki/WAVE_2_SHADOW_UPGRADE_AND_CONTROLLED_PROMOTE.md): Wave 2+3 — Hermes Shadow Upgrade + Controlled Full Promote (Hardened) — status=unknown
 - [[WAVE_5_RUNTIME_EVIDENCE_INTEGRITY]] (file:///docs/ki/WAVE_5_RUNTIME_EVIDENCE_INTEGRITY.md): Wave 5 — Hermetic Tests, Real Rehearsal, Runtime Evidence Integrity — status=unknown
 - [[ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09]] (file:///docs/ki/ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09.md): Zera Self-Evolution Loop — Руководство — status=unknown
-- [[ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21]] (file:///docs/ki/ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21.md): Анализ архитектуры ZeroClaw — status=unknown
-- [[ZEROCLAW_MIGRATION_REPORT_2026-03-21]] (file:///docs/ki/ZEROCLAW_MIGRATION_REPORT_2026-03-21.md): Миграция ZeroClaw → Agent OS Python — status=unknown
 - [[benchmark_20260225]] (file:///docs/ki/benchmark_20260225.md): Benchmark Report: 2026-02-25 01:23:05 — status=unknown
 - [[benchmark_latest]] (file:///docs/ki/benchmark_latest.md): Benchmark Report: 2026-04-10 23:07:35 — status=unknown
 - [[immunity_import_healing]] (file:///docs/ki/immunity_import_healing.md): 🛡️ Immunity Report: Import Path Healing (v5 Refactor) — status=unknown
@@ -254,7 +252,7 @@
 - network_policy (file:///configs/tooling/network_policy.yaml)
 - free_llm_api_catalog (file:///configs/tooling/free_llm_api_catalog.json)
 - zera_client_profiles (file:///configs/tooling/zera_client_profiles.yaml)
-- zeroclaw_profiles (file:///configs/tooling/zeroclaw_profiles.json)
+- runtime_profiles (file:///configs/tooling/runtime_profiles.json)
 - policy-pruning-engine (file:///configs/tooling/policy-pruning-engine.yaml)
 - memory_write_policy (file:///configs/tooling/memory_write_policy.yaml)
 - budget_policy (file:///configs/tooling/budget_policy.yaml)

@@ -14,8 +14,7 @@ python bot/main.py
 
 ## Notes
 - Configure env in `.env` based on `.env.example`.
-- Incoming messages are routed through `swarmctl run` with `ZeroClaw` runtime defaults.
-- For native binary mode set `ZEROCLAW_USE_NATIVE_BIN=true` and point `ZEROCLAW_BIN` to the installed binary.
+- Incoming messages are routed through `swarmctl run` (provider defaults to `agent_os_python`).
 - Set `TG_ALLOWED_CHAT_IDS` to restrict the bot to your own chat or admin chats.
 - `/health` reports runtime profile and queue counters.
 - Long replies are chunked automatically and simple per-chat rate limiting is enabled.

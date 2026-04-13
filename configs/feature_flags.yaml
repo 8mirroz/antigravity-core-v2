@@ -20,14 +20,6 @@ flags:
       - configs/registry/workflows/path-swarm.yaml
 
   # === RUNTIMES ===
-  ENABLE_ZEROCLAW_ADAPTER:
-    enabled: true
-    description: "Zeroclaw runtime for Telegram/edge channels"
-    depends_on: []
-    operator_only: false
-    files_affected:
-      - configs/tooling/runtime_providers.json
-
   ENABLE_CLAW_CODE:
     enabled: false
     description: "Claw Code runtime for local code execution"

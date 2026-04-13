@@ -40,7 +40,7 @@ version: "string"
 complexity_scope: ["C1".."C5"]
 model_alias: "$ALIAS_FROM_MODELS_YAML"
 fallback_model: "$ALIAS_FROM_MODELS_YAML"
-runtime_hint: "agent_os_python | hermes | zeroclaw"
+runtime_hint: "agent_os_python | hermes | claw_code | mlx_lm"
 
 responsibilities:
   - "list of owned tasks/decisions"

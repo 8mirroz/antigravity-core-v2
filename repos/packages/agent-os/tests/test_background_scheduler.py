@@ -21,8 +21,8 @@ class TestBackgroundScheduler(unittest.TestCase):
             item_one, created_one = queue.enqueue(
                 job_type="goal_review",
                 objective="review goals",
-                runtime_provider="zeroclaw",
-                runtime_profile="zera-edge-local",
+                runtime_provider="agent_os_python",
+                runtime_profile=None,
                 persona_id="zera-v1",
                 scheduler_profile="local-dev",
                 idempotency_key="zera-v1:goal_review:plan",
@@ -30,8 +30,8 @@ class TestBackgroundScheduler(unittest.TestCase):
             item_two, created_two = queue.enqueue(
                 job_type="goal_review",
                 objective="review goals",
-                runtime_provider="zeroclaw",
-                runtime_profile="zera-edge-local",
+                runtime_provider="agent_os_python",
+                runtime_profile=None,
                 persona_id="zera-v1",
                 scheduler_profile="local-dev",
                 idempotency_key="zera-v1:goal_review:plan",
@@ -62,8 +62,8 @@ class TestBackgroundScheduler(unittest.TestCase):
             item, _ = queue.enqueue(
                 job_type="goal_review",
                 objective="review goals",
-                runtime_provider="zeroclaw",
-                runtime_profile="zera-edge-local",
+                runtime_provider="agent_os_python",
+                runtime_profile=None,
                 persona_id="zera-v1",
                 scheduler_profile="local-dev",
                 idempotency_key="zera-v1:goal_review:dead",

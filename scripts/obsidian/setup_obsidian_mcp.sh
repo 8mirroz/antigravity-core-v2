@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 CLINE_SETTINGS="${CLINE_SETTINGS_PATH:-$HOME/Library/Application Support/Antigravity/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json}"
 OBSIDIAN_STATE="$HOME/Library/Application Support/obsidian/obsidian.json"
-GEMINI_MCP_CONFIG="${GEMINI_MCP_CONFIG_PATH:-$HOME/.gemini/antigravity/mcp_config.json}"
+GEMINI_MCP_CONFIG="${GEMINI_MCP_CONFIG_PATH:-$HOME/.gemini/zera/mcp_config.json}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

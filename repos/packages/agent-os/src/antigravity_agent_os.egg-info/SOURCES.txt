@@ -71,7 +71,6 @@ src/agent_os/runtime_providers/agent_os_python.py
 src/agent_os/runtime_providers/base.py
 src/agent_os/runtime_providers/claw_code.py
 src/agent_os/runtime_providers/mlx_provider.py
-src/agent_os/runtime_providers/zeroclaw.py
 src/agent_os/swarm/__init__.py
 src/agent_os/swarm/branch_lock.py
 src/agent_os/swarm/lane_events.py
@@ -101,7 +100,6 @@ tests/test_eggent_escalation.py
 tests/test_eggent_router_adapter.py
 tests/test_global_config_integration.py
 tests/test_goal_stack.py
-tests/test_harness_gardening_integration.py
 tests/test_import_visual_prompt_cases.py
 tests/test_intelligence.py
 tests/test_kill_switch_monitor.py
@@ -134,7 +132,6 @@ tests/test_routing_vector.py
 tests/test_runtime_registry.py
 tests/test_security.py
 tests/test_security_policy_runtime.py
-tests/test_self_reflection_validation_integration.py
 tests/test_smart_skill_matching_trace.py
 tests/test_stop_controller.py
 tests/test_swarm_contracts.py
@@ -170,4 +167,3 @@ tests/test_zera_hardening_assets.py
 tests/test_zera_hybrid_pilot_contracts.py
 tests/test_zera_hybrid_pilot_runtime_telemetry.py
 tests/test_zera_runtime_parity.py
-tests/test_zeroclaw_exec_adapter.py

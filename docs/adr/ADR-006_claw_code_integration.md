@@ -24,7 +24,7 @@ Implement claw-code integration in phases and keep every new surface disabled by
 ## Consequences
 
 - `agent_os_python` remains the default runtime.
-- `claw_code` falls back through `zeroclaw` and then `agent_os_python` (when enabled/available).
+- `claw_code` falls back to `agent_os_python` (when enabled/available).
 - Recovery events are observational first; autonomous mutation remains deferred.
 - Unsupported skill plugin hooks fail during publication instead of failing at runtime.
 - LSP and swarm contracts are present for later integration but are not default execution paths.

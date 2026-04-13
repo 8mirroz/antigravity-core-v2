@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SOURCE="${BASH_SOURCE[0]}"
-while [ -L "$SOURCE" ]; do
-  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
-  SOURCE="$(readlink "$SOURCE")"
-  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
-done
-ROOT="$(cd -P "$(dirname "$SOURCE")/../.." && pwd)"
-exec python3 "$ROOT/scripts/zera/zera-evolutionctl.py" "$@"
+TARGET_ROOT="${ZERA_REPO_ROOT:-/Users/user/zera}"
+TARGET_SCRIPT="$TARGET_ROOT/scripts/zera/zera-evolutionctl"
+
+if [[ ! -f "$TARGET_SCRIPT" ]]; then
+  echo "Zera runtime script not found: $TARGET_SCRIPT" >&2
+  exit 2
+fi
+
+exec bash "$TARGET_SCRIPT" "$@"

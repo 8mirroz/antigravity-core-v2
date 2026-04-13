@@ -13,7 +13,6 @@ from .runtime_providers import (
     ClawCodeRuntimeProvider,
     MlxLmRuntimeProvider,
     RuntimeProvider,
-    ZeroClawRuntimeProvider,
 )
 from .source_trust import evaluate_source_tier_policy, load_source_trust_policy
 
@@ -64,26 +63,11 @@ _DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
             "max_cost_usd_per_run": 0.05,
             "stop_conditions": ["user_stop", "admin_stop", "safety_stop"],
         },
-        "zeroclaw": {
-            "enabled": False,
-            "type": "builtin",
-            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
-            "fallback_chain": ["agent_os_python"],
-            "capabilities": ["local_execution", "background_jobs", "memory_sync", "tool_execution"],
-            "autonomy_level": "bounded_initiative",
-            "background_jobs_supported": True,
-            "approval_gates": ["financial", "destructive", "privacy_sensitive", "irreversible", "external"],
-            "resource_limits": {"timeout_seconds": 45, "max_memory_mb": 80},
-            "network_policy": "profile_defined",
-            "max_chain_length": 4,
-            "max_cost_usd_per_run": 0.02,
-            "stop_conditions": ["user_stop", "admin_stop", "safety_stop", "budget_stop", "loop_stop"],
-        },
         "claw_code": {
             "enabled": False,
             "type": "builtin",
             "env_flag": "ENABLE_CLAW_CODE",
-            "fallback_chain": ["zeroclaw", "agent_os_python"],
+            "fallback_chain": ["agent_os_python"],
             "capabilities": ["local_execution", "tool_execution", "recovery"],
             "autonomy_level": "bounded_initiative",
             "background_jobs_supported": False,
@@ -98,7 +82,7 @@ _DEFAULT_RUNTIME_CONFIG: dict[str, Any] = {
     "routing_overrides": [],
 }
 
-_DEFAULT_ZEROCLAW_PROFILES: dict[str, Any] = {
+_DEFAULT_RUNTIME_PROFILES: dict[str, Any] = {
     "profiles": {},
 }
 
@@ -121,13 +105,13 @@ class RuntimeRegistry:
         self,
         repo_root: Path,
         runtime_config_path: Path | None = None,
-        zeroclaw_profiles_path: Path | None = None,
+        runtime_profiles_path: Path | None = None,
     ) -> None:
         self.repo_root = Path(repo_root)
         self.runtime_config_path = runtime_config_path or (self.repo_root / "configs/tooling/runtime_providers.json")
-        self.zeroclaw_profiles_path = zeroclaw_profiles_path or (self.repo_root / "configs/tooling/zeroclaw_profiles.json")
+        self.runtime_profiles_path = runtime_profiles_path or (self.repo_root / "configs/tooling/runtime_profiles.json")
         self.runtime_config = self._load_json(self.runtime_config_path, fallback=_DEFAULT_RUNTIME_CONFIG)
-        self.zeroclaw_profiles = self._load_json(self.zeroclaw_profiles_path, fallback=_DEFAULT_ZEROCLAW_PROFILES)
+        self.runtime_profiles = self._load_json(self.runtime_profiles_path, fallback=_DEFAULT_RUNTIME_PROFILES)
         self.source_trust_policy = load_source_trust_policy(self.repo_root)
 
         self.default_provider = str(self.runtime_config.get("default_provider") or "agent_os_python")
@@ -137,7 +121,6 @@ class RuntimeRegistry:
             "agent_os_python": AgentOsPythonRuntimeProvider,
             "claw_code": ClawCodeRuntimeProvider,
             "mlx_lm": MlxLmRuntimeProvider,
-            "zeroclaw": ZeroClawRuntimeProvider,
         }
         self._instances: dict[str, RuntimeProvider] = {}
         self._provider_health: dict[str, dict[str, Any]] = {}
@@ -402,7 +385,7 @@ class RuntimeRegistry:
 
         profile_data: dict[str, Any] = {}
         if runtime_profile:
-            all_profiles = self.zeroclaw_profiles.get("profiles", {})
+            all_profiles = self.runtime_profiles.get("profiles", {})
             if isinstance(all_profiles, dict):
                 row = all_profiles.get(runtime_profile, {})
                 if isinstance(row, dict):

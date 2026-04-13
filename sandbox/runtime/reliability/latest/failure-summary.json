@@ -1,7 +1,9 @@
 {
-  "run_id": "ea26b7e2376d",
+  "run_id": "cb4e21945283",
   "status": "ok",
   "suites": [
+    "contract",
+    "smoke",
     "governance"
   ]
 }

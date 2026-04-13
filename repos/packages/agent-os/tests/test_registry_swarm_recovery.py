@@ -222,7 +222,7 @@ class TestPlanRecovery:
         result = plan_recovery(
             FailureType.TEST_FAILURE,
             run_id="run-123",
-            runtime_provider="zeroclaw",
+            runtime_provider="agent_os_python",
             message="5 tests failed",
         )
         assert isinstance(result, RecoveryResult)

@@ -3,54 +3,17 @@ status: active
 source_of_truth: "configs/rules/rules.registry.yaml"
 last_verified: "2026-04-12"
 
-entrypoint:
-  human_doc: "RULES.md"
-  machine_manifest: "configs/rules/rules.registry.yaml"
-
-governance:
-  owner: "agent-os"
-  update_policy: "When adding/removing/reordering rules, update this manifest and RULES.md in the same change."
-  drift_checks:
-    - "All manifest paths must exist"
-    - "RULES.md read order must match active registry order"
-    - "All configs/rules/*.md files must be represented"
-  on_missing_file: "block"
-  on_unknown_entry: "warn"
-  catalog_sync: "scripts/internal/re_catalog.py"
-  mirror_sync: "scripts/obsidian/sync_vault.sh"
-
 human_read_order:
-  - "WORKSPACE_STANDARD"
-  - "AGENT_ONLY"
-  - "ENGINEERING_STANDARDS"
-  - "BUILD_PROFILE"
+  - "WORKSPACE_OPS"
+  - "TECH_STANDARDS"
   - "GLOBAL_RULE_RU"
-  - "TASK_ROUTING"
-  - "SECURITY_RULES"
-  - "META_PROMPT"
-  - "QWEN"
-  - "LEGACY_CODE_PROTECTION"
-  - "ANTI_CHAOS"
+  - "LEGACY_PROTECTION"
+  - "GOVERNANCE_REGISTRY"
 
 entries:
-  - id: "GLOBAL_RULES"
-    title: "Global Rules Entry Point"
-    path: "RULES.md"
-    role: "entrypoint_doc"
-    layer: "L2"
-    priority: 0
-    required: true
-    consumer: ["human", "catalog_index"]
-    status: "active"
-    source_of_truth: false
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/rules/rules.registry.yaml"]
-    loader_scope: ["human_bootstrap", "catalog_discovery"]
-
-  - id: "WORKSPACE_STANDARD"
-    title: "Workspace Standard"
-    path: "configs/rules/WORKSPACE_STANDARD.md"
+  - id: "WORKSPACE_OPS"
+    title: "Workspace Operations (L2)"
+    path: "configs/rules/01_WORKSPACE_OPS.md"
     role: "rule_document"
     layer: "L2"
     priority: 10
@@ -58,157 +21,52 @@ entries:
     consumer: ["human", "agent", "catalog_index"]
     status: "active"
     source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap", "agent_policy"]
+    last_verified: "2026-04-13"
 
-  - id: "AGENT_ONLY"
-    title: "Agent Execution Rules"
-    path: "configs/rules/AGENT_ONLY.md"
+  - id: "TECH_STANDARDS"
+    title: "Engineering Standards (L3)"
+    path: "configs/rules/02_TECH_STANDARDS.md"
     role: "rule_document"
-    layer: "L2"
+    layer: "L3"
     priority: 20
     required: true
-    consumer: ["human", "agent", "catalog_index"]
+    consumer: ["human", "agent", "mcp_context"]
     status: "active"
     source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/rules/WORKSPACE_STANDARD.md"]
-    loader_scope: ["human_bootstrap", "agent_policy"]
-
-  - id: "ENGINEERING_STANDARDS"
-    title: "Engineering Standards"
-    path: "configs/rules/ENGINEERING_STANDARDS.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 30
-    required: true
-    consumer: ["human", "agent", "mcp_context", "catalog_index"]
-    status: "active"
-    source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap", "mcp_context_standards"]
-
-  - id: "BUILD_PROFILE"
-    title: "Build Profile"
-    path: "configs/rules/BUILD_PROFILE.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 40
-    required: true
-    consumer: ["human", "agent", "catalog_index"]
-    status: "active"
-    source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap"]
+    last_verified: "2026-04-13"
 
   - id: "GLOBAL_RULE_RU"
-    title: "Global Rule RU Workspace Additions"
+    title: "Global Rule RU (L4)"
     path: "configs/rules/GLOBAL_RULE_RU.md"
     role: "rule_document"
-    layer: "L2"
-    priority: 50
+    layer: "L4"
+    priority: 30
     required: true
-    consumer: ["human", "agent", "catalog_index"]
+    consumer: ["human", "agent"]
     status: "active"
     source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/orchestrator/router.yaml", "configs/orchestrator/models.yaml"]
-    loader_scope: ["human_bootstrap"]
+    last_verified: "2026-04-13"
 
-  - id: "TASK_ROUTING"
-    title: "Task Routing Reference"
-    path: "configs/rules/TASK_ROUTING.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 60
-    required: true
-    consumer: ["human", "agent", "catalog_index", "skill_drift_validator"]
-    status: "active"
-    source_of_truth: false
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/orchestrator/router.yaml"]
-    loader_scope: ["human_bootstrap", "skill_reference"]
-
-  - id: "SECURITY_RULES"
-    title: "Security Rules"
-    path: "configs/rules/SECURITY_RULES.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 70
-    required: true
-    consumer: ["human", "agent", "mcp_context", "catalog_index"]
-    status: "active"
-    source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap", "mcp_context_security"]
-
-  - id: "META_PROMPT"
-    title: "Meta Prompt Rules"
-    path: "configs/rules/META_PROMPT.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 80
-    required: true
-    consumer: ["human", "agent", "mcp_context", "catalog_index"]
-    status: "active"
-    source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap", "mcp_context_meta_prompt"]
-
-  - id: "QWEN"
-    title: "Qwen Context Rules"
-    path: "configs/rules/QWEN.md"
-    role: "rule_document"
-    layer: "L2"
-    priority: 90
-    required: true
-    consumer: ["human", "agent", "mcp_context", "catalog_index", "qwen_context_agent"]
-    status: "active"
-    source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/tooling/qwen_context_agent.json"]
-    loader_scope: ["human_bootstrap", "mcp_context_qwen", "qwen_context_agent"]
-
-  - id: "LEGACY_CODE_PROTECTION"
-    title: "Legacy Code Protection"
+  - id: "LEGACY_PROTECTION"
+    title: "Legacy Code Protection (L5)"
     path: "configs/rules/LEGACY_CODE_PROTECTION.md"
     role: "rule_document"
-    layer: "L2"
+    layer: "L5"
     priority: 100
     required: true
-    consumer: ["human", "agent", "catalog_index"]
+    consumer: ["human", "agent"]
     status: "active"
     source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: []
-    loader_scope: ["human_bootstrap"]
+    last_verified: "2026-04-13"
 
-  - id: "ANTI_CHAOS"
-    title: "Anti Chaos Rules"
-    path: "configs/rules/ANTI_CHAOS.md"
-    role: "rule_document"
+  - id: "GOVERNANCE_REGISTRY"
+    title: "Governance Manifest (V2)"
+    path: "configs/rules/03_GOVERNANCE_REGISTRY.yaml"
+    role: "manifest"
     layer: "L2"
-    priority: 110
+    priority: 0
     required: true
     consumer: ["human", "agent", "catalog_index"]
     status: "active"
     source_of_truth: true
-    last_verified: "2026-04-12"
-    supersedes: []
-    dependencies: ["configs/rules/WORKSPACE_STANDARD.md", "configs/rules/AGENT_ONLY.md"]
-    loader_scope: ["human_bootstrap"]
+    last_verified: "2026-04-13"

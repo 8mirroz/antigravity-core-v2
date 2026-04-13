@@ -9,11 +9,11 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PROJECT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 HERMES_ENV="$HOME/.hermes/.env"
 HERMES_CONFIG="$HOME/.hermes/config.yaml"
-HERMES_PROFILE="$HOME/.hermes/profiles/antigravity/config.yaml"
-GEMINI_CONFIG="$HOME/.gemini/antigravity/mcp_config.json"
+HERMES_PROFILE="$HOME/.hermes/profiles/zera/config.yaml"
+GEMINI_CONFIG="$HOME/.gemini/zera/mcp_config.json"
 DRY_RUN=false
 SYNC_SECRETS=false
 
@@ -97,7 +97,7 @@ sync_api_keys() {
 sync_skills() {
     log "Syncing skills from Antigravity Core → Hermes"
     
-    mkdir -p "$HOME/.hermes/skills/antigravity"
+    mkdir -p "$HOME/.hermes/skills/zera"
     local count=0
     
     # Superpowers
@@ -105,7 +105,7 @@ sync_skills() {
         skill_name=$(basename "$skill_dir")
         if [ -f "$skill_dir/SKILL.md" ]; then
             if [ "$DRY_RUN" = false ]; then
-                cp "$skill_dir/SKILL.md" "$HOME/.hermes/skills/antigravity/${skill_name}.md" 2>/dev/null
+                cp "$skill_dir/SKILL.md" "$HOME/.hermes/skills/zera/${skill_name}.md" 2>/dev/null
             fi
             ok "skill: $skill_name"
             ((count++))
@@ -117,7 +117,7 @@ sync_skills() {
         skill_name=$(basename "$skill_dir")
         if [ -f "$skill_dir/SKILL.md" ] && [[ ! "$skill_name" =~ ^(superpowers|packs|zera-) ]]; then
             if [ "$DRY_RUN" = false ]; then
-                cp "$skill_dir/SKILL.md" "$HOME/.hermes/skills/antigravity/${skill_name}.md" 2>/dev/null
+                cp "$skill_dir/SKILL.md" "$HOME/.hermes/skills/zera/${skill_name}.md" 2>/dev/null
             fi
             ok "domain: $skill_name"
             ((count++))
@@ -214,7 +214,7 @@ data["zera_adapter_contract"] = {
     },
     "transport": {
         "mode": "provider_routed_chat_runtime",
-        "profile": "antigravity",
+        "profile": "zera",
     },
 }
 data["secret_policy"] = {
@@ -227,6 +227,7 @@ with profile.open("w", encoding="utf-8") as fh:
 PY
     ok "Hermes profile contract block synchronized"
 
+    mkdir -p "$(dirname "$GEMINI_CONFIG")"
     python3 - "$GEMINI_CONFIG" "$PROJECT" <<'PY'
 import json
 import sys

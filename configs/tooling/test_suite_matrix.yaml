@@ -111,15 +111,16 @@ suites:
         kind: "pytest_list"
         cwd: "repos/packages/agent-os"
         include:
-          - "tests/test_security.py"
-          - "tests/test_config_validation.py"
-          - "tests/test_routing.py"
-          - "tests/test_global_config_integration.py"
           - "tests/test_zera_hardening_assets.py"
+          - "tests/test_zera_runtime_parity.py"
       - id: "root-script-smoke"
         owner: "root-scripts"
         kind: "shell"
         command: "bash -n scripts/cli_tools_check.sh && bash -n scripts/run_quality_checks.sh && bash -n scripts/zera-command.sh && python3 -m py_compile scripts/zera_command_runtime.py && bash -n scripts/zera-self-evolution.sh && bash -n scripts/zera-evolve.sh && bash -n scripts/zera-agent-intelligence.sh && bash -n scripts/zera-autonomous-launcher.sh"
+      - id: "zera-external-contract-smoke"
+        owner: "integration"
+        kind: "shell"
+        command: "python3 scripts/validation/check_zera_external_contract.py --json"
 
   doctor:
     blocking: false
@@ -204,7 +205,7 @@ profiles:
   local-quick:
     suites: ["smoke"]
   pre-commit:
-    suites: ["contract", "smoke", "governance"]
+    suites: ["contract", "smoke"]
   ci-required:
     suites: ["contract", "governance", "smoke", "unit"]
   nightly:

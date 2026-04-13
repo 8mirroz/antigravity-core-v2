@@ -19,7 +19,7 @@ class TestRuntimeRegistry(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    def test_t7_route_prefers_zeroclaw_when_enabled(self) -> None:
+    def test_t7_route_uses_runtime_profile_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             self._write_json(
@@ -27,34 +27,28 @@ class TestRuntimeRegistry(unittest.TestCase):
                 {
                     "default_provider": "agent_os_python",
                     "providers": {
-                        "agent_os_python": {"enabled": True, "fallback_chain": []},
-                        "zeroclaw": {
-                            "enabled": False,
-                            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
-                            "fallback_chain": ["agent_os_python"],
-                            "capabilities": ["local_execution", "background_jobs"],
-                            "autonomy_level": "bounded_initiative",
-                            "background_jobs_supported": True,
-                            "approval_gates": ["external"],
+                        "agent_os_python": {
+                            "enabled": True,
+                            "fallback_chain": [],
+                            "capabilities": ["local_execution"],
+                            "autonomy_level": "approval_only",
+                            "background_jobs_supported": False,
                             "resource_limits": {"timeout_seconds": 15},
-                            "network_policy": "profile_defined",
-                            "max_chain_length": 4,
-                            "max_cost_usd_per_run": 0.02,
-                            "stop_conditions": ["user_stop", "loop_stop"],
-                        },
+                            "stop_conditions": ["user_stop"],
+                        }
                     },
                     "routing_overrides": [
                         {
                             "task_type": ["T7"],
                             "complexity": ["C1", "C2", "C3", "C4", "C5"],
-                            "provider": "zeroclaw",
+                            "provider": "agent_os_python",
                             "profile": "zera-telegram-prod",
                         }
                     ],
                 },
             )
             self._write_json(
-                repo / "configs/tooling/zeroclaw_profiles.json",
+                repo / "configs/tooling/runtime_profiles.json",
                 {
                     "profiles": {
                         "zera-telegram-prod": {
@@ -70,20 +64,16 @@ class TestRuntimeRegistry(unittest.TestCase):
                             "cost_budget_usd": 0.02,
                             "max_actions": 4,
                             "proof_required": True,
+                            "network_policy": "telegram-webhook-only",
                         }
                     }
                 },
             )
 
-            os.environ["ENABLE_ZEROCLAW_ADAPTER"] = "true"
-            try:
-                registry = RuntimeRegistry(repo)
-                decision = registry.resolve(task_type="T7", complexity="C3")
-            finally:
-                os.environ.pop("ENABLE_ZEROCLAW_ADAPTER", None)
+            decision = RuntimeRegistry(repo).resolve(task_type="T7", complexity="C3")
 
-            self.assertEqual(decision["runtime_provider_requested"], "zeroclaw")
-            self.assertEqual(decision["runtime_provider"], "zeroclaw")
+            self.assertEqual(decision["runtime_provider_requested"], "agent_os_python")
+            self.assertEqual(decision["runtime_provider"], "agent_os_python")
             self.assertEqual(decision["runtime_profile"], "zera-telegram-prod")
             self.assertEqual(decision["runtime_profile_data"]["channel"], "telegram")
             self.assertEqual(decision["autonomy_mode"], "bounded_initiative")
@@ -91,11 +81,10 @@ class TestRuntimeRegistry(unittest.TestCase):
             self.assertEqual(decision["background_profile"], "zera-companion")
             self.assertEqual(decision["scheduler_profile"], "telegram-edge")
             self.assertEqual(decision["persona_version"], "zera-v1")
-            self.assertEqual(decision["capabilities"], ["local_execution", "background_jobs"])
-            self.assertEqual(decision["network_policy"], "profile_defined")
-            self.assertEqual(decision["max_chain_length"], 4)
+            self.assertEqual(decision["capabilities"], ["local_execution"])
+            self.assertEqual(decision["network_policy"], "telegram-webhook-only")
             self.assertEqual(decision["max_cost_usd_per_run"], 0.02)
-            self.assertEqual(decision["stop_conditions"], ["user_stop", "loop_stop"])
+            self.assertEqual(decision["stop_conditions"], ["user_stop"])
             self.assertEqual(decision["operator_visibility"], "approval_summary")
             self.assertEqual(decision["cost_budget_usd"], 0.02)
             self.assertEqual(decision["max_actions"], 4)
@@ -142,39 +131,6 @@ class TestRuntimeRegistry(unittest.TestCase):
             self.assertEqual(decision["runtime_provider"], "agent_os_python")
             self.assertIn("unregistered", decision["runtime_reason"])
 
-    def test_t7_route_falls_back_when_zeroclaw_disabled(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            repo = Path(td)
-            self._write_json(
-                repo / "configs/tooling/runtime_providers.json",
-                {
-                    "default_provider": "agent_os_python",
-                    "providers": {
-                        "agent_os_python": {"enabled": True, "fallback_chain": []},
-                        "zeroclaw": {
-                            "enabled": False,
-                            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
-                            "fallback_chain": ["agent_os_python"],
-                        },
-                    },
-                    "routing_overrides": [
-                        {
-                            "task_type": ["T7"],
-                            "complexity": ["C1", "C2", "C3", "C4", "C5"],
-                            "provider": "zeroclaw",
-                            "profile": "zera-telegram-prod",
-                        }
-                    ],
-                },
-            )
-
-            registry = RuntimeRegistry(repo)
-            decision = registry.resolve(task_type="T7", complexity="C2")
-
-            self.assertEqual(decision["runtime_provider_requested"], "zeroclaw")
-            self.assertEqual(decision["runtime_provider"], "agent_os_python")
-            self.assertIn("fallback", decision["runtime_reason"])
-
     def test_source_tier_blocks_capability_promotion_and_constrains_runtime(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
@@ -184,17 +140,12 @@ class TestRuntimeRegistry(unittest.TestCase):
                     "default_provider": "agent_os_python",
                     "providers": {
                         "agent_os_python": {"enabled": True, "fallback_chain": []},
-                        "zeroclaw": {
-                            "enabled": False,
-                            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
-                            "fallback_chain": ["agent_os_python"],
-                        },
                     },
                     "routing_overrides": [
                         {
                             "task_type": ["T7"],
                             "complexity": ["C1", "C2", "C3", "C4", "C5"],
-                            "provider": "zeroclaw",
+                            "provider": "agent_os_python",
                             "profile": "zera-telegram-prod",
                         }
                     ],
@@ -217,18 +168,13 @@ class TestRuntimeRegistry(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
-            os.environ["ENABLE_ZEROCLAW_ADAPTER"] = "true"
-            try:
-                registry = RuntimeRegistry(repo)
-                decision = registry.resolve(
-                    task_type="T7",
-                    complexity="C2",
-                    source_tier="Tier C",
-                    requests_capability_promotion=True,
-                )
-            finally:
-                os.environ.pop("ENABLE_ZEROCLAW_ADAPTER", None)
-            self.assertEqual(decision["runtime_provider_requested"], "zeroclaw")
+            decision = RuntimeRegistry(repo).resolve(
+                task_type="T7",
+                complexity="C2",
+                source_tier="Tier C",
+                requests_capability_promotion=True,
+            )
+            self.assertEqual(decision["runtime_provider_requested"], "agent_os_python")
             self.assertEqual(decision["runtime_provider"], "agent_os_python")
             self.assertIsNone(decision["runtime_profile"])
             self.assertTrue(decision["source_tier_policy"]["blocked"])

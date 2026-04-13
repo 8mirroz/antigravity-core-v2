@@ -119,14 +119,12 @@ def queue_summary() -> dict[str, Any]:
 
 def health_text() -> str:
     summary = queue_summary()
-    runtime_provider = os.getenv("AG_RUNTIME_PROVIDER", "zeroclaw")
-    runtime_profile = os.getenv("AG_RUNTIME_PROFILE", "zera-telegram-prod")
-    native_mode = str(os.getenv("ZEROCLAW_USE_NATIVE_BIN") or "false").lower()
+    runtime_provider = os.getenv("AG_RUNTIME_PROVIDER", "agent_os_python")
+    runtime_profile = os.getenv("AG_RUNTIME_PROFILE", "")
     return (
         "Zera runtime health\n"
         f"provider: {runtime_provider}\n"
         f"profile: {runtime_profile}\n"
-        f"native_mode: {native_mode}\n"
         f"queued_jobs: {summary['queued']}\n"
         f"completed_jobs: {summary['completed']}\n"
         f"failed_jobs: {summary['failed']}"
@@ -137,16 +135,14 @@ def mode_text() -> str:
     return (
         "Zera runtime mode\n"
         f"bot_mode: {os.getenv('TG_BOT_MODE', 'polling')}\n"
-        f"runtime_provider: {os.getenv('AG_RUNTIME_PROVIDER', 'zeroclaw')}\n"
-        f"runtime_profile: {os.getenv('AG_RUNTIME_PROFILE', 'zera-telegram-prod')}\n"
-        f"native_mode: {str(os.getenv('ZEROCLAW_USE_NATIVE_BIN') or 'false').lower()}\n"
+        f"runtime_provider: {os.getenv('AG_RUNTIME_PROVIDER', 'agent_os_python')}\n"
+        f"runtime_profile: {os.getenv('AG_RUNTIME_PROFILE', '')}\n"
         f"webhook_path: {os.getenv('TG_WEBHOOK_PATH', '/telegram/webhook')}"
     )
 
 
 def _run_swarmctl_command(args: list[str], *, timeout_seconds: int = 60) -> str:
     env = dict(os.environ)
-    env.setdefault("ENABLE_ZEROCLAW_ADAPTER", "true")
     env.setdefault("AGENT_OS_REPO_ROOT", str(repo_root()))
     proc = subprocess.run(
         [sys.executable, str(SWARMCTL), *args],
@@ -207,8 +203,8 @@ def stop_clear_text(scope: str = "global") -> str:
 
 
 def run_companion_flow(text: str) -> str:
-    runtime_provider = os.getenv("AG_RUNTIME_PROVIDER", "zeroclaw")
-    runtime_profile = os.getenv("AG_RUNTIME_PROFILE", "zera-telegram-prod")
+    runtime_provider = os.getenv("AG_RUNTIME_PROVIDER", "agent_os_python")
+    runtime_profile = str(os.getenv("AG_RUNTIME_PROFILE") or "").strip() or None
     task_type = os.getenv("AG_TASK_TYPE", "T7")
     complexity = os.getenv("AG_COMPLEXITY", "C2")
     timeout_raw = os.getenv("TG_RUNTIME_TIMEOUT_SECONDS", "60")
@@ -217,21 +213,19 @@ def run_companion_flow(text: str) -> str:
     except Exception:
         timeout_seconds = 60
 
-    stdout = _run_swarmctl_command(
-        [
-            "run",
-            text,
-            "--task-type",
-            task_type,
-            "--complexity",
-            complexity,
-            "--runtime-provider",
-            runtime_provider,
-            "--runtime-profile",
-            runtime_profile,
-        ],
-        timeout_seconds=timeout_seconds,
-    )
+    args = [
+        "run",
+        text,
+        "--task-type",
+        task_type,
+        "--complexity",
+        complexity,
+        "--runtime-provider",
+        runtime_provider,
+    ]
+    if runtime_profile:
+        args.extend(["--runtime-profile", runtime_profile])
+    stdout = _run_swarmctl_command(args, timeout_seconds=timeout_seconds)
     try:
         payload = json.loads(stdout)
     except Exception:

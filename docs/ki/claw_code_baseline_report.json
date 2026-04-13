@@ -47,7 +47,6 @@
       "max_chain_length": 2,
       "max_cost_usd_per_run": 0.02,
       "fallback_chain": [
-        "zeroclaw",
         "agent_os_python"
       ],
       "confidence": "low"
@@ -59,7 +58,6 @@
       "max_chain_length": 3,
       "max_cost_usd_per_run": 0.03,
       "fallback_chain": [
-        "zeroclaw",
         "agent_os_python"
       ],
       "confidence": "low"
@@ -71,7 +69,6 @@
       "max_chain_length": 4,
       "max_cost_usd_per_run": 0.05,
       "fallback_chain": [
-        "zeroclaw",
         "agent_os_python"
       ],
       "confidence": "low"

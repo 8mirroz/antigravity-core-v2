@@ -14,14 +14,14 @@ from agent_os.security_policy import SecurityPolicy
 
 
 class TestSecurityPolicyRuntime(unittest.TestCase):
-    def test_rejects_unsafe_zeroclaw_profile(self) -> None:
+    def test_rejects_unsafe_stdio_profile_for_claw_code(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             policy = SecurityPolicy(repo)
             decision = policy.validate_runtime_profile(
                 "zera-edge-local",
                 {"channel": "edge", "execution_mode": "stdio_json"},
-                provider_name="zeroclaw",
+                provider_name="claw_code",
             )
             self.assertFalse(decision.allowed)
             self.assertGreaterEqual(len(decision.issues), 3)
@@ -66,7 +66,7 @@ class TestSecurityPolicyRuntime(unittest.TestCase):
                     "network_policy": "local-dev-restricted",
                     "budget_profile": "zera-standard",
                 },
-                provider_name="zeroclaw",
+                provider_name="claw_code",
             )
             self.assertTrue(decision.allowed)
 

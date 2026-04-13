@@ -119,7 +119,7 @@ routing:
             ),
         )
         self._write(
-            repo / "configs/tooling/zeroclaw_profiles.json",
+            repo / "configs/tooling/runtime_profiles.json",
             json.dumps({"profiles": {}}),
         )
         self._write(

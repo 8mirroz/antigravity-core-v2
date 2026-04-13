@@ -132,7 +132,7 @@ def _build_experimental_candidates(
                 "timeout_seconds": suggested_timeout,
                 "max_chain_length": defaults["max_chain_length"],
                 "max_cost_usd_per_run": defaults["max_cost_usd_per_run"],
-                "fallback_chain": ["zeroclaw", "agent_os_python"],
+                "fallback_chain": ["agent_os_python"],
                 "confidence": confidence,
             }
         )

@@ -96,7 +96,7 @@ properties:
 
   runtime_hint:
     type: string
-    enum: [agent_os_python, hermes, zeroclaw, claw_code, mlx_lm]
+    enum: [agent_os_python, hermes, claw_code, mlx_lm]
     description: "Preferred runtime for this agent"
 
   adapter_required:

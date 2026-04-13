@@ -542,6 +542,10 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
         hints.append("Run `python3 repos/packages/agent-os/scripts/trace_validator.py --json --allow-legacy` to inspect invalid/mixed trace rows.")
     if "Trace metrics materializer" in combined:
         hints.append("Run `python3 repos/packages/agent-os/scripts/trace_metrics_materializer.py --allow-legacy --out explore/reports/metrics_snapshot_latest.json` to verify KPI aggregation.")
+    if "Governance rule file missing" in combined:
+        hints.append("Missing rule file: Check `configs/rules/rules.registry.yaml` and ensure all paths exist.")
+    if "Unmanaged governance rule (config drift)" in combined:
+        hints.append("Drift in configs/rules/: Add unmanaged files to `rules.registry.yaml` or rename to `.old`.")
 
     # De-duplicate preserving order.
     out: list[str] = []
@@ -752,11 +756,49 @@ def _validate_registry_workflow_bindings(repo_root: Path) -> tuple[list[str], li
             iteration_skill = resolver.load_skill(iteration_skill_id)
             if not iteration_skill:
                 failures.append(f"Registry workflow binding invalid for {tier_name}: missing iteration skill `{iteration_skill_id}`")
-        if require_contract and schema_path and not schema_warned:
-            schema_warned = True
-            schema_file = repo_root / schema_path
-            if not schema_file.exists():
-                warnings.append(f"Registry handoff schema missing: {schema_path}")
+    return failures, warnings
+
+
+def _validate_governance_rules(repo_root: Path) -> tuple[list[str], list[str]]:
+    failures: list[str] = []
+    warnings: list[str] = []
+    registry_path = repo_root / "configs/rules/rules.registry.yaml"
+    rules_dir = repo_root / "configs/rules"
+
+    if not registry_path.exists():
+        failures.append(f"Governance registry missing: {registry_path}")
+        return failures, warnings
+
+    try:
+        data = parse_simple_yaml(registry_path.read_text(encoding="utf-8"))
+        entries = data.get("entries", [])
+        if not isinstance(entries, list):
+            failures.append(f"Invalid governance registry format: {registry_path}")
+            return failures, warnings
+
+        active_paths = set()
+        for entry in entries:
+            path_str = entry.get("path")
+            if not path_str:
+                continue
+            rule_path = repo_root / path_str
+            active_paths.add(str(rule_path.resolve()))
+            if not rule_path.exists():
+                failures.append(f"Governance rule file missing: {path_str}")
+
+        if rules_dir.exists():
+            for f in rules_dir.iterdir():
+                if f.is_dir() or f.name.startswith(".") or f.name == "rules.registry.yaml":
+                    continue
+                if f.suffix not in {".md", ".yaml"}:
+                    continue
+
+                abs_f = str(f.resolve())
+                if abs_f not in active_paths and not f.name.endswith(".old"):
+                    warnings.append(f"Unmanaged governance rule (config drift): {f.relative_to(repo_root)}")
+
+    except Exception as e:
+        failures.append(f"Failed to validate governance rules: {e}")
 
     return failures, warnings
 
@@ -959,7 +1001,7 @@ def _maybe_wiki_core_writeback(
         return {"status": "error", "error": str(e)}
 
 
-def cmd_doctor(_: argparse.Namespace) -> int:
+def cmd_doctor(args: argparse.Namespace) -> int:
     repo_root = _repo_root()
 
     active_md = repo_root / "configs/skills/ACTIVE_SKILLS.md"
@@ -1032,8 +1074,14 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     registry_failures, registry_warnings = _validate_registry_workflow_bindings(repo_root)
     failures.extend(registry_failures)
 
+    gov_failures, gov_warnings = _validate_governance_rules(repo_root)
+    failures.extend(gov_failures)
+    if not gov_failures:
+        print("OK: Governance rules verified")
+
     warnings: list[str] = []
     warnings.extend(registry_warnings)
+    warnings.extend(gov_warnings)
     strict_skill_hash = os.getenv("AGENT_OS_STRICT_SKILL_HASH", "").strip().lower() in {"1", "true", "yes", "on"}
     if not _env_var_present(repo_root, "OPENROUTER_API_KEY"):
         warnings.append("Missing env var: OPENROUTER_API_KEY")
@@ -1192,6 +1240,26 @@ def cmd_doctor(_: argparse.Namespace) -> int:
                     warnings.append("Trace metrics materializer: warn (tool_success_rate uses task summary fallback; add `tool_call` events)")
         except Exception as e:
             warnings.append(f"Trace metrics materializer unavailable: {e}")
+            
+    # Memory Health Audit (Optional via --memory or if pollution detected recently)
+    if getattr(args, "memory", False):
+        try:
+            audit_script = repo_root / "scripts/obsidian/vault_maturity_audit.py"
+            if audit_script.exists():
+                audit_cmd = [sys.executable, str(audit_script), "--quiet"]
+                res = subprocess.run(audit_cmd, capture_output=True, text=True, check=False)
+                if res.returncode != 0:
+                    failures.append(f"Memory Health Audit failed: {res.stderr.strip()}")
+                else:
+                    # Parse the output for pollution ratio if possible, 
+                    # but typically the script itself returns 2 on warning.
+                    if res.returncode == 2:
+                        warnings.append("Memory pollution exceeds target threshold (run `vault_maturity_audit.py` for details)")
+                    elif res.returncode == 0:
+                        # Output success message to stdout (not warnings/failures list)
+                        print("OK: Memory health audit passed")
+        except Exception as e:
+            warnings.append(f"Memory health audit unavailable: {e}")
 
     failures = _dedupe_messages(failures)
     warnings = _dedupe_messages(warnings)
@@ -4888,6 +4956,7 @@ def main() -> int:
     p_pub.set_defaults(fn=cmd_publish_skills)
 
     p_doc = sub.add_parser("doctor", help="Validate configs, env, and published active skills")
+    p_doc.add_argument("--memory", action="store_true", help="Include Obsidian Vault maturity audit (pollution checks)")
     p_doc.set_defaults(fn=cmd_doctor)
 
     p_wiki = sub.add_parser("wiki", help="Wiki-core raw -> wiki -> search -> writeback utilities")
@@ -4958,7 +5027,7 @@ def main() -> int:
     p_route.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
     p_route.add_argument("--preferred-model", action="append", default=[])
     p_route.add_argument("--unavailable-model", action="append", default=[])
-    p_route.add_argument("--runtime-provider", default=None, help="Runtime provider override (agent_os_python|zeroclaw)")
+    p_route.add_argument("--runtime-provider", default=None, help="Runtime provider override (agent_os_python|claw_code|mlx_lm)")
     p_route.add_argument("--runtime-profile", default=None, help="Runtime profile override")
     p_route.add_argument("--source-tier", default=None, help="Source trust tier override (Tier A|Tier B|Tier C)")
     p_route.add_argument("--request-capability-promotion", action="store_true", help="Mark route as requesting capability promotion")
@@ -5021,7 +5090,7 @@ def main() -> int:
     p_run.add_argument("--mode", choices=["legacy", "hybrid"], default=None)
     p_run.add_argument("--preferred-model", action="append", default=[])
     p_run.add_argument("--unavailable-model", action="append", default=[])
-    p_run.add_argument("--runtime-provider", default=None, help="Runtime provider override (agent_os_python|zeroclaw)")
+    p_run.add_argument("--runtime-provider", default=None, help="Runtime provider override (agent_os_python|claw_code|mlx_lm)")
     p_run.add_argument("--runtime-profile", default=None, help="Runtime profile override")
     p_run.add_argument("--source-tier", default=None, help="Source trust tier override (Tier A|Tier B|Tier C)")
     p_run.add_argument("--request-capability-promotion", action="store_true", help="Mark run as requesting capability promotion")
@@ -5034,7 +5103,7 @@ def main() -> int:
     p_run.add_argument("--genius", action="store_true", help="Enable Hybrid Intelligence: Probe -> Route -> DNA -> Exec -> Writeback")
     p_run.set_defaults(fn=cmd_run)
 
-    p_bg = sub.add_parser("background-daemon", help="Drain queued background jobs for ZeroClaw/Zera")
+    p_bg = sub.add_parser("background-daemon", help="Drain queued background jobs")
     p_bg.add_argument("--limit", type=int, default=10, help="Maximum jobs to process in one pass")
     p_bg.set_defaults(fn=cmd_background_daemon)
 

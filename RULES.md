@@ -4,18 +4,13 @@
 Машинный источник истины для порядка, статусов и потребителей правил:
 `configs/rules/rules.registry.yaml`.
 
-Читать в таком порядке:
-1. `configs/rules/WORKSPACE_STANDARD.md`
-2. `configs/rules/AGENT_ONLY.md`
-3. `configs/rules/ENGINEERING_STANDARDS.md`
-4. `configs/rules/BUILD_PROFILE.md`
-5. `configs/rules/GLOBAL_RULE_RU.md` (только workspace-дополнения)
-6. `configs/rules/TASK_ROUTING.md`
-7. `configs/rules/SECURITY_RULES.md`
-8. `configs/rules/META_PROMPT.md`
-9. `configs/rules/QWEN.md`
-10. `configs/rules/LEGACY_CODE_PROTECTION.md`
-11. `configs/rules/ANTI_CHAOS.md`
+Читать в таком порядке (L2–L5):
+1. [configs/rules/01_WORKSPACE_OPS.md](file:///Users/user/antigravity-core/configs/rules/01_WORKSPACE_OPS.md) — (L2) Операционное ядро и запуск сессии.
+2. [configs/rules/02_TECH_STANDARDS.md](file:///Users/user/antigravity-core/configs/rules/02_TECH_STANDARDS.md) — (L3) Инженерные стандарты и ДНК дизайна.
+3. [configs/rules/GLOBAL_RULE_RU.md](file:///Users/user/antigravity-core/configs/rules/GLOBAL_RULE_RU.md) — (L4) Локальные дополнения этого репозитория.
+4. [configs/rules/LEGACY_CODE_PROTECTION.md](file:///Users/user/antigravity-core/configs/rules/LEGACY_CODE_PROTECTION.md) — (L5) Защита архивного кода.
+
+Машинный манифест (V2): `configs/rules/03_GOVERNANCE_REGISTRY.yaml`.
 
 ## Как запускать Agent OS v2
 

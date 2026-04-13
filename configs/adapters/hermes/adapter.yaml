@@ -38,7 +38,7 @@ default_command_profile: "zera:plan"
 
 transport:
   mode: "provider_routed_chat_runtime"
-  profile_config_path: "${HOME}/.hermes/profiles/antigravity/config.yaml"
+  profile_config_path: "${HOME}/.hermes/profiles/zera/config.yaml"
   semantics_source: repo
   degrade_to_command: "zera:plan"
 

@@ -180,7 +180,7 @@ Agent OS → MCP Profile → lsp-bridge MCP Server
 
 ### #5: claw-code as MCP Orchestrator Runtime Provider
 
-**The execution integration.** claw-code becomes a first-class runtime provider (alongside `agent_os_python` and `zeroclaw`), consuming MCP tools and producing structured execution traces.
+**The execution integration.** claw-code becomes a first-class runtime provider (alongside `agent_os_python`), consuming MCP tools and producing structured execution traces.
 
 **Why it's genius:**
 - **Inversion of relationship**: claw-code consumes MCP tools rather than providing them — turns 40+ tools into orchestration primitives
@@ -190,7 +190,7 @@ Agent OS → MCP Profile → lsp-bridge MCP Server
 
 **Architecture:**
 ```
-Agent Runtime → ZeroClawRuntimeProvider (claw_native mode)
+Agent Runtime → ClawCodeRuntimeProvider (claw_native mode)
 → launches claw-code Rust binary in stdio JSON mode
 → passes AgentInput (objective, plan_steps, route_decision)
 → claw-code consumes MCP tools (filesystem, github, memory, obsidian-semantic)
@@ -204,7 +204,7 @@ Agent Runtime → ZeroClawRuntimeProvider (claw_native mode)
   "claw_code": {
     "enabled": false,
     "env_flag": "ENABLE_CLAW_CODE",
-    "fallback_chain": ["zeroclaw", "agent_os_python"],
+    "fallback_chain": ["agent_os_python"],
     "capabilities": ["local_execution", "tool_execution", "lsp", "recovery"],
     "autonomy_level": "bounded_initiative",
     "approval_gates": ["financial", "destructive", "privacy_sensitive", "irreversible", "external"]

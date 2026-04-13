@@ -16,8 +16,8 @@ import yaml
 DEFAULT_STAGE = "discovery"
 PROJECTS_ROOT = "AI Projects"
 COMMON_VAULT_PATHS = [
-    Path(__file__).resolve().parent.parent.parent / "vault",  # project-local vault
-    Path("~/Documents/Obsidian Vault").expanduser(),
+    Path(__file__).resolve().parent.parent.parent / "vault",  # project-local vault symlink
+    Path("~/antigravity-vault").expanduser(),
     Path("~/projects").expanduser(),
     Path("~/Documents").expanduser(),
     Path("~/Downloads").expanduser(),

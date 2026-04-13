@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -461,7 +462,10 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Output as JSON")
     args = parser.parse_args()
 
-    server_cmd = args.server.split()
+    server_cmd = shlex.split(args.server)
+    if not server_cmd:
+        print("Invalid --server command: resolved to empty argv", file=sys.stderr)
+        return 2
     results = run_security_tests(server_cmd)
 
     if args.json:

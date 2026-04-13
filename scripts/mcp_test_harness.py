@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -466,9 +467,21 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _parse_server_command(raw: str) -> list[str]:
+    """Parse a shell-like command string into argv with quote awareness."""
+    server_cmd = shlex.split(raw)
+    if not server_cmd:
+        raise ValueError("Server command resolved to an empty argv")
+    return server_cmd
+
+
 def main() -> int:
     args = parse_args()
-    server_cmd = args.server.split()
+    try:
+        server_cmd = _parse_server_command(args.server)
+    except ValueError as exc:
+        print(f"Invalid --server command: {exc}", file=sys.stderr)
+        return 2
 
     suite = run_tests(server_cmd, args.tools or [], all_tools=args.all)
 

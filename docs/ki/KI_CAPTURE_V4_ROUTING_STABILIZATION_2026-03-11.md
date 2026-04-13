@@ -25,7 +25,7 @@
   2. Aligned `UnifiedRouter.route` and `ModelRouter.escalate` outputs to include flattened `escalated_tier` and backwards compatibility parameters (`complexitiy` positional args).
   3. Restored `_expand_env_vars` and whitelists in `ModelRouter` for security tests.
   4. Adjusted `test_model_router.py` to directly test the v4 routing logic instead of relying on legacy JSON fixtures.
-  5. The User additionally integrated `LoopGuard`, `ApprovalEngine`, `StopController`, and `RiskClassifier` into `zeroclaw.py` and built corresponding CLI commands in `swarmctl.py`, aligning with full autonomy guardrails.
+  5. The User additionally integrated `LoopGuard`, `ApprovalEngine`, `StopController`, and `RiskClassifier` into the legacy edge runtime provider and built corresponding CLI commands in `swarmctl.py`, aligning with full autonomy guardrails.
 - rejected_alternatives: Hardcoding v3 JSON files back into the repo. Instead, tests were rewritten to assert against v4 APIs.
 
 ## Verification

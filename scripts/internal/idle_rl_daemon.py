@@ -12,7 +12,7 @@ IDLE_CPU_THRESHOLD = 40.0  # % загрузки CPU, ниже которого �
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PYTHON_EXEC = os.environ.get("IDLE_RL_PYTHON_EXEC", sys.executable or "python3")
 RECIPES_DIR = str(PROJECT_ROOT / "external/tinker-cookbook/tinker_cookbook/recipes")
-LOG_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/logs/idle_rl.log")
+LOG_FILE = os.path.expanduser("~/.hermes/profiles/zera/logs/idle_rl.log")
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
 
 logging.basicConfig(

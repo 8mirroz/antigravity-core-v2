@@ -8,6 +8,7 @@ with corrected path resolution.
 import yaml
 import os
 import sys
+from pathlib import Path
 
 # Resolve from repo root, not script location
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -83,11 +84,70 @@ def validate_schema(file_key, data):
             )
 
 
+def validate_memory_connectivity():
+    """Verify that the unified vault is reachable and correctly configured."""
+    print("\nChecking Memory Connectivity...")
+    vault_path_env = os.getenv("VAULT_PATH")
+    if not vault_path_env:
+        print("  ⚠️  VAULT_PATH not set in environment (using default logic).")
+    
+    # Check symlink in repo root
+    symlink_path = os.path.join(REPO_ROOT, "vault")
+    if os.path.islink(symlink_path):
+        target = os.readlink(symlink_path)
+        print(f"  ✅ Symlink 'vault' exists -> {target}")
+    else:
+        print("  ❌ Symlink 'vault' missing in repo root!")
+        return False
+
+    # Check actual path accessibility
+    actual_path = Path(vault_path_env if vault_path_env else target).expanduser()
+    if actual_path.exists():
+        print(f"  ✅ Unified Vault reachable at: {actual_path}")
+    else:
+        print(f"  ❌ Unified Vault NOT reachable at: {actual_path}")
+        return False
+    
+    return True
+def validate_memory_maturity():
+    """Verify memory maturity (pollution ratio) is within targets."""
+    print("\nChecking Memory Maturity (Audit)...")
+    
+    # We dynamically load the audit script to avoid duplicating logic
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "scripts", "obsidian"))
+        import vault_maturity_audit
+        
+        vault_path = Path("~/antigravity-vault").expanduser()
+        audit_results = vault_maturity_audit.run_audit(vault_path)
+        
+        pollution_ratio = audit_results.get("pollution_ratio", 0)
+        target_ratio = audit_results.get("target_pollution_ratio", 0.07)
+        
+        print(f"  Pollution Ratio: {pollution_ratio:.2%} (Target: < {target_ratio:.2%})")
+        
+        if pollution_ratio > 0.10: # Hard block at 10%
+             print("  ❌ Memory Pollution exceeds CRITICAL threshold (10%)!")
+             return False
+        elif pollution_ratio > target_ratio:
+             print(f"  ⚠️  Memory Pollution exceeds target ({target_ratio:.2%}), but below critical.")
+        else:
+             print("  ✅ Memory Maturity check passed.")
+        
+        return True
+    except Exception as e:
+        print(f"  ❌ Memory Maturity audit failed to run: {e}")
+        return False
+
+
+
+
 def validate_all():
     """Run validation against all global and orchestrator config files."""
     print("Running Repository Config Validation...")
     errors = []
 
+    # 1. Config Schema Validation
     for dir_name, dir_path in CONFIG_DIRS.items():
         print(f"Checking {dir_name} directory: {dir_path}")
         if not os.path.isdir(dir_path):
@@ -113,7 +173,6 @@ def validate_all():
 
                 # Check extension semantics
                 if 'extends' in data and 'extension_semantics' not in data:
-                    # Note: master policy and entry points skip if they use components
                     if 'components' not in data:
                         errors.append(
                             f"⚠️  [{filename}] Uses 'extends' but lacks 'extension_semantics'"
@@ -128,13 +187,21 @@ def validate_all():
             except Exception as e:
                 errors.append(f"❌ [{filename}] FAIL: {str(e)}")
 
+    # 2. Memory Connectivity Validation
+    if not validate_memory_connectivity():
+        errors.append("❌ [MEMORY] Connectivity check failed")
+
+    # 3. Memory Maturity Validation
+    if not validate_memory_maturity():
+        errors.append("❌ [MEMORY] Maturity check failed (Critical Pollution > 10%)")
+
     if errors:
         print("\n--- ISSUES FOUND ---")
         for err in errors:
             print(f"  {err}")
         sys.exit(1)
     else:
-        print("\n✅ All Global Configs Validated Successfully.")
+        print("\n✅ All Global Configs and Memory Paths Validated Successfully.")
 
 
 if __name__ == "__main__":

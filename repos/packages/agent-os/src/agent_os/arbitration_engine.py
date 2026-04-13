@@ -41,32 +41,63 @@ class ArbitrationEngine:
 
     def _evaluate_condition(self, condition: str, context: Dict[str, Any]) -> bool:
         """Evaluates a rule condition against the current context.
-        Supports simple clauses and OR combinations.
+        Supports:
+        - Numeric comparisons: key > value, key == value
+        - List containment: task_tags contains [tag]
+        - Boolean logic: AND, OR
         """
         try:
-            # Tokenize and evaluate simple comparison clauses
-            # Pattern: property_name > value
             def eval_clause(clause: str) -> bool:
                 clause = clause.strip()
-                match = re.search(r"(\w+)\s*([<>=!]+)\s*([\d\.]+)", clause)
+                
+                # Case: task_tags contains [tag]
+                if " contains " in clause:
+                    key, val = clause.split(" contains ")
+                    key = key.strip()
+                    val = val.strip().strip("[]").strip("'\"")
+                    haystack = context.get(key, [])
+                    if isinstance(haystack, str): # Fallback for single string tags
+                        haystack = [haystack]
+                    return val in haystack
+
+                # Case: Numeric comparisons
+                match = re.search(r"(\w+)\s*([<>=!]+)\s*([\d\.]+|true|false|'[^']+'|\"[^\"]+\")", clause)
                 if not match:
+                    # Check for simple boolean flags
+                    if clause in context:
+                        return bool(context[clause])
                     return False
                 
                 key, op, val = match.groups()
-                # Use property_name + "_score" mapping if needed (intent profiles use ambiguity, novelty etc)
-                # But rules might use ambiguity_score
+                
+                # Context key resolution (e.g., ambiguity_score -> ambiguity)
                 ctx_key = key
                 if key not in context and key.endswith("_score"):
-                    ctx_key = key[:-6]
+                    candidate = key[:-6]
+                    if candidate in context:
+                        ctx_key = candidate
                 
-                left_val = float(context.get(ctx_key, 0.0))
-                right_val = float(val)
+                left_val = context.get(ctx_key)
+                if left_val is None:
+                    return False
+
+                # Handle numeric vs string/bool
+                if val.lower() == "true": right_val = True
+                elif val.lower() == "false": right_val = False
+                elif val.startswith(("'","\"")): right_val = val.strip("'\"")
+                else: 
+                    try:
+                        right_val = float(val)
+                        left_val = float(left_val)
+                    except (ValueError, TypeError):
+                        right_val = val
                 
                 if op == ">": return left_val > right_val
                 if op == "<": return left_val < right_val
                 if op == ">=": return left_val >= right_val
                 if op == "<=": return left_val <= right_val
                 if op == "==": return left_val == right_val
+                if op == "!=": return left_val != right_val
                 return False
 
             if " OR " in condition:

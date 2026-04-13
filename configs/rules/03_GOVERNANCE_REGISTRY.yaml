@@ -1,0 +1,43 @@
+# Antigravity Rules Governance Registry v2.0
+# Machine-readable manifest for policy enforcement.
+
+version: "2.0.0"
+last_updated: "2026-04-13"
+status: "production"
+
+layers:
+  L1:
+    title: "Global Law"
+    source: "ENV:SYSTEM_PROMPT"
+    description: "Hardcoded system constraints and safety protocols."
+
+  L2:
+    title: "Workspace Operations"
+    path: "configs/rules/01_WORKSPACE_OPS.md"
+    description: "Core operational logic and session startup sequence."
+    priority: 10
+
+  L3:
+    title: "Engineering Law"
+    path: "configs/rules/02_TECH_STANDARDS.md"
+    description: "Technology stack, design DNA, and security standards."
+    priority: 20
+
+  L4:
+    title: "Domain Overrides"
+    scope: "per-repo"
+    description: "Local rules residing in individual repository root directories."
+    priority: 30
+
+  L5:
+    title: "Session Context"
+    scope: "transient"
+    description: "Task-specific instructions provided by the user in the current session."
+    priority: 40
+
+validation:
+  drift_detection:
+    enabled: true
+    checker: "scripts/internal/verify_rules.py"
+  sync_path: "/Users/user/zera/configs/rules/"
+  sync_mechanism: "symlink"

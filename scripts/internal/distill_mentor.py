@@ -5,7 +5,7 @@ import subprocess
 import logging
 from pathlib import Path
 
-LOG_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/logs/distill_mentor.log")
+LOG_FILE = os.path.expanduser("~/.hermes/profiles/zera/logs/distill_mentor.log")
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
 logging.basicConfig(filename=LOG_FILE, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 

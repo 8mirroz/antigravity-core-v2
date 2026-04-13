@@ -1,1 +1,1 @@
-uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py tests/test_zera_hardening_assets.py -q
+uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py -q

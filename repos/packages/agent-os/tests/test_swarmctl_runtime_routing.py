@@ -58,28 +58,14 @@ class TestSwarmctlRuntimeRouting(unittest.TestCase):
                     "default_provider": "agent_os_python",
                     "providers": {
                         "agent_os_python": {"enabled": True, "fallback_chain": []},
-                        "zeroclaw": {
-                            "enabled": False,
-                            "env_flag": "ENABLE_ZEROCLAW_ADAPTER",
-                            "fallback_chain": ["agent_os_python"],
-                            "capabilities": ["background_jobs"],
-                            "autonomy_level": "bounded_initiative",
-                            "background_jobs_supported": True,
-                            "approval_gates": ["external"],
-                            "resource_limits": {"timeout_seconds": 15},
-                            "network_policy": "profile_defined",
-                            "max_chain_length": 4,
-                            "max_cost_usd_per_run": 0.02,
-                            "stop_conditions": ["user_stop", "loop_stop"],
-                        },
                     },
                     "routing_overrides": [
-                        {"task_type": ["T7"], "complexity": ["C1", "C2", "C3", "C4", "C5"], "provider": "zeroclaw", "profile": "zera-telegram-prod"}
+                        {"task_type": ["T7"], "complexity": ["C1", "C2", "C3", "C4", "C5"], "provider": "agent_os_python", "profile": "zera-telegram-prod"}
                     ],
                 },
             )
             self._write_json(
-                repo / "configs/tooling/zeroclaw_profiles.json",
+                repo / "configs/tooling/runtime_profiles.json",
                 {
                     "profiles": {
                         "zera-telegram-prod": {

@@ -1,7 +1,7 @@
 # Phase 11-15: Governance and Rollout Maturity Report
 
 ## Scope
-This iteration delivered the next five development phases after baseline ZeroClaw + Zera runtime hardening:
+This iteration delivered the next five development phases after baseline Agent OS + Zera runtime hardening:
 
 1. `Phase 11` - Self-reflection quality KPIs in dashboard template.
 2. `Phase 12` - Runtime scorecard command with SLO-aware checks.

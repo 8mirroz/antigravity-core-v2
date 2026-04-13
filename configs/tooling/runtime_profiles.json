@@ -1,0 +1,75 @@
+{
+  "version": "2026-04-13",
+  "profiles": {
+    "zera-telegram-prod": {
+      "channel": "telegram",
+      "persona_id": "zera-v1",
+      "persona_version": "zera-v1",
+      "memory_policy": "companion-curated-v1",
+      "autonomy_mode": "bounded_initiative",
+      "approval_policy": "zera-standard",
+      "background_profile": "zera-companion",
+      "scheduler_profile": "telegram-edge",
+      "operator_visibility": "approval_summary",
+      "cost_budget_usd": 0.02,
+      "max_actions": 4,
+      "proof_required": true,
+      "budget_profile": "zera-standard",
+      "network_policy": "telegram-webhook-only",
+      "workspace_scope": "workspace_only",
+      "tool_allowlist": [
+        "memory_read",
+        "memory_write",
+        "background_queue",
+        "goal_stack"
+      ],
+      "description": "Telegram companion profile for Zera (provider-agnostic)."
+    },
+    "zera-edge-local": {
+      "channel": "edge",
+      "persona_id": "zera-v1",
+      "persona_version": "zera-v1",
+      "memory_policy": "companion-curated-v1",
+      "autonomy_mode": "bounded_initiative",
+      "approval_policy": "zera-standard",
+      "background_profile": "zera-companion",
+      "scheduler_profile": "local-dev",
+      "operator_visibility": "approval_summary",
+      "cost_budget_usd": 0.02,
+      "max_actions": 4,
+      "proof_required": true,
+      "budget_profile": "zera-standard",
+      "network_policy": "local-dev-restricted",
+      "workspace_scope": "workspace_only",
+      "tool_allowlist": [
+        "memory_read",
+        "memory_write",
+        "background_queue",
+        "goal_stack"
+      ],
+      "description": "Local edge smoke profile for Zera (provider-agnostic)."
+    },
+    "generic-c1-c2-worker": {
+      "channel": "cli",
+      "persona_id": "antigravity-default",
+      "persona_version": "antigravity-default-v1",
+      "memory_policy": "runtime-default",
+      "autonomy_mode": "approval_only",
+      "approval_policy": "operator-standard",
+      "background_profile": "worker-maintenance",
+      "scheduler_profile": "local-dev",
+      "operator_visibility": "summary",
+      "cost_budget_usd": 0.01,
+      "max_actions": 2,
+      "proof_required": false,
+      "budget_profile": "operator-standard",
+      "network_policy": "local-dev-restricted",
+      "workspace_scope": "workspace_only",
+      "tool_allowlist": [
+        "memory_read",
+        "background_queue"
+      ],
+      "description": "Low-cost lightweight profile for simple tasks (provider-agnostic)."
+    }
+  }
+}

@@ -53,13 +53,23 @@ def check_external_cron(repo_root: Path) -> dict[str, Any]:
             "is_dir": True,
         },
         {
-            "path": home / ".hermes" / "profiles" / "antigravity" / "config.yaml",
-            "name": "Hermes profile config",
+            "path": home / ".hermes" / "profiles" / "zera" / "config.yaml",
+            "name": "Hermes zera profile config",
             "risk": "medium",
         },
         {
+            "path": home / ".gemini" / "zera" / "mcp_config.json",
+            "name": "Gemini zera MCP config",
+            "risk": "medium",
+        },
+        {
+            "path": home / ".hermes" / "profiles" / "antigravity" / "config.yaml",
+            "name": "Hermes legacy antigravity profile config",
+            "risk": "low",
+        },
+        {
             "path": home / ".gemini" / "antigravity" / "mcp_config.json",
-            "name": "Gemini MCP config",
+            "name": "Gemini legacy antigravity MCP config",
             "risk": "medium",
         },
     ]

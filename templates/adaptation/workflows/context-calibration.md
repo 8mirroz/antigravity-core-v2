@@ -30,7 +30,7 @@
 | telegram | `templates/telegram-bot/` | `docs/guides/TELEGRAM_STACK_GUIDE.md` |
 | agent | `templates/agent-skill/`, `configs/orchestrator/router.yaml` | `docs/ki/SKILLS_AND_RULES_AUDIT_2026-03-11.md` |
 | design | `templates/design/` | `docs/ki/DESIGN_SYSTEM_OVERVIEW_RU.md` |
-| infra | `ops/zeroclaw/` | `docs/guides/SECURITY_POLICY.md` |
+| infra | `scripts/ops/` | `docs/guides/SECURITY_POLICY.md` |
 | planning | `configs/skills/superpowers/write-a-prd/`, `configs/skills/superpowers/prd-to-plan/` | `configs/skills/superpowers/grill-me/`, `configs/skills/superpowers/ubiquitous-language/` |
 | triage | `configs/skills/superpowers/triage-issue/` | `configs/skills/superpowers/systematic-debugging/` |
 

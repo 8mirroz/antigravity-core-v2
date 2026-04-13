@@ -95,7 +95,7 @@ async def _require_admin(message: Message) -> bool:
 async def start_handler(message: Message) -> None:
     if not await _require_allowed(message):
         return
-    await message.answer("ZeroClaw + Zera Telegram runtime is ready.")
+    await message.answer("Agent OS + Zera Telegram runtime is ready.")
 
 
 @router.message(Command("health"))

@@ -7,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 
 # === Конфигурация ===
-ENV_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/.env")
+ENV_FILE = os.path.expanduser("~/.hermes/profiles/zera/.env")
 JOURNAL_PATH = os.path.expanduser("~/Documents/Obsidian/AntigravityVault/Trends_Journal.md") # Пример пути Obsidian
-LOG_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/logs/scout.log")
+LOG_FILE = os.path.expanduser("~/.hermes/profiles/zera/logs/scout.log")
 
 logging.basicConfig(filename=LOG_FILE, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
@@ -49,7 +49,7 @@ def save_to_journal(data):
     # Если папки Obsidian нет, сохраняем локально в директории гермеса
     target_path = Path(JOURNAL_PATH)
     if not target_path.parent.exists():
-        target_path = Path(os.path.expanduser("~/.hermes/profiles/antigravity/logs/trends_journal.md"))
+        target_path = Path(os.path.expanduser("~/.hermes/profiles/zera/logs/trends_journal.md"))
         target_path.parent.mkdir(parents=True, exist_ok=True)
         
     date_str = datetime.now().strftime("%Y-%m-%d")

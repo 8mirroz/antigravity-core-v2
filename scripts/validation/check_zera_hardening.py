@@ -25,8 +25,8 @@ IMPORT_GOVERNANCE = ROOT / "configs" / "policies" / "import_governance.yaml"
 SOURCE_TRUST = ROOT / "configs" / "tooling" / "source_trust_policy.yaml"
 HARNESS = ROOT / "configs" / "tooling" / "evaluation-harness.yaml"
 DRIFT_RULES = ROOT / "configs" / "tooling" / "drift-detection-rules.yaml"
-HERMES_PROFILE = Path.home() / ".hermes" / "profiles" / "antigravity" / "config.yaml"
-GEMINI_CONFIG = Path.home() / ".gemini" / "antigravity" / "mcp_config.json"
+HERMES_PROFILE = Path.home() / ".hermes" / "profiles" / "zera" / "config.yaml"
+GEMINI_CONFIG = Path.home() / ".gemini" / "zera" / "mcp_config.json"
 TARGET_SCRIPTS = {
     "scripts/zera-self-evolution.sh": [
         "GOVERNANCE_CONFIG=",
@@ -549,18 +549,29 @@ def validate_harness_and_drift() -> dict[str, object]:
 
 
 def validate_scripts() -> dict[str, object]:
-    results: dict[str, list[str]] = {}
-    for rel_path, required_snippets in TARGET_SCRIPTS.items():
-        path = ROOT / rel_path
+    external_root = Path(os.getenv("ZERA_REPO_ROOT", "/Users/user/zera")).expanduser().resolve()
+
+    def _load_text_with_external_fallback(path: Path, rel_path: str) -> str:
         if not path.exists():
             raise ValidationError(f"Missing script: {rel_path}")
         text = path.read_text(encoding="utf-8")
+        if "TARGET_ROOT=\"${ZERA_REPO_ROOT:-/Users/user/zera}\"" in text and "TARGET_SCRIPT=" in text:
+            external_path = external_root / rel_path
+            if not external_path.exists():
+                raise ValidationError(f"{rel_path} shim points to missing external script: {external_path}")
+            return external_path.read_text(encoding="utf-8")
+        return text
+
+    results: dict[str, list[str]] = {}
+    for rel_path, required_snippets in TARGET_SCRIPTS.items():
+        path = ROOT / rel_path
+        text = _load_text_with_external_fallback(path, rel_path)
         missing = [snippet for snippet in required_snippets if snippet not in text]
         if missing:
             raise ValidationError(f"{rel_path} missing required snippets: {', '.join(missing)}")
         results[rel_path] = required_snippets
 
-    evolve_text = (ROOT / "scripts/zera-evolve.sh").read_text(encoding="utf-8")
+    evolve_text = _load_text_with_external_fallback(ROOT / "scripts/zera-evolve.sh", "scripts/zera-evolve.sh")
     if "делай итерации пока не скажу стоп" in evolve_text:
         raise ValidationError("scripts/zera-evolve.sh still contains unbounded iteration wording")
     return {"scripts_checked": list(TARGET_SCRIPTS)}

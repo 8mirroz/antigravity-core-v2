@@ -22,16 +22,6 @@ runtimes:
       max_parallel_tasks: 3
       timeout_minutes: 25
 
-    - id: "zeroclaw"
-      enabled: true
-      capabilities:
-        - telegram
-        - edge
-        - streaming
-        - persona_mode
-      max_parallel_tasks: 1
-      timeout_minutes: 10
-
     - id: "hermes"
       enabled: true
       capabilities:
@@ -63,7 +53,7 @@ runtimes:
   selection_policy:
     prefer_local_for: ["C1", "C2"]
     prefer_cloud_for: ["C4", "C5"]
-    telegram_channel: "zeroclaw"
+    telegram_channel: "agent_os_python"
     background_jobs: "hermes"
     local_inference: "mlx_lm"
     code_execution: "claw_code"

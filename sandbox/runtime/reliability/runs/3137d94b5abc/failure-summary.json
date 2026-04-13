@@ -1,0 +1,13 @@
+{
+  "run_id": "3137d94b5abc",
+  "suite": "smoke",
+  "bucket": "agent-os-smoke",
+  "failure_class": "routing_logic",
+  "command": "uv run pytest tests/test_security.py tests/test_config_validation.py tests/test_routing.py tests/test_global_config_integration.py -q",
+  "cwd": "repos/packages/agent-os",
+  "artifact_dir": "outputs/reliability/runs/3137d94b5abc/smoke/agent-os-smoke",
+  "first_triage_command": "cd repos/packages/agent-os && uv run pytest tests/test_routing.py -v",
+  "doctor_command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor",
+  "rollback_action": "rollback routing and model alias changes",
+  "escalation_path": "routing-owner"
+}

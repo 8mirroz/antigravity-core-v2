@@ -5,9 +5,9 @@ import shutil
 import logging
 from datetime import datetime
 
-MAIN_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/antigravity")
-BETA_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/antigravity_beta")
-LOG_FILE = os.path.expanduser("~/.hermes/profiles/antigravity/logs/beta_manager.log")
+MAIN_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/zera")
+BETA_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/zera_beta")
+LOG_FILE = os.path.expanduser("~/.hermes/profiles/zera/logs/beta_manager.log")
 
 # Ensure logs dir exists
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
@@ -28,7 +28,7 @@ def setup_beta():
         if os.path.exists(config_path):
             with open(config_path, "r") as f:
                 content = f.read()
-            content = content.replace("profile_name: antigravity", "profile_name: antigravity_beta")
+            content = content.replace("profile_name: zera", "profile_name: zera_beta")
             with open(config_path, "w") as f:
                 f.write(content)
                 
@@ -60,7 +60,7 @@ def promote_beta():
                 if filename == "config.yaml":
                     with open(main_file, "r") as f:
                         content = f.read()
-                    content = content.replace("profile_name: antigravity_beta", "profile_name: antigravity")
+                    content = content.replace("profile_name: zera_beta", "profile_name: zera")
                     with open(main_file, "w") as f:
                         f.write(content)
                         

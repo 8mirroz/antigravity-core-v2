@@ -31,47 +31,20 @@ class TestSwarmctlBackgroundDaemon(unittest.TestCase):
             repo = Path(td)
             self._write_json(
                 repo / "configs/tooling/runtime_providers.json",
-                {
-                    "default_provider": "agent_os_python",
-                    "providers": {
-                        "agent_os_python": {"enabled": True, "fallback_chain": []},
-                        "zeroclaw": {"enabled": False, "env_flag": "ENABLE_ZEROCLAW_ADAPTER", "fallback_chain": ["agent_os_python"]},
-                    },
-                    "routing_overrides": [],
-                },
-            )
-            self._write_json(
-                repo / "configs/tooling/zeroclaw_profiles.json",
-                {
-                    "profiles": {
-                        "zera-edge-local": {
-                            "channel": "edge",
-                            "persona_id": "zera-v1",
-                            "execution_mode": "stdio_json",
-                            "timeout_seconds": 10,
-                            "command": [
-                                "python3",
-                                str(ROOT / "repos/packages/agent-os/scripts/zeroclaw_exec_adapter.py"),
-                                "--profile",
-                                "zera-edge-local",
-                            ],
-                        }
-                    }
-                },
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True, "fallback_chain": []}}, "routing_overrides": []},
             )
             queue = BackgroundJobQueue(repo)
             queue.enqueue(
                 job_type="goal_review",
                 objective="review active goals for zera",
-                runtime_provider="zeroclaw",
-                runtime_profile="zera-edge-local",
-                persona_id="zera-v1",
+                runtime_provider="agent_os_python",
+                runtime_profile=None,
+                persona_id="agent-os",
                 scheduler_profile="local-dev",
                 idempotency_key="test:goal_review:1",
             )
             prev_repo = os.environ.get("AGENT_OS_REPO_ROOT")
             os.environ["AGENT_OS_REPO_ROOT"] = str(repo)
-            os.environ["ENABLE_ZEROCLAW_ADAPTER"] = "true"
             try:
                 code = swarmctl.cmd_background_daemon(type("Args", (), {"limit": 10})())
             finally:
@@ -79,7 +52,6 @@ class TestSwarmctlBackgroundDaemon(unittest.TestCase):
                     os.environ.pop("AGENT_OS_REPO_ROOT", None)
                 else:
                     os.environ["AGENT_OS_REPO_ROOT"] = prev_repo
-                os.environ.pop("ENABLE_ZEROCLAW_ADAPTER", None)
             self.assertEqual(code, 0)
             payload = json.loads(queue.queue_path.read_text(encoding="utf-8"))
             self.assertEqual(len(payload.get("queued", [])), 0)

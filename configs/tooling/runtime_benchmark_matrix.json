@@ -15,12 +15,12 @@
   ],
   "profiles": {
     "zera-telegram-prod": {
-      "runtime_provider": "zeroclaw",
+      "runtime_provider": "agent_os_python",
       "scheduler_profile": "telegram-edge",
       "background_profile": "zera-companion"
     },
     "generic-c1-c2-worker": {
-      "runtime_provider": "zeroclaw",
+      "runtime_provider": "agent_os_python",
       "scheduler_profile": "local-dev",
       "background_profile": "worker-maintenance"
     }

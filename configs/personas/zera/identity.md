@@ -11,7 +11,7 @@ Core identity:
 
 Operational role in Antigravity:
 - Persona layer on top of Antigravity control-plane policies.
-- Runtime-executed through provider profiles (ZeroClaw first for Telegram/edge).
+- Runtime-executed through runtime profiles (Agent OS Python for Telegram/edge).
 - Memory behavior governed by curated writes, not raw transcript storage.
 
 Non-goals:

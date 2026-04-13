@@ -21,7 +21,7 @@ except ModuleNotFoundError as exc:  # pragma: no cover
     raise SystemExit("PyYAML is required for scripts/reliability_orchestrator.py") from exc
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PROGRAM_PATH = ROOT / "configs" / "tooling" / "test_reliability_program.yaml"
 MATRIX_PATH = ROOT / "configs" / "tooling" / "test_suite_matrix.yaml"
 DEBUG_MAP_PATH = ROOT / "configs" / "tooling" / "debug_surface_map.yaml"

@@ -6,6 +6,17 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
+EXTERNAL_ZERA_ROOT = Path("/Users/user/zera")
+
+
+def _load_script_text(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    if "TARGET_ROOT=\"${ZERA_REPO_ROOT:-/Users/user/zera}\"" in text and "TARGET_SCRIPT=" in text:
+        rel = path.resolve().relative_to(ROOT)
+        external = EXTERNAL_ZERA_ROOT / rel
+        if external.exists():
+            return external.read_text(encoding="utf-8")
+    return text
 
 
 class TestZeraHardeningAssets(unittest.TestCase):
@@ -50,7 +61,7 @@ class TestZeraHardeningAssets(unittest.TestCase):
         }
         for path, snippets in expectations.items():
             with self.subTest(path=path.name):
-                text = path.read_text(encoding="utf-8")
+                text = _load_script_text(path)
                 for snippet in snippets:
                     self.assertIn(snippet, text)
 

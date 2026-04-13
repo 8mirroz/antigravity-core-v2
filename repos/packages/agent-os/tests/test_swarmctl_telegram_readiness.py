@@ -53,7 +53,7 @@ class TestSwarmctlTelegramReadiness(unittest.TestCase):
                         "ZERA_BOT_TOKEN=***",
                         "TG_ALLOWED_CHAT_IDS=1",
                         "TG_ADMIN_CHAT_IDS=1",
-                        "AG_RUNTIME_PROVIDER=zeroclaw",
+                        "AG_RUNTIME_PROVIDER=agent_os_python",
                         "AG_RUNTIME_PROFILE=zera-telegram-prod",
                     ]
                 )

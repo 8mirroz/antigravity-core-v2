@@ -37,11 +37,11 @@ transport_profiles:
     transport_mode: "local_cli"
   hermes:
     adapter_ref: "configs/adapters/hermes/adapter.yaml"
-    profile_path: "${HOME}/.hermes/profiles/antigravity/config.yaml"
+    profile_path: "${HOME}/.hermes/profiles/zera/config.yaml"
     transport_mode: "provider_routed_chat_runtime"
   gemini:
     adapter_ref: "configs/tooling/zera_client_profiles.yaml"
-    profile_path: "${HOME}/.gemini/antigravity/mcp_config.json"
+    profile_path: "${HOME}/.gemini/zera/mcp_config.json"
     transport_mode: "mcp_orchestrated_chat_runtime"
 
 clients:
@@ -65,7 +65,7 @@ clients:
 
   hermes:
     display_name: "Hermes"
-    config_path: "${HOME}/.hermes/profiles/antigravity/config.yaml"
+    config_path: "${HOME}/.hermes/profiles/zera/config.yaml"
     command_registry_source: "configs/tooling/zera_command_registry.yaml"
     capabilities:
       terminal: "limited"
@@ -83,7 +83,7 @@ clients:
 
   gemini:
     display_name: "Gemini"
-    config_path: "${HOME}/.gemini/antigravity/mcp_config.json"
+    config_path: "${HOME}/.gemini/zera/mcp_config.json"
     command_registry_source: "configs/tooling/zera_command_registry.yaml"
     capabilities:
       terminal: "none"

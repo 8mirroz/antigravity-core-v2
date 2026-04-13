@@ -9,7 +9,6 @@
       "memory_retrieval_p95_ms": 50,
       "cost_per_t7_c1_c2_task_usd_max": 0.02,
       "token_efficiency_min": 0.5,
-      "zeroclaw_rss_steady_state_mb_max": 80,
       "provider_fallback_success_min": 0.99,
       "background_job_success_min": 0.95,
       "autonomous_completion_min": 0.7,

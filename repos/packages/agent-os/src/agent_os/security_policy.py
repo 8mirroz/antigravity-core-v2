@@ -65,8 +65,8 @@ class SecurityPolicy:
         channel = str(profile_data.get("channel") or "").strip().lower()
         execution_mode = str(profile_data.get("execution_mode") or "health_probe").strip().lower()
 
-        guarded_execution_modes = {"stdio_json", "zeroclaw_native", "claw_native"}
-        if provider_name in {"zeroclaw", "claw_code"} and execution_mode in guarded_execution_modes:
+        guarded_execution_modes = {"stdio_json", "claw_native"}
+        if provider_name in {"claw_code"} and execution_mode in guarded_execution_modes:
             if workspace_scope != "workspace_only":
                 issues.append(f"runtime profile '{profile_name or 'default'}' must use workspace_only scope")
             if not tool_allowlist:

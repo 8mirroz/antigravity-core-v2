@@ -980,8 +980,8 @@
       "layer": "tooling"
     },
     {
-      "name": "zeroclaw_profiles",
-      "path": "configs/tooling/zeroclaw_profiles.json",
+      "name": "runtime_profiles",
+      "path": "configs/tooling/runtime_profiles.json",
       "ext": ".json",
       "layer": "tooling"
     },
@@ -1582,20 +1582,6 @@
       "path": "docs/ki/ZERA_SELF_EVOLUTION_LOOP_GUIDE_2026-04-09.md",
       "status": "unknown",
       "description": "**Дата:** 9 апреля 2026"
-    },
-    {
-      "name": "ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21",
-      "title": "Анализ архитектуры ZeroClaw",
-      "path": "docs/ki/ZEROCLAW_ARCHITECTURE_ANALYSIS_2026-03-21.md",
-      "status": "unknown",
-      "description": "**Дата:** 21 марта 2026"
-    },
-    {
-      "name": "ZEROCLAW_MIGRATION_REPORT_2026-03-21",
-      "title": "Миграция ZeroClaw → Agent OS Python",
-      "path": "docs/ki/ZEROCLAW_MIGRATION_REPORT_2026-03-21.md",
-      "status": "unknown",
-      "description": "**Дата:** 21 марта 2026"
     },
     {
       "name": "benchmark_20260225",

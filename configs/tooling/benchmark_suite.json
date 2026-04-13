@@ -65,7 +65,7 @@
             "scenario_class": "companion_support",
             "source_tier": "Tier B",
             "expected_path": "Fast Path",
-            "runtime_provider": "zeroclaw",
+            "runtime_provider": "agent_os_python",
             "persona_version": "zera-v1",
             "max_tools": 6,
             "max_duration_seconds": 45,

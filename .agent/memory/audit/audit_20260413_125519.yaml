@@ -1,0 +1,6 @@
+metrics:
+  healthy_items: 237
+  pollution_ratio: 0.07421875
+  total_items: 256
+timestamp: '2026-04-13T12:55:19.724319'
+vault_health: warning
