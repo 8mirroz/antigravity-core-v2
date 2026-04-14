@@ -1,0 +1,33 @@
+# 🐝 Swarm State Schema v3.0
+
+version: "3.0.0"
+description: "Schema for tracking the operational state of the Antigravity autonomous swarm."
+
+layers:
+  - id: "governance"
+    entities:
+      - name: "DriftValidator"
+        state_params: ["last_run", "violation_count", "risk_level"]
+        gate_status: ["open", "closed", "locked"]
+  - id: "intelligence"
+    entities:
+      - name: "LayeredMemory"
+        state_params: ["lightrag_sync_status", "index_freshness", "retrieval_latency"]
+  - id: "execution"
+    entities:
+      - name: "LaneLockManager"
+        state_params: ["active_locks", "lock_collisions", "mean_wait_time"]
+
+metrics:
+  - name: "swarm_health_index"
+    formula: "1.0 - (violation_count / total_actions)"
+  - name: "retrieval_f1_score"
+    target: 0.85
+
+alerts:
+  critical_drift:
+    condition: "risk_level == 'critical'"
+    action: "apply_rollback_and_notify"
+  lane_deadlock:
+    condition: "mean_wait_time > 30s"
+    action: "force_release_stale_locks"

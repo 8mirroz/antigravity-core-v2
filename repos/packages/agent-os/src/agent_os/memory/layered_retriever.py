@@ -22,6 +22,7 @@ from ..yaml_compat import parse_simple_yaml
 _LAYER_WEIGHTS: dict[str, float] = {
     "session": 1.0,
     "project": 0.85,
+    "semantic": 0.80,  # Lightrag knowledge graph
     "workspace": 0.70,
     "user_preferences": 0.60,
 }
@@ -96,6 +97,9 @@ class LayeredMemoryRetriever:
     def _search_layer(
         self, layer: str, query: str, top_k: int, min_score: float
     ) -> list[LayeredResult]:
+        if layer == "semantic":
+            return self._search_semantic(query, top_k)
+            
         layer_path = self._layer_paths.get(layer)
         if not layer_path:
             return []
@@ -126,6 +130,78 @@ class LayeredMemoryRetriever:
                 metadata={k: v for k, v in item.items() if not k.startswith("_") and k != "content"},
             ))
         return results
+
+    def _search_semantic(self, query: str, top_k: int) -> list[LayeredResult]:
+        """
+        Bridge to Lightrag Knowledge Graph.
+        """
+        import subprocess
+        import os
+        
+        mcp_path = self.repo_root / "repos/mcp/lightrag"
+        if not mcp_path.exists():
+            return []
+
+        # Find working node path
+        node_bin_dir = "/Users/user/.nvm/versions/node/v22.22.2/bin"
+        env = os.environ.copy()
+        env["PATH"] = f"{node_bin_dir}:{env.get('PATH', '')}"
+
+        try:
+            # Note: Using 'node dist/cli.js' instead of 'npm run' for speed
+            cmd = ["node", "dist/cli.js", "query", "--query", query, "--topK", str(top_k), "--format", "json"]
+            result = subprocess.run(
+                cmd,
+                cwd=str(mcp_path),
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=env
+            )
+            
+            if result.returncode != 0:
+                return []
+
+            data = json.loads(result.stdout)
+            
+            weight = _LAYER_WEIGHTS.get("semantic", 0.8)
+            results: list[LayeredResult] = []
+            
+            # 1. Answer as the first result (highest value distilled info)
+            if data.get("answer") and data["answer"].strip():
+                results.append(LayeredResult(
+                    content=str(data["answer"]),
+                    source_layer="semantic",
+                    source_file="lightrag:graph:answer",
+                    bm25_score=1.0,
+                    final_score=round(1.0 * weight, 4),
+                    metadata={"latency": data.get("latency", {})}
+                ))
+            
+            # 2. Raw chunks as additional context
+            debug_info = data.get("debugInfo")
+            if debug_info and "retrievedChunks" in debug_info:
+                chunks = debug_info["retrievedChunks"]
+                scores = debug_info.get("scores", [0.8] * len(chunks))
+                for i, chunk in enumerate(chunks[:top_k]):
+                    raw_score = float(scores[i] if i < len(scores) else 0.5)
+                    results.append(LayeredResult(
+                        content=str(chunk.get("content", "")),
+                        source_layer="semantic",
+                        source_file=f"lightrag:{chunk.get('documentId', 'unknown')}",
+                        bm25_score=raw_score,
+                        final_score=round(raw_score * weight, 4),
+                        metadata={
+                            "chunk_index": chunk.get("index"),
+                            "doc_id": chunk.get("documentId"),
+                            "source": "knowledge_graph"
+                        }
+                    ))
+            
+            return results
+        except Exception:
+            # Fallback to empty if anything fails during semantic search
+            return []
 
     @staticmethod
     def _fallback_search(

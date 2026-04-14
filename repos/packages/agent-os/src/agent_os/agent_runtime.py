@@ -208,7 +208,14 @@ class AgentRuntime:
                 output.status = "validation_failed"
                 output.diff_summary += "\n\n[ERROR] Synchronous Quality Gates Failed. See metadata for details."
 
-            emit_event("runtime_provider_completed", {"provider": runtime_provider_name, "status": output.status})
+            emit_event(
+                "runtime_provider_completed",
+                {
+                    "runtime_provider": runtime_provider_name,
+                    "provider": runtime_provider_name,
+                    "status": output.status,
+                },
+            )
             
             # Background Job Handling (Fix: using keyword arguments)
             if resolution.get("background_jobs_supported"):

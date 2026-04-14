@@ -10,6 +10,18 @@ components:
   capability_registry: configs/orchestrator/connector_capability_registry.yaml
   risk_policy: configs/orchestrator/connector_risk_policy.yaml
 
+connectors:
+  notion:
+    risk_level: medium
+  google_drive:
+    risk_level: medium
+  github:
+    risk_level: high
+  gmail:
+    risk_level: high
+  calendar:
+    risk_level: medium
+
 system_role:
   name: global_connectors_policy
   layer: L1

@@ -6,6 +6,7 @@ from typing import Any
 
 from .persona_mode_router import PersonaModeRouter
 from .yaml_compat import parse_simple_yaml
+from .swarm.drift_validator_node import DriftValidatorNode
 
 try:  # pragma: no cover
     import yaml
@@ -183,11 +184,16 @@ class ZeraCommandOS:
             "tool_profile": command_row.get("tool_profile"),
             "model_transport_tier": command_row.get("model_transport_tier"),
             "approval_route": command_row.get("approval_route"),
-            "risk_level": command_row.get("risk_level"),
-            "rollback_path": command_row.get("rollback_path"),
-            "telemetry_schema": command_row.get("telemetry_schema", {}),
             "required_capabilities": required_caps if isinstance(required_caps, dict) else {},
+            "drift_check_required": bool(command_row.get("risk_level") in ["high", "critical"] or command_row.get("workflow_type") == "swarm"),
         }
+
+    def validate_execution_drift(self, changed_files: list[str]) -> dict[str, Any]:
+        """
+        Trigger drift validation for the current workspace state.
+        """
+        validator = DriftValidatorNode(str(self.repo_root))
+        return validator.validate_workspace_integrity(changed_files)
 
     def render_prompt(self, *, command_id: str | None, objective: str, client_id: str, branch_manifest_path: str | None = None) -> dict[str, Any]:
         resolved = self.resolve_command(command_id=command_id, objective=objective, client_id=client_id)

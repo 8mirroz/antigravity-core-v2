@@ -1,13 +1,13 @@
-# Complete System Status — Waves 2-12
+# Complete System Status — Waves 2-13
 
 **Date:** 2026-04-12
-**Status:** All Waves Complete ✅
+**Status:** All Waves Complete ✅ (2-13)
 
 ## Executive Summary
 
-The Zera promotion control plane has been built from scratch across 11 waves,
+The Zera promotion control plane has been built from scratch across 12 waves,
 transforming a bare promotion concept into a **production-grade, evidence-bound,
-fully auditable control plane**.
+fully auditable, self-healing control plane** with CI/CD automation.
 
 | Wave | Focus | Key Deliverables | Status |
 |------|-------|-----------------|--------|
@@ -22,6 +22,7 @@ fully auditable control plane**.
 | 10 | Workflow Integrity | 30/30 workflows valid | ✅ |
 | 11 | Memory Quality | 2711 entries, 0 duplicates, 0 invalid JSON | ✅ |
 | 12 | Observability | Structured logging configured | ✅ |
+| 13 | CI/CD + Self-Healing | Metrics, alerts, health checks, CI, remediation | ✅ |
 
 ## Test Results Summary
 

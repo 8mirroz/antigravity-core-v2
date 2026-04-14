@@ -1,0 +1,159 @@
+# GitHub Actions CI/CD — Wave 13
+# Automated verification on every push and PR.
+
+name: Antigravity Core CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run health checks every 6 hours
+    - cron: '0 */6 * * *'
+
+jobs:
+  # ── Zera Control Plane Tests ─────────────────────────────
+  zera-unit-tests:
+    name: Zera Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml
+      - name: Run Zera unit tests
+        run: python -m pytest scripts/zera/test_zera_evolutionctl.py -v
+
+  zera-integration:
+    name: Zera Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml
+      - name: Run integration tests
+        run: bash scripts/zera/verify_zera_promotion_control_plane.sh
+
+  # ── Agent OS Tests ───────────────────────────────────────
+  agent-os-tests:
+    name: Agent OS Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml rank-bm25 numpy
+      - name: Check collection errors
+        run: |
+          errors=$(python -m pytest repos/packages/agent-os/tests/ --collect-only -q 2>&1 | grep -c "ERROR collecting" || true)
+          if [ "$errors" -gt 0 ]; then
+            echo "FAIL: $errors collection errors"
+            exit 1
+          fi
+          echo "PASS: 0 collection errors"
+
+  # ── Role Contract Compliance ─────────────────────────────
+  role-contracts:
+    name: Role Contract Compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Check role contracts
+        run: python scripts/role_contract_checker.py
+
+  # ── Workflow Integrity ───────────────────────────────────
+  workflow-integrity:
+    name: Workflow Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Check workflows
+        run: python scripts/workflow_and_memory_checker.py --only workflows
+
+  # ── Memory Quality ───────────────────────────────────────
+  memory-quality:
+    name: Memory Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check memory
+        run: python scripts/workflow_and_memory_checker.py --only memory
+
+  # ── Syntax Validation ────────────────────────────────────
+  syntax-check:
+    name: Python Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check all Python files
+        run: |
+          find scripts -name "*.py" ! -path "*/__pycache__/*" -exec python -m py_compile {} \;
+          find repos/packages/agent-os/src -name "*.py" ! -path "*/__pycache__/*" -exec python -m py_compile {} \;
+          echo "All Python files have valid syntax"
+
+  # ── YAML Validation ──────────────────────────────────────
+  yaml-validation:
+    name: YAML Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Validate YAML files
+        run: |
+          python -c "
+          import yaml, sys, glob
+          errors = 0
+          for f in glob.glob('configs/**/*.yaml', recursive=True):
+              try:
+                  with open(f) as fh:
+                      yaml.safe_load(fh)
+              except yaml.YAMLError as e:
+                  print(f'FAIL: {f}: {e}')
+                  errors += 1
+          if errors:
+              print(f'{errors} YAML files have errors')
+              sys.exit(1)
+          print('All YAML files valid')
+          "

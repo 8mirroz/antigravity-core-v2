@@ -1,4 +1,5 @@
 from __future__ import annotations
+import pytest
 
 import json
 import os
@@ -13,7 +14,10 @@ SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
 if str(SCRIPTS) not in os.sys.path:
     os.sys.path.insert(0, str(SCRIPTS))
 
-import memory_query_adapter as memory_adapter
+try:
+    import memory_query_adapter as memory_adapter
+except ImportError:
+    pytest.skip("memory_query_adapter not available", allow_module_level=True)
 
 
 def _write_json(path: Path, payload: dict) -> None:

@@ -75,12 +75,13 @@ async function main(): Promise<void> {
         debug: flags.debug === true,
       });
       break;
-
+ 
     case 'query':
       await queryCommand({
         query: (flags.query as string) || (flags._ as string),
         topK: flags.topK ? parseInt(flags.topK as string, 10) : undefined,
         debug: flags.debug === true,
+        format: flags.format as 'text' | 'json' || 'text',
       });
       break;
 

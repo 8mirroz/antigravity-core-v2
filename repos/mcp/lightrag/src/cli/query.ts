@@ -10,6 +10,7 @@ interface QueryArgs {
   query: string;
   topK?: number;
   debug?: boolean;
+  format?: 'text' | 'json';
 }
 
 export async function queryCommand(args: QueryArgs): Promise<void> {
@@ -31,6 +32,11 @@ export async function queryCommand(args: QueryArgs): Promise<void> {
 
   try {
     const response = await pipeline.query(args.query, { debug: config.debug });
+
+    if (args.format === 'json') {
+      console.log(JSON.stringify(response, null, 2));
+      return;
+    }
 
     // Output answer
     console.log('\n=== Answer ===\n');

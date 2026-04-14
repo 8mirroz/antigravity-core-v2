@@ -22,7 +22,7 @@ SRC_DIR = SCRIPT_DIR.parent / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from active_set_lib import parse_active_skills_md, publish_active_set, sha256_tree
+from agent_os.active_set_lib import parse_active_skills_md, publish_active_set, sha256_tree
 from agent_os.agent_runtime import AgentRuntime
 from agent_os.approval_engine import ApprovalEngine
 from agent_os.background_jobs import BackgroundJobRegistry
@@ -57,12 +57,12 @@ from agent_os.stop_controller import StopController
 from agent_os.tool_runner import ToolRunner
 from agent_os.wiki_core import WikiCore
 from agent_os.yaml_compat import parse_simple_yaml
-from notebooklm_doctor import run_notebooklm_doctor
-from notebooklm_router_prompt import build_router_packet
-from skill_drift_validator import build_report as build_skill_drift_report
-from trace_metrics_materializer import materialize_metrics as materialize_trace_metrics
-from trace_validator import validate_trace_file as validate_trace_jsonl
-from workflow_model_alias_validator import build_report as build_workflow_model_alias_report
+from agent_os.notebooklm_doctor import run_notebooklm_doctor
+from agent_os.notebooklm_router_prompt import build_router_packet
+from agent_os.skill_drift_validator import build_report as build_skill_drift_report
+from agent_os.trace_metrics_materializer import materialize_metrics as materialize_trace_metrics
+from agent_os.trace_validator import validate_trace_file as validate_trace_jsonl
+from agent_os.workflow_model_alias_validator import build_report as build_workflow_model_alias_report
 
 
 def _repo_root() -> Path:
@@ -815,7 +815,7 @@ def _maybe_memory_recommendations(
     if os.getenv("AGENT_OS_MEMORY_RECOMMENDATIONS", "").strip().lower() not in {"1", "true", "yes", "on"}:
         return None
     try:
-        from memory_query_adapter import query_memory_layers  # local script import; lazy to avoid default overhead
+        from agent_os.memory_query_adapter import query_memory_layers  # local script import; lazy to avoid default overhead
 
         return query_memory_layers(
             repo_root,

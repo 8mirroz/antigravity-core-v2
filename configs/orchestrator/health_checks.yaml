@@ -1,0 +1,114 @@
+# Health Checks — Wave 13
+# Defines periodic health checks for all subsystems.
+
+version: "1.0.0"
+
+checks:
+  # ── Zera Control Plane ────────────────────────────────────
+  zera_promotion_status:
+    description: "Check Zera promotion window status"
+    command: "zera-evolutionctl promote-status"
+    timeout_seconds: 10
+    interval_minutes: 5
+    expected:
+      - "enabled == false OR remaining_seconds > 0"
+
+  zera_runtime_audit:
+    description: "Audit Zera runtime state"
+    command: "zera-evolutionctl audit-runtime-state"
+    timeout_seconds: 10
+    interval_minutes: 5
+    expected:
+      - "exit_code == 0"
+      - "output contains 'Audit: CLEAN'"
+
+  zera_integration:
+    description: "Run integration tests"
+    command: "bash scripts/zera/verify_zera_promotion_control_plane.sh"
+    timeout_seconds: 120
+    interval_minutes: 30
+    expected:
+      - "exit_code == 0"
+      - "ALL WAVES 2-12 VERIFIED"
+
+  # ── MCP Servers ───────────────────────────────────────────
+  mcp_lightrag_handshake:
+    description: "Test LightRAG MCP handshake"
+    command: "python3 scripts/mcp_test_harness.py --server 'node repos/mcp/lightrag/dist/index.js' --timeout 30"
+    timeout_seconds: 60
+    interval_minutes: 15
+    expected:
+      - "handshake_pass == true"
+      - "tool_discovery_pass == true"
+
+  mcp_security:
+    description: "Run MCP security audit"
+    command: "python3 scripts/mcp_security_tests.py --server 'node repos/mcp/lightrag/dist/index.js'"
+    timeout_seconds: 120
+    interval_minutes: 60
+    expected:
+      - "errors == 0"
+
+  # ── Agent OS ──────────────────────────────────────────────
+  agent_os_collection:
+    description: "Check Agent OS test collection errors"
+    command: "python3 -m pytest repos/packages/agent-os/tests/ --collect-only -q"
+    timeout_seconds: 60
+    interval_minutes: 30
+    expected:
+      - "collection_errors == 0"
+
+  agent_os_unit:
+    description: "Run Zera unit tests"
+    command: "python3 -m pytest scripts/zera/test_zera_evolutionctl.py -q"
+    timeout_seconds: 120
+    interval_minutes: 30
+    expected:
+      - "exit_code == 0"
+      - "failed == 0"
+
+  # ── Role Contracts ────────────────────────────────────────
+  role_contract_compliance:
+    description: "Check role contract compliance"
+    command: "python3 scripts/role_contract_checker.py --json"
+    timeout_seconds: 10
+    interval_minutes: 60
+    expected:
+      - "all_valid == true"
+
+  # ── Workflows ─────────────────────────────────────────────
+  workflow_integrity:
+    description: "Check workflow file integrity"
+    command: "python3 scripts/workflow_and_memory_checker.py --only workflows --json"
+    timeout_seconds: 10
+    interval_minutes: 60
+    expected:
+      - "workflows.errors == 0"
+
+  # ── Memory ────────────────────────────────────────────────
+  memory_quality:
+    description: "Check BM25 memory store quality"
+    command: "python3 scripts/workflow_and_memory_checker.py --only memory --json"
+    timeout_seconds: 30
+    interval_minutes: 60
+    expected:
+      - "memory.valid == true"
+      - "memory.duplicate_ids == 0"
+      - "memory.invalid_json == 0"
+
+  # ── Metrics ───────────────────────────────────────────────
+  metrics_collection:
+    description: "Collect and save system metrics"
+    command: "python3 repos/packages/agent-os/src/agent_os/metrics.py --report"
+    timeout_seconds: 30
+    interval_minutes: 15
+    expected:
+      - "exit_code == 0"
+      - "metrics_report_exists == true"
+
+# Global settings
+global:
+  max_concurrent_checks: 3
+  failure_threshold: 3
+  cooldown_after_failure_minutes: 10
+  log_path: "docs/remediation/health_checks.log"

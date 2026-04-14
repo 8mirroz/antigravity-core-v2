@@ -1,5 +1,5 @@
 # Agent Role Contract Specifications
-# Version: 4.2
+# Version: 3.0.0
 # REFERENCE DOC — not source of truth.
 # Source of truth: configs/orchestrator/role_contracts/*.yaml
 # This document provides human-readable overview and integration guide.
@@ -16,28 +16,28 @@ Role contracts define explicit boundaries for all agent types: responsibilities,
 
 ---
 
-## Role Summary
+## Role Summary (v3.0.0)
 
-| Role | Complexity Scope | Primary Model | Escalation |
-|------|-----------------|---------------|------------|
-| Orchestrator | C1-C5 | `$AGENT_MODEL_ORCHESTRATOR` | council |
-| Routine Worker | C1-C2 | `$AGENT_MODEL_FAST_PRIMARY` | engineer |
-| Engineer | C2-C4 | `$AGENT_MODEL_BUILDER_A` | architect |
-| Design Lead | C2-C4 | `$AGENT_MODEL_BUILDER_B` | architect |
-| Reviewer | C3-C5 | `$AGENT_MODEL_REVIEWER` | council |
-| Architect | C4-C5 | `$AGENT_MODEL_COUNCIL` | council |
-| Council | C5 | `$AGENT_MODEL_COUNCIL` | user |
-
-All model aliases resolve via `configs/orchestrator/models.yaml`.
+| Role | Complexity Scope | Concurrency | Isolation | Escalation |
+|------|-----------------|-------------|-----------|------------|
+| Orchestrator | C1-C5 | 1 | Global | council |
+| Routine Worker | C1-C2 | 5 | Ephemeral | engineer |
+| Engineer | C2-C4 | 3 | Workspace | architect |
+| Design Lead | C2-C4 | 2 | Workspace | architect |
+| Reviewer | C3-C5 | 2 | Read-Only | council |
+| Architect | C4-C5 | 1 | Strict | council |
+| Council | C5 | 1 | Strict | user |
 
 ---
 
-## Role Contract Schema
+## Role Contract Schema (v3.0)
 
 ```yaml
 role: "string"
-version: "string"
+version: "3.0.0"
 complexity_scope: ["C1".."C5"]
+concurrency_limit: number
+context_isolation_policy: "strict | workspace_local | ephemeral_read_only"
 model_alias: "$ALIAS_FROM_MODELS_YAML"
 fallback_model: "$ALIAS_FROM_MODELS_YAML"
 runtime_hint: "agent_os_python | hermes | claw_code | mlx_lm"
@@ -62,6 +62,7 @@ constraints:
 
 quality_gates:
   - "list of required checks before completion"
+  - "Drift validation passed: [config_source]"
 ```
 
 ---
@@ -96,10 +97,12 @@ quality_gates:
 ## Constraints
 - Token budget: {X}
 - Dependencies: {list}
+- Rollback Path: {mandatory_rollback_instructions}
 
 ## Acceptance Criteria
 - [ ] {criterion 1}
 - [ ] {criterion 2}
+- [ ] Drift audit clean
 
 **Acknowledgment Required:** Yes
 **Timeout:** 10 minutes
@@ -115,32 +118,8 @@ quality_gates:
 | Responsibility overlap | Medium | Clarify boundaries in contract |
 | Forbidden action attempted | High | Block + escalate to orchestrator |
 | Handoff cycle detected | Critical | Break cycle, escalate to council |
-| Token budget exceeded | Medium | Force completion or escalate |
-| Quality gate failure | Medium | Return for revision (max 2x) |
-
----
-
-## Integration
-
-### Router Integration
-```yaml
-# configs/orchestrator/router.yaml
-roles:
-  contracts_path: "configs/orchestrator/role_contracts/"
-  enforce_contracts: true
-  conflict_detection:
-    enabled: true
-    auto_resolve: true
-    escalation_on_repeat: true
-```
-
-### Workflow Integration
-Reference role contracts in workflow files:
-```markdown
-<role:ARCHITECT>
-contract: "configs/orchestrator/role_contracts/architect.yaml"
-</role>
-```
+| Concurrency limit reached | Low | Queue task or escalate |
+| Quality gate: Drift detected | High | Mark failed + rollback required |
 
 ---
 
@@ -148,7 +127,7 @@ contract: "configs/orchestrator/role_contracts/architect.yaml"
 
 | Metric | Target |
 |--------|--------|
-| Handoff success rate | > 95% |
-| Forbidden action rate | < 1% |
-| Role conflict incidents | < 5/month |
-| Reviewer overload | Low (max 3 concurrent) |
+| Handoff success rate | > 97% |
+| Drift violation rate | < 0.5% |
+| Role conflict incidents | < 2/month |
+| Reviewer overload | Low (max 2 concurrent) |

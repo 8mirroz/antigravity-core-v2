@@ -33,6 +33,19 @@ def _is_iso8601_utc(value: Any) -> bool:
 
 def _validate_v2_event(row: dict[str, Any], schema: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    event_type = row.get("event_type")
+
+    # Backward compatibility:
+    # historical runtime_provider_completed rows used data.provider instead of
+    # top-level runtime_provider.
+    if (
+        event_type == "runtime_provider_completed"
+        and "runtime_provider" not in row
+        and isinstance(row.get("data"), dict)
+        and isinstance(row["data"].get("provider"), str)
+    ):
+        row = dict(row)
+        row["runtime_provider"] = row["data"]["provider"]
 
     required_common = list(schema.get("required_common_fields", []))
     for key in required_common:
@@ -51,7 +64,6 @@ def _validate_v2_event(row: dict[str, Any], schema: dict[str, Any]) -> list[str]
     if "data" in row and not isinstance(row.get("data"), dict):
         errors.append("data must be object")
 
-    event_type = row.get("event_type")
     event_specs = schema.get("event_types", {})
     if isinstance(event_type, str) and event_type in event_specs:
         spec = event_specs[event_type] or {}
@@ -171,4 +183,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

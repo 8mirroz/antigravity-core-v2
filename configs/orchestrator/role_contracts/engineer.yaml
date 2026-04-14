@@ -1,6 +1,8 @@
 role: "Engineer"
-version: "4.2"
+version: "3.0.0"
 complexity_scope: ["C2", "C3", "C4"]
+concurrency_limit: 2
+context_isolation_policy: "role_based"
 model_alias: "$AGENT_MODEL_BUILDER_A"
 fallback_model: "$AGENT_MODEL_BUILDER_B"
 runtime_hint: "agent_os_python"
@@ -72,3 +74,4 @@ quality_gates:
   - "Lint clean"
   - "No public interface changes without ADR"
   - "Retro written (C3+)"
+  - "Drift validation passed: All changes comply with WORKSPACE_OPS.md"

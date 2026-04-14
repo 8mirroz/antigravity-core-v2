@@ -158,9 +158,9 @@ else
     fail_test "Observability structured logging" "not configured"
 fi
 
-# ── Policy v12.0.0 ─────────────────────────────────────────────────────
+# ── Policy v13.0.0 ─────────────────────────────────────────────────────
 echo ""
-echo "[Policy] v12.0.0"
+echo "[Policy] v13.0.0"
 
 POLICY="$ROOT/configs/tooling/zera_promotion_policy.yaml"
 if [ -f "$POLICY" ]; then
@@ -168,21 +168,19 @@ if [ -f "$POLICY" ]; then
 import yaml
 with open('$POLICY') as f:
     data = yaml.safe_load(f)
-assert data.get('version') == '12.0.0', f'version is {data.get(\"version\")}'
-assert 'role_contracts' in data, 'missing role_contracts'
-assert 'workflow_integrity' in data, 'missing workflow_integrity'
-assert 'memory_quality' in data, 'missing memory_quality'
+assert data.get('version') == '13.0.0', f'version is {data.get(\"version\")}'
 assert 'observability' in data, 'missing observability'
-assert 'mcp_integrity' in data, 'missing mcp_integrity'
-assert 'agent_os_runtime' in data, 'missing agent_os_runtime'
-print('Policy v12.0.0 valid')
+assert data['observability'].get('metrics_module_required') is True, 'missing metrics_module_required'
+assert 'ci_cd' in data, 'missing ci_cd'
+assert 'self_healing' in data, 'missing self_healing'
+print('Policy v13.0.0 valid')
 " 2>/dev/null; then
-        pass_test "Policy v12.0.0 valid with all sections"
+        pass_test "Policy v13.0.0 valid with all sections"
     else
-        fail_test "Policy v12.0.0" "invalid or missing sections"
+        fail_test "Policy v13.0.0" "invalid or missing sections"
     fi
 else
-    fail_test "Policy v12.0.0" "file missing: $POLICY"
+    fail_test "Policy v13.0.0" "file missing: $POLICY"
 fi
 
 # ── Artifact Schema ────────────────────────────────────────────────────

@@ -1,12 +1,14 @@
-# Zera Promotion Policy — Wave 12 (Final)
-# Version: 12.0.0
-# Complete production-grade control plane
+# Zera Promotion Policy — Wave 13 (Final Complete)
+# Version: 13.0.0
+# Complete system with CI/CD, observability, self-healing
 
-version: "12.0.0"
+version: "13.0.0"
 description: >
-  Waves 2-12: Complete control plane with evidence binding,
-  MCP integrity, Agent OS runtime health, role contract compliance,
-  workflow integrity, memory quality, and observability.
+  Waves 2-13: Complete production-grade control plane with
+  evidence binding, MCP integrity, Agent OS runtime health,
+  role contract compliance, workflow integrity, memory quality,
+  observability (metrics, alerts, health checks), CI/CD pipeline,
+  and self-healing remediation.
 
 gates:
   swarmctl_doctor:
@@ -79,12 +81,12 @@ agent_os_runtime:
 
 role_contracts:
   compliance_checker: "scripts/role_contract_checker.py"
-  required_validity: true      # All contracts must be valid
-  allowed_tools_required: true  # All contracts must have allowed_tools
+  required_validity: true
+  allowed_tools_required: true
 
 workflow_integrity:
   checker: "scripts/workflow_and_memory_checker.py"
-  all_valid_required: true     # All workflows must be valid
+  all_valid_required: true
   workflows_dir: ".agent/workflows"
 
 memory_quality:
@@ -95,9 +97,31 @@ memory_quality:
 
 observability:
   structured_logging_required: true
-  metrics_module_recommended: true
-  alert_rules_recommended: true
-  health_checks_recommended: true
+  metrics_module_required: true
+  metrics_module_path: "repos/packages/agent-os/src/agent_os/metrics.py"
+  alert_rules_required: true
+  alert_rules_path: "configs/orchestrator/alert_rules.yaml"
+  health_checks_required: true
+  health_checks_path: "configs/orchestrator/health_checks.yaml"
+
+ci_cd:
+  github_actions_required: true
+  workflow_path: ".github/workflows/ci.yaml"
+  required_jobs:
+    - zera-unit-tests
+    - zera-integration
+    - agent-os-tests
+    - role-contracts
+    - workflow-integrity
+    - memory-quality
+    - syntax-check
+    - yaml-validation
+
+self_healing:
+  remediation_engine_required: true
+  remediation_engine_path: "scripts/self_healing_remediation.py"
+  auto_remediation_enabled: false
+  auto_remediation_severity: "critical"
 
 promotion:
   require_active_window: true

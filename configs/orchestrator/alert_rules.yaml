@@ -1,0 +1,111 @@
+# Alert Rules — Wave 13
+# Defines alerting thresholds for promotion control plane and system health.
+
+version: "1.0.0"
+
+rules:
+  # ── Promotion Alerts ──────────────────────────────────────
+  promotion_window_expired:
+    description: "Promotion window expired but still enabled"
+    condition: "promotion.enabled AND now() > promotion.expires_at"
+    severity: "error"
+    cooldown_minutes: 5
+    action: "auto_disable"
+
+  promotion_policy_failed:
+    description: "Promotion policy check failed"
+    condition: "promotion.policy_failed_at IS NOT NULL"
+    severity: "warning"
+    cooldown_minutes: 15
+
+  rate_limit_exceeded:
+    description: "Too many promotion attempts in the last hour"
+    condition: "count(attempts, window=1h) > 3"
+    severity: "warning"
+    cooldown_minutes: 60
+
+  # ── MCP Alerts ────────────────────────────────────────────
+  mcp_handshake_failed:
+    description: "MCP server handshake failed"
+    condition: "mcp_test_harness.handshake_pass == false"
+    severity: "error"
+    cooldown_minutes: 10
+
+  mcp_security_issue:
+    description: "MCP security audit found errors"
+    condition: "mcp_security_tests.errors > 0"
+    severity: "error"
+    cooldown_minutes: 30
+
+  # ── Agent OS Alerts ───────────────────────────────────────
+  test_collection_errors:
+    description: "Agent OS tests have collection errors"
+    condition: "agent_os.collection_errors > 0"
+    severity: "error"
+    cooldown_minutes: 60
+
+  test_pass_rate_low:
+    description: "Agent OS test pass rate below threshold"
+    condition: "agent_os.pass_rate < 0.90"
+    severity: "warning"
+    cooldown_minutes: 120
+
+  # ── Role Contract Alerts ──────────────────────────────────
+  role_contract_invalid:
+    description: "Role contract compliance check failed"
+    condition: "role_contracts.valid < role_contracts.total"
+    severity: "error"
+    cooldown_minutes: 30
+
+  # ── Workflow Alerts ───────────────────────────────────────
+  workflow_invalid:
+    description: "Workflow integrity check failed"
+    condition: "workflows.valid < workflows.total"
+    severity: "warning"
+    cooldown_minutes: 60
+
+  # ── Memory Alerts ─────────────────────────────────────────
+  memory_duplicate_ids:
+    description: "Duplicate IDs found in memory store"
+    condition: "memory.duplicate_ids > 0"
+    severity: "warning"
+    cooldown_minutes: 120
+
+  memory_invalid_json:
+    description: "Invalid JSON in memory store"
+    condition: "memory.invalid_json > 0"
+    severity: "error"
+    cooldown_minutes: 30
+
+  # ── Runtime Alerts ────────────────────────────────────────
+  orphan_process:
+    description: "Orphan evolution loop process detected"
+    condition: "audit.orphan_pid IS NOT NULL"
+    severity: "error"
+    cooldown_minutes: 5
+    action: "kill_orphan"
+
+  unsafe_snapshot:
+    description: "Snapshot stored inside zera profile"
+    condition: "audit.unsafe_snapshots > 0"
+    severity: "error"
+    cooldown_minutes: 15
+
+  kill_switch_active:
+    description: "Kill switch is active"
+    condition: "audit.kill_switch == true"
+    severity: "error"
+    cooldown_minutes: 1
+
+# Notification channels (placeholder)
+channels:
+  log:
+    type: "file"
+    path: "docs/remediation/alerts.log"
+
+# Escalation policy
+escalation:
+  - condition: "error_count > 3"
+    action: "disable_promotion"
+  - condition: "error_count > 5"
+    action: "activate_kill_switch"

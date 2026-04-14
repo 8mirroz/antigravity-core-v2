@@ -203,7 +203,12 @@
       "Bash(rsync *)",
       "Bash(touch *)",
       "Bash(scripts/zera/zera-evolutionctl *)",
-      "Bash(gtimeout *)"
+      "Bash(gtimeout *)",
+      "Bash(git show *)",
+      "Bash(failed:\")\")",
+      "Bash(git submodule *)",
+      "Bash(git remote *)",
+      "Bash(git *)"
     ]
   },
   "$version": 3

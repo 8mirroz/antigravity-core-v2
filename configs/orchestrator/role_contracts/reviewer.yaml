@@ -1,6 +1,8 @@
 role: "Reviewer"
-version: "4.2"
+version: "3.0.0"
 complexity_scope: ["C3", "C4", "C5"]
+concurrency_limit: 1
+context_isolation_policy: "transient"
 model_alias: "$AGENT_MODEL_REVIEWER"
 fallback_model: "$AGENT_MODEL_REVIEWER_STABILITY"
 runtime_hint: "agent_os_python"
@@ -13,6 +15,7 @@ responsibilities:
   - "Performance review"
   - "Best practices adherence"
 
+# Anti-Pattern: Overwriting changes during review.
 forbidden_from:
   - "Direct code modification"
   - "Implementation of features or fixes"
@@ -58,10 +61,11 @@ constraints:
   token_budget: 6000
   max_tool_calls: 15
   max_files_modified: 0
-  max_concurrent_reviews: 3
+  max_concurrent_reviews: 2
 
 quality_gates:
   - "Review covers: correctness, security, performance, style"
   - "All findings categorized (blocker, warning, suggestion)"
   - "Actionable feedback with file:line references"
   - "False positive rate < 0.1"
+  - "Drift audit: All findings cross-referenced with WORKSPACE_OPS.md"

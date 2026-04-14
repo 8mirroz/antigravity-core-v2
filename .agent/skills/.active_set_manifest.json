@@ -212,6 +212,13 @@
       "source": "configs/skills/zera-style-curator",
       "dest": ".agent/skills/zera-style-curator",
       "sha256_tree": "5a9d77652cb7d4e7f67f2304e4ea6deec3f1ceb4efed3172370bf806e0f66b02"
+    },
+    {
+      "name": "k8s-manifest-generator",
+      "source": "sandbox/importers/repos/wshobson/plugins/kubernetes-operations/skills/k8s-manifest-generator",
+      "dest": ".agent/skills/k8s-manifest-generator",
+      "sha256_tree": "8fa90f173decf6654441a643fe9681db2a2cc659e98b6b7b05e354cab312a309"
     }
+
   ]
 }

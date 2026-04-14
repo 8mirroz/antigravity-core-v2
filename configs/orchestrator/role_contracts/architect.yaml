@@ -1,6 +1,8 @@
 role: "Architect"
-version: "4.2"
+version: "3.0.0"
 complexity_scope: ["C4", "C5"]
+concurrency_limit: 1
+context_isolation_policy: "strict"
 model_alias: "$AGENT_MODEL_COUNCIL"
 fallback_model: "$AGENT_MODEL_ARCHITECT_STABILITY"
 runtime_hint: "agent_os_python"
@@ -53,6 +55,7 @@ quality_gates:
   - "All interfaces have contract definitions"
   - "Trade-offs documented"
   - "Dependency graph complete"
+  - "Drift validation passed: No violations against 02_TECH_STANDARDS.md"
 
 output_templates:
   adr: "docs/adr/ADR_TEMPLATE.md"

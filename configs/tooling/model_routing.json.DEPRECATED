@@ -1,0 +1,5 @@
+{
+  "status": "deprecated",
+  "note": "Kept for legacy compatibility checks. Runtime routing uses configs/tooling/model_providers.json and UnifiedRouter.",
+  "last_updated": "2026-04-13"
+}
