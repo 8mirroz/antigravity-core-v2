@@ -1,10 +1,10 @@
 {
   "omniroute": {
     "description": "Smart AI Router — routing, health checks, quota management, and model combos",
-    "command": "/Users/user/.nvm/versions/node/v22.22.2/bin/omniroute",
-    "args": ["--mcp"],
+    "command": "/Users/user/.nvm/versions/node/v20.20.1/bin/node",
+    "args": ["/Users/user/.nvm/versions/node/v22.22.2/lib/node_modules/omniroute/bin/mcp-server.mjs"],
     "env": {
-      "PATH": "/Users/user/.nvm/versions/node/v22.22.2/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "PATH": "/Users/user/.nvm/versions/node/v20.20.1/bin:/usr/bin:/bin:/usr/sbin:/sbin",
       "OMNIROUTE_CONFIG_DIR": "/Users/user/.omniroute"
     }
   }
