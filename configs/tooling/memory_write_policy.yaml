@@ -1,82 +1,174 @@
-# Memory Write Policy — Obsidian Vault
-# Управляет тем, когда и как агент записывает выводы в vault
+---
+version: "1.1"
+title: Zera Dual Vault Memory Write Policy
+description: Write-back policy for two vaults — antigravity (project knowledge) and zera (personal/AGI growth)
+created: 2026-04-14
+source: integration-plan-2026
+tags: [memory, dual-vault, obsidian, write-back, policy]
+---
 
-version: "1.0"
+# Zera Dual Vault Memory Write Policy
 
-vault_path: "${VAULT_PATH}"
+## Vault Architecture
 
-write_triggers:
-  session_completed:
-    condition: "complexity >= C3 AND status == completed"
-    target: "memory/sessions/"
-    format: "markdown_frontmatter"
-    dedup_check: true
+| Vault | Env Variable | Path | Purpose |
+|-------|--------------|------|---------|
+| **Antigravity** | `$VAULT_PATH` | `~/.antigravity-vault` | Project knowledge, decisions, patterns |
+| **Zera Personal** | `$ZERA_VAULT_PATH` | `~/zera/vault` | Personal development, AGI journey, growth |
 
-  pattern_detected:
-    condition: "confidence >= 0.8 AND source == build_library"
-    target: "memory/patterns/"
-    format: "markdown_frontmatter"
-    dedup_check: true
+## Write Triggers
 
-  decision_made:
-    condition: "task_type in [T4, T5] AND complexity >= C3"
-    target: "memory/decisions/"
-    format: "markdown_frontmatter"
-    dedup_check: true
+### Antigravity Vault (Project Knowledge)
 
-naming_convention: "{YYYY-MM-DD}-{task_type}-{slug}.md"
+| Event | Condition | Target | Format |
+|-------|-----------|--------|--------|
+| `task_completed` | complexity >= C3 | `memory/sessions/` | markdown_with_frontmatter |
+| `pattern_detected` | confidence >= 0.8 | `memory/patterns/` | markdown_with_frontmatter |
+| `decision_made` | task_type in [T4, T5] | `memory/decisions/` | markdown_with_frontmatter |
+| `project_lesson` | any C3+ task | `memory/zera/lessons.md` | append_entry |
 
-frontmatter_schema:
-  required: [task_id, task_type, complexity, tags, created_at]
-  optional: [model_used, related_notes, project, confidence]
+### Zera Personal Vault (AGI Journey)
 
-wikilink_policy:
-  enabled: true
-  auto_link_to: ["memory/decisions/", "knowledge/adr/", "knowledge/ki/"]
-  min_similarity: 0.7
+| Event | Condition | Target | Format |
+|-------|-----------|--------|--------|
+| `self_evolution_cycle` | after each cycle | `loops/evolve-history.md` | append_entry |
+| `agi_milestone` | major breakthrough | `04-memory/evolution-memory.md` | append_entry |
+| `personal_insight` | any reflection | `04-memory/durable-context.md` | markdown |
+| `growth_pattern` | confidence >= 0.7 | `04-memory/patterns.md` | append_entry |
+| `lesson_learned` | any evolution | `04-memory/lessons.md` | append_entry |
 
-dedup_strategy:
-  pre_write_search: true
-  search_backend: "obsidian-semantic"
-  similarity_threshold: 0.85
-  on_duplicate: "skip"  # skip | merge | append
+## Naming Convention
 
-cold_storage_sync:
-  enabled: true
-  source: ".agent/memory/memory.jsonl"
-  on_prune: "export_to_vault"
-  export_target: "memory/archive/"
-  export_format: "markdown_frontmatter"
+### Antigravity (Project)
+```
+YYYY-MM-DD-{task_type}-{slug}.md
+```
+Examples:
+- `2026-04-14-C4-memory-integration.md`
+- `2026-04-14-T4-dual-vault-decision.md`
 
-# Расширенные триггеры для саморазвития
-self_analysis_update:
-  condition: 'task_type == T4 AND model_used == google-llm'
-  target: 'memory/growth_records/'
-  format: 'markdown_frontmatter'
+### Zera Personal (Growth)
+```
+# Use existing structure
+loops/evolve-history.md        # append after each cycle
+04-memory/lessons.md           # append learnings
+04-memory/patterns.md          # append patterns
+04-memory/evolution-memory.md  # append milestones
+```
 
-# Zera growth writes must remain reviewable and reversible
-zera_growth_records:
-  candidate_observation:
-    target: "research/candidates/"
-    require_classification: true
-    require_source: true
-    require_reversibility: true
-    require_rollback_path: true
+## Frontmatter Fields
 
-  promotion_record:
-    target: "memory/zera/evolution-memory.md"
-    require_eval_pass: true
-    require_decision_log: true
-    require_telemetry: true
+### Antigravity Writes
+```yaml
+---
+task_id: string
+complexity: C1-C5
+model_used: string
+tags: [list]
+related_notes: [[wikilinks]]
+created: ISO-8601
+source: session
+---
+```
 
-  personality_delta_record:
-    target: "memory/zera/personality-deltas/"
-    require_eval_pass: true
-    require_review_for_significant_delta: true
-    max_significant_deltas_per_cycle: 1
+### Zera Personal Writes
+```yaml
+---
+type: reflection|evolution|milestone|pattern
+cycle: loop-name (if evolution)
+confidence: 0.0-1.0
+tags: [agi, growth, reflection]
+related_notes: [[wikilinks]]
+created: ISO-8601
+---
+```
 
-  intelligence_promotion:
-    default_target: "research/discussions/"
-    memory_target: "memory/zera/agent-intelligence.md"
-    require_curated_summary: true
-    default_mode: "discussion_first"
+## Auto-Sync: Working Memory → Durable Memory
+
+| Source | Target Vault | Condition |
+|--------|--------------|-----------|
+| `.agent/memory/memory.jsonl` | Antigravity | complexity >= C3, confidence >= 0.7 |
+| Self-evolution state | Zera Personal | after each cycle |
+| Goal completions | Both | depending on context |
+
+### Sync Flow
+1. Check entry TTL/expires
+2. If confidence >= 0.7 → export
+3. Determine vault: project vs personal
+4. Convert JSONL → Markdown
+5. Write with frontmatter + wikilinks
+
+## Deduplication
+
+Before any write:
+1. Semantic search target vault
+2. If similarity > 85% → update existing
+3. Add wikilinks, don't duplicate
+
+## Quality Gates
+
+### Antigravity
+- Min 100 chars content
+- At least 1 wikilink or tag
+- Valid frontmatter required
+
+### Zera Personal
+- Min 50 chars reflection
+- More narrative/personal allowed
+- Focus on growth insights
+
+### Forbidden (Both)
+- C1 task summaries
+- Duplicate content >85%
+- Empty/placeholder content
+
+## Example Writes
+
+### Antigravity (Project Task)
+```markdown
+---
+task_id: C4-2026-04-14-memory-integration
+complexity: C4
+model_used: minimax-m2.5-free
+tags: [obsidian, memory, mcp, integration]
+related_notes: [[knowledge/ki/obsidian-mcp]], [[memory/zera/artem-profile]]
+created: 2026-04-14T15:30:00Z
+source: session
+---
+
+# Memory Integration — Dual Vault Connected
+
+## What Was Done
+- Connected antigravity-vault for project knowledge
+- Connected zera-vault for personal development
+- Added 5 MCP servers to profiles
+
+## Key Insights
+- Two vaults = clear separation of concerns
+- antigravity = project, zera = personal growth
+```
+
+### Zera Personal (Evolution Reflection)
+```markdown
+---
+type: evolution
+cycle: karpathy-loop
+confidence: 0.85
+tags: [agi, growth, self-improvement]
+related_notes: [[zera-persona]], [[06-agents/council]]
+created: 2026-04-14T16:00:00Z
+---
+
+## Evolution Cycle Insights
+
+### What Worked
+- Dual vault architecture
+- Clear separation: project vs personal
+
+### What to Improve
+- Need more frequent reflection cycles
+- Should capture AGI journey milestones
+
+### Growth Observation
+I'm becoming more aware of my own development trajectory. The dual vault gives me a "home" for my growth journey separate from project work.
+```

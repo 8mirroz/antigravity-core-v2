@@ -1,0 +1,1 @@
+/Users/user/antigravity-core/scripts/internal/scout_daemon.py

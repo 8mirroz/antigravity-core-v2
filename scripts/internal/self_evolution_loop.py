@@ -54,6 +54,7 @@ EVO_STATE_PATH = REPO_ROOT / ".agent/evolution/state.json"
 EVO_TELEMETRY_PATH = REPO_ROOT / ".agent/evolution/telemetry.jsonl"
 EVO_LOG_PATH = REPO_ROOT / ".agent/evolution/loop.log"
 EVO_META_MEMORY_PATH = REPO_ROOT / ".agent/evolution/meta_memory.json"
+TASK_OUTCOMES_PATH = REPO_ROOT / ".agent/metrics/task_outcomes.jsonl"
 SCOUT_JOURNAL_PATH = REPO_ROOT / ".agent/evolution/scout_journal.md"
 MAX_TRACE_SCAN_LINES = 250
 MAX_MEMORY_SCAN_LINES = 120
@@ -219,6 +220,7 @@ class EvolutionState:
     consecutive_regressions: int = 0
     loop_stats: dict[str, dict[str, float | int]] = field(default_factory=dict)
     class_stats: dict[str, dict[str, float | int]] = field(default_factory=dict)
+    _note: str = ""  # free-form annotation, ignored by logic
 
 
 # ── State Management ──────────────────────────────────────────────────
@@ -474,6 +476,37 @@ def memory_reflection_signals(limit: int = 20) -> list[dict[str, Any]]:
                 }
             )
     return signals
+
+
+def _write_task_outcome(candidate: EvolutionCandidate, cycle_result: CycleResult, reward: float) -> None:
+    """Append one structured outcome record to task_outcomes.jsonl.
+
+    This is the primary feedback signal for benchmarks, UCB scoring, and
+    observability. Fields match the declared schema in the audit.
+    """
+    try:
+        TASK_OUTCOMES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "task_id": f"evo-{cycle_result.cycle_number}",
+            "tier": "evolution",
+            "model": os.getenv("ZERA_EVO_SCORING_MODEL", LLM_SCORING_MODEL),
+            "provider": "ollama_or_heuristic",
+            "duration_ms": round(cycle_result.duration_seconds * 1000),
+            "status": cycle_result.status,
+            "retry_count": 0,
+            "timeout": cycle_result.status == "failed" and "timeout" in cycle_result.error.lower(),
+            "candidate_class": candidate.candidate_class,
+            "loop_algorithm": cycle_result.loop_algorithm,
+            "score": candidate.score,
+            "reward": round(reward, 4),
+            "promoted": candidate.status == CandidateStatus.PROMOTED,
+            "eval_passed": candidate.eval_passed,
+        }
+        with open(TASK_OUTCOMES_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception as e:
+        logger.warning("Failed to write task outcome: %s", e)
 
 
 def persist_cycle_insight(candidate: EvolutionCandidate, cycle_result: CycleResult, reward: float, next_focus: str) -> None:
@@ -1184,6 +1217,7 @@ def phase_reflect(candidate: EvolutionCandidate, cycle_result: CycleResult) -> N
 
     log_telemetry({"phase": "reflect", "data": reflection})
     persist_cycle_insight(candidate, cycle_result, reward=reward, next_focus=structured_reflection["next_focus"])
+    _write_task_outcome(candidate, cycle_result, reward)
     logger.info("  → Reflection captured. Cycle complete.")
 
 

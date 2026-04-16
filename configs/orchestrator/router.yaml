@@ -24,8 +24,8 @@ routing:
       name: "Simple"
       description: "1-3 files, single module, local logic only"
       workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_LOCAL_MULTIPURPOSE"
-      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_COMPACT"]
+      primary_model: "$MODEL_FAST_PRIMARY"
+      fallback_chain: ["$MODEL_LOCAL_MULTIPURPOSE", "$MODEL_LOCAL_COMPACT"]
       max_tools: 12
       runtime: "agent_os_python"
 
@@ -118,114 +118,4 @@ adaptation:
     target_dir: "docs/ki/"
     min_complexity: "C3"
 
-# Motion-Aware Task Routing
-# Activates GSAP/Framer Motion/CSS capability based on task keywords
-motion_awareness:
-  enabled: true
-  capability_spec: "configs/capabilities/gsap_motion.yaml"
-  skills_path: ".agent/skills/"
-  
-  # GSAP Activation Keywords
-  # When ANY of these appear in task description → activate GSAP capability
-  gsap_triggers:
-    - "premium motion"
-    - "cinematic animation"
-    - "luxury UI"
-    - "scroll storytelling"
-    - "scroll-driven"
-    - "scroll choreography"
-    - "stagger reveal"
-    - "staggered animation"
-    - "ordered reveal"
-    - "pinned section"
-    - "pin and scrub"
-    - "sticky scroll"
-    - "hero sequence"
-    - "hero animation"
-    - "opening animation"
-    - "magnetic button"
-    - "cursor follow"
-    - "physics easing"
-    - "text split"
-    - "character animation"
-    - "word reveal"
-    - "parallax"
-    - "depth effect"
-    - "layered scroll"
-    - "timeline choreography"
-  
-  # Framer Motion Activation Keywords
-  framer_triggers:
-    - "page transition"
-    - "modal animation"
-    - "state-driven animation"
-    - "micro-interaction"
-    - "gesture"
-    - "drag and drop"
-    - "list reordering"
-    - "layout animation"
-    - "simple reveal"
-    - "toggle animation"
-  
-  # CSS-Only Keywords (prefer CSS over JS animation libraries)
-  css_triggers:
-    - "hover state"
-    - "focus ring"
-    - "loading spinner"
-    - "simple fade"
-    - "transition"
-    - "pulse effect"
-    - "basic animation"
-    - "enterprise minimal"
-  
-  # Deactivation Conditions
-  # GSAP is NOT activated even if keywords match when:
-  deactivation_conditions:
-    - task_tier: "C1"
-      reason: "Trivial tasks don't require complex animation systems"
-    - target_type: "enterprise dashboard"
-      reason: "Minimal motion preference for admin interfaces"
-    - performance_budget_exceeded: true
-      reason: "Page already at animation capacity"
-    - accessibility_risk: true
-      reason: "Motion flagged as risky for target audience"
-  
-  # Routing Rules
-  routing_rules:
-    # Priority 1: GSAP triggers (highest complexity)
-    - if: "any(gsap_triggers in task_description)"
-      then:
-        activate_capability: "motion_engine:gsap"
-        required_skills:
-          - "gsap-animation.md"
-          - "gsap-performance-guardrails.md"
-        optional_skills:
-          - "gsap-scrolltrigger.md"
-          - "gsap-vs-framer-motion.md"
-        workflow: ".agent/workflows/gsap-implementation.md"
-        validation: ".agent/workflows/gsap-production-validation.md"
-        min_tier: "C2"
-        quality_gate: "motion_system"
-    
-    # Priority 2: Framer Motion triggers
-    - if: "any(framer_triggers in task_description) and not any(gsap_triggers in task_description)"
-      then:
-        activate_capability: "motion_engine:framer"
-        required_skills:
-          - "framer-motion-patterns.md"
-        workflow: ".agent/workflows/framer-implementation.md"
-        quality_gate: "motion_system"
-    
-    # Priority 3: CSS triggers (default, lowest complexity)
-    - if: "any(css_triggers in task_description) and not any(gsap_triggers or framer_triggers in task_description)"
-      then:
-        activate_capability: "motion_engine:css"
-        required_skills: []
-        workflow: null
-        quality_gate: "standard"
-    
-    # Default: No motion capability activated
-    - if: "default"
-      then:
-        activate_capability: null
-        motion_system: false
+

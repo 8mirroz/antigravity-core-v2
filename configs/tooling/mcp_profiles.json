@@ -8,8 +8,8 @@
     "${VAULT_PATH}"
   ],
   "obsidian_servers": {
-    "obsidian-disk": {
-      "description": "Disk-based vault access (no Obsidian required, headless-safe)",
+    "antigravity-disk": {
+      "description": "Antigravity Core knowledge vault (read-write for project knowledge)",
       "command": "npx",
       "args": [
         "-y",
@@ -19,7 +19,7 @@
         "VAULT_PATH": "${VAULT_PATH}"
       }
     },
-    "obsidian-semantic": {
+    "antigravity-semantic": {
       "description": "Semantic search via Smart Connections embeddings (read-only)",
       "command": "node",
       "args": [
@@ -29,7 +29,7 @@
         "VAULT_PATH": "${VAULT_PATH}"
       }
     },
-    "obsidian-memory": {
+    "antigravity-memory": {
       "description": "Agent memory write-back as Markdown with wikilinks",
       "command": "npx",
       "args": [
@@ -39,6 +39,29 @@
       "env": {
         "VAULT_PATH": "${VAULT_PATH}",
         "MEMORY_DIR": "memory"
+      }
+    },
+    "zera-disk": {
+      "description": "Zera personal vault — personal development, reflection, AGI goals, growth",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-obsidian"
+      ],
+      "env": {
+        "VAULT_PATH": "${ZERA_VAULT_PATH}"
+      }
+    },
+    "zera-memory": {
+      "description": "Zera personal memory write-back — reflection, growth, AGI journey",
+      "command": "npx",
+      "args": [
+        "-y",
+        "obsidian-memory-mcp"
+      ],
+      "env": {
+        "VAULT_PATH": "${ZERA_VAULT_PATH}",
+        "MEMORY_DIR": "04-memory"
       }
     }
   },
@@ -90,7 +113,8 @@
         "memory",
         "context7",
         "qwen-context",
-        "mcp-antigravity-context"
+        "mcp-antigravity-context",
+        "antigravity-disk"
       ]
     },
     "research": {
@@ -151,7 +175,12 @@
         "qwen-context",
         "sequential-thinking",
         "openrouter",
-        "mcp-antigravity-context"
+        "mcp-antigravity-context",
+        "antigravity-disk",
+        "antigravity-semantic",
+        "antigravity-memory",
+        "zera-disk",
+        "zera-memory"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -206,7 +235,9 @@
         "memory",
         "context7",
         "sequential-thinking",
-        "mcp-antigravity-context"
+        "mcp-antigravity-context",
+        "antigravity-disk",
+        "antigravity-memory"
       ]
     },
     "telegram": {

@@ -46,9 +46,6 @@
       "sha256_tree": "3592e21e4f7b1726b97bc02779d24c68771fac674eed3352e2e777c3497b2bab"
     },
     {
-      "name": "memfree-engine",
-      "source": "configs/skills/memfree-engine",
-      "dest": ".agent/skills/memfree-engine",
       "sha256_tree": "af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16"
     },
     {
@@ -130,9 +127,6 @@
       "sha256_tree": "09adc367034cd8b26ba8a249e600fb7ccf766f9e48ed20d8a2e94eca1e5837ed"
     },
     {
-      "name": "claude-code-patterns",
-      "source": "configs/skills/superpowers/claude-code-patterns",
-      "dest": ".agent/skills/claude-code-patterns",
       "sha256_tree": "721fc977c3a1c9e2349ac2b5627c3ab2802262e0eff01bfefcd0dbd07e921ae2"
     },
     {
@@ -148,15 +142,9 @@
       "sha256_tree": "a29d9f8cfebe498f3a25f999fb06a6f5caecaaece97debe05351554a910430cb"
     },
     {
-      "name": "grill-me",
-      "source": "configs/skills/superpowers/grill-me",
-      "dest": ".agent/skills/grill-me",
       "sha256_tree": "df9c1a459b08d439e64bf9083e7c2f411b27a0012f59eb1b8862e9591d1fa2b5"
     },
     {
-      "name": "design-an-interface",
-      "source": "configs/skills/superpowers/design-an-interface",
-      "dest": ".agent/skills/design-an-interface",
       "sha256_tree": "0b95fd703196723528ce2e5e812d42f0839f7cd2b19ef236c8dd13a7dba0a50a"
     },
     {
@@ -172,9 +160,6 @@
       "sha256_tree": "02e4e9f4ea1267c1a9219667e0f268cedba0cfe74c6a9c01fc3953f6ce6e9c8a"
     },
     {
-      "name": "ubiquitous-language",
-      "source": "configs/skills/superpowers/ubiquitous-language",
-      "dest": ".agent/skills/ubiquitous-language",
       "sha256_tree": "8c64c256ecee29a6f5497e0d2dd1c5dbaeee26575edb8a584f39c2a9be9741d8"
     },
     {
@@ -184,9 +169,6 @@
       "sha256_tree": "483775ea0ff880f726f1d719d74c546fc0fe7e3c1a74a6845475ecfa03a3977d"
     },
     {
-      "name": "zera-muse",
-      "source": "configs/skills/zera-muse",
-      "dest": ".agent/skills/zera-muse",
       "sha256_tree": "0d09063bb668ac78171436f0734db3114bcf2a0dfedfb21bacb53d17f4eff38e"
     },
     {
@@ -196,9 +178,6 @@
       "sha256_tree": "f43a0669dd2e9b16ecccf31dbb01286bb084502be1a7369675e4ebd0e47cf83c"
     },
     {
-      "name": "zera-rhythm-coach",
-      "source": "configs/skills/zera-rhythm-coach",
-      "dest": ".agent/skills/zera-rhythm-coach",
       "sha256_tree": "9e5783bbc9f0d52bc676f093753fb9e9cb75ae1ead0b15f662f7c4712c1df18a"
     },
     {
@@ -208,15 +187,9 @@
       "sha256_tree": "b3e732f986858e7d578a06fbc60bbfebe173b78868aa833186c46700a7de1f21"
     },
     {
-      "name": "zera-style-curator",
-      "source": "configs/skills/zera-style-curator",
-      "dest": ".agent/skills/zera-style-curator",
       "sha256_tree": "5a9d77652cb7d4e7f67f2304e4ea6deec3f1ceb4efed3172370bf806e0f66b02"
     },
     {
-      "name": "k8s-manifest-generator",
-      "source": "sandbox/importers/repos/wshobson/plugins/kubernetes-operations/skills/k8s-manifest-generator",
-      "dest": ".agent/skills/k8s-manifest-generator",
       "sha256_tree": "8fa90f173decf6654441a643fe9681db2a2cc659e98b6b7b05e354cab312a309"
     }
 

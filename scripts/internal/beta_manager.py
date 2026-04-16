@@ -1,99 +1,136 @@
 #!/usr/bin/env python3
-import os
-import sys
-import shutil
+"""
+beta_manager.py — управление изолированным sandbox-профилем zera-beta.
+
+setup    — проверяет что zera-beta существует и готов к тестированию
+promote  — копирует только config.yaml из zera-beta → zera (с backup)
+rollback — сбрасывает zera-beta/config.yaml к дефолтному состоянию
+
+Профиль zera-beta создаётся один раз вручную (уже создан).
+setup НЕ клонирует zera — это было причиной таймаута (copytree сотен сессий).
+"""
+from __future__ import annotations
+
 import logging
+import os
+import shutil
+import sys
 from datetime import datetime
+from pathlib import Path
 
-MAIN_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/zera")
-BETA_PROFILE_DIR = os.path.expanduser("~/.hermes/profiles/zera_beta")
-LOG_FILE = os.path.expanduser("~/.hermes/profiles/zera/logs/beta_manager.log")
+HERMES = Path.home() / ".hermes" / "profiles"
+MAIN_DIR = HERMES / "zera"
+BETA_DIR = HERMES / "zera-beta"
+BACKUP_BASE = HERMES / "zera" / "backups"
+LOG_FILE = MAIN_DIR / "logs" / "beta_manager.log"
 
-# Ensure logs dir exists
-os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
-logging.basicConfig(filename=LOG_FILE, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+logging.basicConfig(
+    filename=str(LOG_FILE),
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
 
-def setup_beta():
-    """Создает параллельную теневую конфигурацию на основе main."""
-    if os.path.exists(BETA_PROFILE_DIR):
-        logging.info("Очистка старой бета-среды перед клонированием.")
-        shutil.rmtree(BETA_PROFILE_DIR)
-        
-    logging.info(f"Создание Shadow Instance: клонирование из {MAIN_PROFILE_DIR} в {BETA_PROFILE_DIR}")
-    try:
-        shutil.copytree(MAIN_PROFILE_DIR, BETA_PROFILE_DIR)
-        print(f"✅ Успешно: Параллельная бета-система инициализирована в {BETA_PROFILE_DIR}.")
-        # Перезаписываем имя профиля в конфиге беты, чтобы не путаться
-        config_path = os.path.join(BETA_PROFILE_DIR, "config.yaml")
-        if os.path.exists(config_path):
-            with open(config_path, "r") as f:
-                content = f.read()
-            content = content.replace("profile_name: zera", "profile_name: zera_beta")
-            with open(config_path, "w") as f:
-                f.write(content)
-                
-    except Exception as e:
-        print(f"❌ Ошибка клонирования профиля: {e}")
-        logging.error(f"Ошибка клонирования профиля: {e}")
+# Только эти файлы переносятся при promote — не сессии, не память
+PROMOTABLE_FILES = ["config.yaml"]
 
-def promote_beta():
-    """Мигрирует конфигурацию беты обратно в production после успешных тестов метрик."""
-    if not os.path.exists(BETA_PROFILE_DIR):
-        print("❌ Ошибка: Бета-среда не найдена, нечего мигрировать.")
-        return
-        
-    logging.info("Принято решение о Promote. Миграция конфигов из Beta в Main.")
-    
-    # Резервная копия Main на всякий случай
-    backup_dir = f"{MAIN_PROFILE_DIR}_backup_{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    shutil.copytree(MAIN_PROFILE_DIR, backup_dir)
-    logging.info(f"Сделан бекап main-среды в {backup_dir}")
 
-    try:
-        # Для простоты заменяем основные конфигурационные файлы
-        for filename in ["config.yaml", "cli_tools.json", ".env"]:
-            beta_file = os.path.join(BETA_PROFILE_DIR, filename)
-            main_file = os.path.join(MAIN_PROFILE_DIR, filename)
-            if os.path.exists(beta_file):
-                shutil.copy2(beta_file, main_file)
-                # Возвращаем правильное имя профиля
-                if filename == "config.yaml":
-                    with open(main_file, "r") as f:
-                        content = f.read()
-                    content = content.replace("profile_name: zera_beta", "profile_name: zera")
-                    with open(main_file, "w") as f:
-                        f.write(content)
-                        
-        print(f"✅ Успешно: Инновации из беты интегрированы в main ядро. Сделан бекап в {backup_dir}.")
-        
-    except Exception as e:
-        print(f"❌ Ошибка промоута: {e}")
-        logging.error(f"Ошибка промоута: {e}")
-        
-    # Очищаем бету
-    shutil.rmtree(BETA_PROFILE_DIR)
-    logging.info("Shadow Beta среда удалена после успешного Promote.")
+def setup_beta() -> int:
+    """Проверяет что zera-beta готов к sandbox-тестированию."""
+    if not BETA_DIR.exists():
+        print(f"❌ zera-beta профиль не найден: {BETA_DIR}")
+        print("   Создайте его: mkdir -p ~/.hermes/profiles/zera-beta")
+        logging.error("zera-beta profile missing: %s", BETA_DIR)
+        return 1
 
-def rollback_beta():
-    """Отменяет бета-эксперимент, удаляя теневую среду."""
-    if os.path.exists(BETA_PROFILE_DIR):
-        shutil.rmtree(BETA_PROFILE_DIR)
-        print("✅ Успешно: Теневой профиль удален, откат (Rollback) выполнен.")
-        logging.info("Откат бета среды. Профили удалены.")
+    config = BETA_DIR / "config.yaml"
+    if not config.exists():
+        print(f"❌ zera-beta/config.yaml не найден: {config}")
+        logging.error("zera-beta config.yaml missing")
+        return 1
+
+    config_text = config.read_text()
+    if "memory_enabled: false" not in config_text:
+        print("❌ zera-beta config.yaml должен иметь memory_enabled: false")
+        logging.error("zera-beta config.yaml missing memory_enabled: false")
+        return 1
+
+    print(f"✅ zera-beta готов к sandbox-тестированию: {BETA_DIR}")
+    logging.info("zera-beta setup verified OK")
+    return 0
+
+
+def promote_beta() -> int:
+    """Копирует promotable файлы из zera-beta → zera с backup."""
+    if not BETA_DIR.exists():
+        print("❌ zera-beta не найден — нечего промоутить")
+        return 1
+
+    BACKUP_BASE.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%dT%H%M%SZ")
+    backup_dir = BACKUP_BASE / f"pre_promote_{ts}"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+
+    promoted: list[str] = []
+    for fname in PROMOTABLE_FILES:
+        beta_file = BETA_DIR / fname
+        main_file = MAIN_DIR / fname
+        if not beta_file.exists():
+            continue
+        # Backup current main file
+        if main_file.exists():
+            shutil.copy2(str(main_file), str(backup_dir / fname))
+        # Copy beta → main
+        shutil.copy2(str(beta_file), str(main_file))
+        # Fix profile_name if needed
+        if fname == "config.yaml":
+            text = main_file.read_text()
+            text = text.replace("profile_name: zera-beta", "profile_name: zera")
+            main_file.write_text(text)
+        promoted.append(fname)
+
+    if promoted:
+        print(f"✅ Promoted: {', '.join(promoted)} | backup: {backup_dir}")
+        logging.info("Promoted %s from zera-beta → zera. Backup: %s", promoted, backup_dir)
     else:
-        print("ℹ️ Бета среда и так не существовала.")
+        print("ℹ️  Нет файлов для promote")
+    return 0
+
+
+def rollback_beta() -> int:
+    """Сбрасывает zera-beta/config.yaml к дефолтному состоянию."""
+    config = BETA_DIR / "config.yaml"
+    if not config.exists():
+        print("ℹ️  zera-beta/config.yaml не существует — rollback не нужен")
+        return 0
+
+    # Восстанавливаем из последнего backup если есть
+    backups = sorted(BACKUP_BASE.glob("pre_promote_*")) if BACKUP_BASE.exists() else []
+    if backups:
+        last_backup = backups[-1] / "config.yaml"
+        if last_backup.exists():
+            shutil.copy2(str(last_backup), str(config))
+            print(f"✅ Rollback: zera-beta/config.yaml восстановлен из {last_backup}")
+            logging.info("Rollback: restored zera-beta config from %s", last_backup)
+            return 0
+
+    print("ℹ️  Нет backup для rollback — zera-beta остаётся как есть")
+    logging.info("Rollback: no backup found, zera-beta unchanged")
+    return 0
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Использование: python beta_manager.py [setup|promote|rollback]")
         sys.exit(1)
-        
-    command = sys.argv[1]
-    if command == "setup":
-        setup_beta()
-    elif command == "promote":
-        promote_beta()
-    elif command == "rollback":
-        rollback_beta()
+
+    cmd = sys.argv[1]
+    if cmd == "setup":
+        sys.exit(setup_beta())
+    elif cmd == "promote":
+        sys.exit(promote_beta())
+    elif cmd == "rollback":
+        sys.exit(rollback_beta())
     else:
-        print(f"Неизвестная команда: {command}")
+        print(f"Неизвестная команда: {cmd}")
+        sys.exit(1)
