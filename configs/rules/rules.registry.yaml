@@ -1,7 +1,7 @@
-version: "1.0.0"
+version: "1.1.0"
 status: active
 source_of_truth: "configs/rules/rules.registry.yaml"
-last_verified: "2026-04-12"
+last_verified: "2026-04-16"
 
 human_read_order:
   - "WORKSPACE_OPS"
@@ -9,6 +9,9 @@ human_read_order:
   - "GLOBAL_RULE_RU"
   - "LEGACY_PROTECTION"
   - "GOVERNANCE_REGISTRY"
+  - "SKILLS_PROTOCOL"
+  - "DESIGN_DNA"
+  - "OPERATING_POLICIES"
 
 entries:
   - id: "WORKSPACE_OPS"
@@ -70,3 +73,81 @@ entries:
     status: "active"
     source_of_truth: true
     last_verified: "2026-04-13"
+
+  - id: "EXECUTION_TRUTH_CONTRACT"
+    title: "Execution Truth Contract"
+    path: "configs/rules/EXECUTION_TRUTH_CONTRACT.md"
+    role: "rule_document"
+    layer: "L2"
+    priority: 5
+    required: true
+    category: "execution_integrity"
+    tier_enforcement: "C1+"
+    consumer: ["human", "agent", "runtime"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-14"
+
+  - id: "TOOL_GROUNDED_RESPONSE_RULES"
+    title: "Tool-Grounded Response Rules"
+    path: "configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md"
+    role: "rule_document"
+    layer: "L2"
+    priority: 5
+    required: true
+    category: "execution_integrity"
+    tier_enforcement: "C1+"
+    consumer: ["human", "agent", "runtime"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-14"
+
+  - id: "TASK_PROGRESS_PROTOCOL"
+    title: "Task Progress Protocol"
+    path: "configs/tooling/TASK_PROGRESS_PROTOCOL.yaml"
+    role: "configuration"
+    layer: "L3"
+    priority: 5
+    required: true
+    category: "execution_integrity"
+    tier_enforcement: "C1+"
+    consumer: ["human", "agent", "runtime"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-14"
+
+  - id: "SKILLS_PROTOCOL"
+    title: "Skills System Protocol (L3)"
+    path: "configs/rules/04_SKILLS_PROTOCOL.md"
+    role: "rule_document"
+    layer: "L3"
+    priority: 25
+    required: true
+    consumer: ["human", "agent"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-16"
+
+  - id: "DESIGN_DNA"
+    title: "Design DNA — Premium by Default (L3)"
+    path: "configs/rules/05_DESIGN_DNA.md"
+    role: "rule_document"
+    layer: "L3"
+    priority: 26
+    required: true
+    consumer: ["human", "agent"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-16"
+
+  - id: "OPERATING_POLICIES"
+    title: "Operating Policies & Protocols (L3)"
+    path: "configs/rules/06_OPERATING_POLICIES.md"
+    role: "rule_document"
+    layer: "L3"
+    priority: 27
+    required: true
+    consumer: ["human", "agent", "runtime"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-04-16"
