@@ -7,6 +7,9 @@ __pycache__/
 dist/
 build/
 *.log
+# Large backups
+sandbox/runtime/migrations/*/external_runtime_backups/
+sandbox/runtime/migrations/**/*.tar.gz
 /logs/
 /outputs/
 /tmp/
