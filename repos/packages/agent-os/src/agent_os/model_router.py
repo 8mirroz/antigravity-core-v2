@@ -233,6 +233,24 @@ class UnifiedRouter(ModelRouter):
         providers_json = self._read_json_mapping(self.repo_root / "configs/tooling/model_providers.json")
         return router_yaml, models_yaml, providers_json
 
+    def _v4_budget_row(self, complexity: str) -> dict[str, Any]:
+        complexity_key = self._normalize_complexity(complexity)
+        budget_yaml = self._read_yaml_mapping(self.repo_root / "configs/orchestrator/budgets.yaml")
+        budgets = budget_yaml.get("budgets") if isinstance(budget_yaml, dict) else {}
+        per_complexity = budgets.get("per_complexity") if isinstance(budgets, dict) else {}
+        if isinstance(per_complexity, dict):
+            row = per_complexity.get(complexity_key)
+            if isinstance(row, dict) and row:
+                return row
+
+        _, _, providers_json = self._load_v4_sources()
+        providers_budgets = ((providers_json.get("budgets") or {}).get("per_complexity")) or {}
+        if isinstance(providers_budgets, dict):
+            row = providers_budgets.get(complexity_key)
+            if isinstance(row, dict) and row:
+                return row
+        return {}
+
     def _v4_complexity_row(self, complexity: str) -> dict | None:
         _, _, providers_json = self._load_v4_sources()
         budgets = (((providers_json.get("budgets") or {}).get("per_complexity")) or {})
@@ -294,11 +312,7 @@ class UnifiedRouter(ModelRouter):
         provider_tier = self._path_to_provider_tier(orchestration_path, complexity)
         model_tier = self._path_to_model_tier(orchestration_path, complexity)
 
-        budgets_cfg = (((providers_json.get("budgets") or {}).get("per_complexity")) or {})
-        budget_row = {}
-        if isinstance(budgets_cfg, dict):
-            raw_row = budgets_cfg.get(complexity) or budgets_cfg.get(provider_tier) or {}
-            budget_row = raw_row if isinstance(raw_row, dict) else {}
+        budget_row = self._v4_budget_row(complexity)
         max_total_tokens = int(budget_row.get("max_total_tokens", budget_row.get("token_budget", 20000)))
         max_input_tokens = int(budget_row.get("max_input_tokens", max_total_tokens))
         max_output_tokens = int(budget_row.get("max_output_tokens", max(1, int(max_total_tokens * 0.25))))

@@ -162,6 +162,7 @@
         "memory",
         "context7",
         "stitch",
+        "magic21st",
         "magicui"
       ]
     },
@@ -177,7 +178,6 @@
         "openrouter",
         "mcp-antigravity-context",
         "antigravity-disk",
-        "antigravity-semantic",
         "antigravity-memory",
         "zera-disk",
         "zera-memory"

@@ -3,18 +3,21 @@
 Правило: автозагрузка skills идёт **только** из `.agent/skills/`.  
 `.agent/skills/` публикуется из этого файла командой `swarmctl publish-skills`.
 
-## Domain (8)
+## Domain (10)
 - `configs/skills/design-system-architect`
 - `configs/skills/ui-premium`
 - `configs/skills/visual-intelligence`
+- `configs/skills/21st-magic-mcp`
+- `configs/skills/21st-agents-sdk`
 - `configs/skills/telegram-bot`
 - `configs/skills/telegram-miniapp`
 - `configs/skills/telegram-payments`
 - `configs/skills/e-commerce`
 - `configs/skills/memfree-engine`
 
-## Superpowers (21)
+## Superpowers (22)
 - `configs/skills/superpowers/systematic-debugging`
+- `configs/skills/lm-studio-subagent-delegation`
 - `configs/skills/superpowers/writing-plans`
 - `configs/skills/superpowers/executing-plans`
 - `configs/skills/superpowers/brainstorming`

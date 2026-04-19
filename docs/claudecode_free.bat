@@ -150,7 +150,8 @@ if [[ "${ROUTER_ENABLE_MCP}" == "1" ]]; then
   for cfg in \
     "${REPO_ROOT}/configs/tooling/mcpServers/omniroute.json" \
     "${REPO_ROOT}/configs/tooling/mcpServers/agent-pool.json" \
-    "${REPO_ROOT}/configs/tooling/mcpServers/lightrag.json"; do
+    "${REPO_ROOT}/configs/tooling/mcpServers/lightrag.json" \
+    "${REPO_ROOT}/configs/tooling/mcpServers/magic21st.json"; do
     if [[ -f "${cfg}" ]]; then
       MCP_CONFIG_FILES+=("${cfg}")
     fi

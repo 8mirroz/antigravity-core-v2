@@ -22,16 +22,16 @@ budgets:
 
   per_complexity:
     C1:
+      max_total_tokens: 4000
+      max_input_tokens: 3000
+      max_output_tokens: 1000
+      max_cost_usd: 0.02
+      alert_at_pct: 0.80
+    C2:
       max_total_tokens: 8000
       max_input_tokens: 6000
       max_output_tokens: 2000
       max_cost_usd: 0.05
-      alert_at_pct: 0.80
-    C2:
-      max_total_tokens: 20000
-      max_input_tokens: 16000
-      max_output_tokens: 4000
-      max_cost_usd: 0.15
       alert_at_pct: 0.80
     C3:
       max_total_tokens: 60000

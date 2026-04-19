@@ -1,0 +1,14 @@
+{
+  "magic21st": {
+    "description": "21st.dev Magic MCP server — generate multiple UI variations from natural language",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@21st-dev/magic@latest"
+    ],
+    "env": {
+      "API_KEY": "${MAGIC21ST_API_KEY}"
+    }
+  }
+}
+

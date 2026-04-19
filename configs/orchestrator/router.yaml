@@ -13,20 +13,20 @@ routing:
   tiers:
     C1:
       name: "Trivial"
-      description: "1 file, <50 lines, no deps, no logic change"
+      description: "1 file, no deps, no logic change"
       workflow: "configs/registry/workflows/path-fast.yaml"
       primary_model: "$MODEL_LOCAL_COMPACT"
-      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_MULTIPURPOSE"]
-      max_tools: 8
+      fallback_chain: ["$MODEL_FAST_PRIMARY"]
+      max_tools: 4
       runtime: "agent_os_python"
 
     C2:
       name: "Simple"
       description: "1-3 files, single module, local logic only"
       workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_FAST_PRIMARY"
-      fallback_chain: ["$MODEL_LOCAL_MULTIPURPOSE", "$MODEL_LOCAL_COMPACT"]
-      max_tools: 12
+      primary_model: "$MODEL_LOCAL_MULTIPURPOSE"
+      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_COMPACT"]
+      max_tools: 8
       runtime: "agent_os_python"
 
     C3:
@@ -117,5 +117,4 @@ adaptation:
     enabled: true
     target_dir: "docs/ki/"
     min_complexity: "C3"
-
 

@@ -7,7 +7,7 @@ version: "4.2"
 
 defaults:
   complexity: "C2"
-  max_tools: 12
+  max_tools: 8
   ralph_loop_enabled: false
   human_audit_required: false
   council_required: false
@@ -18,8 +18,8 @@ defaults:
   openrouter_fallback: "c4_c5_or_quality_failure"
   execution_channel: "auto"
   transport_preference: "gateway-first"
-  token_budget: 20000
-  cost_budget_usd: 0.15
+  token_budget: 8000
+  cost_budget_usd: 0.05
   max_parallel_agents: 1
   timeout_minutes: 25
   runtime: "agent_os_python"

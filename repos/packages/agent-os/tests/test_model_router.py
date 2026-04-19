@@ -27,6 +27,19 @@ class TestModelRouter(unittest.TestCase):
         self.assertIn("telemetry", out)
         self.assertIn("max_total_tokens", out["telemetry"])
 
+    def test_fast_tiers_use_light_budgets_and_local_first_models(self) -> None:
+        c1 = self.unified_router.route("T1", "C1")
+        self.assertEqual(c1["max_tools"], 4)
+        self.assertEqual(c1["primary_model"], "ollama/gemma4:e2b")
+        self.assertEqual(c1["telemetry"]["max_total_tokens"], 4000)
+        self.assertEqual(c1["telemetry"]["max_cost_usd"], 0.02)
+
+        c2 = self.unified_router.route("T3", "C2")
+        self.assertEqual(c2["max_tools"], 8)
+        self.assertEqual(c2["primary_model"], "ollama/qwen3.5:9b-q4_K_M")
+        self.assertEqual(c2["telemetry"]["max_total_tokens"], 8000)
+        self.assertEqual(c2["telemetry"]["max_cost_usd"], 0.05)
+
     def test_budget_guard_blocks_excess(self) -> None:
         with self.assertRaises(BudgetExceededError):
             self.unified_router.route("T3", context={"token_budget": 1, "cost_budget": 0.00001})
