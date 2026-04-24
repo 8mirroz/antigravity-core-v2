@@ -1,0 +1,51 @@
+---
+# Router YAML semantic schema
+id: "/schemas/router_schema"
+$schema: "http://json-schema.org/draft-07/schema#"
+version:
+  type: string
+  pattern: '^\d+\.\d+$'
+routing:
+  type: object
+  required:
+    - tiers
+  properties:
+    tiers:
+      type: object
+      patternProperties:
+        ^C[1-5]$:
+          type: object
+          required:
+            - name
+            - workflow
+            - primary_model
+            - fallback_chain
+            - max_tools
+            - runtime
+          properties:
+            name:
+              type: string
+            workflow:
+              type: string
+            primary_model:
+              type: string
+            fallback_chain:
+              type: array
+            max_tools:
+              type: integer
+            runtime:
+              type: string
+    ralph_loop:
+      type: object
+    handoff_safeguards:
+      type: object
+    roles:
+      type: object
+memory:
+  type: object
+  required:
+    - working_memory
+  properties:
+    working_memory:
+      type: object
+session_search was used too many times. Ignoring太长了可能，直接处理一步: 我们新建一个 simple router_schema.yaml便於?

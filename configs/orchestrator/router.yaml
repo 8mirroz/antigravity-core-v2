@@ -1,120 +1,111 @@
-# Antigravity Core Router Configuration
-# Version: 4.2 — Unified Registry Edition
-# Source of truth for: task routing, tier definitions, model selection, workflow assignment
-# Completion gates: configs/orchestrator/completion_gates.yaml
-# Model aliases: configs/orchestrator/models.yaml
-# Role contracts: configs/orchestrator/role_contracts/
-# Registry: configs/registry/
-# DO NOT duplicate routing logic in routing.yaml or BUILD_PROFILE.md — this file wins.
-
-version: "4.2"
-
+version: '4.2'
 routing:
   tiers:
     C1:
-      name: "Trivial"
-      description: "1 file, no deps, no logic change"
-      workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_LOCAL_COMPACT"
-      fallback_chain: ["$MODEL_FAST_PRIMARY"]
+      name: Trivial
+      description: 1 file, no deps, no logic change
+      workflow: configs/registry/workflows/path-fast.yaml
+      primary_model: $MODEL_LOCAL_COMPACT
+      fallback_chain:
+      - $MODEL_LOCAL_COMPACT
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_LOCAL_MULTIPURPOSE
       max_tools: 4
-      runtime: "agent_os_python"
-
+      runtime: agent_os_python
     C2:
-      name: "Simple"
-      description: "1-3 files, single module, local logic only"
-      workflow: "configs/registry/workflows/path-fast.yaml"
-      primary_model: "$MODEL_LOCAL_MULTIPURPOSE"
-      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_COMPACT"]
+      name: Simple
+      description: 1-3 files, single module, local logic only
+      workflow: configs/registry/workflows/path-fast.yaml
+      primary_model: $MODEL_LOCAL_MULTIPURPOSE
+      fallback_chain:
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_LOCAL_COMPACT
       max_tools: 8
-      runtime: "agent_os_python"
-
+      runtime: agent_os_python
     C3:
-      name: "Medium"
-      description: "3-10 files, tests required, integration touchpoints"
-      workflow: "configs/registry/workflows/path-quality.yaml"
-      primary_model: "$MODEL_ENGINEER_PRIMARY"
-      fallback_chain: ["$MODEL_ENGINEER_STABILITY", "$MODEL_ENGINEER_POWER"]
+      name: Medium
+      description: 3-10 files, tests required, integration touchpoints
+      workflow: configs/registry/workflows/path-quality.yaml
+      primary_model: $MODEL_ENGINEER_PRIMARY
+      fallback_chain:
+      - $MODEL_ENGINEER_STABILITY
+      - $MODEL_ENGINEER_POWER
       max_tools: 20
-      runtime: "agent_os_python"
+      runtime: agent_os_python
       ralph_loop:
         enabled: true
         iterations: 3
-
     C4:
-      name: "Complex"
-      description: "Cross-domain, architecture + data + UI, API changes"
-      workflow: "configs/registry/workflows/path-swarm.yaml"
-      primary_model: "$MODEL_ARCHITECT_PRIMARY"
-      fallback_chain: ["$MODEL_ARCHITECT_STABILITY", "$MODEL_ARCHITECT_POWER"]
+      name: Complex
+      description: Cross-domain, architecture + data + UI, API changes
+      workflow: configs/registry/workflows/path-swarm.yaml
+      primary_model: $MODEL_ARCHITECT_PRIMARY
+      fallback_chain:
+      - $MODEL_ARCHITECT_STABILITY
+      - $MODEL_ARCHITECT_POWER
       max_tools: 35
-      runtime: "agent_os_python"
+      runtime: agent_os_python
       ralph_loop:
         enabled: true
         iterations: 5
       human_audit_required: true
-
     C5:
-      name: "Critical"
-      description: "Security, production infra, payments, high uncertainty"
-      workflow: "configs/registry/workflows/path-swarm.yaml"
-      primary_model: "$MODEL_ARCHITECT_PRIMARY"
-      fallback_chain: ["$MODEL_ARCHITECT_STABILITY", "$MODEL_ARCHITECT_POWER"]
+      name: Critical
+      description: Security, production infra, payments, high uncertainty
+      workflow: configs/registry/workflows/path-swarm.yaml
+      primary_model: $MODEL_ARCHITECT_PRIMARY
+      fallback_chain:
+      - $MODEL_ARCHITECT_STABILITY
+      - $MODEL_ARCHITECT_POWER
       max_tools: 50
-      runtime: "agent_os_python"
+      runtime: agent_os_python
       human_audit_required: true
       council_required: true
-
   ralph_loop:
     global_enabled: true
-    min_complexity: "C3"
+    min_complexity: C3
     scoring_threshold: 0.85
     max_iterations_cap: 7
-
   handoff_safeguards:
     max_chain_depth: 2
     forbid_cycles: true
     require_contract: true
-    contract_schema: "configs/registry/schemas/task.schema.yaml"
-
+    contract_schema: configs/registry/schemas/task.schema.yaml
   roles:
-    contracts_path: "configs/orchestrator/role_contracts/"
+    contracts_path: configs/orchestrator/role_contracts/
     enforce_contracts: true
     conflict_detection:
       enabled: true
       auto_resolve: true
       escalation_on_repeat: true
-
 memory:
   working_memory:
     max_entries: 50
     ttl_hours: 24
-    path: ".agent/memory/working_memory.json"
+    path: .agent/memory/working_memory.json
   retrieval:
-    engine: "hybrid"
-    semantic_backend: "lightrag"
-    index_path: ".agent/memory/indexes/"
+    engine: hybrid
+    semantic_backend: lightrag
+    index_path: .agent/memory/indexes/
     min_confidence: 0.3
     fallback_to_general: true
   unified_fabric:
     enabled: true
-    bridge_package: "@antigravity/memory-bridge"
+    bridge_package: '@antigravity/memory-bridge'
     systems:
-      - design-memory
-      - lightrag
-      - bm25
-      - obsidian
+    - design-memory
+    - lightrag
+    - bm25
+    - obsidian
     sync_policy:
-      design_to_lightrag: "on_decision_record"
-      design_to_bm25: "on_decision_record"
-      design_to_obsidian: "daily"
-
+      design_to_lightrag: on_decision_record
+      design_to_bm25: on_decision_record
+      design_to_obsidian: daily
 adaptation:
   enabled: true
   retro_capture: true
-  pattern_cache_path: ".agent/memory/patterns/"
+  pattern_cache_path: .agent/memory/patterns/
   self_learning_loop:
     enabled: true
-    target_dir: "docs/ki/"
-    min_complexity: "C3"
-
+    target_dir: docs/ki/
+    min_complexity: C3

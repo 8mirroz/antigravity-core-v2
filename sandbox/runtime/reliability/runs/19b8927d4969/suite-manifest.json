@@ -1,0 +1,52 @@
+{
+  "run_id": "19b8927d4969",
+  "generated_at": "2026-04-24T22:10:09.981347+00:00",
+  "suites": [
+    {
+      "suite": "benchmark",
+      "blocking": false,
+      "trigger": [
+        "scheduled",
+        "manual"
+      ],
+      "timeout_seconds": 1200,
+      "expected_artifacts": [
+        "suite-manifest.json",
+        "failure-summary.json",
+        "events.jsonl",
+        "benchmark-summary.json"
+      ],
+      "buckets": [
+        {
+          "id": "benchmark-report",
+          "owner": "reliability-platform",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 configs/tooling/analyze_benchmark.py --config configs/tooling/benchmark_config.json --suite-manifest configs/tooling/benchmark_suite.json",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        },
+        {
+          "id": "benchmark-gate",
+          "owner": "reliability-platform",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "python3 configs/tooling/analyze_benchmark.py --config configs/tooling/benchmark_config.json --suite-manifest configs/tooling/benchmark_suite.json --strict",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        }
+      ]
+    }
+  ],
+  "dry_run": false
+}

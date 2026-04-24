@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-04-24T22:10:09.981055+00:00",
+  "suite": "benchmark",
+  "status": "failed",
+  "buckets": [
+    {
+      "id": "benchmark-report",
+      "owner": "reliability-platform",
+      "kind": "shell",
+      "cwd": ".",
+      "command": "python3 configs/tooling/analyze_benchmark.py --config configs/tooling/benchmark_config.json --suite-manifest configs/tooling/benchmark_suite.json",
+      "status": "failed",
+      "exit_code": 1
+    }
+  ]
+}
