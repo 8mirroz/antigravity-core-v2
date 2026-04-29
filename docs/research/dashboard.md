@@ -1,31 +1,31 @@
 # Исследовательский Дашборд
 
-> Обновлено: 2026-04-29 14:41 (авто)
+> Обновлено: 2026-04-29 15:41 (авто)
 
 ## Активные циклы
 
-> Статус: 🟢 Система активна — 43 задачи запланировано
+> Статус: 🟢 Система активна — 40 scheduled, 2 на паузе, 7 с ошибками
 
 | Цикл | Статус | Последний запуск | Расписание |
 |------|--------|------------------|------------|
-| ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution | 🟢 scheduled | 2026-04-29 14:39 | every 1m |
-| 🧘 philosophy_loop | 🟢 scheduled | 2026-04-29 14:39 | */1 * * * * |
-| 🔀 philosophical_cycle (kilocode) | 🟢 scheduled | 2026-04-29 14:36 | */5 * * * * |
-| 🔀 philosophical_cycle (openrouter) | 🟢 scheduled | 2026-04-29 14:39 | every 5m |
-| 🔮 philosophy_infinite_loop | 🟢 scheduled | 2026-04-29 14:36 | */5 * * * * |
-| ⚠️ infinite_philosophy_loop | 🟢 scheduled | 2026-04-29 14:39 | */1 * * * * |
-| 💭 Infinite Reflection Cycle (5min) | 🟢 scheduled | 2026-04-29 14:36 | */5 * * * * |
-| 📚 ZERA ZERO-IDLE: Memory Sync Marathon | 🟢 scheduled | 2026-04-29 14:16 | every 30m |
-| 🔎 ZERA ZERO-IDLE: Pattern Hunter | 🟢 scheduled | 2026-04-29 14:27 | every 45m |
-| 🏰 ZERA ZERO-IDLE: Knowledge Fortress | 🟢 scheduled | 2026-04-29 13:59 | every 60m |
-| 🔄 Continuous Self-Improvement Loop | 🟢 scheduled | 2026-04-29 14:31 | */10 * * * * |
-| 🤖 Agentic CI (inf loop) | 🟢 scheduled | 2026-04-29 14:00 | 0 * * * * |
-| 📊 Dashboard Auto-Updater | 🟢 scheduled | 2026-04-29 14:31 | */10 * * * * |
-| 👁️ System Idle Detector | 🟢 scheduled | 2026-04-29 14:31 | */10 * * * * |
-| 🌑 Infinite Philosophical Dialogue - Love, War, Time | 🟢 scheduled | 2026-04-29 14:31 | */30 * * * * |
-| 🔄 Zera Memory Evolution Sync | 🟢 scheduled | 2026-04-29 12:52 | every 120m |
-| 🔮 philosophical-dialogue-cycle | 🟢 scheduled | 2026-04-29 12:50 | every 120m |
-| 🔄 philosophy_loop_retry | 🟢 scheduled | 2026-04-29 14:31 | */10 * * * * |
+| ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution | 🟢 scheduled | 2026-04-29 15:31 | every 1m |
+| 🧘 philosophy_loop | 🟢 scheduled | 2026-04-29 15:32 | */1 * * * * |
+| 🔀 philosophical_cycle (kilocode) | 🟢 scheduled | 2026-04-29 15:40 | */5 * * * * |
+| 🔀 philosophical_cycle (openrouter) | 🔴 error | 2026-04-29 15:40 | every 5m |
+| 🔮 philosophy_infinite_loop | 🔴 error | 2026-04-29 15:40 | */5 * * * * |
+| ⚠️ infinite_philosophy_loop | 🔴 error | 2026-04-29 15:31 | */1 * * * * |
+| 💭 Infinite Reflection Cycle (5min) | 🟢 scheduled | 2026-04-29 15:39 | */5 * * * * |
+| 📚 ZERA ZERO-IDLE: Memory Sync Marathon | 🟢 scheduled | 2026-04-29 15:22 | every 30m |
+| 🔎 ZERA ZERO-IDLE: Pattern Hunter | 🟢 scheduled | 2026-04-29 15:12 | every 45m |
+| 🏰 ZERA ZERO-IDLE: Knowledge Fortress | 🟢 scheduled | 2026-04-29 15:02 | every 60m |
+| 🔄 Continuous Self-Improvement Loop | 🟢 scheduled | 2026-04-29 15:31 | */10 * * * * |
+| 🤖 Agentic CI (inf loop) | 🟢 scheduled | 2026-04-29 15:03 | 0 * * * * |
+| 📊 Dashboard Auto-Updater | 🟢 scheduled | 2026-04-29 15:32 | */10 * * * * |
+| 👁️ System Idle Detector | 🟢 scheduled | 2026-04-29 15:31 | */10 * * * * |
+| 🌑 Infinite Philosophical Dialogue - Love, War, Time | 🟢 scheduled | 2026-04-29 15:34 | */30 * * * * |
+| 🔄 Zera Memory Evolution Sync | 🟢 scheduled | 2026-04-29 14:53 | every 120m |
+| 🔮 philosophical-dialogue-cycle | 🔴 error | 2026-04-29 14:52 | every 120m |
+| 🔄 philosophy_loop_retry | 🟢 scheduled | 2026-04-29 15:40 | */10 * * * * |
 | 📦 Сбор и анализ билдов для саморазвития Зеры | 🟢 scheduled | 2026-04-28 19:04 | every 1440m |
 | 💻 Source Analyst — Deep Repo Analysis | 🟢 scheduled | 2026-04-28 19:04 | every 1440m |
 | 🧹 Knowledge Daily Hygiene | 🟢 scheduled | 2026-04-29 08:01 | 0 8 * * * |
@@ -44,10 +44,10 @@
 | 🔍 Improvement: Skill Audit | 🟢 scheduled | 2026-04-18 04:05 | 0 4 * * 6 |
 | 🔮 Infinite Philosophical Dialogue - Love War Time | 🟢 scheduled | 2026-04-29 12:36 | every 360m |
 | 🔮 философский-диалог-любовь-война-время | 🟢 scheduled | 2026-04-29 12:35 | every 360m |
-| 🔄 New Philosophy Loop - Love, War, Time | 🟢 scheduled | 2026-04-29 14:39 | */1 * * * * |
-| 🔄 philosophy_cycle_job | 🟢 scheduled | 2026-04-29 14:39 | */1 * * * * |
-| 🔄 philosophy_loop (alt) | 🟢 scheduled | 2026-04-29 14:39 | */1 * * * * |
-| 🔄 infinite-philosophical-dialogue-loop | 🟢 scheduled | 2026-04-29 14:27 | every 30m |
+| 🔄 New Philosophy Loop - Love, War, Time | 🔴 error | 2026-04-29 15:31 | */1 * * * * |
+| 🔄 philosophy_cycle_job | 🔴 error | 2026-04-29 15:31 | */1 * * * * |
+| 🔄 philosophy_loop (alt) | 🔴 error | 2026-04-29 15:31 | */1 * * * * |
+| 🔄 infinite-philosophical-dialogue-loop | 🟢 scheduled | 2026-04-29 15:38 | every 30m |
 | 🦋 zera-self-evolution-cycle | 🟡 paused | — | every 1m |
 | 🔄 Zera Self-Evolution Cycle | 🟡 paused | — | * * * * * |
 | ✅ Repo Scout — Research Zera & Antigravity Core | ✅ completed | 2026-04-15 14:25 | once |
@@ -55,42 +55,36 @@
 ## Статистика выполненных задач
 
 - Всего задач: **43**
-- 🟢 Активных (scheduled): **35**
+- 🟢 Активных (scheduled): **40**
 - 🟡 На паузе (paused): **2**
 - 🔴 С ошибкой (error): **7**
 - ✅ Завершено (completed): **1**
-- ✅ Успешно выполнено (last_status=ok): **27**
+- ✅ Успешно выполнено (last_status=ok): **30**
 
 ## Следующие задачи
 
-### Ближайшие (14:41–14:50)
-- 📅 2026-04-29 14:41 — ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution
-- 📅 2026-04-29 14:41 — 🧘 philosophy_loop
-- 📅 2026-04-29 14:41 — ⚠️ infinite_philosophy_loop
-- 📅 2026-04-29 14:41 — 🔄 New Philosophy Loop - Love, War, Time
-- 📅 2026-04-29 14:41 — 🔄 philosophy_cycle_job
-- 📅 2026-04-29 14:41 — 🔄 philosophy_loop (alt)
-- 📅 2026-04-29 14:41 — 🔮 philosophy_infinite_loop
-- 📅 2026-04-29 14:41 — 🔀 philosophical_cycle (openrouter)
-- 📅 2026-04-29 14:45 — 💭 Infinite Reflection Cycle (5min)
-- 📅 2026-04-29 14:45 — 🔀 philosophical_cycle (kilocode)
-- 📅 2026-04-29 14:45 — 🔮 philosophy_infinite_loop
-- 📅 2026-04-29 14:45 — 🔮 философский-диалог-любовь-война-время
-- 📅 2026-04-29 14:46 — 📚 ZERA ZERO-IDLE: Memory Sync Marathon
-
-### Среднесрочные (14:50–20:00)
-- 📅 2026-04-29 14:50 — 📊 Dashboard Auto-Updater
-- 📅 2026-04-29 14:50 — 👁️ System Idle Detector
-- 📅 2026-04-29 14:50 — 🔄 philosophy_loop_retry
-- 📅 2026-04-29 14:50 — 🔄 Continuous Self-Improvement Loop
-- 📅 2026-04-29 14:52 — 🔄 Zera Memory Evolution Sync
-- 📅 2026-04-29 14:59 — 🏰 ZERA ZERO-IDLE: Knowledge Fortress
-- 📅 2026-04-29 15:00 — 🤖 Agentic CI (inf loop)
-- 📅 2026-04-29 15:12 — 🔎 ZERA ZERO-IDLE: Pattern Hunter
-- 📅 2026-04-29 15:27 — 🔄 infinite-philosophical-dialogue-loop
-- 📅 2026-04-29 15:39 — ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution
+### Ближайшие (15:41–15:50)
+- 📅 2026-04-29 15:41 — ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution
 - 📅 2026-04-29 15:41 — 🧘 philosophy_loop
-- 📅 2026-04-29 16:39 — ⚡ ZERA ZERO-IDLE: Infinite Self-Evolution
+- 📅 2026-04-29 15:41 — 🔄 New Philosophy Loop - Love, War, Time
+- 📅 2026-04-29 15:41 — 🔄 philosophy_cycle_job
+- 📅 2026-04-29 15:41 — 🔄 philosophy_loop (alt)
+- 📅 2026-04-29 15:41 — ⚠️ infinite_philosophy_loop
+- 📅 2026-04-29 15:45 — 🔀 philosophical_cycle (openrouter)
+- 📅 2026-04-29 15:45 — 🔀 philosophical_cycle (kilocode)
+- 📅 2026-04-29 15:45 — 🔮 философский-диалог-любовь-война-время
+
+### Среднесрочные (15:41–20:00)
+- 📅 2026-04-29 15:50 — 📊 Dashboard Auto-Updater
+- 📅 2026-04-29 15:50 — 👁️ System Idle Detector
+- 📅 2026-04-29 15:50 — 🔄 philosophy_loop_retry
+- 📅 2026-04-29 15:50 — 🔄 Continuous Self-Improvement Loop
+- 📅 2026-04-29 15:52 — 📚 ZERA ZERO-IDLE: Memory Sync Marathon
+- 📅 2026-04-29 15:57 — 🔎 ZERA ZERO-IDLE: Pattern Hunter
+- 📅 2026-04-29 16:00 — 🤖 Agentic CI (inf loop)
+- 📅 2026-04-29 16:00 — 🌑 Infinite Philosophical Dialogue - Love, War, Time
+- 📅 2026-04-29 16:02 — 🏰 ZERA ZERO-IDLE: Knowledge Fortress
+- 📅 2026-04-29 16:53 — 🔄 Zera Memory Evolution Sync
 - 📅 2026-04-29 18:35 — 🔮 философский-диалог-любовь-война-время
 - 📅 2026-04-29 18:36 — 🧠 Zera Self-Evolution Memory Update
 - 📅 2026-04-29 18:36 — 🔮 Infinite Philosophical Dialogue - Love War Time
@@ -117,10 +111,14 @@
 ### Ожидают внимания
 - 🔧 Запустить zera-self-evolution-cycle (на паузе)
 - 🔧 Запустить Zera Self-Evolution Cycle (на паузе)
-- ⚠️ философский-диалог-любовь-война-время — delivery error (Telegram недоступен, работает локально)
-- ⚠️ philosophy_infinite_loop — delivery error (Telegram недоступен, работает локально)
-- ⚠️ philosophy_cycle_job — delivery error (Telegram недоступен, работает локально)
+- ⚠️ infinite_philosophy_loop — error (API)
+- ⚠️ philosophical_cycle (openrouter) — error (API)
+- ⚠️ philosophy_infinite_loop — error (API)
+- ⚠️ philosophical-dialogue-cycle — error (API)
+- ⚠️ New Philosophy Loop - Love, War, Time — error (API)
+- ⚠️ philosophy_cycle_job — error (API delivery)
+- ⚠️ philosophy_loop (alt) — error (API)
 
 ---
 
-*Дашборд обновлен автоматически 2026-04-29 14:41*
+*Дашборд обновлен автоматически 2026-04-29 15:41*

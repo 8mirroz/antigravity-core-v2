@@ -1,6 +1,6 @@
 # Implementation Plan - Eggent Pack MVP Integration
 
-Goal: integrate `docs/AntiQ v3/antigravity_eggent_pack` as a compatibility layer on top of `agent-os` without runtime dependency on upstream Eggent.
+Goal: integrate `docs/antiq-v3/antigravity_eggent_pack` as a compatibility layer on top of `agent-os` without runtime dependency on upstream Eggent.
 
 ## User Review Required
 - [ ] Confirm command names: `eggent-route`, `eggent-escalate`, `eggent-design-route`
@@ -80,7 +80,7 @@ Goal: integrate `docs/AntiQ v3/antigravity_eggent_pack` as a compatibility layer
 - [x] Add setup env and CLI usage.
 - [x] Add end-to-end flow example.
 
-#### [MODIFY] `docs/AntiQ v3/antigravity_eggent_pack/README.md`
+#### [MODIFY] `docs/antiq-v3/antigravity_eggent_pack/README.md`
 - [x] Add `agent-os` compatibility section.
 - [x] Add quickstart with `swarmctl eggent-*` commands.
 
