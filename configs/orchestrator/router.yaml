@@ -10,6 +10,7 @@ routing:
       - $MODEL_LOCAL_COMPACT
       - $MODEL_FAST_PRIMARY
       - $MODEL_LOCAL_MULTIPURPOSE
+      - $MODEL_FAST_SECONDARY
       max_tools: 4
       runtime: agent_os_python
     C2:
@@ -19,8 +20,10 @@ routing:
       primary_model: $MODEL_LOCAL_MULTIPURPOSE
       fallback_chain:
       - $MODEL_FAST_PRIMARY
+      - $MODEL_LOCAL_MULTIPURPOSE
       - $MODEL_LOCAL_COMPACT
-      max_tools: 8
+      - $MODEL_ENGINEER_PRIMARY
+      max_tools: 10
       runtime: agent_os_python
     C3:
       name: Medium
@@ -28,26 +31,30 @@ routing:
       workflow: configs/registry/workflows/path-quality.yaml
       primary_model: $MODEL_ENGINEER_PRIMARY
       fallback_chain:
-      - $MODEL_ENGINEER_STABILITY
+      - $MODEL_ENGINEER_PRIMARY
       - $MODEL_ENGINEER_POWER
-      max_tools: 20
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_ENGINEER_STABILITY
+      max_tools: 25
       runtime: agent_os_python
       ralph_loop:
         enabled: true
-        iterations: 3
+        iterations: 4
     C4:
       name: Complex
       description: Cross-domain, architecture + data + UI, API changes
       workflow: configs/registry/workflows/path-swarm.yaml
       primary_model: $MODEL_ARCHITECT_PRIMARY
       fallback_chain:
-      - $MODEL_ARCHITECT_STABILITY
+      - $MODEL_ARCHITECT_PRIMARY
       - $MODEL_ARCHITECT_POWER
-      max_tools: 35
+      - $MODEL_ENGINEER_PRIMARY
+      - $MODEL_FAST_PRIMARY
+      max_tools: 40
       runtime: agent_os_python
       ralph_loop:
         enabled: true
-        iterations: 5
+        iterations: 6
       human_audit_required: true
     C5:
       name: Critical
@@ -63,9 +70,9 @@ routing:
       council_required: true
   ralph_loop:
     global_enabled: true
-    min_complexity: C3
-    scoring_threshold: 0.85
-    max_iterations_cap: 7
+    min_complexity: C2
+    scoring_threshold: 0.88
+    max_iterations_cap: 8
   handoff_safeguards:
     max_chain_depth: 2
     forbid_cycles: true
@@ -78,16 +85,21 @@ routing:
       enabled: true
       auto_resolve: true
       escalation_on_repeat: true
+  smart_model_routing:
+    enabled: true
+    fallback_threshold_chars: 200
+    performance_tracking: true
+    auto_tune: true
 memory:
   working_memory:
-    max_entries: 50
-    ttl_hours: 24
+    max_entries: 75
+    ttl_hours: 48
     path: .agent/memory/working_memory.json
   retrieval:
     engine: hybrid
     semantic_backend: lightrag
     index_path: .agent/memory/indexes/
-    min_confidence: 0.3
+    min_confidence: 0.35
     fallback_to_general: true
   unified_fabric:
     enabled: true
@@ -108,4 +120,4 @@ adaptation:
   self_learning_loop:
     enabled: true
     target_dir: docs/ki/
-    min_complexity: C3
+    min_complexity: C2
