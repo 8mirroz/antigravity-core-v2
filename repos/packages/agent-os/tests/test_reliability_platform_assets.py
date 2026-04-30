@@ -12,7 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
 
-ORCHESTRATOR_PATH = ROOT / "scripts" / "reliability_orchestrator.py"
+ORCHESTRATOR_PATH = ROOT / "scripts" / "internal" / "reliability_orchestrator.py"
 if not ORCHESTRATOR_PATH.exists():
     pytest.skip(f"Script not found: {ORCHESTRATOR_PATH}", allow_module_level=True)
 
@@ -26,7 +26,7 @@ def _load_module(name: str, path: Path):
     return module
 
 
-ORCHESTRATOR = _load_module("reliability_orchestrator", ROOT / "scripts" / "reliability_orchestrator.py")
+ORCHESTRATOR = _load_module("reliability_orchestrator", ORCHESTRATOR_PATH)
 VALIDATOR = _load_module("check_reliability_platform", ROOT / "scripts" / "validation" / "check_reliability_platform.py")
 
 

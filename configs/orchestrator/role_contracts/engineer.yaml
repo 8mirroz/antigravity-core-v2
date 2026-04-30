@@ -44,6 +44,11 @@ allowed_tools:
     - command_status
     - grep_search
 
+constraints:
+  token_budget: 10000
+  max_tool_calls: 40
+  max_files_modified: 8
+
 quality_gates:
   - "make repo-doctor passed"
   - "All relevant tests pass"

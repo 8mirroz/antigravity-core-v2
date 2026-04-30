@@ -83,6 +83,10 @@ class TestSwarmctlDoctor(unittest.TestCase):
             root / "configs/tooling/model_routing.json",
             json.dumps({"routing": []}),
         )
+        self._write(
+            root / "configs/rules/rules.registry.yaml",
+            json.dumps({"entries": []}),
+        )
 
         skill_dir = root / ".agent/skills/systematic-debugging"
         self._write(skill_dir / "SKILL.md", "# published skill\n")

@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-04-30T12:42:26.772119+00:00",
+  "suite": "doctor",
+  "status": "ok",
+  "buckets": [
+    {
+      "id": "swarmctl-doctor",
+      "owner": "agent-os",
+      "kind": "shell",
+      "cwd": ".",
+      "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor",
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "id": "wiki-doctor",
+      "owner": "wiki-core",
+      "kind": "shell",
+      "cwd": ".",
+      "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py wiki doctor --config configs/tooling/wiki_core.yaml --json",
+      "status": "ok",
+      "exit_code": 0
+    },
+    {
+      "id": "notebooklm-doctor",
+      "owner": "agent-os",
+      "kind": "shell",
+      "cwd": ".",
+      "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py notebooklm-doctor --json",
+      "status": "ok",
+      "exit_code": 0
+    }
+  ]
+}

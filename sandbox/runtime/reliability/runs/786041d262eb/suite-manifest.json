@@ -1,0 +1,66 @@
+{
+  "run_id": "786041d262eb",
+  "generated_at": "2026-04-30T12:38:24.657619+00:00",
+  "suites": [
+    {
+      "suite": "doctor",
+      "blocking": false,
+      "trigger": [
+        "nightly",
+        "manual"
+      ],
+      "timeout_seconds": 1200,
+      "expected_artifacts": [
+        "suite-manifest.json",
+        "failure-summary.json",
+        "events.jsonl",
+        "doctor-summary.json"
+      ],
+      "buckets": [
+        {
+          "id": "swarmctl-doctor",
+          "owner": "agent-os",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor",
+          "tests": [],
+          "debug_command": null,
+          "json_command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py harness-report --task 'reliability doctor summary'",
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        },
+        {
+          "id": "wiki-doctor",
+          "owner": "wiki-core",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py wiki doctor --config ../../../../configs/tooling/wiki_core.yaml --json",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        },
+        {
+          "id": "notebooklm-doctor",
+          "owner": "agent-os",
+          "kind": "shell",
+          "cwd": ".",
+          "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py notebooklm-doctor --json",
+          "tests": [],
+          "debug_command": null,
+          "json_command": null,
+          "allowed_exit_codes": [
+            0
+          ],
+          "quarantine": null
+        }
+      ]
+    }
+  ],
+  "dry_run": false
+}

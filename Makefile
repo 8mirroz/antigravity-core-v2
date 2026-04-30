@@ -53,7 +53,7 @@ doctor:
 
 repo-doctor:
 	@echo "→ Running Antigravity Repo Doctor (Hygiene + Governance)..."
-	@venv/bin/python3 scripts/maintenance/repo_doctor.py
+	@$(UV) python ../../../scripts/maintenance/repo_doctor.py --policy ../../../configs/governance/repository_policy.yaml
 
 debug-test:
 	@if [ -z "$(TEST)" ]; then echo "Usage: make debug-test TEST=<node>"; exit 2; fi

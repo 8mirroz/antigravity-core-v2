@@ -29,10 +29,12 @@ forbidden_from:
 handoff_triggers:
   - condition: "critical_risk_detected"
     target: "council"
-    contract: "configs/orchestrator/handoff_contract.json"
+    contract_template: "configs/orchestrator/handoff_contract.json"
   - condition: "architecture_drift_detected"
     target: "architect"
-    contract: "configs/orchestrator/handoff_contract.json"
+    contract_template: "configs/orchestrator/handoff_contract.json"
+
+escalation_path: "council"
 
 allowed_tools:
   policy: "read-mostly"
@@ -43,6 +45,11 @@ allowed_tools:
     - run_command
     - command_status
     - search_files
+
+constraints:
+  token_budget: 4000
+  max_tool_calls: 20
+  max_files_modified: 0
 
 quality_gates:
   - "Review report follows Phase C template"

@@ -218,7 +218,7 @@
         ".agent/workflows/project-bootstrap-guided.md",
         ".agent/workflows/polyglot-autoevo-routing.md",
         ".agent/workflows/drift-validator.md",
-        ".agent/workflows/swarm-review.md"
+        ".agent/workflows/legacy/swarm-review.md"
       ],
       "post_actions": [
         "self-learning-retro.md",
@@ -278,18 +278,18 @@
         "repo-memory-refresh.md",
         "triage.md",
         "task-blueprint-selection.md",
-        "swarm-plan.md",
+        "legacy/swarm-plan.md",
         "drift-validator.md",
-        "swarm-review.md",
+        "legacy/swarm-review.md",
         "error-healing.md"
       ],
       "sequence_paths": [
         ".agent/workflows/repo-memory-refresh.md",
         ".agent/workflows/triage.md",
         ".agent/workflows/task-blueprint-selection.md",
-        ".agent/workflows/swarm-plan.md",
+        ".agent/workflows/legacy/swarm-plan.md",
         ".agent/workflows/drift-validator.md",
-        ".agent/workflows/swarm-review.md",
+        ".agent/workflows/legacy/swarm-review.md",
         ".agent/workflows/error-healing.md"
       ],
       "post_actions": [
@@ -317,19 +317,19 @@
         "repo-memory-refresh.md",
         "triage.md",
         "task-blueprint-selection.md",
-        "multi-agent-routing-v3-free-first.md",
-        "axel.md",
+        "legacy/multi-agent-routing-v3-free-first.md",
+        "legacy/axel.md",
         "drift-validator.md",
-        "swarm-review.md"
+        "legacy/swarm-review.md"
       ],
       "sequence_paths": [
         ".agent/workflows/repo-memory-refresh.md",
         ".agent/workflows/triage.md",
         ".agent/workflows/task-blueprint-selection.md",
-        ".agent/workflows/multi-agent-routing-v3-free-first.md",
-        ".agent/workflows/axel.md",
+        ".agent/workflows/legacy/multi-agent-routing-v3-free-first.md",
+        ".agent/workflows/legacy/axel.md",
         ".agent/workflows/drift-validator.md",
-        ".agent/workflows/swarm-review.md"
+        ".agent/workflows/legacy/swarm-review.md"
       ],
       "post_actions": [
         "self-learning-retro.md",
@@ -356,19 +356,19 @@
         "repo-memory-refresh.md",
         "triage.md",
         "task-blueprint-selection.md",
-        "multi-agent-routing-v3-free-first.md",
+        "legacy/multi-agent-routing-v3-free-first.md",
         "ralph-loop.md",
         "drift-validator.md",
-        "swarm-review.md"
+        "legacy/swarm-review.md"
       ],
       "sequence_paths": [
         ".agent/workflows/repo-memory-refresh.md",
         ".agent/workflows/triage.md",
         ".agent/workflows/task-blueprint-selection.md",
-        ".agent/workflows/multi-agent-routing-v3-free-first.md",
+        ".agent/workflows/legacy/multi-agent-routing-v3-free-first.md",
         ".agent/workflows/ralph-loop.md",
         ".agent/workflows/drift-validator.md",
-        ".agent/workflows/swarm-review.md"
+        ".agent/workflows/legacy/swarm-review.md"
       ],
       "post_actions": [
         "self-learning-retro.md",
@@ -396,20 +396,20 @@
         "triage.md",
         "task-blueprint-selection.md",
         "polyglot-autoevo-routing.md",
-        "multi-agent-routing-v3-free-first.md",
+        "legacy/multi-agent-routing-v3-free-first.md",
         "ralph-loop.md",
         "drift-validator.md",
-        "swarm-review.md"
+        "legacy/swarm-review.md"
       ],
       "sequence_paths": [
         ".agent/workflows/repo-memory-refresh.md",
         ".agent/workflows/triage.md",
         ".agent/workflows/task-blueprint-selection.md",
         ".agent/workflows/polyglot-autoevo-routing.md",
-        ".agent/workflows/multi-agent-routing-v3-free-first.md",
+        ".agent/workflows/legacy/multi-agent-routing-v3-free-first.md",
         ".agent/workflows/ralph-loop.md",
         ".agent/workflows/drift-validator.md",
-        ".agent/workflows/swarm-review.md"
+        ".agent/workflows/legacy/swarm-review.md"
       ],
       "post_actions": [
         "self-learning-retro.md",
@@ -564,7 +564,7 @@
         "swarm-plan.md"
       ],
       "sequence_paths": [
-        ".agent/workflows/swarm-plan.md"
+        ".agent/workflows/legacy/swarm-plan.md"
       ],
       "post_actions": [],
       "post_action_paths": [],
@@ -582,7 +582,7 @@
         "swarm-review.md"
       ],
       "sequence_paths": [
-        ".agent/workflows/swarm-review.md"
+        ".agent/workflows/legacy/swarm-review.md"
       ],
       "post_actions": [],
       "post_action_paths": [],
@@ -696,7 +696,7 @@
         "kilo-mode-routing.md"
       ],
       "sequence_paths": [
-        ".agent/workflows/kilo-mode-routing.md"
+        ".agent/workflows/legacy/kilo-mode-routing.md"
       ],
       "post_actions": [],
       "post_action_paths": [],

@@ -11,8 +11,6 @@ routing:
       - $MODEL_FAST_PRIMARY
       - $MODEL_LOCAL_MULTIPURPOSE
       - $MODEL_FAST_SECONDARY
-      - $MODEL_LOCAL_EMERGENCY
-      - $MODEL_BALANCED
       max_tools: 5
       runtime: agent_os_python
     C2:

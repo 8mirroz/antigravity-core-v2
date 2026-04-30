@@ -23,13 +23,15 @@ forbidden_from:
 handoff_triggers:
   - condition: "implementation_ready"
     target: "engineer"
-    contract: "configs/orchestrator/handoff_contract.json"
+    contract_template: "configs/orchestrator/handoff_contract.json"
   - condition: "design_review_required"
     target: "design_lead"
-    contract: "configs/orchestrator/handoff_contract.json"
+    contract_template: "configs/orchestrator/handoff_contract.json"
   - condition: "quality_audit_required"
     target: "reviewer"
-    contract: "configs/orchestrator/handoff_contract.json"
+    contract_template: "configs/orchestrator/handoff_contract.json"
+
+escalation_path: "council"
 
 allowed_tools:
   policy: "high-privilege"
@@ -45,6 +47,11 @@ allowed_tools:
     - search_web
     - read_url_content
 
+constraints:
+  token_budget: 12000
+  max_tool_calls: 50
+  max_files_modified: 10
+
 quality_gates:
   - "Architecture alignment verified"
   - "ADR recorded for major changes"
@@ -52,7 +59,7 @@ quality_gates:
   - "Phase C Review passed"
   - "Trade-offs documented"
   - "Dependency graph complete"
-  - "Drift validation passed: No violations against 02_TECH_STANDARDS.md"
+  - "Drift validation passed: configs/orchestrator/role_contracts/architect.yaml"
 
 output_templates:
   adr: "docs/adr/ADR_TEMPLATE.md"

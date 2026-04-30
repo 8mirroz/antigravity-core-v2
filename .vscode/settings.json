@@ -1,4 +1,19 @@
 {
+    "python.defaultInterpreterPath": "repos/packages/agent-os/.venv/bin/python",
+    "python.analysis.extraPaths": [
+        "./repos/packages/agent-os/src",
+        "./repos/packages/design-system/src",
+        "./repos/packages/mcp-profile-manager/src",
+        "./repos/packages/mcp_context/src",
+        "./repos/packages/gsap-public/src"
+    ],
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "repos/packages/agent-os"
+    ],
+    "yaml.schemas": {
+        "configs/registry/schemas/agent.schema.yaml": "configs/registry/agents/**/*.md"
+    },
     "chatgpt.openOnStartup": true,
     "terminal.integrated.profiles.osx": {
         "Cline": {

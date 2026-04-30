@@ -1,7 +1,7 @@
 {
-  "run_id": "e6cf57e49e7d",
+  "run_id": "e34c691a1667",
   "status": "ok",
   "suites": [
-    "smoke"
+    "doctor"
   ]
 }

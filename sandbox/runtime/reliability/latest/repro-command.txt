@@ -1,0 +1,1 @@
+cd repos/packages/agent-os && uv run python scripts/swarmctl.py wiki doctor --config ../../../configs/tooling/wiki_core.yaml --json

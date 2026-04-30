@@ -533,15 +533,15 @@ def _doctor_remediation_hints(failures: list[str], warnings: list[str]) -> list[
     if "Invalid YAML: " in combined and "configs/orchestrator/models.yaml" in combined:
         hints.append("Validate alias mappings in `configs/orchestrator/models.yaml`; every `$AGENT_MODEL_*` reference must resolve.")
     if "Workflow/skill model alias validator" in combined:
-        hints.append("Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json` and replace hardcoded model IDs with `$AGENT_MODEL_*` aliases.")
+        hints.append("Run `uv run python -m agent_os.workflow_model_alias_validator --json` and replace hardcoded model IDs with `$AGENT_MODEL_*` aliases.")
     if "Registry workflow binding invalid" in combined or "Registry handoff schema missing" in combined:
         hints.append("Validate `configs/orchestrator/router.yaml` workflow refs and ensure `configs/registry/workflows/*.yaml` plus referenced skill YAML files exist and declare required handoff fields.")
     if "Skill drift validator" in combined:
-        hints.append("Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json` to inspect active/published skill drift details.")
+        hints.append("Run `uv run python -m agent_os.skill_drift_validator --json` to inspect active/published skill drift details.")
     if "Trace validator" in combined:
-        hints.append("Run `python3 repos/packages/agent-os/scripts/trace_validator.py --json --allow-legacy` to inspect invalid/mixed trace rows.")
+        hints.append("Run `uv run python -m agent_os.trace_validator --json --allow-legacy` to inspect invalid/mixed trace rows.")
     if "Trace metrics materializer" in combined:
-        hints.append("Run `python3 repos/packages/agent-os/scripts/trace_metrics_materializer.py --allow-legacy --out explore/reports/metrics_snapshot_latest.json` to verify KPI aggregation.")
+        hints.append("Run `uv run python -m agent_os.trace_metrics_materializer --allow-legacy --out explore/reports/metrics_snapshot_latest.json` to verify KPI aggregation.")
     if "Governance rule file missing" in combined:
         hints.append("Missing rule file: Check `configs/rules/rules.registry.yaml` and ensure all paths exist.")
     if "Unmanaged governance rule (config drift)" in combined:

@@ -1,0 +1,13 @@
+{
+  "run_id": "8e029f03a615",
+  "suite": "doctor",
+  "bucket": "wiki-doctor",
+  "failure_class": "observability_gap",
+  "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py wiki doctor --config ../../../configs/tooling/wiki_core.yaml --json",
+  "cwd": ".",
+  "artifact_dir": "outputs/reliability/runs/8e029f03a615/doctor/wiki-doctor",
+  "first_triage_command": "make doctor",
+  "doctor_command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py harness-report --task 'observability gap triage'",
+  "rollback_action": "restore event emission before trusting green suites",
+  "escalation_path": "observability-owner"
+}
