@@ -4256,12 +4256,8 @@ def cmd_integration(_: argparse.Namespace) -> int:
         [
             sys.executable,
             "-m",
-            "unittest",
-            "discover",
-            "-s",
+            "pytest",
             str(tests_dir),
-            "-p",
-            "test_*.py",
         ],
         cwd=repo_root,
         capture_output=True,

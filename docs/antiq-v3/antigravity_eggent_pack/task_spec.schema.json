@@ -1,0 +1,11 @@
+{
+  "TaskSpec": {
+    "task_id": "string",
+    "area": "string",
+    "risk": "string",
+    "scope": "string",
+    "complexity": "string",
+    "requires_reasoning": "boolean",
+    "requires_accuracy": "boolean"
+  }
+}

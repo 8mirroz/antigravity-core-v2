@@ -1,0 +1,85 @@
+version: '4.2'
+routing:
+  tiers:
+    C1:
+      name: Trivial
+      description: "1 file, text/comment changes, no logic"
+      workflow: configs/registry/workflows/path-fast.yaml
+      primary_model: "google/gemini-2.0-flash-001"
+      fallback_chain: ["$MODEL_FAST_PRIMARY", "$MODEL_LOCAL_COMPACT"]
+      max_tools: 5
+      runtime: agent_os_python
+    C2:
+      name: Simple
+      description: "1-3 files, local logic, tests"
+      workflow: configs/registry/workflows/path-fast.yaml
+      primary_model: "openrouter/qwen/qwen2.5-coder-32b-instruct"
+      fallback_chain: ["$MODEL_ENGINEER_PRIMARY", "$MODEL_FAST_PRIMARY"]
+      max_tools: 15
+      runtime: agent_os_python
+    C3:
+      name: Medium
+      description: "3-10 files, contract changes, integration"
+      workflow: configs/registry/workflows/path-quality.yaml
+      primary_model: "deepseek/deepseek-v3:free"
+      fallback_chain: ["$MODEL_ENGINEER_PRIMARY", "$MODEL_ENGINEER_STABILITY"]
+      max_tools: 30
+      runtime: agent_os_python
+      ralph_loop:
+        enabled: true
+        iterations: 3
+    C4:
+      name: Complex
+      description: "Cross-domain, architecture, API changes"
+      workflow: configs/registry/workflows/path-swarm.yaml
+      primary_model: "deepseek/deepseek-r1:free"
+      fallback_chain: ["$MODEL_ARCHITECT_PRIMARY", "$MODEL_ARCHITECT_POWER"]
+      max_tools: 50
+      runtime: agent_os_python
+      ralph_loop:
+        enabled: true
+        iterations: 5
+      human_audit_required: true
+    C5:
+      name: Critical
+      description: "Security, payments, infrastructure, uncertainty"
+      workflow: configs/registry/workflows/path-swarm.yaml
+      primary_model: "deepseek/deepseek-r1:free"
+      fallback_chain: ["$MODEL_ARCHITECT_STABILITY", "$MODEL_ARCHITECT_POWER"]
+      max_tools: 80
+      runtime: agent_os_python
+      human_audit_required: true
+      council_required: true
+  ralph_loop:
+    global_enabled: true
+    min_complexity: C2
+    scoring_threshold: 0.88
+    max_iterations_cap: 8
+  handoff_safeguards:
+    max_chain_depth: 2
+    forbid_cycles: true
+    require_contract: true
+    contract_schema: configs/orchestrator/handoff_contract.json
+  roles:
+    contracts_path: configs/orchestrator/role_contracts/
+    enforce_contracts: true
+    conflict_detection:
+      enabled: true
+      auto_resolve: true
+memory:
+  working_memory:
+    max_entries: 75
+    ttl_hours: 48
+    path: .agent/memory/working_memory.json
+  retrieval:
+    engine: hybrid
+    semantic_backend: lightrag
+    index_path: .agent/memory/indexes/
+    min_confidence: 0.35
+adaptation:
+  enabled: true
+  retro_capture: true
+  self_learning_loop:
+    enabled: true
+    target_dir: docs/ki/
+    min_complexity: C2

@@ -27,10 +27,20 @@ def load_json(path: Path) -> Any:
 def build_report(root: Path) -> dict[str, Any]:
     router_yaml_path = root / "configs/orchestrator/router.yaml"
     models_yaml_path = root / "configs/orchestrator/models.yaml"
-    model_routing = load_json(root / "configs/tooling/model_routing.json")
-    providers = load_json(root / "configs/tooling/model_providers.json")
-    mcp_profiles = load_json(root / "configs/tooling/mcp_profiles.json")
-    legacy_router_yaml = parse_simple_yaml((root / ".agent/config/model_router.yaml").read_text(encoding="utf-8"))
+    
+    # Optional legacy files
+    model_routing_path = root / "configs/tooling/model_routing.json"
+    model_routing = load_json(model_routing_path) if model_routing_path.exists() else {"routing": [], "tiers": []}
+    
+    providers_path = root / "configs/tooling/model_providers.json"
+    providers = load_json(providers_path) if providers_path.exists() else {"tiers": {}, "router_mode_default": "hybrid"}
+    
+    mcp_profiles_path = root / "configs/tooling/mcp_profiles.json"
+    mcp_profiles = load_json(mcp_profiles_path) if mcp_profiles_path.exists() else {"profiles": {}, "routing": []}
+    
+    legacy_router_yaml_path = root / ".agent/config/model_router.yaml"
+    legacy_router_yaml = parse_simple_yaml(legacy_router_yaml_path.read_text(encoding="utf-8")) if legacy_router_yaml_path.exists() else {}
+    
     v4_router_yaml = parse_simple_yaml(router_yaml_path.read_text(encoding="utf-8")) if router_yaml_path.exists() else {}
     v4_models_yaml = parse_simple_yaml(models_yaml_path.read_text(encoding="utf-8")) if models_yaml_path.exists() else {}
 

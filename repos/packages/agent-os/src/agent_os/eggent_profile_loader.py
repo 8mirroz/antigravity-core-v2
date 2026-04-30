@@ -39,7 +39,7 @@ def resolve_eggent_pack_root(repo_root: Path, pack_root: Path | None = None) -> 
         if env_root:
             root = Path(env_root)
         else:
-            root = repo_root / "docs/AntiQ v3/antigravity_eggent_pack"
+            root = repo_root / "docs/antiq-v3/antigravity_eggent_pack"
 
     if not root.is_absolute():
         root = repo_root / root

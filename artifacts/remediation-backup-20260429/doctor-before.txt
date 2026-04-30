@@ -1,0 +1,17 @@
+WARN: Missing env var: OPENROUTER_API_KEY
+WARN: Qwen CLI not found in PATH (cli_qwen channel will auto-fallback to api_router)
+WARN: Legacy compat missing: configs/tooling/model_routing.json (ok after full migration)
+WARN: Legacy compat missing: .agent/config/model_router.yaml (ok after full migration)
+WARN: Wiki-core qmd unavailable; retrieval will use tfidf fallback until `qmd` is installed
+FAIL: Registry workflow binding invalid for C4: handoff skill `dynamic-handoff` missing required schema fields: completed_work, context_files, from_role, handoff_reason, remaining_work, task_id, to_role
+FAIL: Registry workflow binding invalid for C5: handoff skill `dynamic-handoff` missing required schema fields: completed_work, context_files, from_role, handoff_reason, remaining_work, task_id, to_role
+FAIL: Governance rule file missing: configs/rules/EXECUTION_TRUTH_CONTRACT.md
+FAIL: Governance rule file missing: configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md
+FAIL: Governance rule file missing: configs/tooling/TASK_PROGRESS_PROTOCOL.yaml
+FAIL: Workflow/skill model alias validator: error (unknown aliases in active workflows/skills)
+REMEDIATION: Set `OPENROUTER_API_KEY` in your shell/.env before route/run flows that use provider gateways.
+REMEDIATION: Install/repair Qwen CLI: `npm i -g @qwen-code/qwen-code@latest` and ensure `qwen` is available in PATH.
+REMEDIATION: Install qmd or configure `configs/tooling/wiki_core.yaml` to use an available qmd command; until then wiki-core will use TF-IDF fallback.
+REMEDIATION: Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json` and replace hardcoded model IDs with `$AGENT_MODEL_*` aliases.
+REMEDIATION: Validate `configs/orchestrator/router.yaml` workflow refs and ensure `configs/registry/workflows/*.yaml` plus referenced skill YAML files exist and declare required handoff fields.
+REMEDIATION: Missing rule file: Check `configs/rules/rules.registry.yaml` and ensure all paths exist.

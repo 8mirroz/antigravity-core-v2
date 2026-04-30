@@ -1,1 +1,0 @@
-cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor

@@ -1,0 +1,25 @@
+canonical_runner:
+  command: "uv run pytest"
+  environment_manager: "uv"
+  forbidden:
+    - "python3 -m unittest"
+    - "pytest from global environment"
+    - "manual .env sourcing without wrapper"
+
+required_dev_dependencies:
+  - pytest
+  - pytest-asyncio
+  - pyyaml
+  - types-pyyaml
+
+failure_classes:
+  - ENV_ERROR: "Missing dependencies, wrong interpreter, path resolution issues"
+  - LEGACY_CHECKER: "Checker expecting deleted or moved files (e.g. model_routing.json)"
+  - TEST_EXPECTATION_DRIFT: "Test asserting outdated/weak governance rules"
+  - CONFIG_CONTRACT_MISMATCH: "Implementation out of sync with v4.2 YAML configs"
+  - REAL_RUNTIME_BUG: "Actual logic defect in business code"
+  - UNKNOWN: "Needs further isolation"
+
+strict_mode: true
+fail_on_governance_weakening: true
+fail_on_legacy_sot_reintroduction: true

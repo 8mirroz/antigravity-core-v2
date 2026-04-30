@@ -1,0 +1,62 @@
+[
+  {
+    "source": "AGENTS.md",
+    "destination": "configs/agents/AGENTS.md",
+    "action": "move",
+    "reason": "Consolidate agent instructions to configs/",
+    "shim": true
+  },
+  {
+    "source": "RULES.md",
+    "destination": "configs/agents/RULES.md",
+    "action": "move",
+    "reason": "Consolidate agent instructions to configs/",
+    "shim": true
+  },
+  {
+    "source": "CLAUDE.md",
+    "destination": "configs/agents/CLAUDE.md",
+    "action": "move",
+    "reason": "Consolidate agent instructions to configs/",
+    "shim": true
+  },
+  {
+    "source": "QWEN.md",
+    "destination": "configs/agents/QWEN.md",
+    "action": "move",
+    "reason": "Consolidate agent instructions to configs/",
+    "shim": true
+  },
+  {
+    "source": "repos/repos",
+    "destination": null,
+    "action": "delete",
+    "reason": "Redundant nested duplicate structure",
+    "risk": "low"
+  },
+  {
+    "source": "docs/AntiQ v3",
+    "destination": "docs/antiq-v3",
+    "action": "rename",
+    "reason": "Normalize naming (remove spaces)",
+    "references": true
+  },
+  {
+    "source": "scratch",
+    "destination": "migration/quarantine/scratch",
+    "action": "move",
+    "reason": "Quarantine temporary data"
+  },
+  {
+    "source": "output",
+    "destination": "migration/quarantine/output",
+    "action": "move",
+    "reason": "Quarantine temporary data"
+  },
+  {
+    "source": ".env.bak-20260409_033806",
+    "destination": "migration/quarantine/.env.bak-20260409_033806",
+    "action": "move",
+    "reason": "Cleanup root from old backups"
+  }
+]

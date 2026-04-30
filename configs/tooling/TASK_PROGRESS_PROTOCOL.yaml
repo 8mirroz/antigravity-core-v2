@@ -1,0 +1,22 @@
+protocol_version: "1.0.0"
+category: execution_integrity
+
+states:
+  - pending
+  - in_progress
+  - validation
+  - completed
+  - blocked
+
+completion_criteria:
+  - task_id_present
+  - all_subtasks_resolved
+  - validation_report_generated
+  - user_signoff_obtained
+
+failure_protocol:
+  escalation_threshold: 3
+  on_failure: declare_validation_gap
+
+validation:
+  schema: configs/tooling/agent_os_trace_schema.json

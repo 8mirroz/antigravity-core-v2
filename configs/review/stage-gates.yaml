@@ -1,0 +1,24 @@
+# Stage Gates for Antigravity Project Evolution
+
+stages:
+  0: "Idea / Skeleton"
+  1: "Prototype"
+  2: "MVP"
+  3: "Beta / Pre-Production"
+  4: "Production"
+  5: "Refactor"
+  6: "Incident / Hotfix"
+
+phase_exit_criteria:
+  - deliverables_complete
+  - core_flow_functional
+  - no_blockers_remaining
+  - risk_explicitly_accepted
+  - ready_for_next_phase
+
+severity_labels:
+  BLOCKER: "Merge blocked, immediate fix required"
+  HIGH: "High risk, fix before phase completion"
+  MEDIUM: "Stabilization recommended"
+  LOW: "Improvement"
+  NIT: "Style/Cosmetic"

@@ -1,0 +1,5 @@
+failure_tracking:
+  max_worker_attempts: 3
+  max_specialist_attempts: 2
+signals: {}
+supervisor_usage: {}

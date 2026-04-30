@@ -1,0 +1,993 @@
+E..EEE...2026-04-29 16:41:57,520 INFO benchmark_pipeline: Markdown report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmp4eg6bji5/docs/ki/benchmark_reports/benchmark_20260429_164157.md
+2026-04-29 16:41:57,521 INFO benchmark_pipeline: Latest JSON report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmp4eg6bji5/docs/ki/benchmark_latest.json
+2026-04-29 16:41:57,521 INFO benchmark_pipeline: Anomalies written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmp4eg6bji5/docs/ki/benchmark_anomalies.json
+2026-04-29 16:41:57,521 INFO benchmark_pipeline: Gate status written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmp4eg6bji5/docs/ki/benchmark_gate.json
+..2026-04-29 16:41:57,531 INFO benchmark_pipeline: Markdown report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_reports/benchmark_20260429_164157.md
+2026-04-29 16:41:57,531 INFO benchmark_pipeline: Latest JSON report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_latest.json
+2026-04-29 16:41:57,531 INFO benchmark_pipeline: Anomalies written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_anomalies.json
+2026-04-29 16:41:57,531 INFO benchmark_pipeline: Gate status written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_gate.json
+2026-04-29 16:41:57,538 INFO benchmark_pipeline: Markdown report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_reports/benchmark_20260429_164157.md
+2026-04-29 16:41:57,538 INFO benchmark_pipeline: Latest JSON report written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_latest.json
+2026-04-29 16:41:57,538 INFO benchmark_pipeline: Anomalies written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_anomalies.json
+2026-04-29 16:41:57,538 INFO benchmark_pipeline: Gate status written to /private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpo4lwboxd/docs/ki/benchmark_gate.json
+2026-04-29 16:41:57,538 ERROR benchmark_pipeline: Strict gate failed: ['report_confidence']
+.............E...FF....F..............EEEEFFFEEEEEEEEEF.E...FFEFFFEEE...................E2026-04-29 16:42:03,860 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+..2026-04-29 16:42:05,000 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+.....2026-04-29 16:42:05,700 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+..2026-04-29 16:42:05,720 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+..2026-04-29 16:42:07,467 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+......E2026-04-29 16:42:07,826 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+...2026-04-29 16:42:07,832 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+.2026-04-29 16:42:07,833 INFO agent_os.memory_store: MemoryStore backend selected: jsonl
+.2026-04-29 16:42:07,834 WARNING agent_os.memory_store: MEMU_FAIL_OPEN is explicitly enabled — memory store will silently fall back on errors
+2026-04-29 16:42:07,834 WARNING agent_os.memory_store: memU cloud backend init failed; falling back to jsonl backend (MEMU_FAIL_OPEN=true): ValueError: MEMU_API_KEY is required when MEMORY_BACKEND=memu_cloud
+..2026-04-29 16:42:07,835 WARNING agent_os.memory_store: MEMU_FAIL_OPEN is explicitly enabled — memory store will silently fall back on errors
+2026-04-29 16:42:07,835 INFO agent_os.memory_store: MemoryStore backend selected: memu_cloud_hybrid
+2026-04-29 16:42:07,836 WARNING agent_os.memory_store: memU cloud search failed; returning local results only: RuntimeError: memU network error: search-down
+.2026-04-29 16:42:07,836 WARNING agent_os.memory_store: MEMU_FAIL_OPEN is explicitly enabled — memory store will silently fall back on errors
+2026-04-29 16:42:07,836 INFO agent_os.memory_store: MemoryStore backend selected: memu_cloud_hybrid
+.2026-04-29 16:42:07,837 INFO agent_os.memory_store: MemoryStore backend selected: memu_cloud_hybrid
+.2026-04-29 16:42:07,837 WARNING agent_os.memory_store: MEMU_FAIL_OPEN is explicitly enabled — memory store will silently fall back on errors
+2026-04-29 16:42:07,838 INFO agent_os.memory_store: MemoryStore backend selected: memu_cloud_hybrid
+.2026-04-29 16:42:07,838 INFO agent_os.memory_store: MemoryStore backend selected: memu_cloud_hybrid
+2026-04-29 16:42:07,838 WARNING agent_os.memory_store: memU cloud write failed; keeping local write (fail-open): RuntimeError: memU network error: boom
+..F.EE..........................................EEEE................................................F.FF............................FF......................................................FF........................E.........
+======================================================================
+ERROR: test_active_set_plugin_metadata (unittest.loader._FailedTest.test_active_set_plugin_metadata)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_active_set_plugin_metadata
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_active_set_plugin_metadata.py", line 17, in <module>
+    from active_set_lib import publish_active_set
+ModuleNotFoundError: No module named 'active_set_lib'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_active_set_plugin_metadata.py", line 19, in <module>
+    pytest.skip("active_set_lib not available", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: active_set_lib not available
+
+
+======================================================================
+ERROR: test_runtime_enriches_route_with_registry_workflow_context (test_agent_runtime_dispatch.TestAgentRuntimeDispatch.test_runtime_enriches_route_with_registry_workflow_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_agent_runtime_dispatch.py", line 141, in test_runtime_enriches_route_with_registry_workflow_context
+    self.assertEqual(route["orchestration_path"], "Swarm Path")
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'orchestration_path'
+
+======================================================================
+ERROR: test_runtime_enriches_zera_route_with_command_resolution (test_agent_runtime_dispatch.TestAgentRuntimeDispatch.test_runtime_enriches_zera_route_with_command_resolution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_agent_runtime_dispatch.py", line 180, in test_runtime_enriches_zera_route_with_command_resolution
+    self.assertEqual(route["command_decision_reason"], "explicit_command")
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'command_decision_reason'
+
+======================================================================
+ERROR: test_runtime_enriches_zera_route_with_gemini_degradation (test_agent_runtime_dispatch.TestAgentRuntimeDispatch.test_runtime_enriches_zera_route_with_gemini_degradation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_agent_runtime_dispatch.py", line 223, in test_runtime_enriches_zera_route_with_gemini_degradation
+    self.assertTrue(route["command_degraded"])
+                    ~~~~~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'command_degraded'
+
+======================================================================
+ERROR: test_build_memory_auto_ingest (unittest.loader._FailedTest.test_build_memory_auto_ingest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_build_memory_auto_ingest
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_build_memory_auto_ingest.py", line 17, in <module>
+    import build_memory_auto_ingest as bmai
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/build_memory_auto_ingest.py", line 13, in <module>
+    from build_memory_library import repo_root, utc_now_iso, register_entry, rebuild_indexes, sync_memory_store, dump_json, load_entries
+ModuleNotFoundError: No module named 'build_memory_library'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_build_memory_auto_ingest.py", line 19, in <module>
+    pytest.skip("build_memory_auto_ingest not available", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: build_memory_auto_ingest not available
+
+
+======================================================================
+ERROR: test_backend_assigned_role_violation (test_eggent_design_guard.TestEggentDesignGuard.test_backend_assigned_role_violation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 24, in setUp
+    self.guard = EggentDesignGuard(ROOT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_design_guard.py", line 31, in __init__
+    self.design_profile = self.profile_loader.load_design_profile()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 129, in load_design_profile
+    self._require(path.exists(), f"Missing Eggent design profile file: {path}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Missing Eggent design profile file: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack/design_agent/design_routing.json
+
+======================================================================
+ERROR: test_design_guard_allows_ui_and_is_stable (test_eggent_design_guard.TestEggentDesignGuard.test_design_guard_allows_ui_and_is_stable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 24, in setUp
+    self.guard = EggentDesignGuard(ROOT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_design_guard.py", line 31, in __init__
+    self.design_profile = self.profile_loader.load_design_profile()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 129, in load_design_profile
+    self._require(path.exists(), f"Missing Eggent design profile file: {path}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Missing Eggent design profile file: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack/design_agent/design_routing.json
+
+======================================================================
+ERROR: test_missing_tokens_raises (test_eggent_design_guard.TestEggentDesignGuard.test_missing_tokens_raises)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 24, in setUp
+    self.guard = EggentDesignGuard(ROOT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_design_guard.py", line 31, in __init__
+    self.design_profile = self.profile_loader.load_design_profile()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 129, in load_design_profile
+    self._require(path.exists(), f"Missing Eggent design profile file: {path}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Missing Eggent design profile file: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack/design_agent/design_routing.json
+
+======================================================================
+ERROR: test_outside_t6_reports_violation (test_eggent_design_guard.TestEggentDesignGuard.test_outside_t6_reports_violation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 24, in setUp
+    self.guard = EggentDesignGuard(ROOT)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_design_guard.py", line 31, in __init__
+    self.design_profile = self.profile_loader.load_design_profile()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 129, in load_design_profile
+    self._require(path.exists(), f"Missing Eggent design profile file: {path}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Missing Eggent design profile file: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack/design_agent/design_routing.json
+
+======================================================================
+ERROR: test_architecture_violation_escalates_to_supervisor (test_eggent_escalation.TestEggentEscalation.test_architecture_violation_escalates_to_supervisor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_autonomy_ladder_requires_approval_for_destructive_complex_task (test_eggent_escalation.TestEggentEscalation.test_autonomy_ladder_requires_approval_for_destructive_complex_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_memory_namespace_helpers_jsonl (test_eggent_escalation.TestEggentEscalation.test_memory_namespace_helpers_jsonl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_memory_namespace_helpers_memu_cloud (test_eggent_escalation.TestEggentEscalation.test_memory_namespace_helpers_memu_cloud)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_self_verify_is_evidence_aware_for_low_risk_tasks (test_eggent_escalation.TestEggentEscalation.test_self_verify_is_evidence_aware_for_low_risk_tasks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_spec_contract_keeps_explicit_test_tasks_strict (test_eggent_escalation.TestEggentEscalation.test_spec_contract_keeps_explicit_test_tasks_strict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_specialist_limit_escalates_to_supervisor (test_eggent_escalation.TestEggentEscalation.test_specialist_limit_escalates_to_supervisor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_unknown_signal_fail_safe_supervisor (test_eggent_escalation.TestEggentEscalation.test_unknown_signal_fail_safe_supervisor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_worker_limit_escalates_to_specialist (test_eggent_escalation.TestEggentEscalation.test_worker_limit_escalates_to_specialist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 52, in setUp
+    self.engine = EggentEscalationEngine(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_profile_loader_default_path (test_eggent_router_adapter.TestEggentContractsAndLoader.test_profile_loader_default_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 54, in test_profile_loader_default_path
+    profile = loader.load()
+              ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_cli_eggent_validate_with_pack_root (test_eggent_router_adapter.TestEggentRouteCli.test_cli_eggent_validate_with_pack_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 213, in test_cli_eggent_validate_with_pack_root
+    shutil.copytree(src, dst)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/shutil.py", line 598, in copytree
+    with os.scandir(src) as itr:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack'
+
+======================================================================
+ERROR: test_adapter_passes_complexity_to_unified_router (test_eggent_router_adapter.TestEggentRouterAdapter.test_adapter_passes_complexity_to_unified_router)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 82, in setUp
+    self.adapter = EggentRouterAdapter(ROOT)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_budget_guard_works_for_adapter (test_eggent_router_adapter.TestEggentRouterAdapter.test_budget_guard_works_for_adapter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 82, in setUp
+    self.adapter = EggentRouterAdapter(ROOT)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_ui_task_maps_to_t6_and_is_deterministic (test_eggent_router_adapter.TestEggentRouterAdapter.test_ui_task_maps_to_t6_and_is_deterministic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 82, in setUp
+    self.adapter = EggentRouterAdapter(ROOT)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+======================================================================
+ERROR: test_import_visual_prompt_cases (unittest.loader._FailedTest.test_import_visual_prompt_cases)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_import_visual_prompt_cases
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_import_visual_prompt_cases.py", line 16, in <module>
+    pytest.skip(f"Script not found: {SCRIPT_PATH}", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: Script not found: /Users/user/antigravity-core/scripts/import_visual_prompt_cases.py
+
+
+======================================================================
+ERROR: test_memory_query_adapter (unittest.loader._FailedTest.test_memory_query_adapter)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_memory_query_adapter
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_memory_query_adapter.py", line 18, in <module>
+    import memory_query_adapter as memory_adapter
+ModuleNotFoundError: No module named 'memory_query_adapter'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_memory_query_adapter.py", line 20, in <module>
+    pytest.skip("memory_query_adapter not available", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: memory_query_adapter not available
+
+
+======================================================================
+ERROR: test_notebooklm_doctor (unittest.loader._FailedTest.test_notebooklm_doctor)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_notebooklm_doctor
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_notebooklm_doctor.py", line 17, in <module>
+    import notebooklm_doctor
+ModuleNotFoundError: No module named 'notebooklm_doctor'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_notebooklm_doctor.py", line 19, in <module>
+    pytest.skip("notebooklm_doctor not available", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: notebooklm_doctor not available
+
+
+======================================================================
+ERROR: test_notebooklm_router_prompt (unittest.loader._FailedTest.test_notebooklm_router_prompt)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_notebooklm_router_prompt
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_notebooklm_router_prompt.py", line 16, in <module>
+    import notebooklm_router_prompt
+ModuleNotFoundError: No module named 'notebooklm_router_prompt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_notebooklm_router_prompt.py", line 18, in <module>
+    pytest.skip("notebooklm_router_prompt not available", allow_module_level=True)
+  File "/Users/user/antigravity-core/repos/packages/agent-os/.venv/lib/python3.12/site-packages/_pytest/outcomes.py", line 139, in __call__
+    raise Skipped(msg=reason, allow_module_level=allow_module_level)
+Skipped: notebooklm_router_prompt not available
+
+
+======================================================================
+ERROR: test_debug_test_resolves_known_swarmctl_target (test_reliability_platform_assets.TestReliabilityPlatformAssets.test_debug_test_resolves_known_swarmctl_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_reliability_platform_assets.py", line 62, in test_debug_test_resolves_known_swarmctl_target
+    orch = ORCHESTRATOR.ReliabilityOrchestrator(ROOT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'reliability_orchestrator' has no attribute 'ReliabilityOrchestrator'
+
+======================================================================
+ERROR: test_inventory_and_dry_run_emit_expected_artifacts (test_reliability_platform_assets.TestReliabilityPlatformAssets.test_inventory_and_dry_run_emit_expected_artifacts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_reliability_platform_assets.py", line 69, in test_inventory_and_dry_run_emit_expected_artifacts
+    orch = ORCHESTRATOR.ReliabilityOrchestrator(ROOT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'reliability_orchestrator' has no attribute 'ReliabilityOrchestrator'
+
+======================================================================
+ERROR: test_orchestrator_resolves_pre_commit_profile (test_reliability_platform_assets.TestReliabilityPlatformAssets.test_orchestrator_resolves_pre_commit_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_reliability_platform_assets.py", line 57, in test_orchestrator_resolves_pre_commit_profile
+    orch = ORCHESTRATOR.ReliabilityOrchestrator(ROOT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'reliability_orchestrator' has no attribute 'ReliabilityOrchestrator'
+
+======================================================================
+ERROR: test_validator_accepts_repo_state (test_reliability_platform_assets.TestReliabilityPlatformAssets.test_validator_accepts_repo_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_reliability_platform_assets.py", line 93, in test_validator_accepts_repo_state
+    self.assertTrue(VALIDATOR.validate_ci_and_docs())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/scripts/validation/check_reliability_platform.py", line 186, in validate_ci_and_docs
+    review_text = REVIEW_PLAN.read_text(encoding="utf-8")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/user/antigravity-core/docs/ki/CODE_REVIEW_PLAN.md'
+
+======================================================================
+ERROR: test_command_telemetry_schemas_include_runtime_parity_fields (test_zera_hybrid_pilot_runtime_telemetry.TestZeraTelemetryContracts.test_command_telemetry_schemas_include_runtime_parity_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_zera_hybrid_pilot_runtime_telemetry.py", line 51, in test_command_telemetry_schemas_include_runtime_parity_fields
+    self.assertEqual(set(resolved["telemetry_schema"]["required_fields"]), telemetry_fields)
+                         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'telemetry_schema'
+
+======================================================================
+FAIL: test_claw_code_runtime_executes_stdio_profile (test_claw_code_runtime.TestClawCodeRuntime.test_claw_code_runtime_executes_stdio_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_claw_code_runtime.py", line 133, in test_claw_code_runtime_executes_stdio_profile
+    self.assertIn("claw adapter accepted run-claw-stdio", output.diff_summary)
+AssertionError: 'claw adapter accepted run-claw-stdio' not found in 'No repository mutations were performed by AgentRuntime MVP.'
+
+======================================================================
+FAIL: test_claw_code_stdio_failure_emits_recovery_event_before_fallback (test_claw_code_runtime.TestClawCodeRuntime.test_claw_code_stdio_failure_emits_recovery_event_before_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_claw_code_runtime.py", line 183, in test_claw_code_stdio_failure_emits_recovery_event_before_fallback
+    self.assertIn("runtime_recovery_attempted", event_types)
+AssertionError: 'runtime_recovery_attempted' not found in []
+
+======================================================================
+FAIL: test_harness_map_exists (test_config_validation.TestHarnessConfigs.test_harness_map_exists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_config_validation.py", line 123, in test_harness_map_exists
+    self.assertTrue(path.exists(), "AGENT_HARNESS_MAP.md must be the repo-local harness map")
+AssertionError: False is not true : AGENT_HARNESS_MAP.md must be the repo-local harness map
+
+======================================================================
+FAIL: test_cli_design_route_kinds (test_eggent_design_guard.TestEggentDesignRouteCli.test_cli_design_route_kinds) (task_id='dr-ui')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 145, in test_cli_design_route_kinds
+    out = self._run_cli(spec)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 97, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2313, in cmd_eggent_design_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_design_route_kinds (test_eggent_design_guard.TestEggentDesignRouteCli.test_cli_design_route_kinds) (task_id='dr-anim')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 145, in test_cli_design_route_kinds
+    out = self._run_cli(spec)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 97, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2313, in cmd_eggent_design_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_design_route_kinds (test_eggent_design_guard.TestEggentDesignRouteCli.test_cli_design_route_kinds) (task_id='dr-system')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 145, in test_cli_design_route_kinds
+    out = self._run_cli(spec)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_design_guard.py", line 97, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2313, in cmd_eggent_design_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_escalates_after_3_worker_failures (test_eggent_escalation.TestEggentEscalationCli.test_cli_escalates_after_3_worker_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_escalation.py", line 209, in test_cli_escalates_after_3_worker_failures
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2268, in cmd_eggent_escalate
+    engine = EggentEscalationEngine(repo_root, pack_root=pack_root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_escalation.py", line 29, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_eggent_auto_flow (test_eggent_router_adapter.TestEggentRouteCli.test_cli_eggent_auto_flow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 251, in test_cli_eggent_auto_flow
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2409, in cmd_eggent_auto
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_eggent_validate_ok (test_eggent_router_adapter.TestEggentRouteCli.test_cli_eggent_validate_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 202, in test_cli_eggent_validate_ok
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 2 != 0 : 
+
+======================================================================
+FAIL: test_cli_route_for_ui_backend_infra (test_eggent_router_adapter.TestEggentRouteCli.test_cli_route_for_ui_backend_infra) (task_id='cli-ui-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 189, in test_cli_route_for_ui_backend_infra
+    payload = self._run_cli(spec)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 144, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2214, in cmd_eggent_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_route_for_ui_backend_infra (test_eggent_router_adapter.TestEggentRouteCli.test_cli_route_for_ui_backend_infra) (task_id='cli-be-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 189, in test_cli_route_for_ui_backend_infra
+    payload = self._run_cli(spec)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 144, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2214, in cmd_eggent_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_cli_route_for_ui_backend_infra (test_eggent_router_adapter.TestEggentRouteCli.test_cli_route_for_ui_backend_infra) (task_id='cli-infra-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 189, in test_cli_route_for_ui_backend_infra
+    payload = self._run_cli(spec)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_eggent_router_adapter.py", line 144, in _run_cli
+    self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5314, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 5310, in main
+    return int(args.fn(args))
+               ^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/scripts/swarmctl.py", line 2214, in cmd_eggent_route
+    adapter = EggentRouterAdapter(repo_root, pack_root=pack_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_router_adapter.py", line 42, in __init__
+    self.profile = self.profile_loader.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 90, in load
+    self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
+  File "/Users/user/antigravity-core/repos/packages/agent-os/src/agent_os/eggent_profile_loader.py", line 81, in _require
+    raise EggentProfileError(message)
+agent_os.eggent_profile_loader.EggentProfileError: Eggent pack root not found: /Users/user/antigravity-core/docs/antiq-v3/antigravity_eggent_pack
+
+
+======================================================================
+FAIL: test_fast_tiers_use_light_budgets_and_local_first_models (test_model_router.TestModelRouter.test_fast_tiers_use_light_budgets_and_local_first_models)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_model_router.py", line 32, in test_fast_tiers_use_light_budgets_and_local_first_models
+    self.assertEqual(c1["max_tools"], 4)
+AssertionError: 5 != 4
+
+======================================================================
+FAIL: test_doctor_hash_drift_is_warning_by_default (test_swarmctl_doctor.TestSwarmctlDoctor.test_doctor_hash_drift_is_warning_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_swarmctl_doctor.py", line 138, in test_doctor_hash_drift_is_warning_by_default
+    self.assertEqual(rc, 0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_doctor_warn_only_returns_ok (test_swarmctl_doctor.TestSwarmctlDoctor.test_doctor_warn_only_returns_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_swarmctl_doctor.py", line 115, in test_doctor_warn_only_returns_ok
+    self.assertEqual(rc, 0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_doctor_warns_when_wiki_core_qmd_is_unavailable (test_swarmctl_doctor.TestSwarmctlDoctor.test_doctor_warns_when_wiki_core_qmd_is_unavailable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_swarmctl_doctor.py", line 230, in test_doctor_warns_when_wiki_core_qmd_is_unavailable
+    self.assertEqual(rc, 0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_agent_runtime_emits_complete_event_sequence (test_swarmctl_trace_coverage.TestSwarmctlTraceCoverage.test_agent_runtime_emits_complete_event_sequence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_swarmctl_trace_coverage.py", line 114, in test_agent_runtime_emits_complete_event_sequence
+    self.assertEqual(run_ids, {"run-complete"})
+AssertionError: Items in the first set but not the second:
+'39f12e3c-d4b0-4d4b-b31f-8f12093006b6'
+
+======================================================================
+FAIL: test_agent_runtime_emits_verification_result (test_swarmctl_trace_coverage.TestSwarmctlTraceCoverage.test_agent_runtime_emits_verification_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_swarmctl_trace_coverage.py", line 91, in test_agent_runtime_emits_verification_result
+    self.assertEqual(event["status"], "ok")
+AssertionError: 'warn' != 'ok'
+- warn
++ ok
+
+
+======================================================================
+FAIL: test_c1_no_blocking_gates (test_workflows.TestCompletionGates.test_c1_no_blocking_gates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_workflows.py", line 178, in test_c1_no_blocking_gates
+    self.assertNotIn("block_completion_until", c1)
+AssertionError: 'block_completion_until' unexpectedly found in {'name': 'Trivial', 'require_tests': False, 'require_retro': False, 'require_review': False, 'require_pattern_extraction': False, 'require_human_audit': False, 'require_adr_update': False, 'require_council_review': False, 'block_completion_until': 'task_complete'}
+
+======================================================================
+FAIL: test_c3_retro_required (test_workflows.TestCompletionGates.test_c3_retro_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/antigravity-core/repos/packages/agent-os/tests/test_workflows.py", line 183, in test_c3_retro_required
+    self.assertEqual(c3["block_completion_until"], "retro_written")
+AssertionError: 'retro_written AND review_evidence_collected' != 'retro_written'
+- retro_written AND review_evidence_collected
++ retro_written
+
+
+----------------------------------------------------------------------
+Ran 349 tests in 28.749s
+
+FAILED (failures=20, errors=32)
+{
+  "summary": {
+    "claw_code_selected_runs": 1,
+    "claw_code_fallback_runs": 0,
+    "fallback_rate": 0.0,
+    "recovery_attempts": 0,
+    "degraded_mode_entries": 0,
+    "avg_duration_ms": 0.0
+  },
+  "recovery_by_failure_type": {},
+  "runtime_profile_usage": {
+    "default": 1
+  },
+  "recommended_profiles": [],
+  "task_type_observations": {
+    "T2": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    },
+    "T3": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    },
+    "T4": {
+      "selected_runs": 0,
+      "fallback_runs": 0,
+      "recovery_attempts": 0,
+      "fallback_rate": 0.0,
+      "p95_duration_ms": 0,
+      "confidence": "low"
+    }
+  },
+  "experimental_candidates": [
+    {
+      "candidate_id": "claw_code_t2_experimental_v1",
+      "task_type": "T2",
+      "timeout_seconds": 30,
+      "max_chain_length": 2,
+      "max_cost_usd_per_run": 0.02,
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    },
+    {
+      "candidate_id": "claw_code_t3_experimental_v1",
+      "task_type": "T3",
+      "timeout_seconds": 45,
+      "max_chain_length": 3,
+      "max_cost_usd_per_run": 0.03,
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    },
+    {
+      "candidate_id": "claw_code_t4_experimental_v1",
+      "task_type": "T4",
+      "timeout_seconds": 60,
+      "max_chain_length": 4,
+      "max_cost_usd_per_run": 0.05,
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "confidence": "low"
+    }
+  ]
+}
+{
+  "claimed": 1,
+  "processed": [
+    {
+      "queue_id": "f44c669d-7608-4b7d-b90e-241730367811",
+      "job_type": "goal_review",
+      "status": "deferred",
+      "reason": "paused",
+      "not_before": "2026-04-29T13:57:19.847960+00:00"
+    }
+  ],
+  "queue_file": "/private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpgu7oosw5/.agent/runtime/background-jobs.json"
+}
+{
+  "claimed": 1,
+  "processed": [
+    {
+      "queue_id": "7c773718-62df-46b8-9206-f73bf83cad0e",
+      "job_type": "goal_review",
+      "status": "deferred",
+      "reason": "stop_signal"
+    }
+  ],
+  "queue_file": "/private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpquvts54r/.agent/runtime/background-jobs.json"
+}
+{
+  "claimed": 1,
+  "processed": [
+    {
+      "queue_id": "2912f024-f37b-46a9-8741-8f549f7a200c",
+      "job_type": "goal_review",
+      "status": "completed",
+      "response_text": null
+    }
+  ],
+  "queue_file": "/private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmp52p5no_c/.agent/runtime/background-jobs.json"
+}
+{
+  "claimed": 1,
+  "processed": [
+    {
+      "queue_id": "4282b2cb-7c9c-417b-b4d0-5a0bdbff5a46",
+      "job_type": "harness_gardening",
+      "status": "completed",
+      "candidate_count": 1,
+      "report_status": "warn"
+    }
+  ],
+  "queue_file": "/private/var/folders/n2/2tf_m_y56s746g3s9s645dr80000gq/T/tmpyfz0dq1l/.agent/runtime/background-jobs.json"
+}

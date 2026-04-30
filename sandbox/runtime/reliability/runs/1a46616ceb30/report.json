@@ -1,8 +1,0 @@
-{
-  "run_id": "1a46616ceb30",
-  "status": "failed",
-  "suite_count": 1,
-  "failed_suites": [
-    "doctor"
-  ]
-}

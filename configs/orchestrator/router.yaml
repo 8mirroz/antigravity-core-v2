@@ -3,68 +3,65 @@ routing:
   tiers:
     C1:
       name: Trivial
-      description: 1 file, no deps, no logic change
+      description: 1 file, text/comment changes, no logic
       workflow: configs/registry/workflows/path-fast.yaml
-      primary_model: $MODEL_LOCAL_COMPACT
+      primary_model: google/gemini-2.0-flash-001
       fallback_chain:
       - $MODEL_LOCAL_COMPACT
       - $MODEL_FAST_PRIMARY
       - $MODEL_LOCAL_MULTIPURPOSE
       - $MODEL_FAST_SECONDARY
-      max_tools: 4
+      - $MODEL_LOCAL_EMERGENCY
+      - $MODEL_BALANCED
+      max_tools: 5
       runtime: agent_os_python
     C2:
       name: Simple
-      description: 1-3 files, single module, local logic only
+      description: 1-3 files, local logic, tests
       workflow: configs/registry/workflows/path-fast.yaml
-      primary_model: $MODEL_LOCAL_MULTIPURPOSE
+      primary_model: openrouter/qwen/qwen2.5-coder-32b-instruct
       fallback_chain:
-      - $MODEL_FAST_PRIMARY
-      - $MODEL_LOCAL_MULTIPURPOSE
       - $MODEL_LOCAL_COMPACT
-      - $MODEL_ENGINEER_PRIMARY
-      max_tools: 10
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_BALANCED
+      max_tools: 15
       runtime: agent_os_python
     C3:
       name: Medium
-      description: 3-10 files, tests required, integration touchpoints
+      description: 3-10 files, contract changes, integration
       workflow: configs/registry/workflows/path-quality.yaml
-      primary_model: $MODEL_ENGINEER_PRIMARY
+      primary_model: deepseek/deepseek-v3:free
       fallback_chain:
       - $MODEL_ENGINEER_PRIMARY
-      - $MODEL_ENGINEER_POWER
-      - $MODEL_FAST_PRIMARY
       - $MODEL_ENGINEER_STABILITY
-      max_tools: 25
+      max_tools: 30
       runtime: agent_os_python
       ralph_loop:
         enabled: true
-        iterations: 4
+        iterations: 3
     C4:
       name: Complex
-      description: Cross-domain, architecture + data + UI, API changes
+      description: Cross-domain, architecture, API changes
       workflow: configs/registry/workflows/path-swarm.yaml
-      primary_model: $MODEL_ARCHITECT_PRIMARY
+      primary_model: deepseek/deepseek-r1:free
       fallback_chain:
       - $MODEL_ARCHITECT_PRIMARY
       - $MODEL_ARCHITECT_POWER
-      - $MODEL_ENGINEER_PRIMARY
-      - $MODEL_FAST_PRIMARY
-      max_tools: 40
+      max_tools: 50
       runtime: agent_os_python
       ralph_loop:
         enabled: true
-        iterations: 6
+        iterations: 5
       human_audit_required: true
     C5:
       name: Critical
-      description: Security, production infra, payments, high uncertainty
+      description: Security, payments, infrastructure, uncertainty
       workflow: configs/registry/workflows/path-swarm.yaml
-      primary_model: $MODEL_ARCHITECT_PRIMARY
+      primary_model: deepseek/deepseek-r1:free
       fallback_chain:
       - $MODEL_ARCHITECT_STABILITY
       - $MODEL_ARCHITECT_POWER
-      max_tools: 50
+      max_tools: 80
       runtime: agent_os_python
       human_audit_required: true
       council_required: true
@@ -77,19 +74,17 @@ routing:
     max_chain_depth: 2
     forbid_cycles: true
     require_contract: true
-    contract_schema: configs/registry/schemas/task.schema.yaml
+    contract_schema: configs/orchestrator/handoff_contract.json
   roles:
     contracts_path: configs/orchestrator/role_contracts/
     enforce_contracts: true
     conflict_detection:
       enabled: true
       auto_resolve: true
-      escalation_on_repeat: true
   smart_model_routing:
     enabled: true
-    fallback_threshold_chars: 200
-    performance_tracking: true
-    auto_tune: true
+    min_context_threshold: 160
+    preferred_provider: local
 memory:
   working_memory:
     max_entries: 75
@@ -100,23 +95,9 @@ memory:
     semantic_backend: lightrag
     index_path: .agent/memory/indexes/
     min_confidence: 0.35
-    fallback_to_general: true
-  unified_fabric:
-    enabled: true
-    bridge_package: '@antigravity/memory-bridge'
-    systems:
-    - design-memory
-    - lightrag
-    - bm25
-    - obsidian
-    sync_policy:
-      design_to_lightrag: on_decision_record
-      design_to_bm25: on_decision_record
-      design_to_obsidian: daily
 adaptation:
   enabled: true
   retro_capture: true
-  pattern_cache_path: .agent/memory/patterns/
   self_learning_loop:
     enabled: true
     target_dir: docs/ki/

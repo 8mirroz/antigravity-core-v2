@@ -1,7 +1,7 @@
 .PHONY: install test test-all test-unit test-contract test-integration test-smoke \
-        test-governance test-benchmark test-regression quality doctor debug-test \
-        reliability-report reliability-inventory update drift kill-switch-check \
-        self-improve benchmark-report benchmark-gate clean
+	test-governance test-benchmark test-regression quality doctor repo-doctor debug-test \
+	reliability-report reliability-inventory update drift kill-switch-check \
+	self-improve benchmark-report benchmark-gate clean
 
 AGENT_OS := repos/packages/agent-os
 UV       := cd $(AGENT_OS) && uv run
@@ -50,6 +50,10 @@ quality:
 
 doctor:
 	@$(RELIABILITY) run --suite doctor
+
+repo-doctor:
+	@echo "→ Running Antigravity Repo Doctor (Hygiene + Governance)..."
+	@venv/bin/python3 scripts/maintenance/repo_doctor.py
 
 debug-test:
 	@if [ -z "$(TEST)" ]; then echo "Usage: make debug-test TEST=<node>"; exit 2; fi

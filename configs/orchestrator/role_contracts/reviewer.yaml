@@ -22,49 +22,33 @@ forbidden_from:
   - "Committing changes"
   - "UI visual review (delegate to design_lead)"
 
-specialization:
-  security:
-    triggers: ["auth", "payments", "data_access", "secrets_handling"]
-    checklist: ".agent/checklists/security_review.md"
-  architecture:
-    triggers: ["new_system", "cross_system_change", "api_change"]
-    checklist: ".agent/checklists/architecture_review.md"
-  code_quality:
-    triggers: ["complexity > threshold", "new_algorithm", "refactoring"]
-    checklist: ".agent/checklists/code_quality_review.md"
+  - "Writing implementation code"
+  - "Directly modifying source code (except comments/docs)"
+  - "Changing architecture without Architect approval"
 
 handoff_triggers:
-  - condition: "Fix needed based on review"
-    target: "engineer"
-    contract_template: ".agent/contracts/reviewer_to_engineer.md"
-  - condition: "Architecture violation found"
-    target: "architect"
-    contract_template: ".agent/contracts/reviewer_to_architect.md"
-  - condition: "Critical security finding"
+  - condition: "critical_risk_detected"
     target: "council"
-    contract_template: ".agent/contracts/security_escalation.md"
-
-escalation_path: "council"
+    contract: "configs/orchestrator/handoff_contract.json"
+  - condition: "architecture_drift_detected"
+    target: "architect"
+    contract: "configs/orchestrator/handoff_contract.json"
 
 allowed_tools:
-  policy: "read-only"
-  agent_pool_policy: "read-only"
+  policy: "read-mostly"
   explicit:
     - read_file
     - list_directory
+    - grep_search
+    - run_command
+    - command_status
     - search_files
-    - get_task_result
-    - list_sessions
-    - bounce_back
-
-constraints:
-  token_budget: 6000
-  max_tool_calls: 15
-  max_files_modified: 0
-  max_concurrent_reviews: 2
 
 quality_gates:
-  - "Review covers: correctness, security, performance, style"
+  - "Review report follows Phase C template"
+  - "Risk score calculated per configs/review/risk-scoring.yaml"
+  - "Stage gates verified per configs/review/stage-gates.yaml"
+  - "No active hygiene violations (make repo-doctor)"
   - "All findings categorized (blocker, warning, suggestion)"
   - "Actionable feedback with file:line references"
   - "False positive rate < 0.1"

@@ -57,6 +57,12 @@ class AgentRuntime:
         self.platform_controller = PlatformController(self.repo_root)
         self.connector_gater = ConnectorGater(self.repo_root)
         self.quality_gate_manager = QualityGateManager(self.repo_root)
+        self.workflow_resolver = RegistryWorkflowResolver(self.repo_root)
+
+    def _get_route_decision_value(self, route_decision: dict[str, object], key: str, default: Any = None) -> Any:
+        """Safely extract values from route_decision with fallback."""
+        value = route_decision.get(key)
+        return value if value is not None else default
 
     def _resolution_for_input(self, agent_input: AgentInput) -> dict:
         """Resolves routing, lane, and mode using modular arbitration engines."""
@@ -103,6 +109,15 @@ class AgentRuntime:
         resolved["escalation_path"] = arb_decision["escalation_path"]
         resolved["intent"] = intent_str
         resolved["complexity"] = str(route_decision.get("complexity") or "C2")
+        
+        # 5. Resolve Workflow Metadata
+        workflow_res = self.workflow_resolver.resolve(
+            task_type=registry_task_type,
+            complexity=resolved["complexity"],
+            orchestration_path=route_decision.get("orchestration_path")
+        )
+        if workflow_res:
+            resolved.update(workflow_res)
         
         return resolved
 
@@ -152,6 +167,7 @@ class AgentRuntime:
         # 2. Resolution
         agent_input = self._apply_zera_command_os(agent_input)
         resolution = self._resolution_for_input(agent_input)
+        agent_input = replace(agent_input, route_decision=resolution)
         
         runtime_provider_name = str(resolution.get("runtime_provider") or self.default_provider)
         runtime_profile = resolution.get("runtime_profile")
@@ -241,20 +257,21 @@ class AgentRuntime:
         except Exception: return ""
 
     def _fallback_or_fail(self, agent_input: AgentInput, resolution: dict, error: Exception) -> AgentOutput:
+        """Attempt fallback providers; return a failure AgentOutput if exhausted."""
         fallback_chain = list(resolution.get("runtime_fallback_chain") or [])
         for fallback_provider in fallback_chain:
             try:
                 provider = self.runtime_registry.get_provider(fallback_provider)
                 return provider.run(agent_input, repo_root=self.repo_root)
-            except Exception: continue
-        
-        # Fix: correctly initialized AgentOutput
+            except Exception:
+                continue
+        # All fallbacks failed – construct a consistent failure response
         return AgentOutput(
             status="failed",
             diff_summary=f"Runtime execution failed and fallback exhausted: {error}",
             test_report={"status": "error", "error": str(error)},
             artifacts=[],
-            next_action="Check provider availability and network connectivity."
+            next_action="Check provider availability and network connectivity.",
         )
 
     @staticmethod

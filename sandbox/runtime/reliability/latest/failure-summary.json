@@ -1,13 +1,7 @@
 {
-  "run_id": "1a46616ceb30",
-  "suite": "doctor",
-  "bucket": "swarmctl-doctor",
-  "failure_class": "contract_violation",
-  "command": "cd repos/packages/agent-os && uv run python scripts/swarmctl.py doctor",
-  "cwd": ".",
-  "artifact_dir": "outputs/reliability/runs/1a46616ceb30/doctor/swarmctl-doctor",
-  "first_triage_command": "cd repos/packages/agent-os && uv run python ../../../scripts/validation/check_reliability_platform.py --json",
-  "doctor_command": "make doctor",
-  "rollback_action": "undo contract or schema drift before rerunning suites",
-  "escalation_path": "reliability-platform-owner"
+  "run_id": "e6cf57e49e7d",
+  "status": "ok",
+  "suites": [
+    "smoke"
+  ]
 }

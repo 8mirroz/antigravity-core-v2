@@ -18,6 +18,7 @@ from agent_os.eggent_contracts import TaskSpecV1
 from agent_os.tool_runner import ToolRunner
 from agent_os.contracts import ToolInput
 from agent_os.exceptions import ToolNotFoundError, PermissionDeniedError
+from agent_os.eggent_profile_loader import EggentProfile
 
 
 # ---------------------------------------------------------------------------
@@ -26,7 +27,22 @@ from agent_os.exceptions import ToolNotFoundError, PermissionDeniedError
 
 class TestEggentAdapterBranches:
     def setup_method(self):
-        self.adapter = EggentRouterAdapter(ROOT)
+        # Mock EggentProfileLoader to avoid needing physical docs/ pack
+        with patch("agent_os.eggent_router_adapter.EggentProfileLoader") as MockLoader:
+            instance = MockLoader.return_value
+            instance.load.return_value = EggentProfile(
+                root=ROOT,
+                task_spec_schema={"TaskSpec": {}},
+                model_routing_matrix={"model_pools": {"worker": {}, "specialist": {}, "supervisor": {}}},
+                escalation_rules={
+                    "failure_tracking": {"max_worker_attempts": 3, "max_specialist_attempts": 2},
+                    "signals": {},
+                    "supervisor_usage": {}
+                },
+                agent_loop_config={"loop": {}, "repair_policy": {}},
+                router_logic_markdown="# Router Logic"
+            )
+            self.adapter = EggentRouterAdapter(ROOT)
 
     def _spec(self, **kwargs) -> dict:
         base = {

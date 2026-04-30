@@ -29,7 +29,7 @@ HARDCODED_MODEL_RE = re.compile(
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def _load_active_workflow_paths(root: Path) -> tuple[list[Path], list[str]]:

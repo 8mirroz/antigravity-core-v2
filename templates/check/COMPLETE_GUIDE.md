@@ -362,7 +362,7 @@ pnpm test:e2e
 ### Internal
 - `templates/design/README.md` — Design system
 - `templates/nextjs-fullstack/TEMPLATE.md` — Next.js template
-- `docs/AntiQ v3/UIUX Q2 2026/` — UI/UX research
+- `docs/antiq-v3/UIUX Q2 2026/` — UI/UX research
 
 ### External
 - [Biome Docs](https://biomejs.dev)

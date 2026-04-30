@@ -1,9 +1,0 @@
-{
-  "run_id": "cb4e21945283",
-  "status": "ok",
-  "suites": [
-    "contract",
-    "smoke",
-    "governance"
-  ]
-}

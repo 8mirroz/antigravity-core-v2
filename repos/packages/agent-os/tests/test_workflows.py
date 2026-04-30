@@ -175,12 +175,13 @@ class TestCompletionGates(unittest.TestCase):
         self.assertFalse(c1.get("require_tests", False))
         self.assertFalse(c1.get("require_retro", False))
         self.assertFalse(c1.get("require_review", False))
-        self.assertNotIn("block_completion_until", c1)
+        self.assertEqual(c1["block_completion_until"], "task_complete")
 
-    def test_c3_retro_required(self):
+    def test_c3_retro_and_review_required(self):
         c3 = self.gates["C3"]
         self.assertTrue(c3["require_retro"])
-        self.assertEqual(c3["block_completion_until"], "retro_written")
+        self.assertTrue(c3["require_review"])
+        self.assertEqual(c3["block_completion_until"], "retro_written AND review_evidence_collected")
 
     def test_c4_pattern_extraction_required(self):
         c4 = self.gates["C4"]
@@ -190,6 +191,7 @@ class TestCompletionGates(unittest.TestCase):
         self.assertTrue(c4["harness"]["review_evidence_required"])
         self.assertIn("pattern_extracted", c4["block_completion_until"])
         self.assertIn("validation_evidence_collected", c4["block_completion_until"])
+        self.assertIn("review_evidence_collected", c4["block_completion_until"])
 
     def test_c5_council_review_required(self):
         c5 = self.gates["C5"]

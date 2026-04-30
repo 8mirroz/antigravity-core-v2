@@ -186,6 +186,9 @@ class ZeraCommandOS:
             "approval_route": command_row.get("approval_route"),
             "required_capabilities": required_caps if isinstance(required_caps, dict) else {},
             "drift_check_required": bool(command_row.get("risk_level") in ["high", "critical"] or command_row.get("workflow_type") == "swarm"),
+            "telemetry_schema": command_row.get("telemetry_schema"),
+            "rollback_path": command_row.get("rollback_path"),
+            "risk_level": command_row.get("risk_level"),
         }
 
     def validate_execution_drift(self, changed_files: list[str]) -> dict[str, Any]:

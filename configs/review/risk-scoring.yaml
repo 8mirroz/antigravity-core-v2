@@ -1,0 +1,31 @@
+# Risk and ROI Scoring Weights for Antigravity Reviews
+
+risk_scoring:
+  weights:
+    impact: 0.35
+    change_size: 0.20
+    criticality: 0.20
+    test_gap: 0.15
+    uncertainty: 0.10
+  thresholds:
+    low: [0, 30]
+    medium: [31, 60]
+    high: [61, 80]
+    critical: [81, 100]
+
+refactor_risk_scoring:
+  weights:
+    runtime_criticality: 0.25
+    dependency_fanout: 0.20
+    contract_instability: 0.20
+    test_gap: 0.20
+    migration_complexity: 0.15
+
+refactor_roi_scoring:
+  weights:
+    defect_reduction: 0.25
+    developer_velocity_gain: 0.20
+    complexity_reduction: 0.20
+    testability_gain: 0.15
+    scalability_gain: 0.10
+    operational_safety_gain: 0.10

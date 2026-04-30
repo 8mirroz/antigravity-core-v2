@@ -1,0 +1,5 @@
+{
+  "spacing": {"base": 4},
+  "durations_ms": {"fast": 150},
+  "easing": {"ease-in": "0.4, 0, 1, 1"}
+}

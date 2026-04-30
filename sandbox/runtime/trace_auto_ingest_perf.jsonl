@@ -1,2 +1,0 @@
-{"ts": "2026-02-24T02:00:00+00:00", "run_id": "perf-run-001", "event_type": "route_decision", "model": "gpt-4"}
-{"ts": "2026-02-24T02:00:01+00:00", "run_id": "perf-run-001", "event_type": "task_run_summary", "status": "success", "task_type": "T3", "complexity": "C2", "data": {"duration_seconds": 12}}

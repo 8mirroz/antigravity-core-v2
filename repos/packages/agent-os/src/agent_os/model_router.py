@@ -338,9 +338,15 @@ class UnifiedRouter(ModelRouter):
         ]
         role_models: list[str] = []
         for raw_alias in role_alias_values:
+            if not raw_alias:
+                continue
             alias_key = self._parse_alias_key(raw_alias)
-            if alias_key and isinstance(models_map.get(alias_key), str):
-                role_models.append(str(models_map[alias_key]).strip())
+            if alias_key:
+                if isinstance(models_map.get(alias_key), str):
+                    role_models.append(str(models_map[alias_key]).strip())
+            else:
+                # Support raw model ID direct placement
+                role_models.append(str(raw_alias).strip())
 
         tiers_cfg_json = providers_json.get("tiers", {}) if isinstance(providers_json, dict) else {}
         provider_row = (tiers_cfg_json.get(provider_tier) if isinstance(tiers_cfg_json, dict) else {}) or {}
@@ -367,12 +373,13 @@ class UnifiedRouter(ModelRouter):
         elif transport_preference == "gateway-only":
             ordered_pool = role_gateway + gateway_list
         elif transport_preference == "direct-first":
-            ordered_pool = role_direct + direct_list + role_gateway + gateway_list
+            # Explicit role models come first, but ordered by preference
+            ordered_pool = role_direct + role_gateway + direct_list + gateway_list
         elif transport_preference == "balanced":
-            ordered_pool = role_gateway + role_direct + direct_list + gateway_list
+            ordered_pool = role_gateway + role_direct + gateway_list + direct_list
         else:
             # Default: gateway-first
-            ordered_pool = role_gateway + gateway_list + role_direct + direct_list
+            ordered_pool = role_gateway + role_direct + gateway_list + direct_list
 
         candidate_models = self._uniq(preferred_list + ordered_pool)
         unavailable_models = {str(m).strip() for m in context.get("unavailable_models", [])} if isinstance(context.get("unavailable_models", []), list) else set()

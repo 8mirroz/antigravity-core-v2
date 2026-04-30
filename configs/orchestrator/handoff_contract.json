@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Agent Handoff Contract",
+  "type": "object",
+  "required": ["task_id", "from_role", "to_role", "handoff_reason", "completed_work", "remaining_work", "context_files"],
+  "properties": {
+    "task_id": { "type": "string" },
+    "from_role": { "type": "string" },
+    "to_role": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "handoff_reason": {
+      "type": "string",
+      "enum": ["out_of_specialization", "complexity_escalation", "dependency_required", "review_required"]
+    },
+    "completed_work": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "remaining_work": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "context_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "token_budget": { "type": "integer" },
+        "max_tool_calls": { "type": "integer" },
+        "timeout_seconds": { "type": "integer", "default": 600 }
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

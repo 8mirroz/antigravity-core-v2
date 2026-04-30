@@ -1,11 +1,40 @@
 id: dynamic-handoff
 name: Dynamic Handoff
-version: 1.1.0
+version: 1.2.0
 type: orchestration
-inputs: [task_context, from_agent, to_agent, visited_agents, evidence_refs]
+inputs:
+  - task_context
+  - from_agent
+  - to_agent
+  - visited_agents
+  - evidence_refs
+  - task_id
+  - from_role
+  - to_role
+  - handoff_reason
+  - completed_work
+  - remaining_work
+  - context_files
 outputs: [handoff_contract, event_log, decision_note]
 constraints: [max_depth_2, block_cycles]
-contract_fields: [objective, evidence, open_risks, next_owner, completion_target]
+contract_fields:
+  - objective
+  - evidence
+  - open_risks
+  - next_owner
+  - completion_target
+  - task_id
+  - from_role
+  - to_role
+  - handoff_reason
+  - completed_work
+  - remaining_work
+  - context_files
 knowledge_capture:
   writeback: true
   target: wiki/_logs
+validation:
+  c4_c5_requirements:
+    - task_id_required
+    - complete_work_summary
+    - contextual_files_mapped

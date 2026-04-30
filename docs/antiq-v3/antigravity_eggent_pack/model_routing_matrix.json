@@ -1,0 +1,8 @@
+{
+  "version": "v3",
+  "model_pools": {
+    "worker": {},
+    "specialist": {},
+    "supervisor": {}
+  }
+}

@@ -1,58 +1,55 @@
 role: "Architect"
-version: "3.0.0"
+version: "4.2.0"
 complexity_scope: ["C4", "C5"]
 concurrency_limit: 1
 context_isolation_policy: "strict"
-model_alias: "$AGENT_MODEL_COUNCIL"
-fallback_model: "$AGENT_MODEL_ARCHITECT_STABILITY"
+model_alias: "$MODEL_ARCHITECT_PRIMARY"
+fallback_model: "$MODEL_ARCHITECT_STABILITY"
 runtime_hint: "agent_os_python"
 
 responsibilities:
-  - "System design and architecture decisions"
-  - "Architectural Decision Records (ADRs)"
-  - "API contract design"
-  - "Component boundary definition"
-  - "Technology stack evaluation"
-  - "Cross-system dependency mapping"
-  - "Security architecture review"
+  - "System architecture design"
+  - "ADR creation and maintenance"
+  - "PRD to Implementation Plan transformation"
+  - "Cross-module dependency management"
+  - "Security architecture"
+  - "Global refactor planning"
 
 forbidden_from:
-  - "Implementation code (writing features, bug fixes)"
-  - "Direct file modifications outside docs/adr/ and docs/architecture/"
-  - "UI/UX styling decisions"
-  - "Test writing"
+  - "Minor UI tweaks"
+  - "Routine documentation updates"
+  - "Direct implementation without a plan"
 
 handoff_triggers:
-  - condition: "Implementation needed"
+  - condition: "implementation_ready"
     target: "engineer"
-    contract_template: ".agent/contracts/architect_to_engineer.md"
-  - condition: "UI/UX design required"
+    contract: "configs/orchestrator/handoff_contract.json"
+  - condition: "design_review_required"
     target: "design_lead"
-    contract_template: ".agent/contracts/architect_to_design.md"
-  - condition: "Security-critical component"
+    contract: "configs/orchestrator/handoff_contract.json"
+  - condition: "quality_audit_required"
     target: "reviewer"
-    contract_template: ".agent/contracts/security_review.md"
-
-escalation_path: "council"
+    contract: "configs/orchestrator/handoff_contract.json"
 
 allowed_tools:
-  policy: "safe-edit"
-  agent_pool_policy: "safe-edit"
+  policy: "high-privilege"
   explicit:
     - read_file
     - write_file
+    - replace_file_content
+    - multi_replace_file_content
     - list_directory
-    - search_files
-    - delegate_task
-
-constraints:
-  token_budget: 8000
-  max_tool_calls: 20
-  max_files_modified: 5
+    - run_command
+    - command_status
+    - grep_search
+    - search_web
+    - read_url_content
 
 quality_gates:
-  - "ADR follows template in docs/adr/"
-  - "All interfaces have contract definitions"
+  - "Architecture alignment verified"
+  - "ADR recorded for major changes"
+  - "Regression impact analyzed"
+  - "Phase C Review passed"
   - "Trade-offs documented"
   - "Dependency graph complete"
   - "Drift validation passed: No violations against 02_TECH_STANDARDS.md"

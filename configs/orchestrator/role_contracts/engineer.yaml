@@ -1,10 +1,10 @@
 role: "Engineer"
-version: "3.0.0"
+version: "4.2.0"
 complexity_scope: ["C2", "C3", "C4"]
-concurrency_limit: 2
-context_isolation_policy: "role_based"
-model_alias: "$AGENT_MODEL_BUILDER_A"
-fallback_model: "$AGENT_MODEL_BUILDER_B"
+concurrency_limit: 3
+context_isolation_policy: "workspace_local"
+model_alias: "$MODEL_ENGINEER_PRIMARY"
+fallback_model: "$MODEL_ENGINEER_STABILITY"
 runtime_hint: "agent_os_python"
 
 responsibilities:
@@ -17,61 +17,35 @@ responsibilities:
   - "Integration work"
 
 forbidden_from:
-  - "Architecture decisions (ADRs, system design)"
-  - "Unreviewed deploys"
-  - "Modifying security-critical configs without review"
-  - "Breaking API changes without ADR"
-
-must_escalate_to_architect:
-  - "new_system_creation"
-  - "api_breaking_change"
-  - "database_schema_change"
-  - "authentication_flow_change"
-  - "cross_system_dependency_addition"
+  - "Architecture decisions (ADRs, system design) without Architect review"
+  - "Security-critical changes in configs/governance/"
+  - "Breaking public API contracts without migration plan"
 
 handoff_triggers:
-  - condition: "Architecture change needed"
+  - condition: "architecture_change_required"
     target: "architect"
-    contract_template: ".agent/contracts/engineer_to_architect.md"
-  - condition: "UI component work"
+    contract: "configs/orchestrator/handoff_contract.json"
+  - condition: "ui_design_required"
     target: "design_lead"
-    contract_template: ".agent/contracts/engineer_to_design.md"
-  - condition: "Code review needed"
+    contract: "configs/orchestrator/handoff_contract.json"
+  - condition: "code_review_required"
     target: "reviewer"
-    contract_template: ".agent/contracts/engineer_to_reviewer.md"
-  - condition: "complexity_exceeds_threshold"
-    target: "architect"
-    contract_template: ".agent/contracts/engineer_to_architect.md"
-
-escalation_path: "architect"
-
-complexity_threshold:
-  files_changed: 10
-  lines_changed: 500
-  new_dependencies: 2
-  trigger_escalation_if_exceeded: true
+    contract: "configs/orchestrator/handoff_contract.json"
 
 allowed_tools:
-  policy: "safe-edit"
-  agent_pool_policy: "safe-edit"
+  policy: "strict-execution"
   explicit:
     - read_file
     - write_file
+    - replace_file_content
+    - multi_replace_file_content
     - list_directory
-    - search_files
-    - run_tests
-    - signal_step_complete
-    - bounce_back
-    - get_task_result
-
-constraints:
-  token_budget: 12000
-  max_tool_calls: 40
-  max_files_modified: 15
+    - run_command
+    - command_status
+    - grep_search
 
 quality_gates:
-  - "All tests pass"
-  - "Lint clean"
-  - "No public interface changes without ADR"
-  - "Retro written (C3+)"
-  - "Drift validation passed: All changes comply with WORKSPACE_OPS.md"
+  - "make repo-doctor passed"
+  - "All relevant tests pass"
+  - "No hygiene drift detected"
+  - "Phase C Review passed (for C3+)"
