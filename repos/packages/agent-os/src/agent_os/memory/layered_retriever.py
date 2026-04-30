@@ -207,22 +207,30 @@ class LayeredMemoryRetriever:
     def _fallback_search(
         layer: str, entries: list[dict], query: str, top_k: int, min_score: float
     ) -> list[LayeredResult]:
-        """Simple substring fallback when rank-bm25 is unavailable."""
-        query_lower = query.lower()
+        """Simple keyword fallback when rank-bm25 is unavailable."""
+        keywords = [k.lower() for k in query.split() if k]
+        if not keywords:
+            return []
         weight = _LAYER_WEIGHTS.get(layer, 0.5)
         results: list[LayeredResult] = []
         for item in entries:
-            content = str(item.get("content") or item.get("value") or item.get("text") or "")
-            if query_lower in content.lower():
-                score = 0.7 * weight
-                results.append(LayeredResult(
-                    content=content,
-                    source_layer=layer,
-                    source_file=str(item.get("_source_file", "")),
-                    bm25_score=0.7,
-                    final_score=round(score, 4),
-                    metadata={},
-                ))
+            raw_content = str(item.get("content") or item.get("value") or item.get("text") or "")
+            content_lower = raw_content.lower()
+            # Count how many keywords match
+            matches = sum(1 for k in keywords if k in content_lower)
+            if matches > 0:
+                # Score based on percentage of keywords found
+                match_ratio = matches / len(keywords)
+                bm25_fake_score = match_ratio * 0.8
+                if bm25_fake_score >= min_score:
+                    results.append(LayeredResult(
+                        content=raw_content,
+                        source_layer=layer,
+                        source_file=str(item.get("_source_file", "")),
+                        bm25_score=round(bm25_fake_score, 4),
+                        final_score=round(bm25_fake_score * weight, 4),
+                        metadata={},
+                    ))
         results.sort(key=lambda r: r.final_score, reverse=True)
         return results[:top_k]
 

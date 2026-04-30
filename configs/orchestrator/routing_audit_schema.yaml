@@ -1,0 +1,10 @@
+version: 1
+fields:
+  timestamp: string
+  intent: string
+  vector: object
+  decision:
+    complexity: string
+    lane: string
+    score: float
+  rationale: string

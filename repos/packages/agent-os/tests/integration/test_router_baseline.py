@@ -21,7 +21,7 @@ class TaskScenario:
     expected_memory_queries: int
 
 @dataclass
-class TestResult:
+class RoutingTestResult:
     scenario_id: str
     routing_time_ms: float
     phase_detected: str
@@ -90,7 +90,7 @@ def load_router_config() -> Dict[str, Any]:
         content = f.read()
         return {"raw": content}
 
-def test_routing(scenario: TaskScenario) -> TestResult:
+def run_routing_test(scenario: TaskScenario) -> RoutingTestResult:
     """Test routing for a scenario"""
     start_time = time.time()
     
@@ -120,7 +120,7 @@ def test_routing(scenario: TaskScenario) -> TestResult:
     
     routing_time = (time.time() - start_time) * 1000
     
-    return TestResult(
+    return RoutingTestResult(
         scenario_id=scenario.id,
         routing_time_ms=routing_time,
         phase_detected=phase,
@@ -131,7 +131,7 @@ def test_routing(scenario: TaskScenario) -> TestResult:
         notes=f"Phase-aware: {phase_aware_enabled}"
     )
 
-def calculate_metrics(results: List[TestResult]) -> Dict[str, Any]:
+def calculate_metrics(results: List[RoutingTestResult]) -> Dict[str, Any]:
     """Calculate aggregate metrics"""
     total_tests = len(results)
     successful_tests = sum(1 for r in results if r.success)
@@ -182,7 +182,7 @@ def main():
     results = []
     for scenario in SCENARIOS:
         print(f"Testing {scenario.id} ({scenario.complexity})...")
-        result = test_routing(scenario)
+        result = run_routing_test(scenario)
         results.append(result)
         
         print(f"  ✓ Routing time: {result.routing_time_ms:.2f}ms")

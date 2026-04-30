@@ -182,8 +182,8 @@ class TestSwarmctlDoctor(unittest.TestCase):
             self.assertEqual(rc, 2)
             err = stderr.getvalue()
             self.assertIn("FAIL: Workflow/skill model alias validator: error", err)
-            self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json`", err)
-            self.assertIn("REMEDIATION: Run `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json`", err)
+            self.assertIn("REMEDIATION: Run `uv run python -m agent_os.workflow_model_alias_validator --json`", err)
+            self.assertIn("REMEDIATION: Run `uv run python -m agent_os.skill_drift_validator --json`", err)
 
     def test_doctor_warns_when_wiki_core_qmd_is_unavailable(self) -> None:
         with tempfile.TemporaryDirectory() as td:

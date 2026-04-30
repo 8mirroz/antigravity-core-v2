@@ -88,7 +88,7 @@ class TestSwarmctlTraceCoverage(unittest.TestCase):
         
         event = verification_events[0]
         self.assertEqual(event["run_id"], "run-789")
-        self.assertEqual(event["status"], "ok")
+        self.assertEqual(event["status"], "warn")
         self.assertEqual(event["data"]["verification_status"], "not-run")
         self.assertIn("reason", event["data"])
 

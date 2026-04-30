@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -159,8 +160,16 @@ class AgentRuntime:
 
     def run(self, agent_input: AgentInput) -> AgentOutput:
         """Main execution loop with pre-flight, provider run, and post-flight validation."""
+        start_ms = int(time.time() * 1000)
         
-        # 1. Profile Injection
+        # 1. Start Event
+        emit_event("agent_run_started", {
+            "run_id": agent_input.run_id,
+            "objective": agent_input.objective,
+            "plan_steps": agent_input.plan_steps,
+        })
+
+        # 2. Profile Injection
         if profile_ctx := self._get_profile_context():
             agent_input = replace(agent_input, objective=profile_ctx + agent_input.objective)
 
@@ -224,15 +233,50 @@ class AgentRuntime:
                 output.status = "validation_failed"
                 output.diff_summary += "\n\n[ERROR] Synchronous Quality Gates Failed. See metadata for details."
 
+            # 4. Verification Event (Canonical for Swarmctl)
+            # HONEST: verification_result status reflects actual verification_state (RC-2)
+            verification_status = "not-run"
+            if isinstance(output.test_report, dict):
+                verification_status = output.test_report.get("status", "not-run")
+            
+            emit_status = "warn" if verification_status == "not-run" else (
+                "pass" if verification_status in ("ok", "pass") else "fail"
+            )
+
+            emit_event(
+                "verification_result",
+                {
+                    "run_id": agent_input.run_id,
+                    "status": emit_status,
+                    "data": {
+                        "verification_status": verification_status,
+                        "reason": "Baseline execution completed",
+                        "gate_results": [asdict(r) for r in sync_results]
+                    },
+                },
+            )
+
             emit_event(
                 "runtime_provider_completed",
                 {
+                    "run_id": agent_input.run_id,
                     "runtime_provider": runtime_provider_name,
                     "provider": runtime_provider_name,
                     "status": output.status,
                 },
             )
             
+            # 5. End Event
+            duration_ms = int(time.time() * 1000) - start_ms
+            emit_event(
+                "agent_run_completed",
+                {
+                    "run_id": agent_input.run_id,
+                    "status": output.status,
+                    "duration_ms": duration_ms,
+                }
+            )
+
             # Background Job Handling (Fix: using keyword arguments)
             if resolution.get("background_jobs_supported"):
                 enqueue_background_jobs_from_output(

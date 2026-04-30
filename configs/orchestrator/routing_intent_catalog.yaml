@@ -1,0 +1,50 @@
+version: 1
+intent_profiles:
+  refactor:
+    description: "Systematic code structure improvement without logic changes"
+    dimensions:
+      ambiguity: 0.4
+      blast_radius: 0.7
+      novelty: 0.3
+      reversibility: 0.2
+      external_dependency_risk: 0.1
+      verification_cost: 0.5
+      task_complexity: 0.4
+      known_pattern_match: 1.0
+      uncertainty: 0.2
+  feat:
+    description: "New feature implementation"
+    dimensions:
+      ambiguity: 0.6
+      blast_radius: 0.4
+      novelty: 0.6
+      reversibility: 0.4
+      external_dependency_risk: 0.3
+      verification_cost: 0.6
+      task_complexity: 0.5
+      known_pattern_match: 0.5
+      uncertainty: 0.4
+  fix:
+    description: "Bug fix"
+    dimensions:
+      ambiguity: 0.3
+      blast_radius: 0.3
+      novelty: 0.2
+      reversibility: 0.1
+      external_dependency_risk: 0.1
+      verification_cost: 0.7
+      task_complexity: 0.3
+      known_pattern_match: 0.8
+      uncertainty: 0.3
+  docs:
+    description: "Documentation updates"
+    dimensions:
+      ambiguity: 0.1
+      blast_radius: 0.1
+      novelty: 0.1
+      reversibility: 0.0
+      external_dependency_risk: 0.0
+      verification_cost: 0.1
+      task_complexity: 0.1
+      known_pattern_match: 1.0
+      uncertainty: 0.1

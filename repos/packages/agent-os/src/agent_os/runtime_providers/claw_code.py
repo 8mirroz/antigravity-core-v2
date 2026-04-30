@@ -34,20 +34,6 @@ class ClawCodeRuntimeProvider(RuntimeProvider):
         if not security.allowed:
             raise RuntimeProviderExecutionError("; ".join(security.issues))
 
-        emit_event(
-            "agent_run_started",
-            {
-                "component": "agent",
-                "run_id": agent_input.run_id,
-                "status": "ok",
-                "message": "Claw-Code runtime started",
-                "objective": agent_input.objective,
-                "route_decision": route_decision,
-                "runtime_provider": self.name,
-                "runtime_profile": runtime_profile,
-            },
-        )
-
         payload = {
             "run_id": agent_input.run_id,
             "objective": agent_input.objective,
@@ -58,19 +44,6 @@ class ClawCodeRuntimeProvider(RuntimeProvider):
         output = self._to_agent_output(result)
 
         duration_ms = int(time.time() * 1000) - start_ms
-        emit_event(
-            "agent_run_completed",
-            {
-                "component": "agent",
-                "run_id": agent_input.run_id,
-                "status": output.status,
-                "duration_ms": duration_ms,
-                "message": "Claw-Code runtime completed",
-                "data": {"artifacts_count": len(output.artifacts)},
-                "runtime_provider": self.name,
-                "runtime_profile": runtime_profile,
-            },
-        )
         return output
 
     def _execute_profile(

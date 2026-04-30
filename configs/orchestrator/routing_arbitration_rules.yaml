@@ -1,0 +1,14 @@
+version: 1
+rules:
+  - id: R1
+    condition: "blast_radius > 0.7"
+    action: "lane = swarm"
+    reason: "High blast radius requires multi-agent review"
+  - id: R2
+    condition: "uncertainty > 0.6"
+    action: "lane = quality"
+    reason: "High uncertainty requires deeper reasoning"
+  - id: R3
+    condition: "reversibility < 0.2 and task_complexity < 0.3"
+    action: "lane = fast"
+    reason: "Simple reversible tasks optimize for speed"

@@ -12,6 +12,9 @@ try:
     BM25_AVAILABLE = True
 except ImportError:
     BM25_AVAILABLE = False
+    # Define dummies for type hints to avoid NameError at runtime
+    class BM25Okapi: pass
+    class BM25Plus: pass
 
 
 class BM25Retriever:

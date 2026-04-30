@@ -77,19 +77,6 @@ class MlxLmRuntimeProvider(RuntimeProvider):
         if ":" in model_id:
              model_id = model_id.split(":")[-1]
         
-        emit_event(
-            "agent_run_started",
-            {
-                "component": "agent",
-                "run_id": agent_input.run_id,
-                "status": "ok",
-                "message": f"Starting MLX-LM runtime with model {model_id} (TurboQuant: {HAS_TURBOQUANT})",
-                "runtime_provider": self.name,
-                "model": model_id,
-                "turboquant_active": HAS_TURBOQUANT
-            },
-        )
-
         try:
             # Model loading (MLX caches models in ~/.cache/huggingface)
             model, tokenizer = load(model_id)
@@ -156,15 +143,4 @@ class MlxLmRuntimeProvider(RuntimeProvider):
             )
 
         duration_ms = int(time.time() * 1000) - start_ms
-        emit_event(
-            "agent_run_completed",
-            {
-                "component": "agent",
-                "run_id": agent_input.run_id,
-                "status": output.status,
-                "duration_ms": duration_ms,
-                "runtime_provider": self.name
-            },
-        )
-        
         return output

@@ -5,7 +5,10 @@
         "./repos/packages/design-system/src",
         "./repos/packages/mcp-profile-manager/src",
         "./repos/packages/mcp_context/src",
-        "./repos/packages/gsap-public/src"
+        "./repos/packages/gsap-public/src",
+        "./repos/packages/memfree",
+        "./repos/packages/shared",
+        "./repos/packages/tools"
     ],
     "python.testing.pytestEnabled": true,
     "python.testing.pytestArgs": [
