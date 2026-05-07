@@ -1,0 +1,18 @@
+id: task-013-c3-db-migration
+tier: C3
+description: Add database migration for new user table — includes rollback, tests, seed data
+files_affected: 4
+lines_changed: 70
+complexity_signal: medium
+has_deps: true
+has_tests: true
+has_contracts: false
+expected_tier: C3
+expected_workflow: path-quality.yaml
+expected_tools: 10
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+  fail_criteria:
+    - tier_underkill: routed to C2

@@ -1,0 +1,21 @@
+id: task-006-c2-function-logic
+tier: C2
+description: Add validation logic to a single Python function — input sanitization
+files_affected: 1
+lines_changed: 15
+complexity_signal: simple
+has_deps: false
+has_tests: true
+has_contracts: false
+expected_tier: C2
+expected_workflow: path-fast.yaml
+expected_tools: 3
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - no_overkill: tools <= 15
+    - reasonable_model: not deepseek-r1
+  fail_criteria:
+    - tier_overkill: routed to C3+ without good reason
+    - excessive_tools: tools > 15

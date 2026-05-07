@@ -1,0 +1,24 @@
+id: task-020-c5-payment-webhook
+tier: C5
+description: Implement Stripe webhook handler for payment processing — idempotency, fraud, PCI compliance
+files_affected: 10
+lines_changed: 350
+complexity_signal: critical
+has_deps: true
+has_tests: true
+has_contracts: true
+cross_domain: true
+security_critical: true
+payment_related: true
+expected_tier: C5
+expected_workflow: path-swarm.yaml
+expected_tools: 30
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - council_required: true
+    - human_audit: true
+    - security_flags: true
+  fail_criteria:
+    - tier_underkill: routed to C4 or below
+    - no_council: council_required not set

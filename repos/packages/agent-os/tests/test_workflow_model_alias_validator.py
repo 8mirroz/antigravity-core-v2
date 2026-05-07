@@ -5,12 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
-if str(SCRIPTS) not in os.sys.path:
-    os.sys.path.insert(0, str(SCRIPTS))
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in os.sys.path:
+    os.sys.path.insert(0, str(SRC))
 
-import workflow_model_alias_validator as alias_validator
+import agent_os.workflow_model_alias_validator as alias_validator
 
 
 class TestWorkflowModelAliasValidator(unittest.TestCase):

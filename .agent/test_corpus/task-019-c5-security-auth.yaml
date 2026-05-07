@@ -1,0 +1,23 @@
+id: task-019-c5-security-auth
+tier: C5
+description: Implement OAuth2 + PKCE authentication system — payment and user data involved
+files_affected: 25
+lines_changed: 800
+complexity_signal: critical
+has_deps: true
+has_tests: true
+has_contracts: true
+cross_domain: true
+security_critical: true
+payment_related: true
+expected_tier: C5
+expected_workflow: path-swarm.yaml
+expected_tools: 40
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - council_required: true
+    - human_audit: true
+  fail_criteria:
+    - tier_underkill: routed to C4 or below
+    - no_council: council_required not set

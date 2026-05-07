@@ -1,0 +1,134 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+title: Role Contract Schema
+description: "Schema for Antigravity Agent Role Contracts (v4.2)"
+type: object
+
+required:
+  - role
+  - version
+  - complexity_scope
+  - responsibilities
+  - forbidden_from
+  - escalation_path
+  - allowed_tools
+  - quality_gates
+
+properties:
+  role:
+    type: string
+    description: "Role name (e.g. Architect)"
+
+  version:
+    type: string
+    description: "Contract version (e.g. 4.2.0)"
+
+  complexity_scope:
+    type: array
+    items:
+      type: string
+      enum: [C1, C2, C3, C4, C5]
+
+  concurrency_limit:
+    type: integer
+    minimum: 1
+
+  context_isolation_policy:
+    type: string
+    enum: [strict, workspace_local, ephemeral_read_only, ephemeral]
+
+  model_alias:
+    type: string
+
+  fallback_model:
+    type: string
+
+  runtime_hint:
+    type: string
+    enum: [agent_os_python, hermes, claw_code, mlx_lm]
+
+  responsibilities:
+    type: array
+    items:
+      type: string
+    minItems: 1
+
+  forbidden_from:
+    type: array
+    items:
+      type: string
+
+  handoff_triggers:
+    type: array
+    items:
+      type: object
+      required:
+        - condition
+        - target
+      properties:
+        condition:
+          type: string
+        target:
+          type: string
+        contract_template:
+          type: string
+        contract:
+          type: string
+
+  escalation_path:
+    type: string
+
+  allowed_tools:
+    type: object
+    required:
+      - policy
+    properties:
+      policy:
+        type: string
+        enum: [full, read-only, safe-edit, high-privilege, strict-execution, read-mostly]
+      explicit:
+        type: array
+        items:
+          type: string
+      agent_pool_policy:
+        type: string
+
+  constraints:
+    type: object
+    properties:
+      token_budget:
+        type: integer
+      max_tool_calls:
+        type: integer
+      max_files_modified:
+        type: integer
+
+  quality_gates:
+    type: array
+    items:
+      type: string
+    minItems: 1
+
+  output_templates:
+    type: object
+    additionalProperties:
+      type: string
+
+  reasoning_framework:
+    type: object
+    properties:
+      steps:
+        type: array
+        items:
+          type: string
+
+  activation_triggers:
+    type: array
+    items:
+      type: string
+
+  timeouts:
+    type: object
+    additionalProperties:
+      type: integer
+
+additionalProperties: false

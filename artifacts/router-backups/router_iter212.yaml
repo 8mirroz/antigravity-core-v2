@@ -1,0 +1,115 @@
+adaptation:
+  enabled: true
+  retro_capture: true
+  self_learning_loop:
+    enabled: true
+    min_complexity: C2
+    target_dir: docs/ki/
+memory:
+  retrieval:
+    engine: hybrid
+    index_path: .agent/memory/indexes/
+    min_confidence: 0.35
+    semantic_backend: lightrag
+  working_memory:
+    max_entries: 50
+    path: .agent/memory/working_memory.json
+    ttl_hours: 48
+routing:
+  handoff_safeguards:
+    contract_schema: configs/orchestrator/handoff_contract.json
+    forbid_cycles: true
+    max_chain_depth: 2
+    require_contract: true
+  ralph_loop:
+    global_enabled: true
+    max_iterations_cap: 8
+    min_complexity: C2
+    scoring_threshold: 0.88
+  roles:
+    conflict_detection:
+      auto_resolve: true
+      enabled: true
+    contracts_path: configs/orchestrator/role_contracts/
+    enforce_contracts: true
+  smart_model_routing:
+    enabled: true
+    min_context_threshold: 100
+    preferred_provider: local
+  tiers:
+    C1:
+      description: 1 file, text/comment changes, no logic
+      fallback_chain:
+      - $MODEL_LOCAL_FAST_QWEN
+      - $MODEL_LOCAL_COMPACT
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_LOCAL_MULTIPURPOSE
+      - $MODEL_FAST_STABILITY
+      max_tools: 2
+      name: Trivial
+      primary_model: google/gemini-2.0-flash-001
+      routing_threshold: 80
+      routing_threshold_chars: 60
+      runtime: agent_os_python
+      smart_model_routing: true
+      workflow: configs/registry/workflows/path-fast.yaml
+    C2:
+      description: 1-3 files, local logic, tests
+      fallback_chain:
+      - $MODEL_LOCAL_COMPACT
+      - $MODEL_FAST_PRIMARY
+      - $MODEL_ENGINEER_STABILITY
+      max_tools: 10
+      name: Simple
+      primary_model: openrouter/qwen/qwen2.5-coder-32b-instruct
+      routing_threshold: 150
+      routing_threshold_chars: 130
+      runtime: agent_os_python
+      workflow: configs/registry/workflows/path-fast.yaml
+    C3:
+      description: 3-10 files, contract changes, integration
+      fallback_chain:
+      - $MODEL_ENGINEER_PRIMARY
+      - $MODEL_ENGINEER_STABILITY
+      max_tools: 25
+      name: Medium
+      primary_model: deepseek/deepseek-v3:free
+      ralph_loop:
+        enabled: true
+        iterations: 3
+      routing_threshold: 280
+      routing_threshold_chars: 280
+      runtime: agent_os_python
+      workflow: configs/registry/workflows/path-quality.yaml
+    C4:
+      cross_agent_enabled: true
+      description: Cross-domain, architecture, API changes
+      fallback_chain:
+      - $MODEL_ARCHITECT_PRIMARY
+      - $MODEL_ARCHITECT_POWER
+      human_audit_required: true
+      max_tools: 50
+      name: Complex
+      primary_model: deepseek/deepseek-r1:free
+      ralph_loop:
+        enabled: true
+        iterations: 5
+      routing_threshold: 450
+      routing_threshold_chars: 450
+      runtime: agent_os_python
+      workflow: configs/registry/workflows/path-swarm.yaml
+    C5:
+      council_required: true
+      description: Security, payments, infrastructure, uncertainty
+      fallback_chain:
+      - $MODEL_ARCHITECT_STABILITY
+      - $MODEL_ARCHITECT_POWER
+      human_audit_required: true
+      max_tools: 80
+      name: Critical
+      primary_model: deepseek/deepseek-r1:free
+      routing_threshold: 999
+      routing_threshold_chars: 999
+      runtime: agent_os_python
+      workflow: configs/registry/workflows/path-swarm.yaml
+version: '4.2'

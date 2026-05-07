@@ -2,14 +2,24 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+
+from agent_os.wiki_core import WikiCore
 
 
 @pytest.fixture
 def repo_root() -> Path:
     """Return the antigravity-core project root."""
     return Path(__file__).resolve().parents[4]
+
+
+@pytest.fixture
+def qmd_unavailable():
+    """Mock qmd as unavailable for wiki-core tests so fallback_backend is used."""
+    with patch.object(WikiCore, "qmd_available", return_value=False):
+        yield
 
 
 @pytest.fixture

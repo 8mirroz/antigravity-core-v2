@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .contracts import ModelRouteInput, ModelRouteOutput
+from .contracts import ModelRouteOutput
 from .exceptions import ModelRouterError, BudgetExceededError
 from .yaml_compat import parse_simple_yaml
 
@@ -47,7 +47,8 @@ class ModelRouter:
 
     @staticmethod
     def _expand_env_vars(s: str) -> str:
-        import os, re
+        import os
+        import re
         def repl(match: re.Match) -> str:
             var_name = match.group(1) or match.group(2)
             if any(var_name.startswith(p) for p in _ALLOWED_ENV_PREFIXES):

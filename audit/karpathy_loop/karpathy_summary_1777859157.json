@@ -1,0 +1,76 @@
+{
+  "run_id": "karpathy_v3",
+  "timestamp": "2026-05-04T04:42:00Z",
+  "iterations": 10,
+  "best_score": 66.0,
+  "best_mutation": "threshold_C4_up",
+  "improvements": [
+    {
+      "from": "chars_C2_down baseline",
+      "to": "chars_C2_down",
+      "score": "63.0\u219264.0",
+      "delta": "+1.0",
+      "reason": "C2 chars 130\u2192125: tighter C1/C2 boundary"
+    },
+    {
+      "from": "chars_C2_down",
+      "to": "tools_C3_up",
+      "score": "64.0\u219265.0",
+      "delta": "+1.0",
+      "reason": "C3 tools 25\u219227: more capacity for medium tasks"
+    },
+    {
+      "from": "tools_C3_up",
+      "to": "threshold_C4_up",
+      "score": "65.0\u219266.0",
+      "delta": "+1.0",
+      "reason": "C4 threshold 450\u2192455: clearer C3/C4 boundary"
+    }
+  ],
+  "best_config": {
+    "C1": {
+      "routing_threshold": 80,
+      "routing_threshold_chars": 60,
+      "max_tools": 2
+    },
+    "C2": {
+      "routing_threshold": 140,
+      "routing_threshold_chars": 125,
+      "max_tools": 10
+    },
+    "C3": {
+      "routing_threshold": 280,
+      "routing_threshold_chars": 280,
+      "max_tools": 27
+    },
+    "C4": {
+      "routing_threshold": 455,
+      "routing_threshold_chars": 450,
+      "max_tools": 50
+    },
+    "C5": {
+      "routing_threshold": 999,
+      "routing_threshold_chars": 999,
+      "max_tools": 80
+    },
+    "ralph_loop": {
+      "scoring_threshold": 0.82
+    },
+    "memory": {
+      "max_entries": 40,
+      "ttl_hours": 48,
+      "min_confidence": 0.35
+    }
+  },
+  "compared_to_current": {
+    "current_score": 63.0,
+    "best_score": 66.0,
+    "delta": "+3.0",
+    "mutations_applied": [
+      "chars_C2_down",
+      "tools_C3_up",
+      "threshold_C4_up"
+    ]
+  },
+  "caution": "Evaluation harness is 'baseline-first-draft' \u2014 only 3 mock tasks. Real improvement requires live evaluation."
+}

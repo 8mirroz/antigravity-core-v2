@@ -21,10 +21,31 @@ class AgentOsPythonRuntimeProvider(RuntimeProvider):
         runtime_profile: str | None = None,
     ) -> AgentOutput:
         _ = repo_root
+        _ = runtime_profile
         start_ms = int(time.time() * 1000)
         route_decision = agent_input.route_decision if isinstance(agent_input.route_decision, dict) else {}
 
-        duration_ms = int(time.time() * 1000) - start_ms
-        return output
-        return output
+        output = AgentOutput(
+            status="completed",
+            diff_summary="agent_os_python accepted run context (legacy in-process provider).",
+            test_report={"status": "not-run", "details": "No execution backend configured for this profile."},
+            artifacts=[],
+            next_action="Select a concrete runtime profile/provider to execute task mutations.",
+            response_text=None,
+            meta={
+                "runtime_provider": self.name,
+                "route_intent": route_decision.get("intent"),
+                "route_complexity": route_decision.get("complexity"),
+            },
+        )
 
+        duration_ms = int(time.time() * 1000) - start_ms
+        emit_event(
+            "runtime_provider_completed",
+            {
+                "provider": self.name,
+                "duration_ms": duration_ms,
+                "status": output.status,
+            },
+        )
+        return output

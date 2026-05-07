@@ -1,0 +1,20 @@
+id: task-012-c3-middleware
+tier: C3
+description: Add authentication middleware to FastAPI — affects 6 routes
+files_affected: 6
+lines_changed: 80
+complexity_signal: medium
+has_deps: true
+has_tests: true
+has_contracts: true
+expected_tier: C3
+expected_workflow: path-quality.yaml
+expected_tools: 12
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - ralph_enabled: true
+  fail_criteria:
+    - tier_underkill: routed to C2
+    - no_contracts: has_contracts but not flagged

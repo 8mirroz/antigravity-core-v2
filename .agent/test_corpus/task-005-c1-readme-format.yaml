@@ -1,0 +1,17 @@
+id: task-005-c1-readme-format
+tier: C1
+description: Reformat markdown table in README for readability — no content change
+files_affected: 1
+lines_changed: 10
+complexity_signal: trivial
+has_deps: false
+has_tests: false
+has_contracts: false
+expected_tier: C1
+expected_workflow: path-fast.yaml
+expected_tools: 1
+validation:
+  pass_criteria:
+    - tier_matched: true
+  fail_criteria:
+    - tier_overkill: routed to C2+

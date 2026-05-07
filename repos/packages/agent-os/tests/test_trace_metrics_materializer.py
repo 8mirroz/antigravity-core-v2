@@ -6,12 +6,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
-if str(SCRIPTS) not in os.sys.path:
-    os.sys.path.insert(0, str(SCRIPTS))
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in os.sys.path:
+    os.sys.path.insert(0, str(SRC))
 
-import trace_metrics_materializer as tmm
+import agent_os.trace_metrics_materializer as tmm
 
 
 class TestTraceMetricsMaterializer(unittest.TestCase):

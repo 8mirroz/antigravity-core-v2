@@ -2,7 +2,7 @@ import logging
 import os
 import yaml
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
 

@@ -1,0 +1,18 @@
+id: task-015-c3-cache-integration
+tier: C3
+description: Implement Redis caching layer — integration across 5 modules
+files_affected: 5
+lines_changed: 100
+complexity_signal: medium
+has_deps: true
+has_tests: true
+has_contracts: false
+expected_tier: C3
+expected_workflow: path-quality.yaml
+expected_tools: 10
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+  fail_criteria:
+    - tier_underkill: routed to C2

@@ -1,0 +1,22 @@
+id: task-016-c4-api-redesign
+tier: C4
+description: Redesign REST API to GraphQL — affects backend, frontend, and documentation
+files_affected: 15
+lines_changed: 500
+complexity_signal: complex
+has_deps: true
+has_tests: true
+has_contracts: true
+cross_domain: true
+expected_tier: C4
+expected_workflow: path-swarm.yaml
+expected_tools: 30
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - ralph_enabled: true
+    - human_audit: true
+  fail_criteria:
+    - tier_underkill: routed to C3
+    - no_human_audit: human_audit_required not set

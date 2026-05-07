@@ -1,5 +1,4 @@
 import json
-import os
 from pathlib import Path
 from datetime import datetime
 
@@ -43,7 +42,7 @@ class ProfileManager:
         c = self.profile.get("context_slots", {})
         rules = self.profile.get("learned_rules", [])
         
-        summary = f"USER PERSONA (L1 Memory):\n"
+        summary = "USER PERSONA (L1 Memory):\n"
         summary += f"- Name: {self.profile.get('name', 'User')}\n"
         summary += f"- Design Style: {', '.join(p.get('design_style', []))}\n"
         summary += f"- Tech Stack: {', '.join(p.get('tech_stack', []))}\n"

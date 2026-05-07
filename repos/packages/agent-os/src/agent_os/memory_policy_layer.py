@@ -12,7 +12,6 @@ from typing import Any
 
 from .contracts import MemoryStoreInput, MemoryStoreOutput
 from .memory_store import MemoryStore
-from .yaml_compat import parse_simple_yaml
 from .config_loader import ModularConfigLoader, ConfigNode
 
 _SCOPE_TTL_HOURS = {

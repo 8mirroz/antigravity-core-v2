@@ -10,7 +10,6 @@ from typing import Any
 
 from ..contracts import AgentInput, AgentOutput
 from ..exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
-from ..observability import emit_event
 from ..security_policy import SecurityPolicy
 from .base import RuntimeProvider
 

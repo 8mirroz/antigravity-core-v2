@@ -15,9 +15,8 @@ Fallback: When Stitch quota < 80%, switch to alternatives.
 
 import asyncio
 import os
-import json
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Optional, Union
+from typing import Dict, List, Any, Optional
 from .pinterest_client import PinterestClient
 
 

@@ -1,0 +1,19 @@
+id: task-018-c4-db-schema
+tier: C4
+description: Design new database schema with proper indexing strategy — affects 20 tables
+files_affected: 20
+lines_changed: 300
+complexity_signal: complex
+has_deps: true
+has_tests: true
+has_contracts: true
+cross_domain: true
+expected_tier: C4
+expected_workflow: path-swarm.yaml
+expected_tools: 20
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+  fail_criteria:
+    - tier_underkill: routed to C3

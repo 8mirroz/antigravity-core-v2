@@ -15,7 +15,8 @@
         "repos/packages/agent-os"
     ],
     "yaml.schemas": {
-        "configs/registry/schemas/agent.schema.yaml": "configs/registry/agents/**/*.md"
+        "configs/registry/schemas/agent.schema.yaml": "configs/registry/agents/**/*.md",
+        "configs/registry/schemas/role_contract.schema.yaml": "configs/orchestrator/role_contracts/*.yaml"
     },
     "chatgpt.openOnStartup": true,
     "terminal.integrated.profiles.osx": {

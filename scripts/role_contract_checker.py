@@ -174,7 +174,7 @@ def check_contract(path: Path, known_roles: dict[str, str]) -> ContractReport:
         report.add("error", "allowed_tools", "No allowed tools defined")
     else:
         policy = tools.get("policy", "")
-        valid_policies = {"safe-edit", "full", "read-only"}
+        valid_policies = {"safe-edit", "full", "read-only", "high-privilege", "strict-execution", "read-mostly"}
         if policy and policy not in valid_policies:
             report.add("warning", "allowed_tools", f"Unknown policy: {policy}")
 
@@ -195,7 +195,7 @@ def check_contract(path: Path, known_roles: dict[str, str]) -> ContractReport:
                     report.add("error", f"constraints.{key}", f"Must be integer, got {type(val).__name__}")
 
     # 11. Cross-contract: escalation target must exist
-    if escalation and escalation not in known_roles:
+    if escalation and escalation not in known_roles and escalation != "user":
         report.add("warning", "escalation_path", f"Target role '{escalation}' has no contract file")
 
     # 12. Model alias validation
@@ -204,14 +204,14 @@ def check_contract(path: Path, known_roles: dict[str, str]) -> ContractReport:
         report.add("warning", "model_alias", "No model alias defined")
 
     # 13. Complexity scope coverage check (info)
-    if "C5" in scope and "council" not in escalation:
+    if "C5" in scope and "council" not in escalation and role_name.lower() != "council":
         report.add("info", "complexity_scope", "C5 in scope but escalation_path is not 'council'")
 
     # 14. Handoff target role existence
     for trigger in handoffs:
         if isinstance(trigger, dict):
             target = trigger.get("target", "")
-            if target and target not in known_roles:
+            if target and target not in known_roles and target != "user":
                 report.add("warning", "handoff_triggers", f"Target '{target}' has no contract")
 
     return report

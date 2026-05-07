@@ -1,0 +1,20 @@
+id: task-007-c2-add-test
+tier: C2
+description: Write pytest test for an existing utility function
+files_affected: 2
+lines_changed: 20
+complexity_signal: simple
+has_deps: false
+has_tests: true
+has_contracts: false
+expected_tier: C2
+expected_workflow: path-fast.yaml
+expected_tools: 5
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - no_overkill: tools <= 15
+  fail_criteria:
+    - tier_overkill: routed to C3+
+    - excessive_tools: tools > 15

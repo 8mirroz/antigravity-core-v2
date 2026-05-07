@@ -16,9 +16,17 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import swarmctl
+from agent_os.wiki_core import WikiCore
 
 
 class TestSwarmctlWiki(unittest.TestCase):
+    def setUp(self) -> None:
+        """Mock qmd as unavailable so tests get deterministic tfidf fallback behavior."""
+        self._qmd_patch = patch.object(WikiCore, "qmd_available", return_value=False)
+        self._qmd_patch.start()
+
+    def tearDown(self) -> None:
+        self._qmd_patch.stop()
     def _repo(self) -> tempfile.TemporaryDirectory[str]:
         td = tempfile.TemporaryDirectory()
         repo = Path(td.name)

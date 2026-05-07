@@ -1,0 +1,33 @@
+{
+  "version": "2026-02-22",
+  "description": "Deterministic alias generation policy for repos catalog",
+  "domain_codes": {
+    "apps": "app",
+    "telegram": "tg",
+    "data": "dat",
+    "mcp": "mcp",
+    "packages": "pkg",
+    "skills": "sk",
+    "workflows": "wf"
+  },
+  "alias_generation": {
+    "token_split": "non-alnum + camel-case fallback",
+    "initials_max_tokens": 4,
+    "compact_token_prefix_len": 3,
+    "compact_max_tokens": 3,
+    "collision_suffix": "-2, -3, ..."
+  },
+  "ranking_weights": {
+    "speed_free_score": {
+      "internal_reusable_category": 20,
+      "has_readme": 10,
+      "has_scripts": 10,
+      "has_templates_or_skills": 15,
+      "has_git": 10,
+      "small_surface_bonus": 10,
+      "package_or_workflow_bonus": 15,
+      "mcp_or_skills_bonus": 10
+    }
+  }
+}
+

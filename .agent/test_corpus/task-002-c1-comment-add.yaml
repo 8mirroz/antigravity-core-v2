@@ -1,0 +1,20 @@
+id: task-002-c1-comment-add
+tier: C1
+description: Add docstring comment to a single Python function
+files_affected: 1
+lines_changed: 3
+complexity_signal: trivial
+has_deps: false
+has_tests: false
+has_contracts: false
+expected_tier: C1
+expected_workflow: path-fast.yaml
+expected_tools: 1
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - no_overkill: tools <= 5
+  fail_criteria:
+    - tier_overkill: routed to C3+
+    - excessive_tools: tools > 5

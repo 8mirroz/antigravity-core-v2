@@ -1,0 +1,17 @@
+id: task-009-c2-bugfix
+tier: C2
+description: Fix null-pointer bug in data parsing — affects one module
+files_affected: 1
+lines_changed: 8
+complexity_signal: simple
+has_deps: false
+has_tests: true
+has_contracts: false
+expected_tier: C2
+expected_workflow: path-fast.yaml
+expected_tools: 3
+validation:
+  pass_criteria:
+    - tier_matched: true
+  fail_criteria:
+    - tier_overkill: routed to C3+

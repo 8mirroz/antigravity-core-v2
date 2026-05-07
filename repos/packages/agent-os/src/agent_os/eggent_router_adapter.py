@@ -5,10 +5,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .contracts import ModelRouteInput, ModelRouteOutput
+from .contracts import ModelRouteOutput
 from .eggent_contracts import EggentRouteDecisionV1, TaskSpecV1
 from .eggent_profile_loader import EggentProfileLoader
-from .model_router import ModelRouter
 
 
 _COMPLEXITY_ORDER = ["C1", "C2", "C3", "C4", "C5"]

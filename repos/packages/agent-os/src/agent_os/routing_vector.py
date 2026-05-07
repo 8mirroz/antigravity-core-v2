@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .yaml_compat import parse_simple_yaml
 from .config_loader import ModularConfigLoader
 
 

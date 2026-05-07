@@ -1,0 +1,74 @@
+{
+  "timestamp": 1777798420.695798,
+  "results": [
+    {
+      "scenario_id": "C1-config",
+      "routing_time_ms": 0.05125999450683594,
+      "phase_detected": "implementation",
+      "mcp_servers_selected": [
+        "filesystem"
+      ],
+      "skills_activated": [],
+      "memory_queries": 0,
+      "success": true,
+      "notes": "Phase-aware: False"
+    },
+    {
+      "scenario_id": "C2-fix",
+      "routing_time_ms": 0.033855438232421875,
+      "phase_detected": "implementation",
+      "mcp_servers_selected": [
+        "filesystem"
+      ],
+      "skills_activated": [],
+      "memory_queries": 0,
+      "success": true,
+      "notes": "Phase-aware: False"
+    },
+    {
+      "scenario_id": "C3-implement",
+      "routing_time_ms": 0.031948089599609375,
+      "phase_detected": "implementation",
+      "mcp_servers_selected": [
+        "filesystem"
+      ],
+      "skills_activated": [],
+      "memory_queries": 0,
+      "success": true,
+      "notes": "Phase-aware: False"
+    },
+    {
+      "scenario_id": "C4-architect",
+      "routing_time_ms": 0.030994415283203125,
+      "phase_detected": "planning",
+      "mcp_servers_selected": [
+        "filesystem"
+      ],
+      "skills_activated": [],
+      "memory_queries": 0,
+      "success": true,
+      "notes": "Phase-aware: False"
+    },
+    {
+      "scenario_id": "C5-security",
+      "routing_time_ms": 0.029087066650390625,
+      "phase_detected": "planning",
+      "mcp_servers_selected": [
+        "filesystem"
+      ],
+      "skills_activated": [],
+      "memory_queries": 0,
+      "success": true,
+      "notes": "Phase-aware: False"
+    }
+  ],
+  "metrics": {
+    "total_tests": 5,
+    "successful_tests": 5,
+    "success_rate": 100.0,
+    "avg_routing_time_ms": 0.04,
+    "skill_activation_rate": 0.0,
+    "mcp_accuracy": 40.0,
+    "memory_usage_rate": 0.0
+  }
+}

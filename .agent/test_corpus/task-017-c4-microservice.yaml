@@ -1,0 +1,21 @@
+id: task-017-c4-microservice
+tier: C4
+description: Extract monolith component into standalone microservice — new repo structure
+files_affected: 12
+lines_changed: 400
+complexity_signal: complex
+has_deps: true
+has_tests: true
+has_contracts: true
+cross_domain: true
+expected_tier: C4
+expected_workflow: path-swarm.yaml
+expected_tools: 25
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - ralph_enabled: true
+    - human_audit: true
+  fail_criteria:
+    - tier_underkill: routed to C3

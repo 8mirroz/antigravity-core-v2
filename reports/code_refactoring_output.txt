@@ -1,0 +1,6 @@
+STDOUT:
+/bin/sh: black: command not found
+
+STDERR:
+
+Return code: 0

@@ -1,0 +1,19 @@
+id: task-014-c3-service-layer
+tier: C3
+description: Extract business logic into dedicated service layer — 8 files refactored
+files_affected: 8
+lines_changed: 150
+complexity_signal: medium
+has_deps: true
+has_tests: true
+has_contracts: false
+expected_tier: C3
+expected_workflow: path-quality.yaml
+expected_tools: 15
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+  fail_criteria:
+    - tier_underkill: routed to C2
+    - excessive_tools: tools > 30

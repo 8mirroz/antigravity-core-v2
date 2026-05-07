@@ -32,6 +32,8 @@ handoff_triggers:
     target: "reviewer"
     contract: "configs/orchestrator/handoff_contract.json"
 
+escalation_path: "architect"
+
 allowed_tools:
   policy: "strict-execution"
   explicit:

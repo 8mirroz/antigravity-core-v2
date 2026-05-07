@@ -6,12 +6,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
-if str(SCRIPTS) not in os.sys.path:
-    os.sys.path.insert(0, str(SCRIPTS))
+# Use repo_root fixture approach to find the schema at the antigravity-core root
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_SCHEMA_PATH = _REPO_ROOT / "configs/tooling/trace_schema.json"
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if str(_SRC) not in os.sys.path:
+    os.sys.path.insert(0, str(_SRC))
 
-import trace_validator
+import agent_os.trace_validator
+trace_validator = agent_os.trace_validator
 
 
 class TestTraceValidator(unittest.TestCase):
@@ -37,7 +40,7 @@ class TestTraceValidator(unittest.TestCase):
             )
             out = trace_validator.validate_trace_file(
                 trace_file,
-                schema_path=ROOT / "configs/tooling/trace_schema.json",
+                schema_path=_SCHEMA_PATH,
                 allow_legacy=False,
             )
             self.assertEqual(out["status"], "ok")
@@ -64,7 +67,7 @@ class TestTraceValidator(unittest.TestCase):
             )
             out = trace_validator.validate_trace_file(
                 trace_file,
-                schema_path=ROOT / "configs/tooling/trace_schema.json",
+                schema_path=_SCHEMA_PATH,
                 allow_legacy=True,
             )
             self.assertEqual(out["status"], "ok")
@@ -72,7 +75,7 @@ class TestTraceValidator(unittest.TestCase):
             self.assertEqual(out["errors_count"], 0)
 
     def test_accepts_harness_events(self) -> None:
-        schema = json.loads((ROOT / "configs/tooling/trace_schema.json").read_text(encoding="utf-8"))
+        schema = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
         for event_type in [
             "harness_validation_started",
             "harness_validation_completed",
@@ -116,7 +119,7 @@ class TestTraceValidator(unittest.TestCase):
 
             out = trace_validator.validate_trace_file(
                 trace_file,
-                schema_path=ROOT / "configs/tooling/trace_schema.json",
+                schema_path=_SCHEMA_PATH,
                 allow_legacy=False,
             )
 

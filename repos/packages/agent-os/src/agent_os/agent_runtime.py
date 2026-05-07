@@ -5,13 +5,11 @@ import logging
 import time
 from dataclasses import asdict, replace
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .contracts import AgentInput, AgentOutput
 from .background_job_dispatcher import enqueue_background_jobs_from_output
-from .exceptions import RuntimeProviderExecutionError, RuntimeProviderUnavailableError
 from .observability import emit_event
-from .recovery import RecoveryState, RecoveryStateMachine, classify_failure, plan_recovery
 from .registry_workflows import RegistryWorkflowResolver
 from .runtime_registry import RuntimeRegistry
 from .zera_command_os import ZeraCommandOS

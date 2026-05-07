@@ -1,0 +1,10 @@
+{"iteration": 51, "mutation": "tools_C2_up", "score": 64.0, "delta": 0.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 52, "mutation": "chars_C2_down", "score": 63.0, "delta": -1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 53, "mutation": "tools_C3_up", "score": 65.0, "delta": 1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 54, "mutation": "tools_C3_up", "score": 64.0, "delta": -1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 55, "mutation": "threshold_C2_down", "score": 65.0, "delta": 0.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 56, "mutation": "threshold_C2_down", "score": 65.0, "delta": 0.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 57, "mutation": "ralph_threshold_down", "score": 65.0, "delta": 0.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 58, "mutation": "chars_C2_down", "score": 64.0, "delta": -1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 59, "mutation": "threshold_C4_up", "score": 66.0, "delta": 1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}
+{"iteration": 60, "mutation": "chars_C2_down", "score": 65.0, "delta": -1.0, "router_pass": 3, "router_total": 3, "skill_activation": 0.0, "mcp_accuracy": 40.0, "memory_usage": 0.0, "avg_routing_ms": 0.03}

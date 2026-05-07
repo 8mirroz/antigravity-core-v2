@@ -7,15 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "repos/packages/agent-os/src"
-SCRIPTS = ROOT / "repos/packages/agent-os/scripts"
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from trace_metrics_materializer import materialize_metrics
+from agent_os.trace_metrics_materializer import materialize_metrics
 
 
 class TestTraceMetricsPrimarySources(unittest.TestCase):

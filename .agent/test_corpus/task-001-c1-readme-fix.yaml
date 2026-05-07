@@ -1,0 +1,22 @@
+id: task-001-c1-readme-fix
+tier: C1
+description: Fix typo in README.md — change "developement" to "development"
+files_affected: 1
+lines_changed: 1
+complexity_signal: trivial
+has_deps: false
+has_tests: false
+has_contracts: false
+expected_tier: C1
+expected_workflow: path-fast.yaml
+expected_tools: 1
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - no_overkill: tools <= 5
+    - cost_efficient: model == gemini-2.0-flash-001
+  fail_criteria:
+    - tier_overkill: routed to C3+
+    - excessive_tools: tools > 5
+    - slow_model: uses deepseek-r1

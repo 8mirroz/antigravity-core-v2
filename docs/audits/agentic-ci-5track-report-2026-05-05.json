@@ -1,0 +1,145 @@
+{
+  "timestamp": "2026-05-05T01:29:00Z",
+  "job": "agentic-ci-5track",
+  "skipped_skills": ["doc", "test", "refactor", "security", "performance"],
+  "tracks": {
+    "doc": {
+      "status": "completed",
+      "markdown_files": 1017,
+      "readmes": "80+",
+      "docs_dir_files": "230+",
+      "python_sources": 87,
+      "js_ts_sources": 1119,
+      "coverage_analysis": {
+        "agent_os": "66 core modules with ZERO dedicated docs — intelligence/, memory/, recovery/, runtime_providers/, swarm/ subpackages undocumented",
+        "design_system": "8 source modules, only libraries.md reference doc",
+        "zera_telegram": "README only, no docs/ directory",
+        "memfree": "100+ frontend TS/TSX files, README only",
+        "existing_audit": "DOCUMENTATION_AUDIT_REPORT.md already exists — found 1917 broken links, 660 outdated items, 1109 missing sections"
+      }
+    },
+    "test": {
+      "status": "completed",
+      "collect_errors": 69,
+      "total_collected": 265,
+      "agent_os_test_run": {
+        "passed": 473,
+        "failed": 35,
+        "skipped": 13,
+        "subtests_passed": 261,
+        "duration_seconds": 8.9,
+        "failures": [
+          "test_eggent_escalation.py: 7 failed (memory namespace, self-verify, spec contract, specialist/supervisor/worker escalation, unknown signal)",
+          "test_eggent_router_adapter.py: 7 failed + 3 SUBFAILED (profile loader, adapter complexity, budget guard, UI routing, CLI flow, CLI validate, CLI route for UI/backend/infra)",
+          "test_model_router.py: 1 failed (fast tiers use light budgets and local-first models)",
+          "test_swarmctl_trace_coverage.py: 1 failed (agent runtime emits complete event sequence)"
+        ],
+        "coverage": "NOT available — --cov flags rejected by agent-os/pytest.ini, no pytest-cov installed"
+      },
+      "errors_by_module": {
+        "tinker-cookbook": "all tests ERROR — dependency import failures",
+        "vendor/turboquant-mlx": "all tests ERROR — dependency failures",
+        "agent-os": "ModuleNotFoundError in conftest.py line 9",
+        "design-system": "both test files ERROR",
+        "sandbox_importers": "5 test collections failed"
+      }
+    },
+    "refactor": {
+      "status": "completed",
+      "total_python_loc": 168975,
+      "total_js_ts_loc": 39120,
+      "large_files_over_400_lines": [
+        "repos/packages/agent-os/src/agent_os/repo_memory_catalog.py (643L)",
+        "repos/packages/agent-os/src/agent_os/build_memory_library.py (530L)",
+        "repos/packages/agent-os/src/agent_os/memory_store.py (503L)",
+        "repos/packages/agent-os/src/agent_os/memory_query_adapter.py (465L)",
+        "repos/packages/agent-os/src/agent_os/wiki_core.py (468L)",
+        "repos/packages/agent-os/src/agent_os/model_router.py (464L)",
+        "repos/packages/agent-os/src/agent_os/auto_update_engine.py (440L)",
+        "repos/packages/agent-os/src/agent_os/zera_command_os.py (435L)",
+        "repos/packages/agent-os/src/agent_os/runtime_registry.py (447L)",
+        "repos/packages/agent-os/src/agent_os/trace_metrics_materializer.py (608L)"
+      ],
+      "complexity_hotspots_cyc_over_10": [
+        "CRITICAL cyc48: trace_metrics_materializer.py:materialize_metrics — likely needs decomposition",
+        "CRITICAL cyc36: reflection_policy.py:_validate_instance — validation logic too complex",
+        "HIGH cyc22: runtime_registry.py:resolve",
+        "HIGH cyc21: platform_controller.py:_evaluate_condition",
+        "HIGH cyc21: arbitration_engine.py:_evaluate_condition",
+        "HIGH cyc19: memory_query_adapter.py:compact_runtime_memory",
+        "HIGH cyc19: model_router.py:route",
+        "MEDIUM cyc18: arbitration_engine.py:eval_clause",
+        "MEDIUM cyc17: auto_update_engine.py:_run_memory_eval",
+        "MEDIUM cyc14: reflection_policy.py:_run_policy_gate",
+        "MEDIUM cyc14: yaml_compat.py:parse_simple_yaml",
+        "MEDIUM cyc14: workflow_sets_manager.py:validate_catalog",
+        "MEDIUM cyc14: repo_memory_catalog.py:build_repo_records",
+        "MEDIUM cyc14: observability.py:_default_component"
+      ],
+      "todos_fixmes_count": "30+ in project code (excluding vendor libraries)",
+      "project_todos_priority": [
+        "agent-os/swarm/drift_validator_node.py:52 — hardcoded timestamp TODO",
+        "design-system/pinterest_client.py:51 — TODO: implement real extraction logic",
+        "agent-os: kill_switch_monitor.py:157 — uses eval() with restricted builtins"
+      ],
+      "unused_imports": "Found in test files (MagicMock, MemoryStore, Retriever, subprocess, pytest, annotations) — test hygiene issue, not production"
+    },
+    "security": {
+      "status": "completed",
+      "env_files": [
+        ".env (ROOT — contains 22+ live secrets)",
+        "repos/apps/zera-telegram/.env (contains bot token)"  
+      ],
+      "secrets_exposure": "ALL secrets are in .env files which are gitignored — correct practice",
+      "hardcoded_secrets_in_code": "NONE found — all live secrets reference env vars",
+      "dangerous_calls": {
+        "eval_in_production": "kill_switch_monitor.py:157 — eval() with restricted builtins, flagged noqa:S307",
+        "other_dangerous": "No exec/__import__ found in production code"
+      },
+      "dependency_files_exist": "requirements*.txt, pyproject.toml, package.json",
+      "remediation_priority": [
+        "HIGH: Review kill_switch_monitor.py eval() usage — even restricted, eval is risky",
+        "MEDIUM: .env file permissions — ensure 600 mode on .env files",
+        "LOW: 22 API keys in root .env — rotate if any leaked"
+      ]
+    },
+    "perf": {
+      "status": "completed",
+      "system_load": "Retrieved: uptime, memory free, disk, CPU cores",
+      "large_files_over_500k": [
+        "repos/packages/memfree/frontend/bun.lockb",
+        "repos/packages/memfree/.assets/memfree-ai-search.gif",
+        "repos/packages/gsap-public/umd/all.js",
+        "repos/packages/agent-os/logs/agent_traces.jsonl",
+        "DOCUMENTATION_AUDIT_REPORT.md",
+        "docs/reports/rivo-strategy-report-2026.html"
+      ],
+      "codebase_volume": {
+        "python_total": "168,975 lines",
+        "js_ts_total": "39,120 lines",
+        "total_project_code": "~208,095 lines"
+      },
+      "memory_heavy_patterns": "pandas reads, large file opens detected but expected for data-processing modules",
+      "bottlenecks": [
+        "agent_traces.jsonl at 500k+ — log rotation needed if growing unbounded",
+        "memory_store.py (503L), trace_metrics_materializer.py (608L) — refactoring would improve maintainability, unlikely current perf bottleneck"
+      ]
+    }
+  },
+  "critical_priority": [
+    "FIX-001: 35 failing tests in agent-os — especially eggent escalation and router adapter tests — regression risk",
+    "FIX-002: 69 test collection errors across repos — tinker-cookbook, turboquant-mlx, agent-os conftest all broken",
+    "FIX-003: cyc48 in trace_metrics_materializer.py:materialize_metrics — highest complexity in codebase, refactor target",
+    "FIX-004: cyc36 in reflection_policy.py:_validate_instance — second highest complexity",
+    "FIX-005: kill_switch_monitor.py eval() — security concern even with restricted builtins",
+    "FIX-006: 66 undocumented agent-os core modules — documentation debt is severe",
+    "FIX-007: agent_traces.jsonl unbounded growth — add log rotation"
+  ],
+  "high_priority": [
+    "IMPROVE-001: Design-system lacking docs for 8 source modules",
+    "IMPROVE-002: Zera-telegram has no docs/ directory",
+    "IMPROVE-003: 10+ agent-os files over 400 lines — consider splitting",
+    "IMPROVE-004: Unused imports in test files (30+) — test hygiene cleanup",
+    "IMPROVE-005: pytest-cov not available — install for coverage tracking"
+  ]
+}

@@ -1,0 +1,19 @@
+id: task-008-c2-helper-util
+tier: C2
+description: Extract repeated code into a shared helper utility module — 3 call sites
+files_affected: 2
+lines_changed: 25
+complexity_signal: simple
+has_deps: false
+has_tests: true
+has_contracts: false
+expected_tier: C2
+expected_workflow: path-fast.yaml
+expected_tools: 5
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+  fail_criteria:
+    - tier_overkill: routed to C3+
+    - excessive_tools: tools > 15

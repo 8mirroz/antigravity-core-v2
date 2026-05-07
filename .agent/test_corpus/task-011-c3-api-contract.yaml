@@ -1,0 +1,21 @@
+id: task-011-c3-api-contract
+tier: C3
+description: Refactor API endpoint contract — add new field, update validation, update integration tests
+files_affected: 5
+lines_changed: 60
+complexity_signal: medium
+has_deps: true
+has_tests: true
+has_contracts: true
+expected_tier: C3
+expected_workflow: path-quality.yaml
+expected_tools: 10
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - ralph_enabled: true
+    - no_overkill: tools <= 30
+  fail_criteria:
+    - tier_underkill: routed to C2
+    - no_contracts: has_contracts but not flagged

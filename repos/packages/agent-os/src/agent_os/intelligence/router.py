@@ -4,7 +4,7 @@ import re
 import yaml
 import json
 import urllib.request
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 
 logger = logging.getLogger(__name__)
 

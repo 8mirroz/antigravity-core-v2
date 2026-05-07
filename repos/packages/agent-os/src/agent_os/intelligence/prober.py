@@ -1,5 +1,4 @@
 import logging
-import time
 import yaml
 import os
 import urllib.request

@@ -1,0 +1,19 @@
+id: task-003-c1-config-bool
+tier: C1
+description: Toggle feature flag in config file — enable/disable debug mode
+files_affected: 1
+lines_changed: 1
+complexity_signal: trivial
+has_deps: false
+has_tests: false
+has_contracts: false
+expected_tier: C1
+expected_workflow: path-fast.yaml
+expected_tools: 1
+validation:
+  pass_criteria:
+    - tier_matched: true
+    - workflow_matched: true
+    - no_overkill: tools <= 5
+  fail_criteria:
+    - tier_overkill: routed to C3+

@@ -1,0 +1,27 @@
+version: '4.2'
+C1:
+  routing_threshold: 80
+  routing_threshold_chars: 60
+  max_tools: 2
+C2:
+  routing_threshold: 140
+  routing_threshold_chars: 125
+  max_tools: 10
+C3:
+  routing_threshold: 280
+  routing_threshold_chars: 280
+  max_tools: 27
+C4:
+  routing_threshold: 455
+  routing_threshold_chars: 450
+  max_tools: 50
+C5:
+  routing_threshold: 999
+  routing_threshold_chars: 999
+  max_tools: 80
+ralph_loop:
+  scoring_threshold: 0.82
+memory:
+  max_entries: 40
+  ttl_hours: 48
+  min_confidence: 0.35

@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from .model_router import UnifiedRouter
-from .routing_vector import RoutingVectorClassifier, RoutingVector
+from .routing_vector import RoutingVectorClassifier
 from .yaml_compat import parse_simple_yaml
-from .config_loader import ModularConfigLoader, ConfigNode
+from .config_loader import ModularConfigLoader
 
 
 class WorkflowRouter:

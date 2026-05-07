@@ -1,0 +1,6 @@
+STDOUT:
+No performance benchmarks configured. Consider adding pytest-benchmark or similar.
+
+STDERR:
+
+Return code: 0
