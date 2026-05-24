@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-04-30T19:51:35.106332+00:00",
-  "repos_count": 20,
+  "generated_at": "2026-05-14T05:53:05.346785+00:00",
+  "repos_count": 37,
   "records": [
     {
       "repo_id": "repo::workflows::antigravity-workflow-system",
@@ -47,7 +47,7 @@
         "wf",
         "workflows"
       ],
-      "updated_at": "2026-04-30T19:51:35.106029+00:00"
+      "updated_at": "2026-05-14T05:53:05.346508+00:00"
     },
     {
       "repo_id": "repo::packages::agent-os",
@@ -80,8 +80,8 @@
           "pyproject.toml",
           "requirements.txt"
         ],
-        "top_file_count": 11,
-        "top_dir_count": 10
+        "top_file_count": 12,
+        "top_dir_count": 12
       },
       "scores": {
         "speed_free_score": 55,
@@ -97,7 +97,7 @@
         "scripts",
         "src"
       ],
-      "updated_at": "2026-04-30T19:51:35.103833+00:00"
+      "updated_at": "2026-05-14T05:53:05.343668+00:00"
     },
     {
       "repo_id": "repo::packages::design-system",
@@ -130,7 +130,7 @@
           "pyproject.toml"
         ],
         "top_file_count": 5,
-        "top_dir_count": 8
+        "top_dir_count": 9
       },
       "scores": {
         "speed_free_score": 55,
@@ -145,7 +145,7 @@
         "scripts",
         "src"
       ],
-      "updated_at": "2026-04-30T19:51:35.104093+00:00"
+      "updated_at": "2026-05-14T05:53:05.344001+00:00"
     },
     {
       "repo_id": "repo::skills::antigravity-skills",
@@ -188,7 +188,7 @@
         "sk",
         "skills"
       ],
-      "updated_at": "2026-04-30T19:51:35.105543+00:00"
+      "updated_at": "2026-05-14T05:53:05.345849+00:00"
     },
     {
       "repo_id": "repo::skills::huggingface-skills",
@@ -231,7 +231,7 @@
         "sk",
         "skills"
       ],
-      "updated_at": "2026-04-30T19:51:35.105796+00:00"
+      "updated_at": "2026-05-14T05:53:05.346251+00:00"
     },
     {
       "repo_id": "repo::skills::antigravity-awesome-skills",
@@ -273,7 +273,7 @@
         "sk",
         "skills"
       ],
-      "updated_at": "2026-04-30T19:51:35.105444+00:00"
+      "updated_at": "2026-05-14T05:53:05.345724+00:00"
     },
     {
       "repo_id": "repo::packages::mcp-profile-manager",
@@ -321,7 +321,7 @@
         "src",
         "tsconfig.json"
       ],
-      "updated_at": "2026-04-30T19:51:35.104539+00:00"
+      "updated_at": "2026-05-14T05:53:05.344614+00:00"
     },
     {
       "repo_id": "repo::packages::memfree",
@@ -366,7 +366,7 @@
         "pkg",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.105024+00:00"
+      "updated_at": "2026-05-14T05:53:05.345186+00:00"
     },
     {
       "repo_id": "repo::mcp::lightrag",
@@ -414,7 +414,7 @@
         "src",
         "tsconfig.json"
       ],
-      "updated_at": "2026-04-30T19:51:35.103351+00:00"
+      "updated_at": "2026-05-14T05:53:05.343214+00:00"
     },
     {
       "repo_id": "repo::mcp::awesome-mcp-servers",
@@ -455,7 +455,7 @@
         "mcp",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.102815+00:00"
+      "updated_at": "2026-05-14T05:53:05.342978+00:00"
     },
     {
       "repo_id": "repo::skills::awesome-claude-code",
@@ -497,7 +497,7 @@
         "sk",
         "skills"
       ],
-      "updated_at": "2026-04-30T19:51:35.105699+00:00"
+      "updated_at": "2026-05-14T05:53:05.346092+00:00"
     },
     {
       "repo_id": "repo::packages::gsap-public",
@@ -541,7 +541,7 @@
         "repo-catalog",
         "src"
       ],
-      "updated_at": "2026-04-30T19:51:35.104385+00:00"
+      "updated_at": "2026-05-14T05:53:05.344398+00:00"
     },
     {
       "repo_id": "repo::packages::mcp-context",
@@ -590,7 +590,7 @@
         "src",
         "tsconfig.json"
       ],
-      "updated_at": "2026-04-30T19:51:35.104696+00:00"
+      "updated_at": "2026-05-14T05:53:05.344822+00:00"
     },
     {
       "repo_id": "repo::packages::external",
@@ -632,7 +632,7 @@
         "pkg",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.104210+00:00"
+      "updated_at": "2026-05-14T05:53:05.344155+00:00"
     },
     {
       "repo_id": "repo::packages::shared",
@@ -675,7 +675,7 @@
         "pkg",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.105125+00:00"
+      "updated_at": "2026-05-14T05:53:05.345335+00:00"
     },
     {
       "repo_id": "repo::packages::tools",
@@ -718,7 +718,7 @@
         "pkg",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.105234+00:00"
+      "updated_at": "2026-05-14T05:53:05.345472+00:00"
     },
     {
       "repo_id": "repo::packages::vendor",
@@ -761,7 +761,7 @@
         "pkg",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.105344+00:00"
+      "updated_at": "2026-05-14T05:53:05.345607+00:00"
     },
     {
       "repo_id": "repo::mcp::servers",
@@ -803,7 +803,51 @@
         "mcp",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.103456+00:00"
+      "updated_at": "2026-05-14T05:53:05.343340+00:00"
+    },
+    {
+      "repo_id": "repo::configs::registry",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "registry",
+      "display_name": "registry",
+      "path": "repos/configs/registry",
+      "stable_key": "repo_catalog:repo:configs:registry",
+      "aliases": {
+        "path_alias": "r/con/registry",
+        "compact_alias": "con:rgs",
+        "initials_alias": "con:r",
+        "all": [
+          "r/con/registry",
+          "con:rgs",
+          "con:r",
+          "con:reg",
+          "con-registry"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": true,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 1,
+        "top_dir_count": 8
+      },
+      "scores": {
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog",
+        "skills"
+      ],
+      "updated_at": "2026-05-14T05:53:05.339306+00:00"
     },
     {
       "repo_id": "repo::apps::zera-telegram",
@@ -849,7 +893,608 @@
         "repo-catalog",
         "requirements.txt"
       ],
-      "updated_at": "2026-04-30T19:51:35.102317+00:00"
+      "updated_at": "2026-05-14T05:53:05.337393+00:00"
+    },
+    {
+      "repo_id": "repo::configs::schemas",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "schemas",
+      "display_name": "schemas",
+      "path": "repos/configs/schemas",
+      "stable_key": "repo_catalog:repo:configs:schemas",
+      "aliases": {
+        "path_alias": "r/con/schemas",
+        "compact_alias": "con:sch",
+        "initials_alias": "con:s",
+        "all": [
+          "r/con/schemas",
+          "con:sch",
+          "con:s",
+          "con-schemas"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": true,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 4,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 20,
+        "navigation_priority": 70,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.339816+00:00"
+    },
+    {
+      "repo_id": "repo::configs::skills",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "skills",
+      "display_name": "skills",
+      "path": "repos/configs/skills",
+      "stable_key": "repo_catalog:repo:configs:skills",
+      "aliases": {
+        "path_alias": "r/con/skills",
+        "compact_alias": "con:skl",
+        "initials_alias": "con:skl",
+        "all": [
+          "r/con/skills",
+          "con:skl",
+          "con:s-2",
+          "con:ski",
+          "con-skills"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 3,
+        "top_dir_count": 20
+      },
+      "scores": {
+        "speed_free_score": 15,
+        "navigation_priority": 50,
+        "reuse_priority": 45
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.340159+00:00"
+    },
+    {
+      "repo_id": "repo::configs::vertical-packs",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "vertical-packs",
+      "display_name": "vertical_packs",
+      "path": "repos/configs/vertical_packs",
+      "stable_key": "repo_catalog:repo:configs:vertical-packs",
+      "aliases": {
+        "path_alias": "r/con/vertical-packs",
+        "compact_alias": "con:vpc",
+        "initials_alias": "con:vp",
+        "all": [
+          "r/con/vertical-packs",
+          "con:vpc",
+          "con:vp",
+          "con:verpac",
+          "con-vertical-packs"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 6,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 65,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.342640+00:00"
+    },
+    {
+      "repo_id": "repo::.agent::memory",
+      "domain": ".agent",
+      "domain_code": ".ag",
+      "slug": "memory",
+      "display_name": "memory",
+      "path": "repos/.agent/memory",
+      "stable_key": "repo_catalog:repo:.agent:memory",
+      "aliases": {
+        "path_alias": "r/.ag/memory",
+        "compact_alias": ".ag:mmr",
+        "initials_alias": ".ag:m",
+        "all": [
+          "r/.ag/memory",
+          ".ag:mmr",
+          ".ag:m",
+          ".ag:mem",
+          ".ag-memory"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 1,
+        "top_dir_count": 2
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        ".ag",
+        ".agent",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.336904+00:00"
+    },
+    {
+      "repo_id": "repo::configs::adapters",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "adapters",
+      "display_name": "adapters",
+      "path": "repos/configs/adapters",
+      "stable_key": "repo_catalog:repo:configs:adapters",
+      "aliases": {
+        "path_alias": "r/con/adapters",
+        "compact_alias": "con:adp",
+        "initials_alias": "con:a",
+        "all": [
+          "r/con/adapters",
+          "con:adp",
+          "con:a",
+          "con:ada",
+          "con-adapters"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 0,
+        "top_dir_count": 2
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.337565+00:00"
+    },
+    {
+      "repo_id": "repo::configs::agents",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "agents",
+      "display_name": "agents",
+      "path": "repos/configs/agents",
+      "stable_key": "repo_catalog:repo:configs:agents",
+      "aliases": {
+        "path_alias": "r/con/agents",
+        "compact_alias": "con:agn",
+        "initials_alias": "con:agn",
+        "all": [
+          "r/con/agents",
+          "con:agn",
+          "con:a-2",
+          "con:age",
+          "con-agents"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 5,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.337747+00:00"
+    },
+    {
+      "repo_id": "repo::configs::checklists",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "checklists",
+      "display_name": "checklists",
+      "path": "repos/configs/checklists",
+      "stable_key": "repo_catalog:repo:configs:checklists",
+      "aliases": {
+        "path_alias": "r/con/checklists",
+        "compact_alias": "con:chc",
+        "initials_alias": "con:c",
+        "all": [
+          "r/con/checklists",
+          "con:chc",
+          "con:c",
+          "con:che",
+          "con-checklists"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 3,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.337913+00:00"
+    },
+    {
+      "repo_id": "repo::configs::global",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "global",
+      "display_name": "global",
+      "path": "repos/configs/global",
+      "stable_key": "repo_catalog:repo:configs:global",
+      "aliases": {
+        "path_alias": "r/con/global",
+        "compact_alias": "con:glb",
+        "initials_alias": "con:g",
+        "all": [
+          "r/con/global",
+          "con:glb",
+          "con:g",
+          "con:glo",
+          "con-global"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 10,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.338153+00:00"
+    },
+    {
+      "repo_id": "repo::configs::governance",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "governance",
+      "display_name": "governance",
+      "path": "repos/configs/governance",
+      "stable_key": "repo_catalog:repo:configs:governance",
+      "aliases": {
+        "path_alias": "r/con/governance",
+        "compact_alias": "con:gvr",
+        "initials_alias": "con:gvr",
+        "all": [
+          "r/con/governance",
+          "con:gvr",
+          "con:g-2",
+          "con:gov",
+          "con-governance"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 1,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.338285+00:00"
+    },
+    {
+      "repo_id": "repo::configs::personas",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "personas",
+      "display_name": "personas",
+      "path": "repos/configs/personas",
+      "stable_key": "repo_catalog:repo:configs:personas",
+      "aliases": {
+        "path_alias": "r/con/personas",
+        "compact_alias": "con:prs",
+        "initials_alias": "con:p",
+        "all": [
+          "r/con/personas",
+          "con:prs",
+          "con:p",
+          "con:per",
+          "con-personas"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 0,
+        "top_dir_count": 1
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.338835+00:00"
+    },
+    {
+      "repo_id": "repo::configs::policies",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "policies",
+      "display_name": "policies",
+      "path": "repos/configs/policies",
+      "stable_key": "repo_catalog:repo:configs:policies",
+      "aliases": {
+        "path_alias": "r/con/policies",
+        "compact_alias": "con:plc",
+        "initials_alias": "con:plc",
+        "all": [
+          "r/con/policies",
+          "con:plc",
+          "con:p-2",
+          "con:pol",
+          "con-policies"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 3,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.338979+00:00"
+    },
+    {
+      "repo_id": "repo::configs::quality",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "quality",
+      "display_name": "quality",
+      "path": "repos/configs/quality",
+      "stable_key": "repo_catalog:repo:configs:quality",
+      "aliases": {
+        "path_alias": "r/con/quality",
+        "compact_alias": "con:qlt",
+        "initials_alias": "con:q",
+        "all": [
+          "r/con/quality",
+          "con:qlt",
+          "con:q",
+          "con:qua",
+          "con-quality"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 1,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.339109+00:00"
+    },
+    {
+      "repo_id": "repo::configs::review",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "review",
+      "display_name": "review",
+      "path": "repos/configs/review",
+      "stable_key": "repo_catalog:repo:configs:review",
+      "aliases": {
+        "path_alias": "r/con/review",
+        "compact_alias": "con:rvw",
+        "initials_alias": "con:rvw",
+        "all": [
+          "r/con/review",
+          "con:rvw",
+          "con:r-2",
+          "con:rev",
+          "con-review"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 2,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.339442+00:00"
+    },
+    {
+      "repo_id": "repo::configs::rules",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "rules",
+      "display_name": "rules",
+      "path": "repos/configs/rules",
+      "stable_key": "repo_catalog:repo:configs:rules",
+      "aliases": {
+        "path_alias": "r/con/rules",
+        "compact_alias": "con:rls",
+        "initials_alias": "con:rls",
+        "all": [
+          "r/con/rules",
+          "con:rls",
+          "con:r-3",
+          "con:rul",
+          "con-rules"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 11,
+        "top_dir_count": 0
+      },
+      "scores": {
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.339667+00:00"
     },
     {
       "repo_id": "repo::data::knowledge",
@@ -892,7 +1537,92 @@
         "data",
         "repo-catalog"
       ],
-      "updated_at": "2026-04-30T19:51:35.102621+00:00"
+      "updated_at": "2026-05-14T05:53:05.342803+00:00"
+    },
+    {
+      "repo_id": "repo::configs::orchestrator",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "orchestrator",
+      "display_name": "orchestrator",
+      "path": "repos/configs/orchestrator",
+      "stable_key": "repo_catalog:repo:configs:orchestrator",
+      "aliases": {
+        "path_alias": "r/con/orchestrator",
+        "compact_alias": "con:orc",
+        "initials_alias": "con:o",
+        "all": [
+          "r/con/orchestrator",
+          "con:orc",
+          "con:o",
+          "con-orchestrator"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 30,
+        "top_dir_count": 1
+      },
+      "scores": {
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.338713+00:00"
+    },
+    {
+      "repo_id": "repo::configs::tooling",
+      "domain": "configs",
+      "domain_code": "con",
+      "slug": "tooling",
+      "display_name": "tooling",
+      "path": "repos/configs/tooling",
+      "stable_key": "repo_catalog:repo:configs:tooling",
+      "aliases": {
+        "path_alias": "r/con/tooling",
+        "compact_alias": "con:tln",
+        "initials_alias": "con:t",
+        "all": [
+          "r/con/tooling",
+          "con:tln",
+          "con:t",
+          "con:too",
+          "con-tooling"
+        ]
+      },
+      "signals": {
+        "has_git": false,
+        "has_readme": false,
+        "has_scripts": false,
+        "has_skills": false,
+        "has_assets": false,
+        "has_src": false,
+        "tech_markers": [],
+        "top_file_count": 85,
+        "top_dir_count": 3
+      },
+      "scores": {
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog"
+      ],
+      "updated_at": "2026-05-14T05:53:05.342345+00:00"
     }
   ]
 }

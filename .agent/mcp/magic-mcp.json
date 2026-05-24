@@ -1,0 +1,14 @@
+{
+  "name": "magic-mcp",
+  "version": "1.0.0",
+  "description": "21st.dev Magic MCP server configuration for code generation inspired by top tailwind/shadcn builds.",
+  "methods": {
+    "generate-ui": {
+      "params": {
+        "prompt": "string",
+        "style": "string"
+      },
+      "description": "Генерация UI-компонентов из текстового описания на естественном языке."
+    }
+  }
+}

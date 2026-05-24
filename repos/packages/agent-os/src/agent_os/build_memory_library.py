@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import shutil
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -31,6 +32,9 @@ def dump_json(path: Path, data: Any) -> None:
 
 def build_lib_root(root: Path) -> Path:
     return root / ".agent/memory/build-library"
+
+
+logger = logging.getLogger(__name__)
 
 
 def ensure_structure(root: Path) -> dict[str, str]:
@@ -389,7 +393,8 @@ def sync_memory_store(root: Path, top_n: int = 20, status_filter: str | None = N
             continue
         try:
             row = json.loads(line)
-        except Exception:
+        except Exception as e:
+            logger.warning(f"Skipping malformed memory line: {e}")
             continue
         payload = row.get("payload", {})
         if isinstance(payload, dict) and payload.get("source") == "build_memory_library":

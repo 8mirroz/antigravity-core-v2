@@ -207,7 +207,7 @@ class TestEggentRouteCli(unittest.TestCase):
         self.assertIn("design_checks", payload)
 
     def test_cli_eggent_validate_with_pack_root(self) -> None:
-        src = ROOT / "docs/antiq-v3/antigravity_eggent_pack"
+        src = ROOT / "docs/antiq-v3/antigravity-eggent-pack"
         with tempfile.TemporaryDirectory() as td:
             dst = Path(td) / "pack"
             shutil.copytree(src, dst)

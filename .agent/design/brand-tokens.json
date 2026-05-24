@@ -1,0 +1,54 @@
+{
+  "name": "Antigravity Ultra Premium Theme",
+  "version": "1.0.0",
+  "colors": {
+    "background": {
+      "deep": "#080808",
+      "surface": "#121212",
+      "glass": "rgba(18, 18, 18, 0.7)"
+    },
+    "brand": {
+      "primary": "#3B82F6",
+      "accent": "#8B5CF6",
+      "premium": "#D97706"
+    },
+    "text": {
+      "primary": "#F3F4F6",
+      "secondary": "#9CA3AF",
+      "muted": "#6B7280"
+    },
+    "border": {
+      "glass": "rgba(255, 255, 255, 0.08)",
+      "subtle": "#1F2937"
+    }
+  },
+  "typography": {
+    "families": {
+      "sans": "Inter, system-ui, sans-serif",
+      "display": "Outfit, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "sizes": {
+      "xs": "0.75rem",
+      "sm": "0.875rem",
+      "base": "1rem",
+      "lg": "1.125rem",
+      "xl": "1.25rem",
+      "2xl": "1.5rem",
+      "3xl": "1.875rem",
+      "4xl": "2.25rem"
+    }
+  },
+  "shadows": {
+    "glow-primary": "0 0 20px rgba(59, 130, 246, 0.15)",
+    "glow-accent": "0 0 20px rgba(139, 92, 246, 0.15)",
+    "glass": "0 8px 32px 0 rgba(0, 0, 0, 0.37)"
+  },
+  "radius": {
+    "sm": "0.25rem",
+    "md": "0.5rem",
+    "lg": "0.75rem",
+    "xl": "1rem",
+    "full": "9999px"
+  }
+}

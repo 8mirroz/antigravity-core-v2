@@ -34,7 +34,7 @@ class ArbitrationEngine:
                 return decision
 
         # 2. Apply strategy priority
-        strategy = self._rules.get("strategy_priority", ["fast", "quality", "swarm"])
+        self._rules.get("strategy_priority", ["fast", "quality", "swarm"])
         # Logic to pick lane based on intent + context score
         # For now, we use a simple heuristic if no override matched
         return decision

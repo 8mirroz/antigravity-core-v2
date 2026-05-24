@@ -88,22 +88,45 @@ class EggentProfileLoader:
             return False
         return True
 
+    def _resolve_path(self, parent: Path, name: str) -> Path:
+        """Robust path resolution for files/dirs that may use hyphens or underscores."""
+        p = parent / name
+        if p.exists():
+            return p
+        # Try hyphenated version if underscored failed
+        hyphenated = name.replace("_", "-")
+        p_hyphen = parent / hyphenated
+        if p_hyphen.exists():
+            return p_hyphen
+        # Try underscored version if hyphenated was requested but failed
+        underscored = name.replace("-", "_")
+        p_under = parent / underscored
+        if p_under.exists():
+            return p_under
+        return p
+
     def load(self) -> EggentProfile:
         self._require(self.pack_root.exists(), f"Eggent pack root not found: {self.pack_root}")
 
-        task_spec_path = self.pack_root / "task_spec.schema.json"
-        routing_matrix_path = self.pack_root / "model_routing_matrix.json"
-        escalation_path = self.pack_root / "escalation_rules.yaml"
-        loop_path = self.pack_root / "agent_loop_config.json"
-        router_logic_path = self.pack_root / "router_logic.md"
+        task_spec_path = self._resolve_path(self.pack_root, "task_spec.schema.json")
+        self._require(task_spec_path.exists(), f"Missing Eggent profile file: {task_spec_path}")
 
-        for path in (task_spec_path, routing_matrix_path, escalation_path, loop_path, router_logic_path):
-            self._require(path.exists(), f"Missing Eggent profile file: {path}")
+        agent_loop_path = self._resolve_path(self.pack_root, "agent_loop_config.json")
+        self._require(agent_loop_path.exists(), f"Missing Eggent profile file: {agent_loop_path}")
+
+        escalation_path = self._resolve_path(self.pack_root, "escalation_rules.yaml")
+        self._require(escalation_path.exists(), f"Missing Eggent profile file: {escalation_path}")
+
+        routing_matrix_path = self._resolve_path(self.pack_root, "model_routing_matrix.json")
+        self._require(routing_matrix_path.exists(), f"Missing Eggent profile file: {routing_matrix_path}")
+
+        router_logic_path = self._resolve_path(self.pack_root, "router_logic.md")
+        self._require(router_logic_path.exists(), f"Missing Eggent profile file: {router_logic_path}")
 
         task_spec_schema = self._load_json(task_spec_path)
         model_routing_matrix = self._load_json(routing_matrix_path)
         escalation_rules = self._load_yaml(escalation_path)
-        agent_loop_config = self._load_json(loop_path)
+        agent_loop_config = self._load_json(agent_loop_path)
         router_logic_markdown = router_logic_path.read_text(encoding="utf-8")
 
         self._validate_task_spec_schema(task_spec_schema)
@@ -122,10 +145,13 @@ class EggentProfileLoader:
         )
 
     def load_design_profile(self) -> EggentDesignProfile:
-        design_root = self.pack_root / "design_agent"
-        routing_path = design_root / "design_routing.json"
-        rules_path = design_root / "design_agent_rules.md"
-        tokens_path = design_root / "design_memory/visual_tokens.json"
+        design_root = self._resolve_path(self.pack_root, "design_agent")
+        routing_path = self._resolve_path(design_root, "design_routing.json")
+        rules_path = self._resolve_path(design_root, "design_agent_rules.md")
+        
+        # design_memory is a nested directory
+        design_memory_root = self._resolve_path(design_root, "design_memory")
+        tokens_path = self._resolve_path(design_memory_root, "visual_tokens.json")
 
         for path in (routing_path, rules_path, tokens_path):
             self._require(path.exists(), f"Missing Eggent design profile file: {path}")

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "agentsDir": ".agents",
+  "agentsDir": ".agent",
   "runners": {
     "local": {
       "type": "local"

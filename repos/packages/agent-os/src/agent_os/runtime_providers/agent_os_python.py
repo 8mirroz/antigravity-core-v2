@@ -43,6 +43,7 @@ class AgentOsPythonRuntimeProvider(RuntimeProvider):
         emit_event(
             "runtime_provider_completed",
             {
+                "run_id": agent_input.run_id,
                 "provider": self.name,
                 "duration_ms": duration_ms,
                 "status": output.status,

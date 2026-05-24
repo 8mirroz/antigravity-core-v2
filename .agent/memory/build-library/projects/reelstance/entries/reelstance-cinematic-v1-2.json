@@ -1,0 +1,67 @@
+{
+  "entry_id": "buildmem-20260509-ad1f-4e7b-aa7d-c55297a2639b",
+  "scope": "project",
+  "project_slug": "reelstance",
+  "kind": "combo",
+  "title": "Midnight Media Holding Cinematic Design System v1.2",
+  "summary": "High-fidelity typography stack (Unbounded, Manrope, IBM Plex Mono) with premium glassmorphism and cinematic motion tokens.",
+  "status": "candidate",
+  "tags": ["typography", "cinematic", "premium", "glassmorphism", "nextjs"],
+  "problem_types": ["T3"],
+  "contexts": ["web-app", "landing-page", "presentation"],
+  "models": [
+    "claude-3-5-sonnet-latest"
+  ],
+  "settings": {
+    "fonts": {
+      "display": "Unbounded",
+      "sans": "Manrope",
+      "mono": "IBM Plex Mono"
+    },
+    "colors": {
+      "background": "#050505",
+      "accent": "#3B82F6"
+    }
+  },
+  "algorithm": {
+    "workflow": "auto-evo-promotion",
+    "strategy": "editorial-typography-hierarchy",
+    "steps_summary": [
+      "Font injection in root layout",
+      "Global CSS token definition",
+      "Utility class creation",
+      "Component-level weight refinement"
+    ]
+  },
+  "evidence": {
+    "sample_size": 1
+  },
+  "scores": {
+    "effectiveness": 0.95,
+    "speed": 0.8,
+    "stability": 1.0,
+    "cost_efficiency": 0.9,
+    "maintainability": 0.95,
+    "reusability": 0.9,
+    "confidence": 0.95
+  },
+  "provenance": {
+    "source": "ReelStance-Project",
+    "captured_at": "2026-05-09T17:23:00Z",
+    "links": [
+      "https://github.com/8mirroz/ReelStance"
+    ]
+  },
+  "trace_refs": [],
+  "ki_refs": [
+    "docs/ki/design-system-overview-ru.md"
+  ],
+  "pattern_refs": [
+    "docs/patterns/pattern-reelstance-cinematic-v1-2.md"
+  ],
+  "anti_patterns": [
+    "Using weight 400 for long body text on pure black backgrounds",
+    "Hardcoding font families in individual components"
+  ],
+  "notes": "Validated on ReelStance project. Recommended for all premium dark-mode studio projects."
+}

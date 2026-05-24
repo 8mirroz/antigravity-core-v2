@@ -1,6 +1,11 @@
 {
-  "generated_at": "2026-03-11T04:26:12.210683+00:00",
-  "ok_entries_count": 2,
-  "error_entries_count": 0,
-  "errors": []
+  "generated_at": "2026-05-09T17:59:14.063429+00:00",
+  "ok_entries_count": 3,
+  "error_entries_count": 1,
+  "errors": [
+    {
+      "path": "/Users/user/antigravity-core/.agent/memory/build-library/global/entries/buildmem-20260414-swarm-v3.json",
+      "error": "invalid kind: architecture"
+    }
+  ]
 }

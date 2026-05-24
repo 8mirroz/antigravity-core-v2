@@ -10,6 +10,12 @@
 
 set -e
 
+# Guard: block local-model calls unless explicitly enabled.
+if [[ "${ALLOW_LOCAL_MODEL:-0}" != "1" ]]; then
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] SKIP: local model disabled (set ALLOW_LOCAL_MODEL=1 to enable)" >&2
+    exit 0
+fi
+
 # === CONFIG ===
 VAULT="${OBSIDY_VAULT_PATH:-$HOME/Documents/Obsidian Vault}"
 LOG_DIR="$HOME/antigravity-core/logs"

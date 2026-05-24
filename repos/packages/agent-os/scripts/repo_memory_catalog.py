@@ -13,7 +13,7 @@ from uuid import uuid4
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def utc_now_iso() -> str:

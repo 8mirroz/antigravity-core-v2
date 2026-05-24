@@ -1,0 +1,71 @@
+{
+  "entry_id": "buildmem-20260511-001",
+  "scope": "project",
+  "project_slug": "reelstance",
+  "kind": "snapshot",
+  "title": "AntiQ v3 Deterministic Audit - ReelStance (Luxury Profile)",
+  "summary": "Full UX/UI audit of cinematic digital deck following AntiQ v3 protocol. Overall score 92.4. Identified impure state HUDs and hydration risks.",
+  "status": "validated",
+  "tags": [
+    "antiq-v3",
+    "luxury",
+    "audit",
+    "deterministic",
+    "ux-ui"
+  ],
+  "problem_types": [
+    "T2",
+    "T3"
+  ],
+  "contexts": [
+    "reelstance",
+    "luxury-design",
+    "framer-motion"
+  ],
+  "models": [
+    "deepseek/deepseek-v3:free"
+  ],
+  "settings": {
+    "audit_profile": "luxury",
+    "routing_profile": "Quality Path",
+    "mcp_profile": "core"
+  },
+  "algorithm": {
+    "workflow": "antiq-v3-audit",
+    "strategy": "Deterministic Scorecard + Finding Aggregation"
+  },
+  "evidence": {
+    "sample_size": 1,
+    "methodology": "AntiQ v3 Protocol",
+    "benchmark_refs": []
+  },
+  "scores": {
+    "effectiveness": 0.96,
+    "speed": 0.85,
+    "stability": 0.94,
+    "cost_efficiency": 0.98,
+    "maintainability": 0.92,
+    "reusability": 0.95,
+    "confidence": 0.94,
+    "weighted_total": 0.932
+  },
+  "provenance": {
+    "captured_at": "2026-05-11T00:10:00Z",
+    "source": "antigravity-internal",
+    "links": [
+      "file:///Users/user/projects/ReelStance/logs/antiq-v3/runs/antiq-v3-20260511-023448/report.md"
+    ],
+    "created_by": "antigravity-agent"
+  },
+  "trace_refs": [
+    "logs/antiq-v3/runs/antiq-v3-20260511-023448/result.json"
+  ],
+  "ki_refs": [],
+  "pattern_refs": [],
+  "anti_patterns": [
+    "Using Math.random() in interval-based HUD telemetry",
+    "Conditional rendering of random values without hydration safeguards"
+  ],
+  "notes": "Project ReelStance demonstrates elite luxury aesthetics. High reusability for other cinematic HUD-based projects.",
+  "_search_text": "antiq v3 deterministic audit - reelstance (luxury profile) full ux/ui audit of cinematic digital deck following antiq v3 protocol. overall score 92.4. identified impure state huds and hydration risks. project reelstance demonstrates elite luxury aesthetics. high reusability for other cinematic hud-based projects. antiq-v3 luxury audit deterministic ux-ui t2 t3 antiq-v3-audit deterministic scorecard + finding aggregation"
+}

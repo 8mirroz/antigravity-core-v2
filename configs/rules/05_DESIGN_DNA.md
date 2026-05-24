@@ -26,3 +26,8 @@ design_principles:
 ```
 
 **Rule:** If it looks like a tutorial template, it's wrong.
+
+---
+
+## 🚀 Frontend/UI/UX Agent OS Integration
+Для автоматизированной сборки, валидации и оценки качества премиальных интерфейсов используется [Frontend/UI/UX Agent OS](../agents/frontend-ui-agent-os.md) и её Ultra Prompt. Агенты обязаны строго следовать пофазному графу оркестрации и проверять верстку по 6 гейтам качества.

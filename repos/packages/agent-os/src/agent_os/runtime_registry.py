@@ -211,7 +211,7 @@ class RuntimeRegistry:
         consecutive_failures = health.get("consecutive_failures", 0)
         total_runs = health.get("total_runs", 0)
         successful_runs = health.get("successful_runs", 0)
-        state_str = health.get("state", ProviderState.UNKNOWN.value)
+        health.get("state", ProviderState.UNKNOWN.value)
 
         # No runs yet
         if total_runs == 0:

@@ -52,7 +52,7 @@ class TestAgentRuntimeDispatch(unittest.TestCase):
                 )
             )
             self.assertEqual(output.status, "completed")
-            self.assertIn("No repository mutations", output.diff_summary)
+            self.assertIn("agent_os_python accepted run context", output.diff_summary)
 
     def test_runtime_enriches_route_with_registry_workflow_context(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -177,7 +177,7 @@ stages:
         self.assertEqual(output.status, "completed")
         route = captured["route_decision"]
         self.assertEqual(route["command_id"], "zera:plan")
-        self.assertEqual(route["command_decision_reason"], "explicit_command")
+        self.assertEqual(route["decision_reason"], "explicit_command")
         self.assertEqual(route["mode"], "plan")
         self.assertEqual(route["loop"], "capability")
         self.assertEqual(route["approval_route"], "allow_low_risk_after_eval")
@@ -220,8 +220,8 @@ stages:
         route = captured["route_decision"]
         self.assertEqual(route["requested_command_id"], "zera:evolve-capability")
         self.assertEqual(route["command_id"], "zera:research")
-        self.assertTrue(route["command_degraded"])
-        self.assertIn("degrades to research-only mode", route["command_degradation_reason"])
+        self.assertTrue(route["degraded"])
+        self.assertIn("degrades to research-only mode", route["degradation_reason"])
 
     def test_runtime_dispatch_enqueues_background_jobs(self) -> None:
         with tempfile.TemporaryDirectory() as td:

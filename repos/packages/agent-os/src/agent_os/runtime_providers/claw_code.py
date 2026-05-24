@@ -42,7 +42,7 @@ class ClawCodeRuntimeProvider(RuntimeProvider):
         result = self._execute_profile(repo_root=repo_root, runtime_profile=runtime_profile, profile_data=profile_data, payload=payload)
         output = self._to_agent_output(result)
 
-        duration_ms = int(time.time() * 1000) - start_ms
+        int(time.time() * 1000) - start_ms
         return output
 
     def _execute_profile(

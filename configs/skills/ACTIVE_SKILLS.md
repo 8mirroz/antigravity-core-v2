@@ -14,6 +14,7 @@
 - `configs/skills/telegram-payments`
 - `configs/skills/e-commerce`
 - `configs/skills/memfree-engine`
+- `configs/skills/ui-ux-pro-max`
 
 ## Superpowers (22)
 - `configs/skills/superpowers/systematic-debugging`

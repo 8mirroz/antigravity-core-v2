@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-05-14T05:31:58.716637+00:00",
+  "global_top": [],
+  "project_top": [
+    {
+      "entry_id": "buildmem-20260514-0001",
+      "scope": "project",
+      "project_slug": "expoint-adv-tabs",
+      "kind": "playbook",
+      "status": "validated",
+      "title": "Premium Sequential Process List Redesign",
+      "tags": [
+        "ux",
+        "ui",
+        "premium",
+        "process",
+        "framer-motion",
+        "sequential-list",
+        "russian-typography"
+      ],
+      "problem_types": [
+        "T3"
+      ],
+      "weighted_total": 0.9475,
+      "confidence": 0.9,
+      "sample_size": 1,
+      "path": ".agent/memory/build-library/projects/expoint-adv-tabs/entries/buildmem-20260514-0001.json"
+    },
+    {
+      "entry_id": "buildmem-20260511-001",
+      "scope": "project",
+      "project_slug": "reelstance",
+      "kind": "snapshot",
+      "status": "validated",
+      "title": "AntiQ v3 Deterministic Audit - ReelStance (Luxury Profile)",
+      "tags": [
+        "antiq-v3",
+        "luxury",
+        "audit",
+        "deterministic",
+        "ux-ui"
+      ],
+      "problem_types": [
+        "T2",
+        "T3"
+      ],
+      "weighted_total": 0.932,
+      "confidence": 0.94,
+      "sample_size": 1,
+      "path": ".agent/memory/build-library/projects/reelstance/entries/buildmem-20260511-001.json"
+    }
+  ],
+  "top_by_problem_type": {
+    "T3": [
+      {
+        "entry_id": "buildmem-20260514-0001",
+        "scope": "project",
+        "project_slug": "expoint-adv-tabs",
+        "kind": "playbook",
+        "status": "validated",
+        "title": "Premium Sequential Process List Redesign",
+        "tags": [
+          "ux",
+          "ui",
+          "premium",
+          "process",
+          "framer-motion",
+          "sequential-list",
+          "russian-typography"
+        ],
+        "problem_types": [
+          "T3"
+        ],
+        "weighted_total": 0.9475,
+        "confidence": 0.9,
+        "sample_size": 1,
+        "path": ".agent/memory/build-library/projects/expoint-adv-tabs/entries/buildmem-20260514-0001.json"
+      },
+      {
+        "entry_id": "buildmem-20260511-001",
+        "scope": "project",
+        "project_slug": "reelstance",
+        "kind": "snapshot",
+        "status": "validated",
+        "title": "AntiQ v3 Deterministic Audit - ReelStance (Luxury Profile)",
+        "tags": [
+          "antiq-v3",
+          "luxury",
+          "audit",
+          "deterministic",
+          "ux-ui"
+        ],
+        "problem_types": [
+          "T2",
+          "T3"
+        ],
+        "weighted_total": 0.932,
+        "confidence": 0.94,
+        "sample_size": 1,
+        "path": ".agent/memory/build-library/projects/reelstance/entries/buildmem-20260511-001.json"
+      }
+    ],
+    "T2": [
+      {
+        "entry_id": "buildmem-20260511-001",
+        "scope": "project",
+        "project_slug": "reelstance",
+        "kind": "snapshot",
+        "status": "validated",
+        "title": "AntiQ v3 Deterministic Audit - ReelStance (Luxury Profile)",
+        "tags": [
+          "antiq-v3",
+          "luxury",
+          "audit",
+          "deterministic",
+          "ux-ui"
+        ],
+        "problem_types": [
+          "T2",
+          "T3"
+        ],
+        "weighted_total": 0.932,
+        "confidence": 0.94,
+        "sample_size": 1,
+        "path": ".agent/memory/build-library/projects/reelstance/entries/buildmem-20260511-001.json"
+      }
+    ]
+  }
+}

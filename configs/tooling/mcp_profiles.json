@@ -10,10 +10,13 @@
   "obsidian_servers": {
     "antigravity-disk": {
       "description": "Antigravity Core knowledge vault (read-write for project knowledge)",
-      "command": "npx",
+      "command": "node",
       "args": [
+        "${HOME}/antigravity-core/scripts/mcp/mcp_schema_normalizer.js",
+        "npx",
         "-y",
-        "mcp-obsidian"
+        "mcp-obsidian",
+        "${VAULT_PATH}"
       ],
       "env": {
         "VAULT_PATH": "${VAULT_PATH}"
@@ -31,37 +34,14 @@
     },
     "antigravity-memory": {
       "description": "Agent memory write-back as Markdown with wikilinks",
-      "command": "npx",
+      "command": "bash",
       "args": [
-        "-y",
-        "obsidian-memory-mcp"
+        "-lc",
+        "npx -y obsidian-memory-mcp"
       ],
       "env": {
         "VAULT_PATH": "${VAULT_PATH}",
         "MEMORY_DIR": "memory"
-      }
-    },
-    "zera-disk": {
-      "description": "Zera personal vault — personal development, reflection, AGI goals, growth",
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-obsidian"
-      ],
-      "env": {
-        "VAULT_PATH": "${ZERA_VAULT_PATH}"
-      }
-    },
-    "zera-memory": {
-      "description": "Zera personal memory write-back — reflection, growth, AGI journey",
-      "command": "npx",
-      "args": [
-        "-y",
-        "obsidian-memory-mcp"
-      ],
-      "env": {
-        "VAULT_PATH": "${ZERA_VAULT_PATH}",
-        "MEMORY_DIR": "04-memory"
       }
     }
   },
@@ -79,28 +59,27 @@
   },
   "servers": {
     "browser": {
-      "command": "npx",
+      "command": "bash",
       "args": [
-        "-y",
-        "@agent-infra/mcp-server-browser"
+        "-lc",
+        "npx -y @agent-infra/mcp-server-browser"
       ]
     },
     "google-llm": {
-      "command": "npx",
+      "command": "bash",
       "args": [
-        "-y",
-        "@agent-infra/mcp-server-google-llm"
+        "-lc",
+        "npx -y @agent-infra/mcp-server-google-llm"
       ],
       "env": {
         "MODEL": "gemini-1.5-pro"
       }
     },
     "exa": {
-      "command": "npx",
+      "command": "bash",
       "args": [
-        "-y",
-        "mcp-remote",
-        "https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
+        "-lc",
+        "npx -y mcp-remote https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
       ]
     }
   },
@@ -112,8 +91,6 @@
         "github",
         "memory",
         "context7",
-        "qwen-context",
-        "mcp-antigravity-context",
         "antigravity-disk"
       ]
     },
@@ -121,18 +98,17 @@
       "description": "Research and analysis tasks with semantic vault search",
       "servers": [
         "memory",
-        "sequential-thinking",
         "context7",
-        "perplexity-ask"
+        "exa"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "knowledge": {
-      "description": "Deep knowledge retrieval \u2014 semantic search over vault (T5/C3+)",
+      "description": "Deep knowledge retrieval — semantic search over vault (T5/C3+)",
       "servers": [
         "memory",
-        "sequential-thinking",
-        "context7"
+        "context7",
+        "antigravity-disk"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -146,7 +122,7 @@
       ]
     },
     "lsp-code": {
-      "description": "Optional code-quality profile with lsp-bridge; use only when the lsp-bridge server is installed and degraded-mode reporting is enabled",
+      "description": "Optional code-quality profile with lsp-bridge",
       "servers": [
         "filesystem",
         "github",
@@ -160,10 +136,7 @@
       "servers": [
         "filesystem",
         "memory",
-        "context7",
-        "stitch",
-        "magic21st",
-        "magicui"
+        "context7"
       ]
     },
     "swarm": {
@@ -173,19 +146,13 @@
         "github",
         "memory",
         "context7",
-        "qwen-context",
-        "sequential-thinking",
-        "openrouter",
-        "mcp-antigravity-context",
         "antigravity-disk",
-        "antigravity-memory",
-        "zera-disk",
-        "zera-memory"
+        "antigravity-memory"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "pipeline": {
-      "description": "Event-driven pipeline orchestration — fractal agents, bounce-back, cron, SSH runners",
+      "description": "Event-driven pipeline orchestration",
       "servers": [
         "filesystem",
         "github",
@@ -197,7 +164,8 @@
       "servers": [
         "filesystem",
         "memory",
-        "context7"
+        "context7",
+        "browser"
       ]
     },
     "config": {
@@ -213,8 +181,7 @@
         "filesystem",
         "github",
         "memory",
-        "context7",
-        "sequential-thinking"
+        "context7"
       ]
     },
     "implement": {
@@ -223,8 +190,7 @@
         "filesystem",
         "github",
         "memory",
-        "context7",
-        "qwen-context"
+        "context7"
       ]
     },
     "architect": {
@@ -234,8 +200,6 @@
         "github",
         "memory",
         "context7",
-        "sequential-thinking",
-        "mcp-antigravity-context",
         "antigravity-disk",
         "antigravity-memory"
       ]

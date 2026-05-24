@@ -3,13 +3,17 @@
 Philosophical Dialogue Helper
 Handles API call and answer extraction for the shell wrapper.
 """
-import json, sys, urllib.request, urllib.error
+import json, os, sys, urllib.request, urllib.error
 
 API_URL = "http://localhost:1234/v1/chat/completions"
 MODEL = "google/gemma-4-e2b"
 TIMEOUT = 150
 
 def main():
+    if os.getenv("ALLOW_LOCAL_MODEL", "").strip().lower() not in {"1", "true", "yes", "on"}:
+        print("SKIP: local model disabled (set ALLOW_LOCAL_MODEL=1 to enable)", file=sys.stderr)
+        sys.exit(0)
+
     question = sys.argv[1] if len(sys.argv) > 1 else ""
     if not question:
         print("ERROR: No question provided", file=sys.stderr)

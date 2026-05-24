@@ -42,6 +42,7 @@ Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*
 | Artifact | Purpose | When to Read |
 |----------|---------|--------------|
 | [`RULES.md`](./RULES.md) | Entry point to rule hierarchy | Always, before any structural change |
+| [`FRONTEND_UI_AGENT_OS`](./frontend-ui-agent-os.md) | Core UI/UX Operating System for premium interfaces | Before building or modifying user interfaces |
 | [`WORKSPACE_OPS`](./configs/rules/01_WORKSPACE_OPS.md) | Canonical placement, naming, directory responsibilities | Before creating/moving any file |
 | [`router.yaml`](./configs/orchestrator/router.yaml) | Source of Truth for task routing (C1–C5 tiers) | Before accepting or classifying any task |
 | [`TASK_ROUTING.md`](./TASK_ROUTING.md) | Canonical routing guide for C1-C5 classification | Before acceptance |
@@ -75,6 +76,7 @@ antigravity-core/
 
 ## 🏗 System Architecture (Agent OS v4.2)
 - **Orchestrator:** Logic center and task classifier.
+- **Frontend OS:** Unified premium design workspace logic (tokens, visual QA, storybook, axe, scoring).
 - **Routing:** Tier-based execution (C1-C5).
 - **Governance:** `repository_policy.yaml` + `Repo Doctor`.
 - **Hybrid Strategy:** OpenRouter (Free) + Local (Ollama) + Premium (Claude) fallback.

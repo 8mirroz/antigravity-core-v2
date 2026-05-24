@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-04-30T19:51:35.106336+00:00",
+  "generated_at": "2026-05-14T05:53:05.346788+00:00",
   "goal": "max_speed_and_free_solutions",
   "top_fast_free": [
     {
@@ -222,6 +222,18 @@
       ]
     },
     {
+      "path": "repos/configs/registry",
+      "compact_alias": "con:rgs",
+      "path_alias": "r/con/registry",
+      "speed_free_score": 25,
+      "tags": [
+        "con",
+        "configs",
+        "repo-catalog",
+        "skills"
+      ]
+    },
+    {
       "path": "repos/apps/zera-telegram",
       "compact_alias": "app:ztl",
       "path_alias": "r/app/zera-telegram",
@@ -231,17 +243,6 @@
         "apps",
         "repo-catalog",
         "requirements.txt"
-      ]
-    },
-    {
-      "path": "repos/data/knowledge",
-      "compact_alias": "dat:knw",
-      "path_alias": "r/dat/knowledge",
-      "speed_free_score": 10,
-      "tags": [
-        "dat",
-        "data",
-        "repo-catalog"
       ]
     }
   ],
@@ -434,6 +435,168 @@
         "reuse_priority": 55
       }
     ],
+    "configs": [
+      {
+        "repo_id": "repo::configs::registry",
+        "path": "repos/configs/registry",
+        "slug": "registry",
+        "compact_alias": "con:rgs",
+        "path_alias": "r/con/registry",
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::schemas",
+        "path": "repos/configs/schemas",
+        "slug": "schemas",
+        "compact_alias": "con:sch",
+        "path_alias": "r/con/schemas",
+        "speed_free_score": 20,
+        "navigation_priority": 70,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::skills",
+        "path": "repos/configs/skills",
+        "slug": "skills",
+        "compact_alias": "con:skl",
+        "path_alias": "r/con/skills",
+        "speed_free_score": 15,
+        "navigation_priority": 50,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::vertical-packs",
+        "path": "repos/configs/vertical_packs",
+        "slug": "vertical-packs",
+        "compact_alias": "con:vpc",
+        "path_alias": "r/con/vertical-packs",
+        "speed_free_score": 10,
+        "navigation_priority": 65,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::adapters",
+        "path": "repos/configs/adapters",
+        "slug": "adapters",
+        "compact_alias": "con:adp",
+        "path_alias": "r/con/adapters",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::agents",
+        "path": "repos/configs/agents",
+        "slug": "agents",
+        "compact_alias": "con:agn",
+        "path_alias": "r/con/agents",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::checklists",
+        "path": "repos/configs/checklists",
+        "slug": "checklists",
+        "compact_alias": "con:chc",
+        "path_alias": "r/con/checklists",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::global",
+        "path": "repos/configs/global",
+        "slug": "global",
+        "compact_alias": "con:glb",
+        "path_alias": "r/con/global",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::governance",
+        "path": "repos/configs/governance",
+        "slug": "governance",
+        "compact_alias": "con:gvr",
+        "path_alias": "r/con/governance",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::personas",
+        "path": "repos/configs/personas",
+        "slug": "personas",
+        "compact_alias": "con:prs",
+        "path_alias": "r/con/personas",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::policies",
+        "path": "repos/configs/policies",
+        "slug": "policies",
+        "compact_alias": "con:plc",
+        "path_alias": "r/con/policies",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::quality",
+        "path": "repos/configs/quality",
+        "slug": "quality",
+        "compact_alias": "con:qlt",
+        "path_alias": "r/con/quality",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::review",
+        "path": "repos/configs/review",
+        "slug": "review",
+        "compact_alias": "con:rvw",
+        "path_alias": "r/con/review",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::rules",
+        "path": "repos/configs/rules",
+        "slug": "rules",
+        "compact_alias": "con:rls",
+        "path_alias": "r/con/rules",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::orchestrator",
+        "path": "repos/configs/orchestrator",
+        "slug": "orchestrator",
+        "compact_alias": "con:orc",
+        "path_alias": "r/con/orchestrator",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::tooling",
+        "path": "repos/configs/tooling",
+        "slug": "tooling",
+        "compact_alias": "con:tln",
+        "path_alias": "r/con/tooling",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      }
+    ],
     "apps": [
       {
         "repo_id": "repo::apps::zera-telegram",
@@ -443,6 +606,18 @@
         "path_alias": "r/app/zera-telegram",
         "speed_free_score": 20,
         "navigation_priority": 75,
+        "reuse_priority": 30
+      }
+    ],
+    ".agent": [
+      {
+        "repo_id": "repo::.agent::memory",
+        "path": "repos/.agent/memory",
+        "slug": "memory",
+        "compact_alias": ".ag:mmr",
+        "path_alias": "r/.ag/memory",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
         "reuse_priority": 30
       }
     ],
@@ -698,6 +873,16 @@
         "reuse_priority": 55
       },
       {
+        "repo_id": "repo::configs::registry",
+        "path": "repos/configs/registry",
+        "slug": "registry",
+        "compact_alias": "con:rgs",
+        "path_alias": "r/con/registry",
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
+      },
+      {
         "repo_id": "repo::apps::zera-telegram",
         "path": "repos/apps/zera-telegram",
         "slug": "zera-telegram",
@@ -708,6 +893,146 @@
         "reuse_priority": 30
       },
       {
+        "repo_id": "repo::configs::schemas",
+        "path": "repos/configs/schemas",
+        "slug": "schemas",
+        "compact_alias": "con:sch",
+        "path_alias": "r/con/schemas",
+        "speed_free_score": 20,
+        "navigation_priority": 70,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::skills",
+        "path": "repos/configs/skills",
+        "slug": "skills",
+        "compact_alias": "con:skl",
+        "path_alias": "r/con/skills",
+        "speed_free_score": 15,
+        "navigation_priority": 50,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::vertical-packs",
+        "path": "repos/configs/vertical_packs",
+        "slug": "vertical-packs",
+        "compact_alias": "con:vpc",
+        "path_alias": "r/con/vertical-packs",
+        "speed_free_score": 10,
+        "navigation_priority": 65,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::.agent::memory",
+        "path": "repos/.agent/memory",
+        "slug": "memory",
+        "compact_alias": ".ag:mmr",
+        "path_alias": "r/.ag/memory",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::adapters",
+        "path": "repos/configs/adapters",
+        "slug": "adapters",
+        "compact_alias": "con:adp",
+        "path_alias": "r/con/adapters",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::agents",
+        "path": "repos/configs/agents",
+        "slug": "agents",
+        "compact_alias": "con:agn",
+        "path_alias": "r/con/agents",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::checklists",
+        "path": "repos/configs/checklists",
+        "slug": "checklists",
+        "compact_alias": "con:chc",
+        "path_alias": "r/con/checklists",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::global",
+        "path": "repos/configs/global",
+        "slug": "global",
+        "compact_alias": "con:glb",
+        "path_alias": "r/con/global",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::governance",
+        "path": "repos/configs/governance",
+        "slug": "governance",
+        "compact_alias": "con:gvr",
+        "path_alias": "r/con/governance",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::personas",
+        "path": "repos/configs/personas",
+        "slug": "personas",
+        "compact_alias": "con:prs",
+        "path_alias": "r/con/personas",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::policies",
+        "path": "repos/configs/policies",
+        "slug": "policies",
+        "compact_alias": "con:plc",
+        "path_alias": "r/con/policies",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::quality",
+        "path": "repos/configs/quality",
+        "slug": "quality",
+        "compact_alias": "con:qlt",
+        "path_alias": "r/con/quality",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::review",
+        "path": "repos/configs/review",
+        "slug": "review",
+        "compact_alias": "con:rvw",
+        "path_alias": "r/con/review",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::rules",
+        "path": "repos/configs/rules",
+        "slug": "rules",
+        "compact_alias": "con:rls",
+        "path_alias": "r/con/rules",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
         "repo_id": "repo::data::knowledge",
         "path": "repos/data/knowledge",
         "slug": "knowledge",
@@ -715,6 +1040,26 @@
         "path_alias": "r/dat/knowledge",
         "speed_free_score": 10,
         "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::orchestrator",
+        "path": "repos/configs/orchestrator",
+        "slug": "orchestrator",
+        "compact_alias": "con:orc",
+        "path_alias": "r/con/orchestrator",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::tooling",
+        "path": "repos/configs/tooling",
+        "slug": "tooling",
+        "compact_alias": "con:tln",
+        "path_alias": "r/con/tooling",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
         "reuse_priority": 30
       }
     ],
@@ -1176,6 +1521,16 @@
         "speed_free_score": 50,
         "navigation_priority": 75,
         "reuse_priority": 55
+      },
+      {
+        "repo_id": "repo::configs::registry",
+        "path": "repos/configs/registry",
+        "slug": "registry",
+        "compact_alias": "con:rgs",
+        "path_alias": "r/con/registry",
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
       }
     ],
     "package.json": [
@@ -1274,6 +1629,330 @@
         "reuse_priority": 55
       }
     ],
+    "con": [
+      {
+        "repo_id": "repo::configs::registry",
+        "path": "repos/configs/registry",
+        "slug": "registry",
+        "compact_alias": "con:rgs",
+        "path_alias": "r/con/registry",
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::schemas",
+        "path": "repos/configs/schemas",
+        "slug": "schemas",
+        "compact_alias": "con:sch",
+        "path_alias": "r/con/schemas",
+        "speed_free_score": 20,
+        "navigation_priority": 70,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::skills",
+        "path": "repos/configs/skills",
+        "slug": "skills",
+        "compact_alias": "con:skl",
+        "path_alias": "r/con/skills",
+        "speed_free_score": 15,
+        "navigation_priority": 50,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::vertical-packs",
+        "path": "repos/configs/vertical_packs",
+        "slug": "vertical-packs",
+        "compact_alias": "con:vpc",
+        "path_alias": "r/con/vertical-packs",
+        "speed_free_score": 10,
+        "navigation_priority": 65,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::adapters",
+        "path": "repos/configs/adapters",
+        "slug": "adapters",
+        "compact_alias": "con:adp",
+        "path_alias": "r/con/adapters",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::agents",
+        "path": "repos/configs/agents",
+        "slug": "agents",
+        "compact_alias": "con:agn",
+        "path_alias": "r/con/agents",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::checklists",
+        "path": "repos/configs/checklists",
+        "slug": "checklists",
+        "compact_alias": "con:chc",
+        "path_alias": "r/con/checklists",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::global",
+        "path": "repos/configs/global",
+        "slug": "global",
+        "compact_alias": "con:glb",
+        "path_alias": "r/con/global",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::governance",
+        "path": "repos/configs/governance",
+        "slug": "governance",
+        "compact_alias": "con:gvr",
+        "path_alias": "r/con/governance",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::personas",
+        "path": "repos/configs/personas",
+        "slug": "personas",
+        "compact_alias": "con:prs",
+        "path_alias": "r/con/personas",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::policies",
+        "path": "repos/configs/policies",
+        "slug": "policies",
+        "compact_alias": "con:plc",
+        "path_alias": "r/con/policies",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::quality",
+        "path": "repos/configs/quality",
+        "slug": "quality",
+        "compact_alias": "con:qlt",
+        "path_alias": "r/con/quality",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::review",
+        "path": "repos/configs/review",
+        "slug": "review",
+        "compact_alias": "con:rvw",
+        "path_alias": "r/con/review",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::rules",
+        "path": "repos/configs/rules",
+        "slug": "rules",
+        "compact_alias": "con:rls",
+        "path_alias": "r/con/rules",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::orchestrator",
+        "path": "repos/configs/orchestrator",
+        "slug": "orchestrator",
+        "compact_alias": "con:orc",
+        "path_alias": "r/con/orchestrator",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::tooling",
+        "path": "repos/configs/tooling",
+        "slug": "tooling",
+        "compact_alias": "con:tln",
+        "path_alias": "r/con/tooling",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      }
+    ],
+    "configs": [
+      {
+        "repo_id": "repo::configs::registry",
+        "path": "repos/configs/registry",
+        "slug": "registry",
+        "compact_alias": "con:rgs",
+        "path_alias": "r/con/registry",
+        "speed_free_score": 25,
+        "navigation_priority": 60,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::schemas",
+        "path": "repos/configs/schemas",
+        "slug": "schemas",
+        "compact_alias": "con:sch",
+        "path_alias": "r/con/schemas",
+        "speed_free_score": 20,
+        "navigation_priority": 70,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::skills",
+        "path": "repos/configs/skills",
+        "slug": "skills",
+        "compact_alias": "con:skl",
+        "path_alias": "r/con/skills",
+        "speed_free_score": 15,
+        "navigation_priority": 50,
+        "reuse_priority": 45
+      },
+      {
+        "repo_id": "repo::configs::vertical-packs",
+        "path": "repos/configs/vertical_packs",
+        "slug": "vertical-packs",
+        "compact_alias": "con:vpc",
+        "path_alias": "r/con/vertical-packs",
+        "speed_free_score": 10,
+        "navigation_priority": 65,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::adapters",
+        "path": "repos/configs/adapters",
+        "slug": "adapters",
+        "compact_alias": "con:adp",
+        "path_alias": "r/con/adapters",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::agents",
+        "path": "repos/configs/agents",
+        "slug": "agents",
+        "compact_alias": "con:agn",
+        "path_alias": "r/con/agents",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::checklists",
+        "path": "repos/configs/checklists",
+        "slug": "checklists",
+        "compact_alias": "con:chc",
+        "path_alias": "r/con/checklists",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::global",
+        "path": "repos/configs/global",
+        "slug": "global",
+        "compact_alias": "con:glb",
+        "path_alias": "r/con/global",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::governance",
+        "path": "repos/configs/governance",
+        "slug": "governance",
+        "compact_alias": "con:gvr",
+        "path_alias": "r/con/governance",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::personas",
+        "path": "repos/configs/personas",
+        "slug": "personas",
+        "compact_alias": "con:prs",
+        "path_alias": "r/con/personas",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::policies",
+        "path": "repos/configs/policies",
+        "slug": "policies",
+        "compact_alias": "con:plc",
+        "path_alias": "r/con/policies",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::quality",
+        "path": "repos/configs/quality",
+        "slug": "quality",
+        "compact_alias": "con:qlt",
+        "path_alias": "r/con/quality",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::review",
+        "path": "repos/configs/review",
+        "slug": "review",
+        "compact_alias": "con:rvw",
+        "path_alias": "r/con/review",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::rules",
+        "path": "repos/configs/rules",
+        "slug": "rules",
+        "compact_alias": "con:rls",
+        "path_alias": "r/con/rules",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::orchestrator",
+        "path": "repos/configs/orchestrator",
+        "slug": "orchestrator",
+        "compact_alias": "con:orc",
+        "path_alias": "r/con/orchestrator",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      },
+      {
+        "repo_id": "repo::configs::tooling",
+        "path": "repos/configs/tooling",
+        "slug": "tooling",
+        "compact_alias": "con:tln",
+        "path_alias": "r/con/tooling",
+        "speed_free_score": 0,
+        "navigation_priority": 50,
+        "reuse_priority": 30
+      }
+    ],
     "app": [
       {
         "repo_id": "repo::apps::zera-telegram",
@@ -1295,6 +1974,30 @@
         "path_alias": "r/app/zera-telegram",
         "speed_free_score": 20,
         "navigation_priority": 75,
+        "reuse_priority": 30
+      }
+    ],
+    ".ag": [
+      {
+        "repo_id": "repo::.agent::memory",
+        "path": "repos/.agent/memory",
+        "slug": "memory",
+        "compact_alias": ".ag:mmr",
+        "path_alias": "r/.ag/memory",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
+        "reuse_priority": 30
+      }
+    ],
+    ".agent": [
+      {
+        "repo_id": "repo::.agent::memory",
+        "path": "repos/.agent/memory",
+        "slug": "memory",
+        "compact_alias": ".ag:mmr",
+        "path_alias": "r/.ag/memory",
+        "speed_free_score": 10,
+        "navigation_priority": 60,
         "reuse_priority": 30
       }
     ],

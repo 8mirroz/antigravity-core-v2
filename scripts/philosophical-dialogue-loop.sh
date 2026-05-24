@@ -6,6 +6,12 @@ VAULT_PATH="/Users/user/Documents/Obsidian Vault"
 DIALOGUE_FILE="$VAULT_PATH/dialogue-love-war-time.md"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# Guard: block local-model calls unless explicitly enabled.
+if [[ "${ALLOW_LOCAL_MODEL:-0}" != "1" ]]; then
+    echo "[$(date)] SKIP: local model disabled (set ALLOW_LOCAL_MODEL=1 to enable)"
+    exit 0
+fi
+
 # Wait initial 30 minutes before first run
 echo "[$(date)] Philosophical Dialogue Loop started. Waiting 30min before first iteration..."
 sleep 1800

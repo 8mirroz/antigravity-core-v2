@@ -1,0 +1,58 @@
+{
+  "entry_id": "buildmem-20260514-0001",
+  "scope": "project",
+  "project_slug": "expoint-adv-tabs",
+  "kind": "playbook",
+  "title": "Premium Sequential Process List Redesign",
+  "summary": "Transformation of a bulky 3-column process grid into a high-end minimalist vertical sequential list to solve text wrapping issues in Russian.",
+  "status": "validated",
+  "tags": ["ux", "ui", "premium", "process", "framer-motion", "sequential-list", "russian-typography"],
+  "problem_types": ["T3"],
+  "contexts": ["nextjs", "tailwind", "framer-motion"],
+  "models": ["gemini-3.1-pro"],
+  "settings": {
+    "framework": "Next.js 15+",
+    "styling": "Tailwind CSS",
+    "animation": "Framer Motion"
+  },
+  "algorithm": {
+    "workflow": "custom-ux-refinement",
+    "strategy": "Vertical Staggered List with Progress Line",
+    "steps_summary": [
+      "Detected layout breakage in 3-column grid for long Russian words",
+      "Implemented full-width vertical row layout",
+      "Added scroll-linked progress indicator (useScroll + useSpring)",
+      "Refined typography and icons for minimalist premium feel"
+    ]
+  },
+  "evidence": {
+    "sample_size": 1,
+    "methodology": "Manual validation of responsiveness and typography on local dev environment",
+    "updated_at": "2026-05-14T05:30:00Z"
+  },
+  "scores": {
+    "effectiveness": 0.95,
+    "speed": 0.9,
+    "stability": 1.0,
+    "cost_efficiency": 1.0,
+    "maintainability": 1.0,
+    "reusability": 0.8,
+    "confidence": 0.9
+  },
+  "provenance": {
+    "source": "antigravity-internal",
+    "captured_by": "antigravity-bot",
+    "captured_at": "2026-05-14T05:30:00Z",
+    "links": []
+  },
+  "trace_refs": [
+    "src/components/sections/Process.tsx"
+  ],
+  "ki_refs": [],
+  "pattern_refs": [],
+  "anti_patterns": [
+    "Using narrow grid columns for long Cyrillic words in headlines",
+    "Bulky cards for sequential steps that break flow"
+  ],
+  "notes": "Proven solution for 'Process' sections in premium Russian-language landing pages."
+}

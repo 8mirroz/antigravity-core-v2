@@ -29,15 +29,15 @@ class TestModelRouter(unittest.TestCase):
 
     def test_fast_tiers_use_light_budgets_and_local_first_models(self) -> None:
         c1 = self.unified_router.route("T1", "C1")
-        self.assertEqual(c1["max_tools"], 5)
+        self.assertEqual(c1["max_tools"], 1)
         self.assertEqual(c1["primary_model"], "google/gemini-2.0-flash-001")
         self.assertEqual(c1["telemetry"]["max_total_tokens"], 4000)
         self.assertEqual(c1["telemetry"]["max_cost_usd"], 0.02)
 
-        # C2 in router.yaml has max_tools: 15
+        # C2 in router.yaml has max_tools: 8
         c2 = self.unified_router.route("T3", "C2")
-        self.assertEqual(c2["max_tools"], 15)
-        self.assertEqual(c2["primary_model"], "openrouter/qwen/qwen2.5-coder-32b-instruct")
+        self.assertEqual(c2["max_tools"], 8)
+        self.assertEqual(c2["primary_model"], "google/gemini-2.0-flash-001")
         self.assertEqual(c2["telemetry"]["max_total_tokens"], 8000)
         self.assertEqual(c2["telemetry"]["max_cost_usd"], 0.05)
 

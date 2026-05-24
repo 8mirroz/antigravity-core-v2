@@ -1,0 +1,13 @@
+{
+  "name": "shadcn-mcp",
+  "version": "1.0.0",
+  "description": "Shadcn Component Registry MCP server for importing pre-built accessible components.",
+  "methods": {
+    "add-component": {
+      "params": {
+        "name": "string"
+      },
+      "description": "Импорт компонента из официального реестра shadcn/ui с авто-генерацией локального файла в components/ui."
+    }
+  }
+}

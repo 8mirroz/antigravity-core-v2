@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-04-17T18:46:42.244724+00:00",
+  "generated_at": "2026-05-24T06:22:24.577116+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -62,6 +62,12 @@
       "source": "configs/skills/memfree-engine",
       "dest": ".agent/skills/memfree-engine",
       "sha256_tree": "af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "configs/skills/ui-ux-pro-max",
+      "dest": ".agent/skills/ui-ux-pro-max",
+      "sha256_tree": "f5e4af31b81d173d989ff190fcaf890a8a2f84bc135319187f3232c356326742"
     },
     {
       "name": "systematic-debugging",

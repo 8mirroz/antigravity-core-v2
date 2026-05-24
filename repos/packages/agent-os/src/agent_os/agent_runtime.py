@@ -116,7 +116,10 @@ class AgentRuntime:
             orchestration_path=route_decision.get("orchestration_path")
         )
         if workflow_res:
-            resolved.update(workflow_res)
+            resolved["registry_workflow_context"] = workflow_res
+            # Maintain top-level orchestration_path for legacy and test compatibility
+            if "orchestration_path" in workflow_res:
+                resolved["orchestration_path"] = workflow_res["orchestration_path"]
         
         return resolved
 
@@ -174,7 +177,9 @@ class AgentRuntime:
         # 2. Resolution
         agent_input = self._apply_zera_command_os(agent_input)
         resolution = self._resolution_for_input(agent_input)
-        agent_input = replace(agent_input, route_decision=resolution)
+        # Preserve intermediate keys (e.g. from Zera enrichment) while resolution takes precedence
+        merged_decision = {**agent_input.route_decision, **resolution}
+        agent_input = replace(agent_input, route_decision=merged_decision)
         
         runtime_provider_name = str(resolution.get("runtime_provider") or self.default_provider)
         runtime_profile = resolution.get("runtime_profile")
@@ -187,7 +192,7 @@ class AgentRuntime:
                 risk_report=risk_report,
                 run_id=agent_input.run_id
             )
-            emit_event("connector_pending_approval", {"ticket_id": ticket_id, "reason": risk_report["reason"]})
+            emit_event("connector_pending_approval", {"run_id": agent_input.run_id, "ticket_id": ticket_id, "reason": risk_report["reason"]})
             return AgentOutput(
                 status="blocked",
                 diff_summary=f"Execution paused: {risk_report['reason']}\n\n[ACTION REQUIRED] Created Approval Ticket #{ticket_id}. Please resolve to continue.",
@@ -196,7 +201,7 @@ class AgentRuntime:
                 next_action=f"Approve ticket {ticket_id} to authorize this intent class."
             )
         elif risk_report["action"] == "block":
-            emit_event("connector_blocked", {"reason": risk_report["reason"], "risk_score": risk_report["risk_score"]})
+            emit_event("connector_blocked", {"run_id": agent_input.run_id, "reason": risk_report["reason"], "risk_score": risk_report["risk_score"]})
             return AgentOutput(
                 status="blocked",
                 diff_summary=f"Execution blocked by ConnectorGater: {risk_report['reason']}",
@@ -305,7 +310,8 @@ class AgentRuntime:
             try:
                 provider = self.runtime_registry.get_provider(fallback_provider)
                 return provider.run(agent_input, repo_root=self.repo_root)
-            except Exception:
+            except Exception as exc:
+                logger.exception(f"Fallback provider {fallback_provider} failed for run {agent_input.run_id}: {exc}")
                 continue
         # All fallbacks failed – construct a consistent failure response
         return AgentOutput(

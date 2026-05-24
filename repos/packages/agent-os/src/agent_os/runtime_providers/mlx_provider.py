@@ -139,5 +139,5 @@ class MlxLmRuntimeProvider(RuntimeProvider):
                 response_text=f"Error during MLX inference: {str(e)}"
             )
 
-        duration_ms = int(time.time() * 1000) - start_ms
+        int(time.time() * 1000) - start_ms
         return output

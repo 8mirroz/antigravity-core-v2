@@ -68,10 +68,9 @@ class ModelRouter:
     def route(self, routing_topic: str, complexity: str | dict = "C2", **kwargs) -> dict:
         """Route a task to the best available model. Handles both v3 and v4 signatures."""
         if isinstance(complexity, dict):
-            context = complexity
             complexity_str = "C2"
         else:
-            context = kwargs.get("context", {})
+            kwargs.get("context", {})
             complexity_str = complexity
 
         # Baseline implementation for v3 compatibility

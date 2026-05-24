@@ -3,7 +3,6 @@ from __future__ import annotations
 """BM25 keyword-based retrieval for agent memory."""
 
 import json
-import pickle
 from pathlib import Path
 from typing import Optional
 
@@ -23,7 +22,7 @@ class BM25Retriever:
     def __init__(self, index_path: Path):
         self.index_path = index_path
         self.corpus: list[dict] = []
-        self.bm25: Optional[BM25Okapi] = None
+        self.bm25: Optional[BM25Plus] = None
         self.tokenized_corpus: list[list[str]] = []
 
     def _tokenize(self, text: str) -> list[str]:
@@ -101,32 +100,34 @@ class BM25Retriever:
         """Persist BM25 index to disk for faster reload."""
         self.index_path.mkdir(parents=True, exist_ok=True)
         
-        index_file = self.index_path / "bm25_index.pkl"
+        index_file = self.index_path / "bm25_metadata.json"
         corpus_file = self.index_path / "corpus.json"
         
-        with open(index_file, "wb") as f:
-            pickle.dump({
-                "bm25": self.bm25,
-                "tokenized_corpus": self.tokenized_corpus
-            }, f)
-        
+        # Security: Save tokenized_corpus as JSON instead of pickling the whole BM25 object
+        metadata = {
+            "tokenized_corpus": self.tokenized_corpus
+        }
+        index_file.write_text(json.dumps(metadata, indent=2))
         corpus_file.write_text(json.dumps(self.corpus, indent=2))
 
     def load_index(self) -> bool:
         """Load persisted index. Returns True if loaded, False if needs rebuild."""
-        index_file = self.index_path / "bm25_index.pkl"
+        index_file = self.index_path / "bm25_metadata.json"
         corpus_file = self.index_path / "corpus.json"
         
         if not index_file.exists() or not corpus_file.exists():
             return False
         
         try:
-            with open(index_file, "rb") as f:
-                data = pickle.load(f)
-                self.bm25 = data["bm25"]
-                self.tokenized_corpus = data["tokenized_corpus"]
-            
+            metadata = json.loads(index_file.read_text())
+            self.tokenized_corpus = metadata["tokenized_corpus"]
             self.corpus = json.loads(corpus_file.read_text())
-            return True
-        except (pickle.PickleError, json.JSONDecodeError, KeyError):
+            
+            if self.tokenized_corpus and BM25_AVAILABLE:
+                self.bm25 = BM25Plus(self.tokenized_corpus)
+                self.warm_up()
+                return True
             return False
+        except (json.JSONDecodeError, KeyError):
+            return False
+

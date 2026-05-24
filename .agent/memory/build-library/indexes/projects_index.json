@@ -1,6 +1,31 @@
 {
-  "generated_at": "2026-03-11T04:26:12.210669+00:00",
-  "entries_count_total": 0,
-  "errors_count": 0,
-  "projects": {}
+  "generated_at": "2026-05-09T17:59:14.063424+00:00",
+  "entries_count_total": 1,
+  "errors_count": 1,
+  "projects": {
+    "reelstance": [
+      {
+        "entry_id": "buildmem-20260509-ad1f-4e7b-aa7d-c55297a2639b",
+        "scope": "project",
+        "project_slug": "reelstance",
+        "kind": "combo",
+        "status": "candidate",
+        "title": "Midnight Media Holding Cinematic Design System v1.2",
+        "tags": [
+          "typography",
+          "cinematic",
+          "premium",
+          "glassmorphism",
+          "nextjs"
+        ],
+        "problem_types": [
+          "T3"
+        ],
+        "weighted_total": 0.9175,
+        "confidence": 0.95,
+        "sample_size": 1,
+        "path": ".agent/memory/build-library/projects/reelstance/entries/reelstance-cinematic-v1-2.json"
+      }
+    ]
+  }
 }

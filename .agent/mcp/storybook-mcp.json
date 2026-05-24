@@ -1,0 +1,13 @@
+{
+  "name": "storybook-mcp",
+  "version": "1.0.0",
+  "description": "Storybook Integration and Story generator MCP server.",
+  "methods": {
+    "create-story": {
+      "params": {
+        "componentPath": "string"
+      },
+      "description": "Автоматическая генерация файлов `.stories.tsx` на основе типов экспортируемого React-компонента."
+    }
+  }
+}

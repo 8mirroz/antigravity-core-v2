@@ -1,0 +1,20 @@
+{
+  "name": "figma-mcp",
+  "version": "1.0.0",
+  "description": "Figma MCP server configuration for layout structure, styles, and token sync.",
+  "methods": {
+    "get-file": {
+      "params": {
+        "fileKey": "string"
+      },
+      "description": "Импорт структуры документа Figma."
+    },
+    "get-nodes": {
+      "params": {
+        "fileKey": "string",
+        "ids": "array"
+      },
+      "description": "Получение детальной геометрии и стилей конкретных нод Figma."
+    }
+  }
+}

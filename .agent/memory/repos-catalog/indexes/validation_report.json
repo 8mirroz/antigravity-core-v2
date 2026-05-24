@@ -1,5 +1,36 @@
 {
-  "generated_at": "2026-04-30T19:51:35.106345+00:00",
-  "warnings_count": 0,
-  "warnings": []
+  "generated_at": "2026-05-14T05:53:05.346799+00:00",
+  "warnings_count": 6,
+  "warnings": [
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:a collision -> assigned con:a-2",
+      "repo_id": "repo::configs::agents"
+    },
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:g collision -> assigned con:g-2",
+      "repo_id": "repo::configs::governance"
+    },
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:p collision -> assigned con:p-2",
+      "repo_id": "repo::configs::policies"
+    },
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:r collision -> assigned con:r-2",
+      "repo_id": "repo::configs::review"
+    },
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:r collision -> assigned con:r-3",
+      "repo_id": "repo::configs::rules"
+    },
+    {
+      "code": "ALIAS_COLLISION",
+      "message": "con:s collision -> assigned con:s-2",
+      "repo_id": "repo::configs::skills"
+    }
+  ]
 }
