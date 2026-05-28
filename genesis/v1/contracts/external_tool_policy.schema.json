@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExternalToolPolicyContract",
+  "type": "object",
+  "properties": {
+    "external_tool_policy": {
+      "type": "object",
+      "properties": {
+        "default_rule": { "type": "string" },
+        "repo_import": {
+          "type": "object",
+          "properties": {
+            "allowed_modes": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "forbidden": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "licensing": {
+              "type": "object",
+              "properties": {
+                "required_licenses": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "blocked_licenses": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "mcp_rules": {
+          "type": "object",
+          "properties": {
+            "filesystem_write": { "type": "string" },
+            "repo_write": { "type": "string" },
+            "secrets_access": { "type": "string" },
+            "network_access": { "type": "string" },
+            "allowlist_domains": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "coding_agents": {
+          "type": "object",
+          "properties": {
+            "production_patch: ": { "type": "string" },
+            "require": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "sandbox_first": { "type": "boolean" }
+          }
+        },
+        "evals": {
+          "type": "object",
+          "properties": {
+            "c3_plus_requires_eval": { "type": "boolean" },
+            "c4_c5_requires_human_review: ": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["default_rule", "repo_import", "mcp_rules", "coding_agents", "evals"]
+    }
+  },
+  "required": ["external_tool_policy"]
+}

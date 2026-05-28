@@ -1,0 +1,47 @@
+# Политика Безопасности и Управления Сторонними Инструментами — AetherCore OS 🧬🛡️
+# Этот файл задает глобальные правила и ограничения на использование стороннего кода и MCP серверов.
+
+external_tool_policy:
+  default_rule: "deny_by_default"
+
+  repo_import:
+    allowed_modes:
+      - "reference"
+      - "adapter"
+      - "optional_backend"
+    forbidden:
+      - "direct_core_dependency_without_adr"
+      - "unpinned_version_in_production"
+      - "unreviewed_tool_permissions"
+    licensing:
+      required_licenses:
+        - "MIT"
+        - "Apache-2.0"
+        - "BSD-3-Clause"
+      blocked_licenses:
+        - "GPL-3.0"
+        - "AGPL-3.0"
+
+  mcp_rules:
+    filesystem_write: "sandbox_only"
+    repo_write: "gated"
+    secrets_access: "blocked"
+    network_access: "explicit_allowlist"
+    allowlist_domains:
+      - "github.com"
+      - "api.github.com"
+      - "litellm.ai"
+      - "langfuse.com"
+
+  coding_agents:
+    production_patch: "blocked_by_default"
+    require:
+      - "repo_snapshot"
+      - "diff_summary"
+      - "tests"
+      - "rollback_plan"
+    sandbox_first: true
+
+  evals:
+    c3_plus_requires_eval: true
+    c4_c5_requires_human_review: true

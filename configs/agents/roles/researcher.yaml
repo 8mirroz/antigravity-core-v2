@@ -1,0 +1,6 @@
+role_id: researcher
+description: 'Role: researcher'
+capabilities:
+- researcher
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

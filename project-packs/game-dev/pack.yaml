@@ -1,0 +1,49 @@
+pack_id: game-dev
+version: 1.1.0
+default_build_profile: local
+required_adapters: []
+project_type: game_dev
+supported_engines:
+- Godot
+- Unity optional
+- Unreal optional
+primary_engine: Godot
+subdomains:
+- match3
+- idle
+- casual_mobile
+- puzzle
+- simulation
+- planet_builder
+- ui_vfx_heavy
+agents:
+- game_designer
+- gameplay_engineer
+- economy_designer
+- level_designer
+- ui_designer
+- vfx_designer
+- audio_designer
+- qa
+- monetization_reviewer
+- performance_engineer
+workflows:
+- game_concept_to_gdd
+- mechanic_design
+- level_design
+- asset_pipeline
+- godot_implementation
+- vfx_animation_pipeline
+- playtest_loop
+- balancing_loop
+- release_checklist
+quality_gates:
+- core_loop_clarity
+- mechanic_fun_score
+- performance_budget
+- mobile_readiness
+- asset_import_ready
+- godot_scene_integrity
+- input_latency_budget
+- monetization_ethics
+- playtest_feedback_required

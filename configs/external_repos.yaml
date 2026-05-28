@@ -1,0 +1,345 @@
+# Реестр Внешних Репозиториев — AetherCore OS 🧬🛰️
+# Этот файл содержит полный каталог сторонних репозиториев, адаптируемых для нашей операционной системы.
+
+external_repos:
+  - id: "openai_agents"
+    repo: "openai/openai-agents-python"
+    layer: "agent_framework"
+    role: "lightweight_agent_runtime"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "AgentRuntime"
+    quality_gates:
+      - "type_check"
+      - "unit_test"
+
+  - id: "langgraph"
+    repo: "langchain-ai/langgraph"
+    layer: "agent_orchestration"
+    role: "stateful_graph_runtime"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "AgentRuntime"
+    quality_gates:
+      - "unit_test"
+      - "integration_test"
+
+  - id: "crewai"
+    repo: "crewAIInc/crewAI"
+    layer: "agent_framework"
+    role: "role_based_agent_patterns"
+    integration_mode: "reference"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+    risk_level: "LOW"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "None"
+    quality_gates:
+      - "static_analysis"
+
+  - id: "pydantic_ai"
+    repo: "pydantic/pydantic-ai"
+    layer: "typed_agents"
+    role: "typed_agent_outputs"
+    integration_mode: "adapter"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "LOW"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "AgentRuntime"
+    quality_gates:
+      - "type_check"
+
+  - id: "semantic_kernel"
+    repo: "microsoft/semantic-kernel"
+    layer: "enterprise_agents"
+    role: "enterprise_agent_orchestration"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "AgentRuntime"
+    quality_gates:
+      - "integration_test"
+
+  - id: "autogen"
+    repo: "microsoft/autogen"
+    layer: "legacy_reference"
+    role: "multi_agent_reference_patterns"
+    integration_mode: "reference"
+    build_profiles:
+      - "core-minimal"
+    risk_level: "LOW"
+    license_check_required: false
+    core_dependency: false
+    adapter_contract: "None"
+    quality_gates: []
+
+  - id: "litellm"
+    repo: "BerriAI/litellm"
+    layer: "ai_gateway"
+    role: "unified_model_routing"
+    integration_mode: "adapter"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ModelGateway"
+    quality_gates:
+      - "unit_test"
+      - "integration_test"
+
+  - id: "ollama"
+    repo: "ollama/ollama"
+    layer: "local_llm"
+    role: "local_model_runtime"
+    integration_mode: "adapter"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+    risk_level: "LOW"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ModelGateway"
+    quality_gates:
+      - "integration_test"
+
+  - id: "llama_index"
+    repo: "run-llama/llama_index"
+    layer: "rag_docs_agents"
+    role: "document_agent_rag"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "local-solo"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "MemoryBackend"
+    quality_gates:
+      - "unit_test"
+
+  - id: "mcp_servers"
+    repo: "modelcontextprotocol/servers"
+    layer: "mcp_reference"
+    role: "base_mcp_patterns"
+    integration_mode: "reference"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+    risk_level: "LOW"
+    license_check_required: false
+    core_dependency: false
+    adapter_contract: "None"
+    quality_gates: []
+
+  - id: "awesome_mcp_servers"
+    repo: "punkpeye/awesome-mcp-servers"
+    layer: "mcp_registry"
+    role: "mcp_catalog_source"
+    integration_mode: "reference"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+    risk_level: "LOW"
+    license_check_required: false
+    core_dependency: false
+    adapter_contract: "None"
+    quality_gates: []
+
+  - id: "github_mcp_server"
+    repo: "github/github-mcp-server"
+    layer: "github_mcp"
+    role: "repo_issue_pr_automation"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ToolGateway"
+    quality_gates:
+      - "integration_test"
+
+  - id: "openhands"
+    repo: "OpenHands/OpenHands"
+    layer: "coding_agent"
+    role: "autonomous_coding_backend"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "SandboxRuntime"
+    quality_gates:
+      - "integration_test"
+
+  - id: "aider"
+    repo: "Aider-AI/aider"
+    layer: "pair_programmer"
+    role: "local_terminal_coder"
+    integration_mode: "adapter"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ToolGateway"
+    quality_gates:
+      - "unit_test"
+
+  - id: "continue"
+    repo: "continuedev/continue"
+    layer: "pr_ai_checks"
+    role: "pr_markdown_checks"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ToolGateway"
+    quality_gates:
+      - "static_analysis"
+
+  - id: "langfuse"
+    repo: "langfuse/langfuse"
+    layer: "observability"
+    role: "llm_trace_eval_manager"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "TraceBackend"
+    quality_gates:
+      - "integration_test"
+
+  - id: "promptfoo"
+    repo: "promptfoo/promptfoo"
+    layer: "evals_red_team"
+    role: "automated_evals_checks"
+    integration_mode: "adapter"
+    build_profiles:
+      - "local-solo"
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "EvalBackend"
+    quality_gates:
+      - "unit_test"
+
+  - id: "qdrant"
+    repo: "qdrant/qdrant"
+    layer: "vector_db"
+    role: "semantic_memory_store"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "local-solo"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "MemoryBackend"
+    quality_gates:
+      - "integration_test"
+
+  - id: "temporal"
+    repo: "temporalio/temporal"
+    layer: "durable_workflows"
+    role: "durable_resilient_workflow_runtime"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "WorkflowRuntime"
+    quality_gates:
+      - "integration_test"
+
+  - id: "dagger"
+    repo: "dagger/dagger"
+    layer: "ci_cd_engine"
+    role: "build_pipeline_automation"
+    integration_mode: "adapter"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "ToolGateway"
+    quality_gates:
+      - "integration_test"
+
+  - id: "e2b"
+    repo: "e2b-dev/e2b"
+    layer: "sandbox"
+    role: "secure_cloud_code_sandbox"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "SandboxRuntime"
+    quality_gates:
+      - "integration_test"
+
+  - id: "daytona"
+    repo: "daytonaio/daytona"
+    layer: "sandbox"
+    role: "isolated_execution_runtime"
+    integration_mode: "optional_backend"
+    build_profiles:
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "HIGH"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "SandboxRuntime"
+    quality_gates:
+      - "integration_test"

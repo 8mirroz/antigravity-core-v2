@@ -1,0 +1,6 @@
+router_id: complexity_router
+type: complexity
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

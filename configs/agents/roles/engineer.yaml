@@ -1,0 +1,6 @@
+role_id: engineer
+description: 'Role: engineer'
+capabilities:
+- engineer
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "role_id": { "type": "string" },
+    "description": { "type": "string" },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "allowed_tools": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["CONTROLLED_AUTONOMY", "READ_ONLY_ANALYSIS", "LOCAL_PATCH", "PLANNED_EXECUTION"]
+    }
+  },
+  "required": ["role_id", "capabilities", "allowed_tools", "execution_mode"]
+}

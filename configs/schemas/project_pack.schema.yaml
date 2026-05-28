@@ -1,0 +1,13 @@
+type: object
+required: [pack_id, version, default_build_profile]
+properties:
+  pack_id: { type: string }
+  version: { type: string }
+  description: { type: string }
+  required_adapters:
+    type: array
+    items: { type: string }
+  default_build_profile: { type: string }
+  allowed_agent_roles:
+    type: array
+    items: { type: string }

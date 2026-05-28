@@ -1,0 +1,3 @@
+# RELEASE_CHECKLIST.md
+
+Template for RELEASE_CHECKLIST.md

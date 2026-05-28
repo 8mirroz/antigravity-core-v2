@@ -1,0 +1,8 @@
+workflow_id: discovery_to_delivery
+description: Workflow discovery_to_delivery
+phases:
+- phase_id: init
+  agents:
+  - orchestrator
+  outputs:
+  - plan

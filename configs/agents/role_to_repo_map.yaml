@@ -1,0 +1,86 @@
+# Карта Ролей Агентов к Репозиториям — AetherCore OS 🧬🤖
+# Описывает связывание ролей с обучающими репозиториями, инструментами и требуемыми результатами.
+
+roles:
+  orchestrator:
+    learns_from:
+      - "langgraph"
+      - "openai_agents"
+      - "semantic_kernel"
+    runtime:
+      primary: "openai_agents"
+      stateful: "langgraph"
+    required_outputs:
+      - "task_classification"
+      - "workflow_plan"
+      - "model_routing"
+
+  architect:
+    learns_from:
+      - "semantic_kernel"
+      - "langchain"
+      - "crewai"
+    required_outputs:
+      - "architecture_plan"
+      - "dependency_map"
+      - "rollback_plan"
+
+  engineer:
+    tools:
+      - "aider"
+      - "openhands"
+      - "github_mcp_server"
+    required_outputs:
+      - "patch_plan"
+      - "diff_summary"
+      - "tests"
+
+  reviewer:
+    tools:
+      - "continue"
+      - "promptfoo"
+      - "dagger"
+    required_outputs:
+      - "review_report"
+      - "risk_flags"
+      - "suggested_fixes"
+
+  researcher:
+    tools:
+      - "llama_index"
+      - "qdrant"
+    required_outputs:
+      - "source_log"
+      - "synthesis"
+      - "citation_map"
+
+  memory_librarian:
+    tools:
+      - "qdrant"
+      - "llama_index"
+      - "langfuse"
+    required_outputs:
+      - "memory_candidates"
+      - "promotion_scores"
+      - "stale_memory_report"
+
+  qa_eval_engineer:
+    tools:
+      - "promptfoo"
+      - "dagger"
+      - "langfuse"
+    required_outputs:
+      - "eval_report"
+      - "regression_report"
+      - "quality_gate_status"
+
+  devops_runtime_engineer:
+    tools:
+      - "temporal"
+      - "dagger"
+      - "e2b"
+      - "daytona"
+    required_outputs:
+      - "runtime_plan"
+      - "sandbox_report"
+      - "workflow_health"

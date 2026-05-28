@@ -1,0 +1,26 @@
+# Профиль Сборки: core-minimal — AetherCore OS 🧬📦
+# Минимальный базовый дистрибутив ядра операционной системы без тяжелых сторонних зависимостей.
+
+build_profile:
+  id: "core-minimal"
+  name: "Core Minimal Base"
+  description: "Легковесное ядро без внешних боевых зависимостей, ориентированное на проверку правил и конфигураций."
+  extends: "None"
+  
+  includes:
+    - "configs"
+    - "role_contracts"
+    - "router"
+    - "jsonl_memory"
+    - "doctor"
+    - "validate_configs"
+
+  external_repos:
+    required: []
+    optional: []
+    reference_only:
+      - "openai_agents"
+      - "langgraph"
+      - "promptfoo"
+      - "litellm"
+      - "autogen"

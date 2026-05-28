@@ -1,0 +1,3 @@
+# ASSET_PIPELINE.md
+
+Template for ASSET_PIPELINE.md

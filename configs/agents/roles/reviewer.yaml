@@ -1,0 +1,6 @@
+role_id: reviewer
+description: 'Role: reviewer'
+capabilities:
+- reviewer
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

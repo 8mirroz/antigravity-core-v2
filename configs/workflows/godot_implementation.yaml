@@ -1,0 +1,8 @@
+workflow_id: godot_implementation
+description: Workflow godot_implementation
+phases:
+- phase_id: init
+  agents:
+  - orchestrator
+  outputs:
+  - plan

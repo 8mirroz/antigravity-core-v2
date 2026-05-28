@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ValidationGateContract",
+  "type": "object",
+  "properties": {
+    "gate_name": {
+      "type": "string",
+      "description": "Название гейта качества"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["CRITICAL", "WARNING", "INFO"],
+      "description": "Уровень критичности провала проверки"
+    },
+    "command": {
+      "type": "string",
+      "description": "Исполняемая команда Python для валидации"
+    },
+    "description": {
+      "type": "string",
+      "description": "Описание того, что проверяет данный гейт"
+    }
+  },
+  "required": ["gate_name", "severity", "command"]
+}

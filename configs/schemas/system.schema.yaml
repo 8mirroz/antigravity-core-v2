@@ -1,0 +1,7 @@
+type: object
+required: [os_name, version, environment]
+properties:
+  os_name: { type: string }
+  version: { type: string }
+  environment: { type: string }
+  debug: { type: boolean }

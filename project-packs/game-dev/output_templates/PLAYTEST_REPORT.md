@@ -1,0 +1,3 @@
+# PLAYTEST_REPORT.md
+
+Template for PLAYTEST_REPORT.md

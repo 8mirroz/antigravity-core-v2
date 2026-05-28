@@ -1,0 +1,41 @@
+{
+  "domain": "Antigravity Core Docs-as-Code Control Plane",
+  "entities": {
+    "Repository": {
+      "properties": {
+        "workspace_root": "Absolute path to workspace on disk",
+        "skills_count": "Count of published skills in .agent/skills/",
+        "workflows_count": "Count of MD workflows in .agent/workflows/",
+        "role_contracts_count": "Count of YAML role contracts in configs/",
+        "adr_count": "Count of lowercase-hyphenated ADR files in docs/adr/"
+      },
+      "relationships": {
+        "contains": ["Link", "ADR"]
+      }
+    },
+    "Link": {
+      "properties": {
+        "text": "Markdown link text",
+        "url": "Markdown target URL (relative or file:///)",
+        "source_file": "File containing the link",
+        "resolved_path": "Absolute resolved file path on disk",
+        "is_active": "Whether the resolved path exists"
+      }
+    },
+    "ADR": {
+      "properties": {
+        "index": "Three digit numeric index (e.g. 001)",
+        "name": "Standardized lowercase-hyphenated name",
+        "status": "Accepted | Draft | Proposed | Deprecated"
+      }
+    },
+    "ValidationPipeline": {
+      "properties": {
+        "runs_inventory": "Executes repo_inventory.py to generate snapshot",
+        "runs_link_check": "Executes find_broken_doc_links.py to scan for active doc links",
+        "runs_naming_check": "Executes validate_adr_names.py to check ADR filenames",
+        "updates_readme": "Rewrites line 6 of README.md with correct counts"
+      }
+    }
+  }
+}

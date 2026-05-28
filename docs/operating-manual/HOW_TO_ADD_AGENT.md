@@ -1,0 +1,3 @@
+# HOW_TO_ADD_AGENT
+
+Manual for HOW_TO_ADD_AGENT

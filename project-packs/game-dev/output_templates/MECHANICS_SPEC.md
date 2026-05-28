@@ -1,0 +1,3 @@
+# MECHANICS_SPEC.md
+
+Template for MECHANICS_SPEC.md

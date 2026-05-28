@@ -1,0 +1,6 @@
+router_id: execution_router
+type: execution
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

@@ -1,0 +1,8 @@
+workflow_id: playtest_loop
+description: Workflow playtest_loop
+phases:
+- phase_id: init
+  agents:
+  - orchestrator
+  outputs:
+  - plan

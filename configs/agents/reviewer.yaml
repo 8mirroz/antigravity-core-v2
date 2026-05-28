@@ -1,0 +1,9 @@
+role_id: "reviewer"
+description: "Quality assurance and drift detection agent"
+capabilities:
+  - "code-review"
+  - "drift-detection"
+allowed_tools:
+  - "view_file"
+  - "run_command"
+execution_mode: "READ_ONLY_ANALYSIS"

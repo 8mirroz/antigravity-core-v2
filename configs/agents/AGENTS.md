@@ -24,13 +24,21 @@ antigravity-core = platform
 
 ---
 
+## 📍 Current Status
+
+- **Latest Arch Version:** `genesis/v1` (Docs-as-Code & Architecture Control Plane)
+- **Active Task List:** `Phase 0, Phase 1 & Phase 2 Complete ✅`
+- **Last Updated:** `2026-05-28`
+
+---
+
 ## 🧭 Navigation Map
 
 ```
 Layer 1: AGENTS.md                   ← you are here
 Layer 2: RULES.md + rules.registry.yaml → configs/rules/*
 Layer 3: .agent/skills/*  |  .agent/workflows/*
-Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*
+Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*  |  genesis/v1/*
 ```
 
 **Rule:** Never skip layers. Progressive disclosure is not optional — it's the system's compression algorithm.
@@ -41,14 +49,14 @@ Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*
 
 | Artifact | Purpose | When to Read |
 |----------|---------|--------------|
-| [`RULES.md`](./RULES.md) | Entry point to rule hierarchy | Always, before any structural change |
-| [`FRONTEND_UI_AGENT_OS`](./frontend-ui-agent-os.md) | Core UI/UX Operating System for premium interfaces | Before building or modifying user interfaces |
-| [`WORKSPACE_OPS`](./configs/rules/01_WORKSPACE_OPS.md) | Canonical placement, naming, directory responsibilities | Before creating/moving any file |
-| [`router.yaml`](./configs/orchestrator/router.yaml) | Source of Truth for task routing (C1–C5 tiers) | Before accepting or classifying any task |
-| [`TASK_ROUTING.md`](./TASK_ROUTING.md) | Canonical routing guide for C1-C5 classification | Before acceptance |
-| [`04_SKILLS_PROTOCOL`](./configs/rules/04_SKILLS_PROTOCOL.md) | Skills catalog and activation patterns | Before starting any known-domain task |
-| [`05_DESIGN_DNA`](./configs/rules/05_DESIGN_DNA.md) | UI/UX premium design principles | Before building any user-facing interface |
-| [`06_OPERATING_POLICIES`](./configs/rules/06_OPERATING_POLICIES.md) | DoD gates, MCP mandates, prohibitions, language policy | Before claiming DONE |
+| [`RULES.md`](../../RULES.md) | Entry point to rule hierarchy | Always, before any structural change |
+| [`AGENT_ONBOARDING`](../../docs/AGENT_ONBOARDING.md) | Complete agent system overview & boot sequence | Upon starting any new session or workspace |
+| [`DEFINITION_OF_DONE`](../../docs/checklists/DEFINITION_OF_DONE.md) | Quality gates, test mandates, and completion criteria | Before claiming any task DONE |
+| [`WORKSPACE_OPS`](../rules/01_WORKSPACE_OPS.md) | Canonical placement, naming, directory responsibilities | Before creating/moving any file |
+| [`router.yaml`](../orchestrator/router.yaml) | Source of Truth for task routing (C1–C5 tiers) | Before accepting or classifying any task |
+| [`04_SKILLS_PROTOCOL`](../rules/04_SKILLS_PROTOCOL.md) | Skills catalog and activation patterns | Before starting any known-domain task |
+| [`05_DESIGN_DNA`](../rules/05_DESIGN_DNA.md) | UI/UX premium design principles | Before building any user-facing interface |
+| [`06_OPERATING_POLICIES`](../rules/06_OPERATING_POLICIES.md) | DoD gates, MCP mandates, prohibitions, language policy | Before claiming DONE |
 
 ---
 
@@ -89,5 +97,5 @@ antigravity-core/
 
 ---
 
-*Protocol version: 2.1.0 | Last updated: 2026-04-16 | Status: Active*
-*Deep docs: [Skills](./configs/rules/04_SKILLS_PROTOCOL.md) · [Design DNA](./configs/rules/05_DESIGN_DNA.md) · [Policies](./configs/rules/06_OPERATING_POLICIES.md)*
+*Protocol version: 2.1.0 | Last updated: 2026-05-28 | Status: Active*
+*Deep docs: [Skills](../rules/04_SKILLS_PROTOCOL.md) · [Design DNA](../rules/05_DESIGN_DNA.md) · [Policies](../rules/06_OPERATING_POLICIES.md)*

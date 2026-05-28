@@ -1,0 +1,27 @@
+# Профиль Сборки: enterprise-governed — AetherCore OS 🧬🏢
+# Профиль для крупных корпоративных систем с максимальным контролем и безопасностью.
+
+build_profile:
+  id: "enterprise-governed"
+  name: "Enterprise Governed Platform"
+  description: "Ориентирован на отказоустойчивость долгоиграющих процессов (Temporal), корпоративный SDK и жесткое управление политиками."
+  extends: "team-cloud"
+
+  includes:
+    - "governed_execution"
+    - "corporate_security_policy"
+
+  external_repos:
+    required:
+      - "temporal"
+      - "semantic_kernel"
+      - "langfuse"
+      - "promptfoo"
+      - "dagger"
+      - "qdrant"
+      - "e2b"
+      - "daytona"
+    optional:
+      - "backstage"
+      - "opentelemetry"
+    reference_only: []

@@ -1,0 +1,6 @@
+role_id: qa
+description: 'Role: qa'
+capabilities:
+- qa
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

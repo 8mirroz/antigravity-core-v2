@@ -1,0 +1,27 @@
+type: object
+required: [role_id, capabilities, execution_mode]
+properties:
+  role_id: { type: string }
+  description: { type: string }
+  capabilities:
+    type: array
+    items: { type: string }
+  forbidden_actions:
+    type: array
+    items: { type: string }
+  inputs:
+    type: array
+    items: { type: string }
+  outputs:
+    type: array
+    items: { type: string }
+  allowed_tools:
+    type: array
+    items: { type: string }
+  execution_mode: { type: string }
+  quality_gates:
+    type: array
+    items: { type: string }
+  escalation_rules:
+    type: array
+    items: { type: string }

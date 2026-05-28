@@ -1,0 +1,14 @@
+project_name: Match 3 Game
+engine: Godot
+mechanics:
+- procedural gems
+- controlled cascade
+- combo fever
+- special spheres
+- VFX scaling
+- move gems during combo
+- quick reaction timer
+ui: HUD
+constraints:
+- mobile-first
+- performance limits

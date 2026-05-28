@@ -1,0 +1,6 @@
+router_id: tool_router
+type: tool
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

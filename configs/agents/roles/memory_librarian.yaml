@@ -1,0 +1,6 @@
+role_id: memory_librarian
+description: 'Role: memory_librarian'
+capabilities:
+- memory_librarian
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

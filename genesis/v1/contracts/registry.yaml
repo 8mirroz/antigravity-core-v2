@@ -1,0 +1,103 @@
+contracts:
+  - id: "document_contract"
+    name: "Markdown Document Structure Contract"
+    schema_file: "genesis/v1/contracts/document_contract.schema.json"
+    target_path: "docs/"
+    owner: "Docs Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "title"
+      - "date"
+      - "status"
+
+  - id: "adr_contract"
+    name: "Architectural Decision Record Structure"
+    schema_file: "genesis/v1/contracts/adr_contract.schema.json"
+    target_path: "docs/adr/"
+    owner: "Architect Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "id"
+      - "title"
+      - "date"
+      - "status"
+      - "decisions"
+
+  - id: "skill_contract"
+    name: "Skill Metadata Contract"
+    schema_file: "genesis/v1/contracts/skill_contract.schema.json"
+    target_path: ".agent/skills/"
+    owner: "Validator Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "name"
+      - "version"
+      - "description"
+      - "entrypoint"
+
+  - id: "workflow_contract"
+    name: "Workflow Metadata Contract"
+    schema_file: "genesis/v1/contracts/workflow_contract.schema.json"
+    target_path: ".agent/workflows/"
+    owner: "Architect Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "name"
+      - "trigger"
+      - "steps"
+
+  - id: "validation_gate_contract"
+    name: "Validation Quality Gate Configuration"
+    schema_file: "genesis/v1/contracts/validation_gate.schema.json"
+    target_path: "scripts/validation/"
+    owner: "Governance Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "gate_name"
+      - "severity"
+      - "command"
+
+  - id: "external_repos_contract"
+    name: "External Repositories Catalog Contract"
+    schema_file: "genesis/v1/contracts/external_repos.schema.json"
+    target_path: "configs/external_repos.yaml"
+    owner: "Governance Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "external_repos"
+
+  - id: "adapter_registry_contract"
+    name: "Adapters Mapping Registry Contract"
+    schema_file: "genesis/v1/contracts/adapter_registry.schema.json"
+    target_path: "configs/adapters/adapter_registry.yaml"
+    owner: "Architect Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "adapters"
+
+  - id: "role_to_repo_map_contract"
+    name: "Agent Role to External Repos Contract"
+    schema_file: "genesis/v1/contracts/role_to_repo_map.schema.json"
+    target_path: "configs/agents/role_to_repo_map.yaml"
+    owner: "Architect Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "roles"
+
+  - id: "build_profile_contract"
+    name: "System Build Profiles Contract"
+    schema_file: "genesis/v1/contracts/build_profile.schema.json"
+    target_path: "configs/builds/"
+    owner: "Governance Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "build_profile"
+
+  - id: "external_tool_policy_contract"
+    name: "External Tool Security Policy Contract"
+    schema_file: "genesis/v1/contracts/external_tool_policy.schema.json"
+    target_path: "configs/governance/external_tool_policy.yaml"
+    owner: "Governance Agent"
+    lifecycle: "production"
+    required_metadata:
+      - "external_tool_policy"

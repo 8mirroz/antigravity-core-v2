@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExternalReposContract",
+  "type": "object",
+  "properties": {
+    "external_repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "repo": { "type": "string" },
+          "layer": { "type": "string" },
+          "role": { "type": "string" },
+          "integration_mode": {
+            "type": "string",
+            "enum": ["adapter", "reference", "optional_backend", "optional_adapter", "reference_only"]
+          },
+          "build_profiles": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+          },
+          "license_check_required": { "type": "boolean" },
+          "core_dependency": { "type": "boolean" },
+          "adapter_contract": { "type": "string" },
+          "quality_gates": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["id", "repo", "layer", "role", "integration_mode", "build_profiles", "risk_level", "license_check_required", "core_dependency", "adapter_contract"]
+      }
+    }
+  },
+  "required": ["external_repos"]
+}

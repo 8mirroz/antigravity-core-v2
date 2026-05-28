@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ADRContract",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^adr-\\d{3}$",
+      "description": "Уникальный ID в формате adr-xxx"
+    },
+    "title": {
+      "type": "string",
+      "description": "Заголовок технического решения"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Дата принятия решения в формате YYYY-MM-DD"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "accepted", "rejected", "deprecated", "superseded", "Действующий"],
+      "description": "Текущий статус ADR"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Список ключевых технических решений"
+    },
+    "consequences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Последствия принятого решения"
+    }
+  },
+  "required": ["id", "title", "date", "status", "decisions"]
+}

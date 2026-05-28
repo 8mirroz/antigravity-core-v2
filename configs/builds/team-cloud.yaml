@@ -1,0 +1,26 @@
+# Профиль Сборки: team-cloud — AetherCore OS 🧬☁️
+# Профиль для распределенной командной разработки и централизованного управления памятью.
+
+build_profile:
+  id: "team-cloud"
+  name: "Team Cloud Platform"
+  description: "Обеспечивает централизованную семантическую память, распределенный трейсинг (Langfuse) и облачные песочницы."
+  extends: "agentic-ide"
+
+  includes:
+    - "cloud_telemetry"
+    - "shared_semantic_memory"
+
+  external_repos:
+    required:
+      - "langfuse"
+      - "qdrant"
+      - "dagger"
+      - "promptfoo"
+      - "github_mcp_server"
+    optional:
+      - "e2b"
+      - "daytona"
+      - "temporal"
+      - "llama_index"
+    reference_only: []

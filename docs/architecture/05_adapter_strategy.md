@@ -1,0 +1,3 @@
+# 05_adapter_strategy
+
+Documentation for 05_adapter_strategy

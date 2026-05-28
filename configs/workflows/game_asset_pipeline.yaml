@@ -1,0 +1,8 @@
+workflow_id: game_asset_pipeline
+description: Workflow game_asset_pipeline
+phases:
+- phase_id: init
+  agents:
+  - orchestrator
+  outputs:
+  - plan

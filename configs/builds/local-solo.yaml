@@ -1,0 +1,26 @@
+# Профиль Сборки: local-solo — AetherCore OS 🧬💻
+# Профиль сборки для индивидуальной работы на локальной машине с использованием локальных моделей.
+
+build_profile:
+  id: "local-solo"
+  name: "Local Solo Developer"
+  description: "Оптимизирован для локального запуска на Mac. Подключает локальные LLM через Ollama и локальный кодинг через Aider."
+  extends: "core-minimal"
+
+  includes:
+    - "local_routing"
+    - "local_mcp_servers"
+
+  external_repos:
+    required:
+      - "litellm"
+      - "ollama"
+      - "aider"
+      - "mcp_servers"
+      - "awesome_mcp_servers"
+    optional:
+      - "pydantic_ai"
+      - "qdrant"
+      - "promptfoo"
+      - "llama_index"
+    reference_only: []

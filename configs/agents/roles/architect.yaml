@@ -1,0 +1,6 @@
+role_id: architect
+description: 'Role: architect'
+capabilities:
+- architect
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

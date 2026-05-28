@@ -1,0 +1,137 @@
+# Реестр Адаптеров — AetherCore OS 🧬🔌
+# Описывает связывание интерфейсов ядра (contracts) с реализациями из внешних репозиториев.
+
+adapters:
+  AgentRuntime:
+    openai_agents:
+      status: "primary"
+      supports:
+        - "tools"
+        - "handoffs"
+        - "tracing"
+        - "mcp"
+        - "multi_provider"
+      use_for:
+        - "C1"
+        - "C2"
+        - "C3"
+
+    langgraph:
+      status: "optional_stateful"
+      supports:
+        - "graphs"
+        - "long_running_state"
+        - "resumable_workflows"
+      use_for:
+        - "C3"
+        - "C4"
+        - "C5"
+
+    pydantic_ai:
+      status: "typed_output"
+      supports:
+        - "pydantic_schemas"
+        - "structured_outputs"
+      use_for:
+        - "extraction"
+        - "validation"
+        - "api_agents"
+
+  ModelGateway:
+    litellm:
+      status: "primary"
+      supports:
+        - "provider_routing"
+        - "fallback"
+        - "cost_tracking"
+        - "budget_control"
+      use_for:
+        - "cloud_routing"
+        - "multi_model"
+
+    ollama:
+      status: "local"
+      supports:
+        - "offline_mode"
+        - "private_inference"
+      use_for:
+        - "local_fast_tasks"
+        - "private_data"
+
+  ToolGateway:
+    mcp:
+      status: "primary"
+      supports:
+        - "model_context_protocol"
+        - "dynamic_tools"
+      registry_sources:
+        - "modelcontextprotocol_servers"
+        - "awesome_mcp_servers"
+        - "github_mcp_server"
+
+  TraceBackend:
+    langfuse:
+      status: "primary"
+      supports:
+        - "traces"
+        - "prompts"
+        - "evals"
+        - "cost_latency_debug"
+      use_for:
+        - "production_observability"
+
+  EvalBackend:
+    promptfoo:
+      status: "primary"
+      supports:
+        - "prompt_tests"
+        - "model_comparison"
+        - "red_team"
+        - "ci_checks"
+      use_for:
+        - "pre_release_evals"
+
+  MemoryBackend:
+    qdrant:
+      status: "optional_production"
+      supports:
+        - "semantic_memory"
+        - "vector_search"
+      use_for:
+        - "long_term_memory"
+
+    llama_index:
+      status: "rag_framework"
+      supports:
+        - "document_parsing"
+        - "structured_rag"
+      use_for:
+        - "knowledge_base"
+
+  WorkflowRuntime:
+    temporal:
+      status: "durable_optional"
+      supports:
+        - "long_running_tasks"
+        - "retryable_workflows"
+        - "scheduled_automation"
+      use_for:
+        - "C5_orchestration"
+
+  SandboxRuntime:
+    e2b:
+      status: "cloud_primary"
+      supports:
+        - "generated_code_execution"
+        - "isolated_python"
+        - "artifact_generation"
+      use_for:
+        - "secure_sandbox"
+
+    daytona:
+      status: "cloud_alternative"
+      supports:
+        - "full_composable_computers"
+        - "isolated_agent_workspaces"
+      use_for:
+        - "complex_dev_environments"

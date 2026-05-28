@@ -1,0 +1,6 @@
+role_id: ui_designer
+description: 'Role: ui_designer'
+capabilities:
+- ui_designer
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

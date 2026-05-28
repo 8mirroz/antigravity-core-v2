@@ -1,0 +1,10 @@
+role_id: "coder"
+description: "Primary implementation agent"
+capabilities:
+  - "code-generation"
+  - "refactoring"
+allowed_tools:
+  - "write_file"
+  - "edit_file"
+  - "run_command"
+execution_mode: "CONTROLLED_AUTONOMY"

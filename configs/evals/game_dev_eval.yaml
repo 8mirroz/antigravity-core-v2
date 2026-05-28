@@ -1,0 +1,6 @@
+gate_id: game_dev_eval
+type: universal
+description: Gate desc
+block_on_fail: true
+rules:
+- check1

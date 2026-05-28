@@ -1,0 +1,6 @@
+router_id: risk_router
+type: risk
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

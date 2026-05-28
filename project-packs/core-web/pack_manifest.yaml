@@ -1,0 +1,10 @@
+pack_id: "core-web"
+version: "1.0.0"
+description: "Base project pack for web development"
+required_adapters:
+  - "vite-adapter"
+  - "playwright-adapter"
+default_build_profile: "local-solo"
+allowed_agent_roles:
+  - "coder"
+  - "reviewer"

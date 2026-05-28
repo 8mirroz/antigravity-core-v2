@@ -1,0 +1,10 @@
+pack_id: "mobile-sandbox"
+version: "1.0.0"
+description: "Base project pack for mobile sandbox development"
+required_adapters:
+  - "android-cli"
+  - "expo-adapter"
+default_build_profile: "local-solo"
+allowed_agent_roles:
+  - "coder"
+  - "reviewer"

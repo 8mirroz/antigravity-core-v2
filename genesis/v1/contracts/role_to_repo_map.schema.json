@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RoleToRepoMapContract",
+  "type": "object",
+  "properties": {
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "learns_from": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "tools": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "runtime": {
+            "type": "object",
+            "properties": {
+              "primary": { "type": "string" },
+              "stateful": { "type": "string" }
+            }
+          },
+          "required_outputs": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["required_outputs"]
+      }
+    }
+  },
+  "required": ["roles"]
+}

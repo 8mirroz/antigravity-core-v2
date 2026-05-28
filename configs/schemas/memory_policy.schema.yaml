@@ -1,0 +1,13 @@
+type: object
+required: [policy_id, write_rules]
+properties:
+  policy_id: { type: string }
+  write_rules:
+    type: array
+    items: { type: string }
+  promotion_rules:
+    type: array
+    items: { type: string }
+  retention_rules:
+    type: array
+    items: { type: string }

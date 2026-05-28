@@ -1,0 +1,8 @@
+workflow_id: research_report
+description: Workflow research_report
+phases:
+- phase_id: init
+  agents:
+  - orchestrator
+  outputs:
+  - plan

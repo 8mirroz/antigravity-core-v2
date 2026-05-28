@@ -1,0 +1,4 @@
+os_name: AetherForge OS
+version: 1.1.0
+environment: sandbox
+debug: true

@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SkillContract",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Уникальное имя навыка"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Версия навыка в формате SemVer"
+    },
+    "description": {
+      "type": "string",
+      "description": "Краткое описание функциональности"
+    },
+    "entrypoint": {
+      "type": "string",
+      "description": "Главный исполняемый файл или файл инструкций (например, SKILL.md)"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Внешние зависимости или связанные навыки"
+    }
+  },
+  "required": ["name", "version", "description", "entrypoint"]
+}

@@ -1,0 +1,14 @@
+type: object
+required: [router_id, type, default_route, rules]
+properties:
+  router_id: { type: string }
+  type: { type: string }
+  default_route: { type: string }
+  rules:
+    type: array
+    items:
+      type: object
+      required: [condition, route]
+      properties:
+        condition: { type: string }
+        route: { type: string }

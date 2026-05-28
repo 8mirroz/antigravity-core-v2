@@ -1,0 +1,6 @@
+role_id: orchestrator
+description: 'Role: orchestrator'
+capabilities:
+- orchestrator
+allowed_tools: []
+execution_mode: CONTROLLED_AUTONOMY

@@ -1,0 +1,6 @@
+router_id: model_router
+type: model
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

@@ -1,46 +1,18 @@
-$schema: "http://json-schema.org/draft-07/schema#"
-title: Canonical Workflow Schema
-description: "Schema for multi-stage workflows"
 type: object
-required:
-  - id
-  - name
-  - version
-  - entry_agent
-  - stages
-  - completion_criteria
+required: [workflow_id, phases]
 properties:
-  id:
-    type: string
-    pattern: "^[a-z0-9-]+-to-[a-z0-9-]+$"
-  name:
-    type: string
-  version:
-    type: string
-  entry_agent:
-    type: string
-    description: "Agent ID responsible for starting the workflow"
-  stages:
+  workflow_id: { type: string }
+  description: { type: string }
+  phases:
     type: array
     items:
       type: object
-      required:
-        - id
-        - agent
-        - outputs
+      required: [phase_id, agents, outputs]
       properties:
-        id:
-          type: string
-        agent:
-          type: string
-          description: "Agent ID executing this stage"
+        phase_id: { type: string }
+        agents:
+          type: array
+          items: { type: string }
         outputs:
           type: array
-          items:
-            type: string
-  completion_criteria:
-    type: array
-    items:
-      type: string
-    minItems: 1
-    description: "List of conditions that must be met to consider workflow complete"
+          items: { type: string }

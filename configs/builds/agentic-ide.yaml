@@ -1,0 +1,26 @@
+# Профиль Сборки: agentic-ide — AetherCore OS 🧬🛰️
+# Профиль для автономных AI-агентов, интегрированных с IDE (Hermes, Codex, Antigravity).
+
+build_profile:
+  id: "agentic-ide"
+  name: "Agentic IDE Integration"
+  description: "Ориентирован на полную автономию при кодинге, автоматический запуск тестов, линтинг и валидацию PR."
+  extends: "local-solo"
+
+  includes:
+    - "ide_integration"
+    - "github_actions_integration"
+
+  external_repos:
+    required:
+      - "openai_agents"
+      - "langgraph"
+      - "github_mcp_server"
+      - "continue"
+      - "promptfoo"
+      - "dagger"
+    optional:
+      - "crewai"
+      - "langfuse"
+      - "pydantic_ai"
+    reference_only: []

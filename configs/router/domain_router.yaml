@@ -1,0 +1,6 @@
+router_id: domain_router
+type: domain
+default_route: fallback
+rules:
+- condition: default
+  route: default_route

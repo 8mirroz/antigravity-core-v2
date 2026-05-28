@@ -1,0 +1,6 @@
+role_id: c4_c5_council
+description: Council for complex tasks
+capabilities:
+- architecture_review
+allowed_tools: []
+execution_mode: PLANNED_EXECUTION

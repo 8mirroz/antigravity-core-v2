@@ -1,0 +1,10 @@
+role_id: "planner"
+description: "High-level architecture and planning agent"
+capabilities:
+  - "system-design"
+  - "requirements-analysis"
+allowed_tools:
+  - "view_file"
+  - "list_dir"
+  - "grep_search"
+execution_mode: "PLANNED_EXECUTION"

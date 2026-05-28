@@ -1,0 +1,7 @@
+policy_id: global
+write_rules:
+- no secrets
+promotion_rules:
+- needs 2 reuses
+retention_rules:
+- keep forever
