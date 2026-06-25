@@ -117,8 +117,10 @@ def validate_memory_maturity():
     try:
         sys.path.insert(0, os.path.join(REPO_ROOT, "scripts", "obsidian"))
         import vault_maturity_audit
-        
-        vault_path = Path("~/antigravity-vault").expanduser()
+
+        vault_path = Path(
+            os.getenv("VAULT_PATH", "~/antigravity-vault")
+        ).expanduser()
         audit_results = vault_maturity_audit.run_audit(vault_path)
         
         pollution_ratio = audit_results.get("pollution_ratio", 0)

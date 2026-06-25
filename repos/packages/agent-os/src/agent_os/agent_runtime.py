@@ -74,6 +74,7 @@ class AgentRuntime:
         
         # 2. Resolve Lane (Arbitration)
         arbitration_context = {
+            "intent_class": intent_str,
             "retry_count": int(route_decision.get("retry_count", 0)),
             "prior_outcome": route_decision.get("prior_outcome"),
             "task_tags": route_decision.get("task_tags", []),

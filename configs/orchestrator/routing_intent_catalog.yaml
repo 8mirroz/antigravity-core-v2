@@ -48,3 +48,24 @@ intent_profiles:
       task_complexity: 0.1
       known_pattern_match: 1.0
       uncertainty: 0.1
+routing_profiles:
+  refactor:
+    default_lane: quality
+    escalation_lane: swarm
+    stability_bias: high
+    route_reason: "Structural changes should prioritize review and deterministic validation."
+  feat:
+    default_lane: quality
+    escalation_lane: swarm
+    stability_bias: medium
+    route_reason: "New functionality needs a guarded lane unless trivially bounded."
+  fix:
+    default_lane: quality
+    escalation_lane: swarm
+    stability_bias: high
+    route_reason: "Bug fixes should default to the quality lane for safe validation."
+  docs:
+    default_lane: fast
+    escalation_lane: quality
+    stability_bias: high
+    route_reason: "Documentation work stays on the fast lane unless it affects contracts or governance."

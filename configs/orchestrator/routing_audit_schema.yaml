@@ -1,4 +1,6 @@
 version: 1
+routing_audit_contract:
+  description: "Stable audit contract for routing decisions and lane selection."
 fields:
   timestamp: string
   intent: string
@@ -8,3 +10,7 @@ fields:
     lane: string
     score: float
   rationale: string
+metrics_definitions:
+  lane_selection_accuracy: float
+  escalation_rate: float
+  fallback_rate: float

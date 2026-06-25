@@ -60,12 +60,20 @@ def _resolve_workflow_path(repo_root: Path, ref: str) -> Path:
     return repo_root / ".agent" / "workflows" / ref
 
 
+def _read_text(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except Exception:
+        return None
+
+
 def check_workflow_integrity(repo_root: Path) -> dict[str, Any]:
     results: dict[str, Any] = {
         "ok": True,
         "checked_sources": [],
         "missing_workflows": [],
         "found_workflows": [],
+        "projection_files": [],
         "warnings": [],
     }
 
@@ -117,6 +125,31 @@ def check_workflow_integrity(repo_root: Path) -> dict[str, Any]:
         results["actual_workflow_files"] = actual_files
     else:
         results["warnings"].append(".agent/workflows/ directory does not exist")
+
+    projection_dir = repo_root / ".agents" / "workflows"
+    if projection_dir.exists():
+        projection_files = sorted(str(f.relative_to(repo_root)) for f in projection_dir.rglob("*.md") if f.is_file())
+        results["projection_files"] = projection_files
+    else:
+        results["warnings"].append(".agents/workflows/ directory does not exist")
+
+    # Stability guardrail: if both source and projection are present, their shared
+    # genesis workflow must stay byte-identical.
+    source_genesis = wf_dir / "genesis.md"
+    projection_genesis = projection_dir / "genesis.md"
+    if source_genesis.exists() and projection_genesis.exists():
+        source_text = _read_text(source_genesis)
+        projection_text = _read_text(projection_genesis)
+        if source_text is None or projection_text is None:
+            results["warnings"].append("Unable to read genesis.md from source or projection directory")
+        elif source_text != projection_text:
+            results["ok"] = False
+            results["missing_workflows"].append({
+                "reference": ".agents/workflows/genesis.md",
+                "resolved_path": str(projection_genesis),
+                "source": str(source_genesis),
+                "reason": "projection_content_drift",
+            })
 
     return results
 

@@ -1,4 +1,42 @@
 version: 1
+strategy_priority:
+  - quality
+  - fast
+  - swarm
+arbitration_logic:
+  default_lane: quality
+  rules:
+    - id: high_risk_escalation
+      condition: "blast_radius > 0.7 OR uncertainty > 0.6 OR external_dependency_risk > 0.5"
+      lane: swarm
+      reason: "High-risk work should route to the swarm lane for stability and review."
+      escalation_path:
+        - quality
+        - swarm
+    - id: medium_risk_quality
+      condition: "ambiguity > 0.4 OR task_complexity > 0.4 OR novelty > 0.4"
+      lane: quality
+      reason: "Medium-risk work should stay on the quality lane."
+      escalation_path:
+        - quality
+        - swarm
+    - id: stable_fast_path
+      condition: "reversibility < 0.2 AND task_complexity < 0.3 AND uncertainty < 0.25 AND known_pattern_match > 0.7"
+      lane: fast
+      reason: "Low-risk, reversible work can stay on the fast lane."
+      escalation_path:
+        - fast
+        - quality
+escalation_path:
+  fast:
+    - quality
+    - swarm
+  quality:
+    - swarm
+  swarm:
+    - swarm
+
+# Legacy compatibility for older callers.
 rules:
   - id: R1
     condition: "blast_radius > 0.7"
@@ -12,3 +50,13 @@ rules:
     condition: "reversibility < 0.2 and task_complexity < 0.3"
     action: "lane = fast"
     reason: "Simple reversible tasks optimize for speed"
+overrides:
+  - name: high_risk_escalation
+    condition: "blast_radius > 0.7 OR uncertainty > 0.6 OR external_dependency_risk > 0.5"
+    lane: swarm
+  - name: medium_risk_quality
+    condition: "ambiguity > 0.4 OR task_complexity > 0.4 OR novelty > 0.4"
+    lane: quality
+  - name: stable_fast_path
+    condition: "reversibility < 0.2 AND task_complexity < 0.3 AND uncertainty < 0.25 AND known_pattern_match > 0.7"
+    lane: fast
