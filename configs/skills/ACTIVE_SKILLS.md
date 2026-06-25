@@ -27,7 +27,7 @@
 - `configs/skills/superpowers/subagent-driven-development`
 - `configs/skills/superpowers/requesting-code-review`
 - `configs/skills/superpowers/receiving-code-review`
-- `configs/skills/superpowers/test-driven-development`
+# - `configs/skills/superpowers/test-driven-development` (replaced by version from agent-skills)
 - `configs/skills/superpowers/using-git-worktrees`
 - `configs/skills/superpowers/finishing-a-development-branch`
 - `configs/skills/superpowers/react-doctor-analyzer`
@@ -49,3 +49,29 @@
 - `configs/skills/zera-rhythm-coach`
 - `configs/skills/zera-strategist`
 - `configs/skills/zera-style-curator`
+
+## Agent Skills (Addy Osmani) (24)
+- `configs/skills/agent-skills/using-agent-skills`
+- `configs/skills/agent-skills/api-and-interface-design`
+- `configs/skills/agent-skills/browser-testing-with-devtools`
+- `configs/skills/agent-skills/ci-cd-and-automation`
+- `configs/skills/agent-skills/code-review-and-quality`
+- `configs/skills/agent-skills/code-simplification`
+- `configs/skills/agent-skills/context-engineering`
+- `configs/skills/agent-skills/debugging-and-error-recovery`
+- `configs/skills/agent-skills/deprecation-and-migration`
+- `configs/skills/agent-skills/documentation-and-adrs`
+- `configs/skills/agent-skills/doubt-driven-development`
+- `configs/skills/agent-skills/frontend-ui-engineering`
+- `configs/skills/agent-skills/git-workflow-and-versioning`
+- `configs/skills/agent-skills/idea-refine`
+- `configs/skills/agent-skills/incremental-implementation`
+- `configs/skills/agent-skills/interview-me`
+- `configs/skills/agent-skills/observability-and-instrumentation`
+- `configs/skills/agent-skills/performance-optimization`
+- `configs/skills/agent-skills/planning-and-task-breakdown`
+- `configs/skills/agent-skills/security-and-hardening`
+- `configs/skills/agent-skills/shipping-and-launch`
+- `configs/skills/agent-skills/source-driven-development`
+- `configs/skills/agent-skills/spec-driven-development`
+- `configs/skills/agent-skills/test-driven-development`

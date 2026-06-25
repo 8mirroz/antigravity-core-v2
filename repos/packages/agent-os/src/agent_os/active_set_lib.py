@@ -60,6 +60,17 @@ def sha256_tree(root: Path) -> str:
     return _sha256_bytes(payload)
 
 
+def get_source_priority(source_path: str) -> int:
+    normalized = source_path.replace("\\", "/")
+    if "configs/skills/agent-skills/" in normalized:
+        return 30
+    elif "configs/skills/superpowers/" in normalized:
+        return 20
+    elif "configs/skills/zera-" in normalized:
+        return 10
+    return 5
+
+
 def parse_active_skills_md(md_path: Path) -> list[SkillSpec]:
     """
     Parse `configs/skills/ACTIVE_SKILLS.md`.
@@ -86,14 +97,35 @@ def parse_active_skills_md(md_path: Path) -> list[SkillSpec]:
         name = Path(value).name
         specs.append(SkillSpec(name=name, source_dir=source_dir))
 
-    # De-dupe while preserving order
-    seen: set[str] = set()
-    out: list[SkillSpec] = []
+    # Priority-based resolution
+    by_name: dict[str, list[tuple[SkillSpec, int, str]]] = {}
     for s in specs:
-        if s.name in seen:
+        rel_path = os.path.relpath(s.source_dir, repo_root)
+        priority = get_source_priority(rel_path)
+        by_name.setdefault(s.name, []).append((s, priority, rel_path))
+
+    out: list[SkillSpec] = []
+    seen_names = set()
+    for s in specs:
+        if s.name in seen_names:
             continue
-        seen.add(s.name)
-        out.append(s)
+        seen_names.add(s.name)
+        
+        candidates = by_name[s.name]
+        if len(candidates) > 1:
+            candidates.sort(key=lambda x: x[1], reverse=True)
+            winner, win_priority, win_path = candidates[0]
+            for cand, cand_priority, cand_path in candidates[1:]:
+                print(
+                    f"WARNING: duplicate skill name \"{s.name}\".\n"
+                    f"  Using: {win_path} (priority {win_priority})\n"
+                    f"  Ignored: {cand_path} (priority {cand_priority})\n"
+                    f"  Reason: higher priority source wins.",
+                    file=sys.stderr
+                )
+            out.append(winner)
+        else:
+            out.append(candidates[0][0])
     return out
 
 
@@ -122,47 +154,131 @@ def publish_active_set(
     repo_root: Path,
     active_md: Path,
     dest_dir: Path,
+    dry_run: bool = False,
 ) -> dict:
+    import time
+    import yaml
     repo_root = repo_root.resolve()
     active_md = active_md.resolve()
     dest_dir = dest_dir.resolve()
+    lock_path = repo_root / "configs/skills/skills_manifest.lock"
+    
     specs = parse_active_skills_md(active_md)
     if not specs:
         raise ValueError(f"No skills found in: {active_md}")
 
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    safe_rmtree_children(dest_dir)
-
-    published: list[dict] = []
-    for spec in specs:
-        ensure_skill_dir_valid(spec.source_dir)
-        plugin_metadata = None
-        source_plugin_path = spec.source_dir / "plugin.json"
-        if source_plugin_path.exists():
-            plugin_metadata = validate_plugin_manifest_file(source_plugin_path)
-        dest_skill_dir = (dest_dir / spec.name).resolve()
-        shutil.copytree(spec.source_dir, dest_skill_dir)
-        published_row = {
-            "name": spec.name,
-            "source": os.path.relpath(spec.source_dir, repo_root),
-            "dest": os.path.relpath(dest_skill_dir, repo_root),
-            "sha256_tree": sha256_tree(dest_skill_dir),
-        }
-        if plugin_metadata is not None:
-            published_row["plugin"] = {
-                "path": os.path.relpath(dest_skill_dir / "plugin.json", repo_root),
-                **plugin_metadata.to_dict(),
+    if dry_run:
+        print(f"[DRY-RUN] Would publish {len(specs)} skills to {dest_dir}")
+        published = []
+        for spec in specs:
+            ensure_skill_dir_valid(spec.source_dir)
+            rel_src = os.path.relpath(spec.source_dir, repo_root)
+            priority = get_source_priority(rel_src)
+            sha256 = sha256_tree(spec.source_dir)
+            published_row = {
+                "name": spec.name,
+                "source": rel_src,
+                "dest": os.path.relpath(dest_dir / spec.name, repo_root),
+                "sha256_tree": sha256,
+                "priority": priority,
+                "version": "addy-agent-skills-2026-06-24" if "agent-skills" in rel_src else "local"
             }
-        published.append(published_row)
+            published.append(published_row)
+            print(f"[DRY-RUN] Would copy {rel_src} -> .agent/skills/{spec.name} (SHA256: {sha256[:8]}...)")
+        
+        manifest = {
+            "version": "agent-os-v2",
+            "generated_at": datetime.now(tz=timezone.utc).isoformat(),
+            "active_skills_md": os.path.relpath(active_md, repo_root),
+            "skills": published,
+        }
+        return manifest
 
-    manifest = {
-        "version": "agent-os-v2",
-        "generated_at": datetime.now(tz=timezone.utc).isoformat(),
-        "active_skills_md": os.path.relpath(active_md, repo_root),
-        "skills": published,
-    }
-    (dest_dir / ".active_set_manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    return manifest
+    backup_dir = dest_dir.parent / f"skills.backup.{int(time.time())}"
+    backup_made = False
+    if dest_dir.exists():
+        try:
+            shutil.move(str(dest_dir), str(backup_dir))
+            backup_made = True
+        except Exception as e:
+            print(f"WARNING: Failed to create backup directory: {e}", file=sys.stderr)
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        published = []
+        for spec in specs:
+            ensure_skill_dir_valid(spec.source_dir)
+            plugin_metadata = None
+            source_plugin_path = spec.source_dir / "plugin.json"
+            if source_plugin_path.exists():
+                plugin_metadata = validate_plugin_manifest_file(source_plugin_path)
+            
+            dest_skill_dir = (dest_dir / spec.name).resolve()
+            shutil.copytree(spec.source_dir, dest_skill_dir)
+            
+            rel_src = os.path.relpath(spec.source_dir, repo_root)
+            priority = get_source_priority(rel_src)
+            version = "addy-agent-skills-2026-06-24" if "agent-skills" in rel_src else "local"
+            sha256 = sha256_tree(dest_skill_dir)
+            
+            published_row = {
+                "name": spec.name,
+                "source": rel_src,
+                "dest": os.path.relpath(dest_skill_dir, repo_root),
+                "sha256_tree": sha256,
+                "priority": priority,
+                "version": version
+            }
+            if plugin_metadata is not None:
+                published_row["plugin"] = {
+                    "path": os.path.relpath(dest_skill_dir / "plugin.json", repo_root),
+                    **plugin_metadata.to_dict(),
+                }
+            published.append(published_row)
+
+        manifest = {
+            "version": "agent-os-v2",
+            "generated_at": datetime.now(tz=timezone.utc).isoformat(),
+            "active_skills_md": os.path.relpath(active_md, repo_root),
+            "skills": published,
+        }
+        
+        # Write manifest
+        (dest_dir / ".active_set_manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        
+        # Write YAML lockfile configs/skills/skills_manifest.lock
+        lockfile_data = {
+            "version": "agent-os-v2",
+            "generated_at": manifest["generated_at"],
+            "skills": [
+                {
+                    "name": s["name"],
+                    "source": s["source"],
+                    "sha256": s["sha256_tree"],
+                    "version": s["version"],
+                    "priority": s["priority"]
+                } for s in published
+            ]
+        }
+        lock_path.write_text(
+            yaml.dump(lockfile_data, sort_keys=False, allow_unicode=True),
+            encoding="utf-8"
+        )
+        
+        if backup_made and backup_dir.exists():
+            shutil.rmtree(backup_dir)
+            
+        return manifest
+
+    except Exception as e:
+        print(f"ERROR during publish: {e}. Rolling back to backup...", file=sys.stderr)
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        if backup_made and backup_dir.exists():
+            shutil.move(str(backup_dir), str(dest_dir))
+        raise e
+

@@ -495,12 +495,85 @@ def _run_agent_pipeline(
     return payload, metrics
 
 
-def cmd_publish_skills(_: argparse.Namespace) -> int:
+def cmd_publish_skills(args: argparse.Namespace) -> int:
     repo_root = _repo_root()
     active_md = repo_root / "configs/skills/ACTIVE_SKILLS.md"
     dest_dir = repo_root / ".agent/skills"
-    publish_active_set(repo_root=repo_root, active_md=active_md, dest_dir=dest_dir)
-    print("OK: published active skills")
+    publish_active_set(repo_root=repo_root, active_md=active_md, dest_dir=dest_dir, dry_run=args.dry_run)
+    if not args.dry_run:
+        print("OK: published active skills")
+    return 0
+
+
+def cmd_verify_skills(_: argparse.Namespace) -> int:
+    import yaml
+    repo_root = _repo_root()
+    dest_dir = repo_root / ".agent/skills"
+    lock_path = repo_root / "configs/skills/skills_manifest.lock"
+    
+    if not dest_dir.exists() or not dest_dir.is_dir():
+        print(f"ERROR: Published skills directory does not exist: {dest_dir}", file=sys.stderr)
+        return 1
+        
+    manifest_path = dest_dir / ".active_set_manifest.json"
+    if not manifest_path.exists():
+        print(f"ERROR: Manifest file missing: {manifest_path}", file=sys.stderr)
+        return 1
+        
+    if not lock_path.exists():
+        print(f"ERROR: Lockfile missing: {lock_path}", file=sys.stderr)
+        return 1
+        
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"ERROR: Failed to parse manifest: {e}", file=sys.stderr)
+        return 2
+        
+    try:
+        lockfile = yaml.safe_load(lock_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"ERROR: Failed to parse lockfile: {e}", file=sys.stderr)
+        return 2
+
+    lock_skills = {s["name"]: s for s in lockfile.get("skills", [])}
+    manifest_skills = {s["name"]: s for s in manifest.get("skills", [])}
+    
+    if set(lock_skills.keys()) != set(manifest_skills.keys()):
+        print(f"ERROR: Mismatch between lockfile and manifest skill sets.", file=sys.stderr)
+        print(f"  Lockfile: {list(lock_skills.keys())}", file=sys.stderr)
+        print(f"  Manifest: {list(manifest_skills.keys())}", file=sys.stderr)
+        return 3
+
+    from agent_os.active_set_lib import sha256_tree
+    
+    for name, m_skill in manifest_skills.items():
+        l_skill = lock_skills[name]
+        skill_dir = dest_dir / name
+        
+        if not skill_dir.exists() or not skill_dir.is_dir():
+            print(f"ERROR: Skill directory missing: {skill_dir}", file=sys.stderr)
+            return 4
+            
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.exists() or skill_md.stat().st_size == 0:
+            print(f"ERROR: SKILL.md is missing or empty in: {skill_dir}", file=sys.stderr)
+            return 4
+            
+        current_sha = sha256_tree(skill_dir)
+        if current_sha != m_skill["sha256_tree"]:
+            print(f"ERROR: Checksum mismatch for skill '{name}' in manifest.", file=sys.stderr)
+            print(f"  Expected (manifest): {m_skill['sha256_tree']}", file=sys.stderr)
+            print(f"  Actual:             {current_sha}", file=sys.stderr)
+            return 5
+            
+        if current_sha != l_skill["sha256"]:
+            print(f"ERROR: Checksum mismatch for skill '{name}' in lockfile.", file=sys.stderr)
+            print(f"  Expected (lockfile): {l_skill['sha256']}", file=sys.stderr)
+            print(f"  Actual:             {current_sha}", file=sys.stderr)
+            return 5
+            
+    print("OK: skills verified")
     return 0
 
 
@@ -4949,7 +5022,11 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_pub = sub.add_parser("publish-skills", help="Publish ACTIVE_SKILLS.md into .agent/skills/")
+    p_pub.add_argument("--dry-run", action="store_true", help="Calculate changes without mutating files")
     p_pub.set_defaults(fn=cmd_publish_skills)
+
+    p_ver = sub.add_parser("verify-skills", help="Verify integrity and checksums of published skills")
+    p_ver.set_defaults(fn=cmd_verify_skills)
 
     p_doc = sub.add_parser("doctor", help="Validate configs, env, and published active skills")
     p_doc.add_argument("--memory", action="store_true", help="Include Obsidian Vault maturity audit (pollution checks)")

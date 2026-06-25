@@ -1,241 +1,503 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-05-24T06:22:24.577116+00:00",
+  "generated_at": "2026-06-24T01:21:52.097889+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
       "name": "design-system-architect",
       "source": "configs/skills/design-system-architect",
       "dest": ".agent/skills/design-system-architect",
-      "sha256_tree": "e0ed65bd867a11655dec8c02fca59fb37fd5e8bcee1a7f10e1eb0b5d74c29ea4"
+      "sha256_tree": "e0ed65bd867a11655dec8c02fca59fb37fd5e8bcee1a7f10e1eb0b5d74c29ea4",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "ui-premium",
       "source": "configs/skills/ui-premium",
       "dest": ".agent/skills/ui-premium",
-      "sha256_tree": "0e67fadbacb68dbf20e0dceccd8ce24e99ee869fb31f2d36e9da203c5bac2bcd"
+      "sha256_tree": "0e67fadbacb68dbf20e0dceccd8ce24e99ee869fb31f2d36e9da203c5bac2bcd",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "visual-intelligence",
       "source": "configs/skills/visual-intelligence",
       "dest": ".agent/skills/visual-intelligence",
-      "sha256_tree": "27ee9a9bb8c182716a59e8f7eddcf51c7998e7a0742d38474edc5d2d5f7aa9bb"
+      "sha256_tree": "27ee9a9bb8c182716a59e8f7eddcf51c7998e7a0742d38474edc5d2d5f7aa9bb",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "21st-magic-mcp",
       "source": "configs/skills/21st-magic-mcp",
       "dest": ".agent/skills/21st-magic-mcp",
-      "sha256_tree": "d1e93ca2db884d75daf58eaecfc7404a1c3acb4c36ade23d407c03ad1de7e243"
+      "sha256_tree": "d1e93ca2db884d75daf58eaecfc7404a1c3acb4c36ade23d407c03ad1de7e243",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "21st-agents-sdk",
       "source": "configs/skills/21st-agents-sdk",
       "dest": ".agent/skills/21st-agents-sdk",
-      "sha256_tree": "55d44cac2cd5ac51ac1a3987f14be79d53cb045ee011ec854b2f41e558ba9de7"
+      "sha256_tree": "55d44cac2cd5ac51ac1a3987f14be79d53cb045ee011ec854b2f41e558ba9de7",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "telegram-bot",
       "source": "configs/skills/telegram-bot",
       "dest": ".agent/skills/telegram-bot",
-      "sha256_tree": "97002c5287a40d078293ce0a6b24a2238ac250a9bd21165215b08da66aa8705a"
+      "sha256_tree": "97002c5287a40d078293ce0a6b24a2238ac250a9bd21165215b08da66aa8705a",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "telegram-miniapp",
       "source": "configs/skills/telegram-miniapp",
       "dest": ".agent/skills/telegram-miniapp",
-      "sha256_tree": "19454e4ff31ebff574f4ccc1f0695586fabf74b5cd859061e1d8dd40b4f01cd2"
+      "sha256_tree": "19454e4ff31ebff574f4ccc1f0695586fabf74b5cd859061e1d8dd40b4f01cd2",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "telegram-payments",
       "source": "configs/skills/telegram-payments",
       "dest": ".agent/skills/telegram-payments",
-      "sha256_tree": "63d734d3283f14aaab0c090b283bde7181585f2e837718f21f73642ed01221da"
+      "sha256_tree": "63d734d3283f14aaab0c090b283bde7181585f2e837718f21f73642ed01221da",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "e-commerce",
       "source": "configs/skills/e-commerce",
       "dest": ".agent/skills/e-commerce",
-      "sha256_tree": "3592e21e4f7b1726b97bc02779d24c68771fac674eed3352e2e777c3497b2bab"
+      "sha256_tree": "3592e21e4f7b1726b97bc02779d24c68771fac674eed3352e2e777c3497b2bab",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "memfree-engine",
       "source": "configs/skills/memfree-engine",
       "dest": ".agent/skills/memfree-engine",
-      "sha256_tree": "af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16"
+      "sha256_tree": "af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "ui-ux-pro-max",
       "source": "configs/skills/ui-ux-pro-max",
       "dest": ".agent/skills/ui-ux-pro-max",
-      "sha256_tree": "f5e4af31b81d173d989ff190fcaf890a8a2f84bc135319187f3232c356326742"
+      "sha256_tree": "f5e4af31b81d173d989ff190fcaf890a8a2f84bc135319187f3232c356326742",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "systematic-debugging",
       "source": "configs/skills/superpowers/systematic-debugging",
       "dest": ".agent/skills/systematic-debugging",
-      "sha256_tree": "1425e7a39f3298643e72c2a9a3fa2f01e1cc6b0b1e24dc9bc8eb02b66d92b8cc"
+      "sha256_tree": "1425e7a39f3298643e72c2a9a3fa2f01e1cc6b0b1e24dc9bc8eb02b66d92b8cc",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "lm-studio-subagent-delegation",
       "source": "configs/skills/lm-studio-subagent-delegation",
       "dest": ".agent/skills/lm-studio-subagent-delegation",
-      "sha256_tree": "dc1b6e9e8c26ec9c7f90455b1dea46d7e5b48cbf41bdc148babc3baede7579c0"
+      "sha256_tree": "dc1b6e9e8c26ec9c7f90455b1dea46d7e5b48cbf41bdc148babc3baede7579c0",
+      "priority": 5,
+      "version": "local"
     },
     {
       "name": "writing-plans",
       "source": "configs/skills/superpowers/writing-plans",
       "dest": ".agent/skills/writing-plans",
-      "sha256_tree": "26d055e08e14161e3b4838a408598b24cee58da4bb434987895ba06415ae3d0b"
+      "sha256_tree": "26d055e08e14161e3b4838a408598b24cee58da4bb434987895ba06415ae3d0b",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "executing-plans",
       "source": "configs/skills/superpowers/executing-plans",
       "dest": ".agent/skills/executing-plans",
-      "sha256_tree": "71ff383efcf04d66c3d888cd27643cec689892e643a1d612998cb1b8a1549c6a"
+      "sha256_tree": "71ff383efcf04d66c3d888cd27643cec689892e643a1d612998cb1b8a1549c6a",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "brainstorming",
       "source": "configs/skills/superpowers/brainstorming",
       "dest": ".agent/skills/brainstorming",
-      "sha256_tree": "2f40019a44c49e00c4526ed5c3f36a422711e7d65a6f27a3ea995439fbbea4a9"
+      "sha256_tree": "2f40019a44c49e00c4526ed5c3f36a422711e7d65a6f27a3ea995439fbbea4a9",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "verification-before-completion",
       "source": "configs/skills/superpowers/verification-before-completion",
       "dest": ".agent/skills/verification-before-completion",
-      "sha256_tree": "c0eb96b001f356feca3f663727b4e7c1664d6c4d72982a218e70fae396f8b4ce"
+      "sha256_tree": "c0eb96b001f356feca3f663727b4e7c1664d6c4d72982a218e70fae396f8b4ce",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "dispatching-parallel-agents",
       "source": "configs/skills/superpowers/dispatching-parallel-agents",
       "dest": ".agent/skills/dispatching-parallel-agents",
-      "sha256_tree": "203cfb5d92497aafc7da9aa4acd0ca41488819404878dbe55d92b3fa568eaef4"
+      "sha256_tree": "203cfb5d92497aafc7da9aa4acd0ca41488819404878dbe55d92b3fa568eaef4",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "subagent-driven-development",
       "source": "configs/skills/superpowers/subagent-driven-development",
       "dest": ".agent/skills/subagent-driven-development",
-      "sha256_tree": "19ff0fc4e8f574e2887c624f56462d5ecb9e617d40a2743fe166bce82e9a6e6d"
+      "sha256_tree": "19ff0fc4e8f574e2887c624f56462d5ecb9e617d40a2743fe166bce82e9a6e6d",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "requesting-code-review",
       "source": "configs/skills/superpowers/requesting-code-review",
       "dest": ".agent/skills/requesting-code-review",
-      "sha256_tree": "02daefd0f41ba2a2a2aed25e853e94a0dba8599bc9b18293fe784a9555fdab4a"
+      "sha256_tree": "02daefd0f41ba2a2a2aed25e853e94a0dba8599bc9b18293fe784a9555fdab4a",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "receiving-code-review",
       "source": "configs/skills/superpowers/receiving-code-review",
       "dest": ".agent/skills/receiving-code-review",
-      "sha256_tree": "9a6364ffd3d1f9b178d815824ef33f57cfcd05ede45ea7238e39082dbf71d664"
-    },
-    {
-      "name": "test-driven-development",
-      "source": "configs/skills/superpowers/test-driven-development",
-      "dest": ".agent/skills/test-driven-development",
-      "sha256_tree": "da2128b3430db86fd3a023a37fdab5343e911eeef0d1a2289522bd099bbb72c6"
+      "sha256_tree": "9a6364ffd3d1f9b178d815824ef33f57cfcd05ede45ea7238e39082dbf71d664",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "using-git-worktrees",
       "source": "configs/skills/superpowers/using-git-worktrees",
       "dest": ".agent/skills/using-git-worktrees",
-      "sha256_tree": "83acb5786a47cb567cd75de175f9719842b83005206767a95b55d706e0b5daf5"
+      "sha256_tree": "83acb5786a47cb567cd75de175f9719842b83005206767a95b55d706e0b5daf5",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "finishing-a-development-branch",
       "source": "configs/skills/superpowers/finishing-a-development-branch",
       "dest": ".agent/skills/finishing-a-development-branch",
-      "sha256_tree": "8efeb1811b5a227c217d31727c7dce91020545324c23aee2d955ef43f1eb4d8f"
+      "sha256_tree": "8efeb1811b5a227c217d31727c7dce91020545324c23aee2d955ef43f1eb4d8f",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "react-doctor-analyzer",
       "source": "configs/skills/superpowers/react-doctor-analyzer",
       "dest": ".agent/skills/react-doctor-analyzer",
-      "sha256_tree": "09adc367034cd8b26ba8a249e600fb7ccf766f9e48ed20d8a2e94eca1e5837ed"
+      "sha256_tree": "09adc367034cd8b26ba8a249e600fb7ccf766f9e48ed20d8a2e94eca1e5837ed",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "claude-code-patterns",
       "source": "configs/skills/superpowers/claude-code-patterns",
       "dest": ".agent/skills/claude-code-patterns",
-      "sha256_tree": "721fc977c3a1c9e2349ac2b5627c3ab2802262e0eff01bfefcd0dbd07e921ae2"
+      "sha256_tree": "721fc977c3a1c9e2349ac2b5627c3ab2802262e0eff01bfefcd0dbd07e921ae2",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "write-a-prd",
       "source": "configs/skills/superpowers/write-a-prd",
       "dest": ".agent/skills/write-a-prd",
-      "sha256_tree": "3e7b156c11b4af90571bd866433b3438b4f3e74425adf34193091654aa5e15ef"
+      "sha256_tree": "3e7b156c11b4af90571bd866433b3438b4f3e74425adf34193091654aa5e15ef",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "prd-to-plan",
       "source": "configs/skills/superpowers/prd-to-plan",
       "dest": ".agent/skills/prd-to-plan",
-      "sha256_tree": "a29d9f8cfebe498f3a25f999fb06a6f5caecaaece97debe05351554a910430cb"
+      "sha256_tree": "a29d9f8cfebe498f3a25f999fb06a6f5caecaaece97debe05351554a910430cb",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "grill-me",
       "source": "configs/skills/superpowers/grill-me",
       "dest": ".agent/skills/grill-me",
-      "sha256_tree": "df9c1a459b08d439e64bf9083e7c2f411b27a0012f59eb1b8862e9591d1fa2b5"
+      "sha256_tree": "df9c1a459b08d439e64bf9083e7c2f411b27a0012f59eb1b8862e9591d1fa2b5",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "design-an-interface",
       "source": "configs/skills/superpowers/design-an-interface",
       "dest": ".agent/skills/design-an-interface",
-      "sha256_tree": "0b95fd703196723528ce2e5e812d42f0839f7cd2b19ef236c8dd13a7dba0a50a"
+      "sha256_tree": "0b95fd703196723528ce2e5e812d42f0839f7cd2b19ef236c8dd13a7dba0a50a",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "triage-issue",
       "source": "configs/skills/superpowers/triage-issue",
       "dest": ".agent/skills/triage-issue",
-      "sha256_tree": "dda80eff48fd1635bfd7fcca5c3bcac288e296a50fa1d30a2134e125f213eed5"
+      "sha256_tree": "dda80eff48fd1635bfd7fcca5c3bcac288e296a50fa1d30a2134e125f213eed5",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "git-guardrails",
       "source": "configs/skills/superpowers/git-guardrails",
       "dest": ".agent/skills/git-guardrails",
-      "sha256_tree": "02e4e9f4ea1267c1a9219667e0f268cedba0cfe74c6a9c01fc3953f6ce6e9c8a"
+      "sha256_tree": "02e4e9f4ea1267c1a9219667e0f268cedba0cfe74c6a9c01fc3953f6ce6e9c8a",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "ubiquitous-language",
       "source": "configs/skills/superpowers/ubiquitous-language",
       "dest": ".agent/skills/ubiquitous-language",
-      "sha256_tree": "8c64c256ecee29a6f5497e0d2dd1c5dbaeee26575edb8a584f39c2a9be9741d8"
+      "sha256_tree": "8c64c256ecee29a6f5497e0d2dd1c5dbaeee26575edb8a584f39c2a9be9741d8",
+      "priority": 20,
+      "version": "local"
     },
     {
       "name": "zera-core",
       "source": "configs/skills/zera-core",
       "dest": ".agent/skills/zera-core",
-      "sha256_tree": "483775ea0ff880f726f1d719d74c546fc0fe7e3c1a74a6845475ecfa03a3977d"
+      "sha256_tree": "483775ea0ff880f726f1d719d74c546fc0fe7e3c1a74a6845475ecfa03a3977d",
+      "priority": 10,
+      "version": "local"
     },
     {
       "name": "zera-muse",
       "source": "configs/skills/zera-muse",
       "dest": ".agent/skills/zera-muse",
-      "sha256_tree": "0d09063bb668ac78171436f0734db3114bcf2a0dfedfb21bacb53d17f4eff38e"
+      "sha256_tree": "0d09063bb668ac78171436f0734db3114bcf2a0dfedfb21bacb53d17f4eff38e",
+      "priority": 10,
+      "version": "local"
     },
     {
       "name": "zera-researcher",
       "source": "configs/skills/zera-researcher",
       "dest": ".agent/skills/zera-researcher",
-      "sha256_tree": "f43a0669dd2e9b16ecccf31dbb01286bb084502be1a7369675e4ebd0e47cf83c"
+      "sha256_tree": "f43a0669dd2e9b16ecccf31dbb01286bb084502be1a7369675e4ebd0e47cf83c",
+      "priority": 10,
+      "version": "local"
     },
     {
       "name": "zera-rhythm-coach",
       "source": "configs/skills/zera-rhythm-coach",
       "dest": ".agent/skills/zera-rhythm-coach",
-      "sha256_tree": "9e5783bbc9f0d52bc676f093753fb9e9cb75ae1ead0b15f662f7c4712c1df18a"
+      "sha256_tree": "9e5783bbc9f0d52bc676f093753fb9e9cb75ae1ead0b15f662f7c4712c1df18a",
+      "priority": 10,
+      "version": "local"
     },
     {
       "name": "zera-strategist",
       "source": "configs/skills/zera-strategist",
       "dest": ".agent/skills/zera-strategist",
-      "sha256_tree": "b3e732f986858e7d578a06fbc60bbfebe173b78868aa833186c46700a7de1f21"
+      "sha256_tree": "b3e732f986858e7d578a06fbc60bbfebe173b78868aa833186c46700a7de1f21",
+      "priority": 10,
+      "version": "local"
     },
     {
       "name": "zera-style-curator",
       "source": "configs/skills/zera-style-curator",
       "dest": ".agent/skills/zera-style-curator",
-      "sha256_tree": "5a9d77652cb7d4e7f67f2304e4ea6deec3f1ceb4efed3172370bf806e0f66b02"
+      "sha256_tree": "5a9d77652cb7d4e7f67f2304e4ea6deec3f1ceb4efed3172370bf806e0f66b02",
+      "priority": 10,
+      "version": "local"
+    },
+    {
+      "name": "using-agent-skills",
+      "source": "configs/skills/agent-skills/using-agent-skills",
+      "dest": ".agent/skills/using-agent-skills",
+      "sha256_tree": "152b6e25c1d2bd67a8bdb35d15023db78b63e1b430496afec0d6acd569f48d1e",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "api-and-interface-design",
+      "source": "configs/skills/agent-skills/api-and-interface-design",
+      "dest": ".agent/skills/api-and-interface-design",
+      "sha256_tree": "ad720eddc49e8355e48c68405cab3fd1e7939578d6f068c144d4cadcf1484a85",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "browser-testing-with-devtools",
+      "source": "configs/skills/agent-skills/browser-testing-with-devtools",
+      "dest": ".agent/skills/browser-testing-with-devtools",
+      "sha256_tree": "10303cafdc6cda5e5be338293d1d8a8c294feb69ead72a9f739d7f1ce55cf4c2",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "source": "configs/skills/agent-skills/ci-cd-and-automation",
+      "dest": ".agent/skills/ci-cd-and-automation",
+      "sha256_tree": "f7a056f7a57b234f9a425cea94acf6224fd3ddd5ce58ccf4e6f63d1dccfe1929",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "code-review-and-quality",
+      "source": "configs/skills/agent-skills/code-review-and-quality",
+      "dest": ".agent/skills/code-review-and-quality",
+      "sha256_tree": "a35bb3392269f3b4086cbfa24ceed10b78eee1818fff3a9a8673653416a692d6",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "code-simplification",
+      "source": "configs/skills/agent-skills/code-simplification",
+      "dest": ".agent/skills/code-simplification",
+      "sha256_tree": "2de576d6ffc0388a1f480e2e0c75ad4caeb70309e216be835d108aa53632fb0e",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "context-engineering",
+      "source": "configs/skills/agent-skills/context-engineering",
+      "dest": ".agent/skills/context-engineering",
+      "sha256_tree": "a086d5b02d8667a316007d643e1015ecddb8ed65b46b98860e85db7a3b5fecf3",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "debugging-and-error-recovery",
+      "source": "configs/skills/agent-skills/debugging-and-error-recovery",
+      "dest": ".agent/skills/debugging-and-error-recovery",
+      "sha256_tree": "af85e8ff3a1cd51355dd83c1ed3b7113da5891f79389620398ce1bbbbaaeff83",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "deprecation-and-migration",
+      "source": "configs/skills/agent-skills/deprecation-and-migration",
+      "dest": ".agent/skills/deprecation-and-migration",
+      "sha256_tree": "ae805582bb866e5f727753de33c8b6ff5fe6a1f4162b93bbe02eca17c28ad84a",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "documentation-and-adrs",
+      "source": "configs/skills/agent-skills/documentation-and-adrs",
+      "dest": ".agent/skills/documentation-and-adrs",
+      "sha256_tree": "1ccd312bc2c13bae0a097cce68f53a510089e32964475f385ee26f26445500d0",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "doubt-driven-development",
+      "source": "configs/skills/agent-skills/doubt-driven-development",
+      "dest": ".agent/skills/doubt-driven-development",
+      "sha256_tree": "c7556d846554f9c3f1fbcd406211c9d89b56657f33407bbfa42603bba46d93d6",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "source": "configs/skills/agent-skills/frontend-ui-engineering",
+      "dest": ".agent/skills/frontend-ui-engineering",
+      "sha256_tree": "1a6a6553f62047224d3b1f09ca56de98f80c9974cc04a15c82e94ac664a4251c",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "git-workflow-and-versioning",
+      "source": "configs/skills/agent-skills/git-workflow-and-versioning",
+      "dest": ".agent/skills/git-workflow-and-versioning",
+      "sha256_tree": "2a1e061cc3f99b5883ae4172651153dc0d0810eb7b66bc3ca4394dc75ae4d1c3",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "idea-refine",
+      "source": "configs/skills/agent-skills/idea-refine",
+      "dest": ".agent/skills/idea-refine",
+      "sha256_tree": "f4efb001063d2b2c8b9d3ad3c9953fefe2d12ba7323dc9fc96e6e18c9ed4a0b5",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "incremental-implementation",
+      "source": "configs/skills/agent-skills/incremental-implementation",
+      "dest": ".agent/skills/incremental-implementation",
+      "sha256_tree": "0b2ef40e053d68ef861e78735527168d3a171b85217402453eb4515673a8a188",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "interview-me",
+      "source": "configs/skills/agent-skills/interview-me",
+      "dest": ".agent/skills/interview-me",
+      "sha256_tree": "671cd70622069896fa30e26c5ec33cd9979be2545b5c1d6cb367d28d192f6fe4",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "observability-and-instrumentation",
+      "source": "configs/skills/agent-skills/observability-and-instrumentation",
+      "dest": ".agent/skills/observability-and-instrumentation",
+      "sha256_tree": "962e0d123813550f67670e7849cae9de2c2014b683e1e8bad8bff23414b7e436",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "performance-optimization",
+      "source": "configs/skills/agent-skills/performance-optimization",
+      "dest": ".agent/skills/performance-optimization",
+      "sha256_tree": "6b7629b32d5344e601dea18a37def93e2597af57b8e083bccbf6abb80149948c",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "planning-and-task-breakdown",
+      "source": "configs/skills/agent-skills/planning-and-task-breakdown",
+      "dest": ".agent/skills/planning-and-task-breakdown",
+      "sha256_tree": "23a4764c5443f0d8e7e5abbb751367a0046e13be16d486a5426472fe8ac9baef",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "security-and-hardening",
+      "source": "configs/skills/agent-skills/security-and-hardening",
+      "dest": ".agent/skills/security-and-hardening",
+      "sha256_tree": "0719569d0d8ed8ec673f61ed22732becb2428e3f37ae2bccaf02a7987da3ed0f",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "shipping-and-launch",
+      "source": "configs/skills/agent-skills/shipping-and-launch",
+      "dest": ".agent/skills/shipping-and-launch",
+      "sha256_tree": "172476f9e253f4260a1902fdb9ff6fe39b9bc15dc7d4c2839ce99b1aaa561fa9",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "source-driven-development",
+      "source": "configs/skills/agent-skills/source-driven-development",
+      "dest": ".agent/skills/source-driven-development",
+      "sha256_tree": "fee1b6136930adc4c4efc1a0464eb0d9f593a1f6ce3e7d3f0ef64774dd4acf57",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "spec-driven-development",
+      "source": "configs/skills/agent-skills/spec-driven-development",
+      "dest": ".agent/skills/spec-driven-development",
+      "sha256_tree": "b9cfaa008929c39bf9df813ad30b58fa40deb0500c363a62f7ad66f328837336",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
+    },
+    {
+      "name": "test-driven-development",
+      "source": "configs/skills/agent-skills/test-driven-development",
+      "dest": ".agent/skills/test-driven-development",
+      "sha256_tree": "a1b0013443bf2c875a34e1357f3101c89429ac43ba755ae935fa1b9e7de60fa0",
+      "priority": 30,
+      "version": "addy-agent-skills-2026-06-24"
     }
   ]
 }

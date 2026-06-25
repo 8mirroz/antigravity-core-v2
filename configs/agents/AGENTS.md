@@ -82,6 +82,21 @@ antigravity-core/
 
 ---
 
+## 🚀 Agent Skills Lifecycle Commands (Addy Osmani)
+The system has been extended with the `agent-skills` package. You can trigger the following commands to enforce senior engineering workflows:
+- `/spec`: Define what to build (spec before code). Triggers [spec-driven-development](file:///Users/user/antigravity-core/configs/skills/agent-skills/spec-driven-development).
+- `/plan`: Plan how to build it (small, atomic tasks). Triggers [planning-and-task-breakdown](file:///Users/user/antigravity-core/configs/skills/agent-skills/planning-and-task-breakdown).
+- `/build`: Build incrementally (one slice at a time). Triggers [incremental-implementation](file:///Users/user/antigravity-core/configs/skills/agent-skills/incremental-implementation).
+- `/test`: Prove it works. Triggers [test-driven-development](file:///Users/user/antigravity-core/configs/skills/agent-skills/test-driven-development).
+- `/review`: Review before merge. Triggers [code-review-and-quality](file:///Users/user/antigravity-core/configs/skills/agent-skills/code-review-and-quality).
+- `/webperf`: Audit web performance. Triggers [performance-optimization](file:///Users/user/antigravity-core/configs/skills/agent-skills/performance-optimization).
+- `/code-simplify`: Simplify the code. Triggers [code-simplification](file:///Users/user/antigravity-core/configs/skills/agent-skills/code-simplification).
+- `/ship`: Ship to production safely. Triggers [shipping-and-launch](file:///Users/user/antigravity-core/configs/skills/agent-skills/shipping-and-launch).
+
+Use `using-agent-skills` as the meta-routing entrypoint.
+
+---
+
 ## 🏗 System Architecture (Agent OS v4.2)
 - **Orchestrator:** Logic center and task classifier.
 - **Frontend OS:** Unified premium design workspace logic (tokens, visual QA, storybook, axe, scoring).
