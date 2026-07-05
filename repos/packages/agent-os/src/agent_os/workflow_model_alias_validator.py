@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-SRC_DIR = SCRIPT_DIR.parent / "src"
+# Package root is .../repos/packages/agent-os/src
+SRC_DIR = SCRIPT_DIR.parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 if str(SCRIPT_DIR) not in sys.path:
@@ -29,7 +30,7 @@ HARDCODED_MODEL_RE = re.compile(
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def _load_active_workflow_paths(root: Path) -> tuple[list[Path], list[str]]:

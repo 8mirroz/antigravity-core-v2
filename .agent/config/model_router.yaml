@@ -1,0 +1,12 @@
+version: legacy-compat-1
+status: compat_only
+tiers:
+  reasoning:
+    models:
+      - $AGENT_MODEL_REASONING
+  quality:
+    models:
+      - $AGENT_MODEL_QUALITY
+  light:
+    models:
+      - $AGENT_MODEL_FAST

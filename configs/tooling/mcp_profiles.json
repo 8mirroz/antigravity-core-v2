@@ -7,6 +7,30 @@
     "${HOME}/lab",
     "${VAULT_PATH}"
   ],
+  "local_gemini_parity": {
+    "description": "Required/optional parity policy for ~/.gemini/antigravity/mcp_config.json",
+    "required_servers": [
+      "filesystem",
+      "memory",
+      "context7",
+      "sequential-thinking",
+      "fetch"
+    ],
+    "optional_servers": [
+      "github",
+      "qwen-context",
+      "mcp-antigravity-context",
+      "openrouter",
+      "perplexity-ask",
+      "antigravity-disk",
+      "antigravity-memory",
+      "zera-disk",
+      "zera-memory",
+      "stitch",
+      "magic21st",
+      "magicui"
+    ]
+  },
   "obsidian_servers": {
     "antigravity-disk": {
       "description": "Antigravity Core knowledge vault (read-write for project knowledge)",

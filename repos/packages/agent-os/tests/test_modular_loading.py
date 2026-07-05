@@ -18,10 +18,9 @@ def test_config_loader():
 
 def test_routing_intent_classification():
     repo_root = os.getcwd()
-    loader = ModularConfigLoader(repo_root)
     
     print("Testing RoutingVector.from_intent for 'refactor'...")
-    vec = RoutingVector.from_intent("refactor", loader)
+    vec = RoutingVector.from_intent(Path(repo_root), "refactor")
     
     assert vec.blast_radius == 0.7
     assert vec.novelty == 0.3

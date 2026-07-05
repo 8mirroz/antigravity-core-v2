@@ -1,0 +1,45 @@
+version: 1
+name: stage_aware_risk_scoring
+
+scoring_scale:
+  min: 0
+  max: 100
+
+weights:
+  blast_radius: 0.22
+  policy_drift: 0.20
+  secret_exposure: 0.22
+  routing_determinism: 0.14
+  fallback_safety: 0.12
+  verification_coverage: 0.10
+
+thresholds:
+  low_max: 30
+  medium_max: 60
+  high_min: 61
+
+classification:
+  low: "0-30"
+  medium: "31-60"
+  high: "61-100"
+
+deep_review_triggers:
+  risk_score_min: 70
+  any_of:
+    - inline_secrets_detected
+    - connector_policy_drift_detected
+    - routing_core_touched
+    - memory_policy_touched
+    - filesystem_allowlist_changed
+    - changed_files_gt_100
+    - delete_plus_untracked_replacement_detected
+
+forensics_triggers:
+  any_of:
+    - bug_not_reproduced
+    - recurring_bug_unclear
+
+release_gate_triggers:
+  any_of:
+    - target_env_staging
+    - target_env_production

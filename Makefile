@@ -1,12 +1,16 @@
 .PHONY: install test test-all test-unit test-contract test-integration test-smoke \
         test-governance test-benchmark test-regression quality doctor debug-test \
         reliability-report reliability-inventory update drift kill-switch-check \
-        self-improve benchmark-report benchmark-gate clean
+        self-improve benchmark-report benchmark-gate clean p0-venv-bootstrap \
+        p0-verify-core p0-verify-deterministic p0-verify-all selective-test-plan
 
 AGENT_OS := repos/packages/agent-os
 UV       := cd $(AGENT_OS) && uv run
 RELIABILITY := cd $(AGENT_OS) && uv run python ../../../scripts/reliability_orchestrator.py
 TEST ?=
+P0_VENV ?= /tmp/ag-p0-venv
+P0_PY := $(P0_VENV)/bin/python
+P0_TARGET_REPO ?= /Users/user/antigravity-core
 
 # ── Setup ──────────────────────────────────────────────────────────────────
 install:
@@ -85,6 +89,39 @@ benchmark-report:
 
 benchmark-gate:
 	@$(RELIABILITY) run --suite benchmark
+
+# ── P0 Stabilization Verification (venv-pinned) ───────────────────────────
+p0-venv-bootstrap:
+	@echo "→ Bootstrapping reproducible P0 venv at $(P0_VENV)..."
+	@if [ ! -x "$(P0_PY)" ]; then /opt/homebrew/bin/python3.12 -m venv "$(P0_VENV)"; fi
+	@$(P0_PY) -m pip install -r repos/packages/agent-os/requirements.txt
+
+p0-verify-core: p0-venv-bootstrap
+	@echo "→ Running core stabilization gates..."
+	@$(P0_PY) repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py --json
+	@$(P0_PY) scripts/internal/validate_global_configs.py
+	@$(P0_PY) scripts/internal/antiq_migration_audit.py --repo "$(P0_TARGET_REPO)" --json-out docs/audits/audit/20260429_p0_freeze/antiq_migration_audit.json
+
+p0-verify-deterministic: p0-venv-bootstrap
+	@echo "→ Running deterministic test suites..."
+	@$(P0_PY) -m pytest -q repos/packages/agent-os/tests/test_modular_loading.py
+	@$(P0_PY) -m pytest -q repos/packages/agent-os/tests/test_routing_vector.py repos/packages/agent-os/tests/test_workflow_router.py repos/packages/agent-os/tests/test_risk_and_observability.py repos/packages/agent-os/tests/test_registry.py repos/packages/agent-os/tests/test_config_validation.py repos/packages/agent-os/tests/test_modular_loading.py repos/packages/agent-os/tests/test_workflow_model_alias_validator.py
+
+p0-verify-all: p0-verify-core p0-verify-deterministic
+	@echo "→ P0 verification complete."
+
+selective-test-plan: p0-venv-bootstrap
+	@echo "Usage: make selective-test-plan DIFF=mcp_profile[,routing] RISK=0 EXECUTE=0"
+	@DIFF_CSV="$${DIFF:-}"; \
+	RISK_VAL="$${RISK:-0}"; \
+	EXEC_FLAG="$${EXECUTE:-0}"; \
+	ARGS=""; \
+	if [ -n "$$DIFF_CSV" ]; then \
+	  OLD_IFS="$$IFS"; IFS=','; set -- $$DIFF_CSV; IFS="$$OLD_IFS"; \
+	  for d in "$$@"; do ARGS="$$ARGS --diff-type $$d"; done; \
+	fi; \
+	if [ "$$EXEC_FLAG" = "1" ]; then ARGS="$$ARGS --execute"; fi; \
+	$(P0_PY) scripts/internal/selective_test_runner.py $$ARGS --risk-score "$$RISK_VAL" --python-cmd "$(P0_PY)" --pytest-cmd "$(P0_PY) -m pytest -q"
 
 # ── Cleanup ────────────────────────────────────────────────────────────────
 clean:

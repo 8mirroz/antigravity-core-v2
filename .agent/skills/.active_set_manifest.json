@@ -1,6 +1,6 @@
 {
   "version": "agent-os-v2",
-  "generated_at": "2026-04-17T18:46:42.244724+00:00",
+  "generated_at": "2026-04-29T15:16:53.728629+00:00",
   "active_skills_md": "configs/skills/ACTIVE_SKILLS.md",
   "skills": [
     {
@@ -73,7 +73,7 @@
       "name": "lm-studio-subagent-delegation",
       "source": "configs/skills/lm-studio-subagent-delegation",
       "dest": ".agent/skills/lm-studio-subagent-delegation",
-      "sha256_tree": "dc1b6e9e8c26ec9c7f90455b1dea46d7e5b48cbf41bdc148babc3baede7579c0"
+      "sha256_tree": "a56e7e76ae62939a81170bc46390dae7f9a6a5fcad1fdebe65b482bafb8f22b2"
     },
     {
       "name": "writing-plans",

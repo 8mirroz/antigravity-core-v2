@@ -17,6 +17,34 @@ def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _profile_servers(profiles: dict[str, Any], profile_name: str) -> set[str]:
+    prof = (profiles.get("profiles") or {}).get(profile_name) or {}
+    return {str(s) for s in (prof.get("servers") or [])}
+
+
+def collect_local_parity_policy_servers(profiles: dict[str, Any]) -> tuple[set[str], set[str], str]:
+    parity = profiles.get("local_gemini_parity") or {}
+    required: set[str] = set()
+    optional: set[str] = set()
+
+    required.update(str(s) for s in (parity.get("required_servers") or []))
+    optional.update(str(s) for s in (parity.get("optional_servers") or []))
+
+    for profile_name in parity.get("required_profiles") or []:
+        required.update(_profile_servers(profiles, str(profile_name)))
+    for profile_name in parity.get("optional_profiles") or []:
+        optional.update(_profile_servers(profiles, str(profile_name)))
+
+    policy_source = "local_gemini_parity"
+    if not required and not optional:
+        policy_source = "legacy_union_of_all_profiles"
+        for prof in (profiles.get("profiles") or {}).values():
+            required.update(set(prof.get("servers") or []))
+
+    optional -= required
+    return required, optional, policy_source
+
+
 def sanitize_local_mcp_config(data: dict[str, Any]) -> dict[str, Any]:
     servers = {}
     for name, cfg in (data.get("mcpServers") or {}).items():
@@ -73,9 +101,16 @@ def build_report(root: Path, include_local: bool = True) -> dict[str, Any]:
             )
 
     design_declared = set((design_sources.get("mcpServers") or {}).keys())
+    design_aliases = {
+        str(alias): str(target)
+        for alias, target in (design_sources.get("server_aliases") or {}).items()
+        if isinstance(alias, str) and isinstance(target, str)
+    }
     ui_design_servers = set(((profiles.get("profiles") or {}).get("ui-design") or {}).get("servers") or [])
-    design_specific_servers = {s for s in ui_design_servers if s in {"stitch", "magic", "magicui"}}
-    missing_design_sources = sorted(design_specific_servers - design_declared)
+    design_specific_servers = {s for s in ui_design_servers if s in {"stitch", "magic", "magic21st", "magicui"}}
+    missing_design_sources = sorted(
+        s for s in design_specific_servers if s not in design_declared and s not in design_aliases
+    )
     if missing_design_sources:
         findings.append(
             {
@@ -97,17 +132,23 @@ def build_report(root: Path, include_local: bool = True) -> dict[str, Any]:
             "server_count": len(local_servers),
         }
         local_redacted_preview = sanitize_local_mcp_config(local)
-        # Compare only common policy servers, not every optional server.
-        required_policy_servers = set()
-        for prof in (profiles.get("profiles") or {}).values():
-            required_policy_servers.update(set(prof.get("servers") or []))
+        required_policy_servers, optional_policy_servers, policy_source = collect_local_parity_policy_servers(profiles)
+        local_summary["local_parity_policy_source"] = policy_source
+        local_summary["required_policy_server_count"] = len(required_policy_servers)
+        local_summary["optional_policy_server_count"] = len(optional_policy_servers)
+        local_summary["optional_policy_servers_missing_count"] = len(
+            sorted(s for s in optional_policy_servers if s not in local_servers)
+        )
         missing_locally = sorted(s for s in required_policy_servers if s not in local_servers)
         if missing_locally:
             findings.append(
                 {
                     "severity": "warn",
                     "code": "LOCAL_GEMINI_MCP_MISSING_POLICY_SERVERS",
-                    "message": f"Local Gemini MCP config lacks policy-declared servers: {missing_locally}",
+                    "message": (
+                        "Local Gemini MCP config lacks required policy servers "
+                        f"({policy_source}): {missing_locally}"
+                    ),
                 }
             )
         # Filesystem allowlist parity check.

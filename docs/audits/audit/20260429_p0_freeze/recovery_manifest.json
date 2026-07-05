@@ -1,0 +1,62 @@
+{
+  "created_at": "2026-04-29T12:41:29Z",
+  "updated_at": "2026-04-29T13:50:00Z",
+  "snapshot": "docs/audits/audit/20260429_p0_freeze/baseline_snapshot.md",
+  "changed_tooling_files": [
+    "repos/packages/agent-os/requirements.txt",
+    "repos/packages/agent-os/tests/test_modular_loading.py",
+    "scripts/internal/antiq_migration_audit.py",
+    "repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py",
+    "repos/packages/agent-os/src/agent_os/workflow_model_alias_validator.py",
+    "repos/packages/agent-os/scripts/workflow_model_alias_validator.py",
+    "scripts/internal/selective_test_runner.py",
+    "configs/tooling/mcp_profiles.json",
+    "configs/tooling/mcp_design_sources.json",
+    "configs/rules/EXECUTION_TRUTH_CONTRACT.md",
+    "configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md",
+    "configs/tooling/TASK_PROGRESS_PROTOCOL.yaml",
+    "configs/review/risk-scoring.yaml",
+    "configs/review/stage-gates.yaml",
+    "configs/tooling/selective_test_engine.yaml",
+    "Makefile",
+    ".gitignore",
+    "docs/workflows/phase-review-debug.prompt.md",
+    "docs/audits/audit/20260429_p0_freeze/p0_patch_queue.md"
+  ],
+  "restored_policy_files": [
+    "configs/orchestrator/connector_capability_registry.yaml",
+    "configs/orchestrator/connector_risk_policy.yaml",
+    "configs/orchestrator/routing_intent_catalog.yaml",
+    "configs/orchestrator/routing_arbitration_rules.yaml",
+    "configs/orchestrator/routing_audit_schema.yaml"
+  ],
+  "machine_config_changes": [
+    "/Users/user/.gemini/antigravity/mcp_config.json"
+  ],
+  "validation_env": {
+    "python_path_prefix": "/tmp/ag-p0-venv/bin",
+    "bootstrap_command": "/opt/homebrew/bin/python3.12 -m venv /tmp/ag-p0-venv && /tmp/ag-p0-venv/bin/python -m pip install -r repos/packages/agent-os/requirements.txt"
+  },
+  "rollback": {
+    "worktree_branch": "codex/exec-plan-p0-stabilize-2026-04-29",
+    "restore_command": "git checkout -- repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py repos/packages/agent-os/src/agent_os/workflow_model_alias_validator.py repos/packages/agent-os/scripts/workflow_model_alias_validator.py scripts/internal/selective_test_runner.py configs/tooling/mcp_profiles.json configs/tooling/mcp_design_sources.json configs/rules/EXECUTION_TRUTH_CONTRACT.md configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md configs/tooling/TASK_PROGRESS_PROTOCOL.yaml scripts/internal/antiq_migration_audit.py Makefile .gitignore docs/workflows/phase-review-debug.prompt.md docs/audits/audit/20260429_p0_freeze/p0_patch_queue.md docs/audits/audit/20260429_p0_freeze/recovery_manifest.json"
+  },
+  "machine_rollback": {
+    "restore_command": "cp /Users/user/.gemini/antigravity/mcp_config.json.bak-phase10-<timestamp> /Users/user/.gemini/antigravity/mcp_config.json"
+  },
+  "verification_commands": [
+    "python3 repos/packages/agent-os/scripts/swarmctl.py doctor",
+    "python3 repos/packages/agent-os/scripts/workflow_model_alias_validator.py --json",
+    "make p0-verify-core",
+    "make p0-verify-deterministic",
+    "make p0-verify-all",
+    "make selective-test-plan DIFF=mcp,config RISK=0 EXECUTE=1"
+  ],
+  "acceptance": {
+    "mcp_checker_p0_p1_blockers": 0,
+    "inline_env_secret_violations": 0,
+    "antiq_migration_audit_pass_criterion": "matched_rename_candidates == 0",
+    "swarmctl_doctor_failures": 0,
+    "residual_warnings_classified_with_owner_next_step": true
+  }
+}

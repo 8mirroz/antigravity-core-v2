@@ -1,0 +1,56 @@
+version: 1
+name: phase_aware_review_gates
+
+project_stage:
+  S0_foundation:
+    focus: [structure, dependencies, repo_hygiene]
+    review_depth: medium
+    required_gates: [config_validation, import_validation, smoke_tests]
+
+  S1_core_runtime:
+    focus: [routing, orchestration, memory, tools]
+    review_depth: high
+    required_gates: [unit_tests, routing_tests, connector_policy_tests, secrets_scan]
+
+  S2_integration:
+    focus: [mcp, external_tools, adapters, filesystem_access]
+    review_depth: high
+    required_gates: [mcp_consistency, contract_tests, sandbox_validation]
+
+  S3_feature_delivery:
+    focus: [features, docs]
+    review_depth: medium
+    required_gates: [affected_unit_tests, regression_smoke, docs_link_check]
+
+  S4_hardening:
+    focus: [reliability, observability, performance]
+    review_depth: deep
+    required_gates: [full_regression, benchmark, chaos_smoke, rollback_test]
+
+change_type_to_checks:
+  config_policy:
+    - config_validation
+    - policy_parity
+    - schema_validation
+  routing_core:
+    - test_routing_vector
+    - test_workflow_router
+    - fallback_tests
+  mcp_profile:
+    - mcp_profile_consistency_checker
+    - secrets_scan
+    - filesystem_allowlist_check
+  memory:
+    - retrieval_tests
+    - memory_policy_validation
+    - leakage_checks
+  docs_migration:
+    - link_check
+    - path_reference_check
+    - git_rename_validation
+  runtime_generated:
+    - generated_artifact_exclusion_check
+    - gitignore_check
+  tests_only:
+    - targeted_pytest
+    - import_smoke

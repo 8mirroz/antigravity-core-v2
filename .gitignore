@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 .pytest_cache/
 .env
+.env.local
 .DS_Store
 dist/
 build/
@@ -13,6 +14,7 @@ sandbox/runtime/migrations/**/*.tar.gz
 /logs/
 /outputs/
 /tmp/
+.agent/memory/audit/
 
 # Obsidian Vault — track content, exclude workspace state
 /vault/.obsidian/workspace.json

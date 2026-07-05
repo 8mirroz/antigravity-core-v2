@@ -1,0 +1,62 @@
+version: 1
+
+# ==============================================================================
+# CONNECTOR CAPABILITY REGISTRY
+# Role: Registry of External System Integrations.
+# ==============================================================================
+
+connectors:
+  notion:
+    type: knowledge
+    access: [read, write]
+    auth: oauth2
+    rate_limit: { rpm: 60 }
+    capabilities: [page_edit, database_query, comment_sync]
+    risk_level: medium
+
+  google_drive:
+    type: storage
+    access: [read, write]
+    auth: oauth2
+    rate_limit: { rpm: 100 }
+    capabilities: [file_read, file_write, directory_manage, conversion]
+    risk_level: medium
+
+  github:
+    type: code_vcs
+    access: [read, write, admin_limited]
+    auth: pat_or_oauth2
+    rate_limit: { rpm: 30 }
+    capabilities: [repo_read, repo_write, pr_manage, issue_manage]
+    risk_level: high
+    health_check: true
+
+  gmail:
+    type: mail
+    access: [read, write]
+    auth: oauth2
+    rate_limit: { rpm: 20 }
+    capabilities: [search, read_thread, draft_create, send]
+    risk_level: high
+
+  telegram:
+    type: messaging
+    access: [read, write]
+    auth: bot_token
+    rate_limit: { rps: 30 }
+    capabilities: [message_send, callback_handle, user_manage]
+    risk_level: medium
+
+  pdf_parser:
+    type: processing
+    access: local_read
+    auth: none
+    rate_limit: { rpm: 50 }
+    capabilities: [text_extract, table_parse, metadata_read]
+    risk_level: low
+
+# Resource Utilization Categories
+categories:
+  discovery: [notion, google_drive, pdf_parser]
+  execution: [github, google_drive, telegram]
+  followup: [gmail, telegram]

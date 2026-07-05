@@ -7,5 +7,8 @@ rank-bm25>=0.2.2
 # Testing
 pytest>=7.0.0
 
+# Internal tooling / config validation
+PyYAML>=6.0,<7.0
+
 # Optional: for better performance
 numpy>=1.20.0
