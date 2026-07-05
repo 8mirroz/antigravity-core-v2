@@ -234,6 +234,23 @@ external_repos:
     quality_gates:
       - "static_analysis"
 
+  - id: "ruflo"
+    repo: "ruvnet/ruflo"
+    layer: "agent_harness"
+    role: "meta_harness_guardrails"
+    integration_mode: "reference"
+    build_profiles:
+      - "agentic-ide"
+      - "team-cloud"
+      - "enterprise-governed"
+    risk_level: "MEDIUM"
+    license_check_required: true
+    core_dependency: false
+    adapter_contract: "None"
+    quality_gates:
+      - "static_analysis"
+      - "integration_test"
+
   - id: "langfuse"
     repo: "langfuse/langfuse"
     layer: "observability"

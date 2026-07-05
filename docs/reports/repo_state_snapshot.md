@@ -1,12 +1,12 @@
 # 📊 Снимок Состояния Репозитория (Repo Inventory Snapshot)
 
-**Сгенерирован:** 2026-05-28T07:06:21.648027+00:00 (UTC)
+**Сгенерирован:** 2026-07-04T23:35:15.024953+00:00 (UTC)
 
 ## 📈 Статистика
 
 | Метрика | Значение |
 | :--- | :--- |
-| **Количество Skills** | 39 |
+| **Количество Skills** | 62 |
 | **Количество Workflows** | 32 |
 | **Количество Ролей** | 7 |
 | **Количество ADR** | 9 |
@@ -14,22 +14,44 @@
 ## 🧠 Список Навыков (Skills)
 - `21st-agents-sdk`
 - `21st-magic-mcp`
+- `api-and-interface-design`
 - `brainstorming`
+- `browser-testing-with-devtools`
+- `ci-cd-and-automation`
 - `claude-code-patterns`
+- `code-review-and-quality`
+- `code-simplification`
+- `context-engineering`
+- `debugging-and-error-recovery`
+- `deprecation-and-migration`
 - `design-an-interface`
 - `design-system-architect`
 - `dispatching-parallel-agents`
+- `documentation-and-adrs`
+- `doubt-driven-development`
 - `e-commerce`
 - `executing-plans`
 - `finishing-a-development-branch`
+- `frontend-ui-engineering`
 - `git-guardrails`
+- `git-workflow-and-versioning`
 - `grill-me`
+- `idea-refine`
+- `incremental-implementation`
+- `interview-me`
 - `lm-studio-subagent-delegation`
 - `memfree-engine`
+- `observability-and-instrumentation`
+- `performance-optimization`
+- `planning-and-task-breakdown`
 - `prd-to-plan`
 - `react-doctor-analyzer`
 - `receiving-code-review`
 - `requesting-code-review`
+- `security-and-hardening`
+- `shipping-and-launch`
+- `source-driven-development`
+- `spec-driven-development`
 - `subagent-driven-development`
 - `systematic-debugging`
 - `telegram-bot`
@@ -40,6 +62,7 @@
 - `ubiquitous-language`
 - `ui-premium`
 - `ui-ux-pro-max`
+- `using-agent-skills`
 - `using-git-worktrees`
 - `verification-before-completion`
 - `visual-intelligence`

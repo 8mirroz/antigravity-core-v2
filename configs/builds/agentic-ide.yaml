@@ -23,4 +23,5 @@ build_profile:
       - "crewai"
       - "langfuse"
       - "pydantic_ai"
-    reference_only: []
+    reference_only:
+      - "ruflo"

@@ -108,7 +108,9 @@ def check_server_availability(data, base_dir):
     servers = set()
     for profile in data.get('profiles', {}).values():
         servers.update(profile.get('servers', []))
-    
+
+    obsidian_servers = set(data.get('obsidian_servers', {}).keys())
+
     # Check filesystem for local servers
     src_dir = Path(base_dir) / 'repos' / 'mcp' / 'servers' / 'src'
     if src_dir.exists():
@@ -120,11 +122,12 @@ def check_server_availability(data, base_dir):
     external_servers = {
         'context7', 'github', 'filesystem', 'memory', 'sequential-thinking',
         'everything', 'fetch', 'git', 'time', 'qwen-context', 'mcp-antigravity-context',
-        'perplexity-ask', 'stitch', 'magicui', 'openrouter', 'memu'
+        'perplexity-ask', 'stitch', 'magicui', 'openrouter', 'memu', 'ruflo',
+        'browser', 'exa', 'designmd'
     }
     
     for server in servers:
-        if server in local_servers or server in external_servers:
+        if server in local_servers or server in external_servers or server in obsidian_servers:
             available.append(server)
         else:
             missing.append(server)

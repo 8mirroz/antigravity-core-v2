@@ -26,6 +26,7 @@ def main():
         {"name": "Phase 0: Проверка именования ADR решений", "script": "scripts/audit/validate_adr_names.py"},
         {"name": "Phase 0: Поиск битых локальных ссылок", "script": "scripts/audit/find_broken_doc_links.py"},
         {"name": "Phase 0: Поиск устаревших файлов и путей", "script": "scripts/audit/find_deprecated_refs.py"},
+        {"name": "Phase 0: Валидация интеграции ruflo", "script": "scripts/validation/validate_ruflo_integration.py"},
         {"name": "Phase 1: Валидация контрактов документации", "script": "scripts/validation/validate_docs_contracts.py"},
         {"name": "Phase 2: Валидация реестра контрактов", "script": "scripts/validation/validate_contract_registry.py"},
         {"name": "Phase 2: Валидация покрытия требований PRD", "script": "scripts/validation/validate_traceability_matrix.py"},

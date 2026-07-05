@@ -41,6 +41,7 @@ AetherCore OS Kernel
    - [team-cloud.yaml](../../configs/builds/team-cloud.yaml) — профиль для распределенной командной работы.
    - [enterprise-governed.yaml](../../configs/builds/enterprise-governed.yaml) — тяжелый корпоративный профиль с повышенными требованиями к безопасности.
 5. **Политика безопасности ([configs/governance/external_tool_policy.yaml](../../configs/governance/external_tool_policy.yaml)):** Определяет жесткие правила импорта кода, разрешения для шлюзов MCP и требования к песочницам (sandbox-first).
+6. **Ruflo reference harness:** `ruvnet/ruflo` подключается как `reference_only` репозиторий и как живой MCP-сервер в профиль `swarm`. Это дает ядру guardrail- и orchestration-паттерны без переноса чужой реализации в core.
 
 ---
 
