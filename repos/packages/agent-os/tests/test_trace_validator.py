@@ -77,6 +77,10 @@ class TestTraceValidator(unittest.TestCase):
     def test_accepts_harness_events(self) -> None:
         schema = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
         for event_type in [
+            "child_task_started",
+            "child_task_completed",
+            "child_task_failed",
+            "child_task_blocked",
             "harness_validation_started",
             "harness_validation_completed",
             "harness_evidence_collected",

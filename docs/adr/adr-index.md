@@ -14,6 +14,7 @@
 | **[[ADR-004]](file:///Users/user/antigravity-core/docs/adr/adr-004-prompt-compression.md)** | Сжатие системных промптов | 🟢 Accepted | 2026-02-19 | Оптимизация размера контекста и шаблонизация промптов для экономии токенов и ускорения инференса. |
 | **[[ADR-005]](file:///Users/user/antigravity-core/docs/adr/adr-005-mcp-security.md)** | Безопасность и изоляция серверов MCP | 🟢 Accepted | 2026-02-20 | Введение строгого контроля прав доступа, ограничений файловой системы и валидации путей для MCP. |
 | **[[ADR-006]](file:///Users/user/antigravity-core/docs/adr/adr-006-claw-code-integration.md)** | Интеграция с Claw Code | 🟢 Accepted | 2026-02-21 | Подключение локальных пре-коммит хуков и регламентов для бесшовного слияния кода и автопроверок. |
+| **[[ADR-007]](file:///Users/user/antigravity-core/docs/adr/adr-007-subagent-runtime-parity.md)** | Parent/Child Subagent Runtime Parity | 🟢 Accepted | 2026-07-27 | Канонический Agent-OS runtime для C4-C5 child tasks: policy intersection, depth=1, durable sessions и isolated worktrees. |
 | **[[ADR-Agent-OS]](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)** | Переход на Agent OS v2 Runtime | 🟢 Accepted | 2026-02-16 | Фундаментальное решение по переходу на слоеную структуру запуска, инвентаризацию навыков и воркфлоу. |
 
 ---

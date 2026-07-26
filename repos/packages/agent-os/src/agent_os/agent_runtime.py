@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
 from .contracts import AgentInput, AgentOutput
+from .child_runtime import ChildRuntime
 from .background_job_dispatcher import enqueue_background_jobs_from_output
 from .observability import emit_event
 from .registry_workflows import RegistryWorkflowResolver
@@ -57,6 +59,15 @@ class AgentRuntime:
         self.connector_gater = ConnectorGater(self.repo_root)
         self.quality_gate_manager = QualityGateManager(self.repo_root)
         self.workflow_resolver = RegistryWorkflowResolver(self.repo_root)
+        self.child_runtime = ChildRuntime(self.repo_root)
+
+    @staticmethod
+    def _parent_child_runtime_enabled(route_decision: dict[str, Any]) -> bool:
+        if os.getenv("ENABLE_SWARM_PARENT_CHILD_V1", "").strip().lower() not in {"1", "true", "yes", "on"}:
+            return False
+        if str(route_decision.get("complexity") or "") not in {"C4", "C5"}:
+            return False
+        return bool(route_decision.get("registry_workflow_context"))
 
     def _get_route_decision_value(self, route_decision: dict[str, object], key: str, default: Any = None) -> Any:
         """Safely extract values from route_decision with fallback."""
@@ -214,11 +225,18 @@ class AgentRuntime:
         # 4. Provider Execution
         try:
             provider = self.runtime_registry.get_provider(runtime_provider_name)
-            output = provider.run(
-                agent_input,
-                repo_root=self.repo_root,
-                runtime_profile=str(runtime_profile) if runtime_profile else None,
-            )
+            if self._parent_child_runtime_enabled(agent_input.route_decision):
+                output = self.child_runtime.execute_parent(
+                    agent_input,
+                    provider=provider,
+                    runtime_profile=str(runtime_profile) if runtime_profile else None,
+                )
+            else:
+                output = provider.run(
+                    agent_input,
+                    repo_root=self.repo_root,
+                    runtime_profile=str(runtime_profile) if runtime_profile else None,
+                )
             
             # 3. Hybrid Quality Gates Execution
             gate_profile = "critical" if resolution.get("complexity") in ["C4", "C5"] else "standard"

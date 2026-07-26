@@ -60,6 +60,9 @@ class AgentInput:
     objective: str
     plan_steps: list[str]
     route_decision: dict[str, Any]
+    parent_run_id: str | None = None
+    stage_id: str | None = None
+    child_context: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
