@@ -7,7 +7,6 @@ import re
 import shutil
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
@@ -188,7 +187,6 @@ def publish_active_set(
         
         manifest = {
             "version": "agent-os-v2",
-            "generated_at": datetime.now(tz=timezone.utc).isoformat(),
             "active_skills_md": os.path.relpath(active_md, repo_root),
             "skills": published,
         }
@@ -239,7 +237,6 @@ def publish_active_set(
 
         manifest = {
             "version": "agent-os-v2",
-            "generated_at": datetime.now(tz=timezone.utc).isoformat(),
             "active_skills_md": os.path.relpath(active_md, repo_root),
             "skills": published,
         }
@@ -253,7 +250,6 @@ def publish_active_set(
         # Write YAML lockfile configs/skills/skills_manifest.lock
         lockfile_data = {
             "version": "agent-os-v2",
-            "generated_at": manifest["generated_at"],
             "skills": [
                 {
                     "name": s["name"],
@@ -281,4 +277,3 @@ def publish_active_set(
         if backup_made and backup_dir.exists():
             shutil.move(str(backup_dir), str(dest_dir))
         raise e
-

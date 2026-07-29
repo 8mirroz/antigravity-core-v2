@@ -1,5 +1,4 @@
 version: agent-os-v2
-generated_at: '2026-06-24T01:21:52.097889+00:00'
 skills:
 - name: design-system-architect
   source: configs/skills/design-system-architect
@@ -51,9 +50,64 @@ skills:
   sha256: af144dcc47fdcb928dadfbb620bb162f875e858c77dc1053fa0eced7668bbe16
   version: local
   priority: 5
+- name: lottie-pipeline
+  source: configs/skills/lottie-pipeline
+  sha256: abdd99a31e843e60d58ec7614116f214c65c81474e82debd516ae48987e761e9
+  version: local
+  priority: 5
 - name: ui-ux-pro-max
   source: configs/skills/ui-ux-pro-max
   sha256: f5e4af31b81d173d989ff190fcaf890a8a2f84bc135319187f3232c356326742
+  version: local
+  priority: 5
+- name: threejs-production
+  source: configs/skills/threejs-production
+  sha256: b3bb13f68cc8a02e83dd0df0d12740bc7e93536e69b54738dd6fa8bfc1386fd5
+  version: local
+  priority: 5
+- name: gsap-animation
+  source: configs/skills/gsap-animation
+  sha256: 422b0315085d0a66b79aef4d1cb06fe545af2a5348f4222083e8119866ecaa88
+  version: local
+  priority: 5
+- name: gsap-core
+  source: configs/skills/gsap-core
+  sha256: 04f278eb7dc7b37692e7d19e7d0d22b6a14237937f161f67d573d948d5fd95cc
+  version: local
+  priority: 5
+- name: gsap-timeline
+  source: configs/skills/gsap-timeline
+  sha256: b0dc2c5d6d439bc4ab45fc88b25dcd76df32ddb151a314682f5b6cd291c6af4a
+  version: local
+  priority: 5
+- name: gsap-scrolltrigger
+  source: configs/skills/gsap-scrolltrigger
+  sha256: 4ec464eab49ba9d7627a0b5db5cf6e3df839ce585e169e19cd4145c7267c20ba
+  version: local
+  priority: 5
+- name: gsap-plugins
+  source: configs/skills/gsap-plugins
+  sha256: ef12ccca9a8c8bc1e441e90f86cf97b05ba4cd1035354d52a480fcc7d470c2ae
+  version: local
+  priority: 5
+- name: gsap-react
+  source: configs/skills/gsap-react
+  sha256: 8cee1c95f09f5e5160eba7333bf25f589c47f997d6d2efc966eec7b54a6b21a6
+  version: local
+  priority: 5
+- name: gsap-frameworks
+  source: configs/skills/gsap-frameworks
+  sha256: 8642736b6f21e44d749610a6d205f9bf5696ef79e75acb6483da82654c3833c6
+  version: local
+  priority: 5
+- name: gsap-performance
+  source: configs/skills/gsap-performance
+  sha256: f193da8cb5904fb088b39611a2e78a919f7850458fdbbafe310d95d51f3e4c1f
+  version: local
+  priority: 5
+- name: gsap-utils
+  source: configs/skills/gsap-utils
+  sha256: be3ff7edcaf11c7af98561650a6a1036d0e1c4b7649b3f02f15fcfe60e5cd8d2
   version: local
   priority: 5
 - name: systematic-debugging
@@ -63,7 +117,7 @@ skills:
   priority: 20
 - name: lm-studio-subagent-delegation
   source: configs/skills/lm-studio-subagent-delegation
-  sha256: dc1b6e9e8c26ec9c7f90455b1dea46d7e5b48cbf41bdc148babc3baede7579c0
+  sha256: a56e7e76ae62939a81170bc46390dae7f9a6a5fcad1fdebe65b482bafb8f22b2
   version: local
   priority: 5
 - name: writing-plans
