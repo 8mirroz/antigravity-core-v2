@@ -11,3 +11,11 @@ policies:
       - "localhost"
   no-external-network:
     mode: "deny_all"
+  research-web-readonly:
+    mode: "allowlist"
+    allow_hosts:
+      - "github.com"
+      - "raw.githubusercontent.com"
+      - "docs.github.com"
+      - "pypi.org"
+      - "readthedocs.io"
