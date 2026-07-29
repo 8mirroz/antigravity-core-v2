@@ -123,7 +123,7 @@ def main():
         print(f"Количество предупреждений: {len(yellow_flags)}")
         for idx, flag in enumerate(yellow_flags, 1):
             print(f"\n[{idx}] {flag}")
-    sys.exit(0)
+        sys.exit(0)
     else:
         print("🟢 СТАТУС: GREEN (Абсолютно готов к продакшн-релизу!)")
         print("Все гейты качества успешно пройдены на 100%. Дрейф и ошибки отсутствуют.")

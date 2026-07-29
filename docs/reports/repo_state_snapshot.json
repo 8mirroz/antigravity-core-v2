@@ -140,7 +140,7 @@
   "top_level": [
     {
       "path": "FEED",
-      "exists": true,
+      "exists": false,
       "class": "sandbox",
       "owner": "experiments",
       "validate_in_core": false,
