@@ -210,6 +210,9 @@ generated_artifact_patterns:
   - "**/.DS_Store"
   - "**/.ds-store"
   - "**/.next/**"
+  - "**/*.egg-info/**"
+  - "**/logs/agent_traces.jsonl"
+  - "sandbox/runtime/**"
 
 top_level_ignored_patterns:
   - ".DS_Store"

@@ -12,13 +12,25 @@ import os
 import sys
 import json
 import re
+import shutil
 import subprocess
 
 WORKSPACE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 def run_helper_script(script_path):
     full_path = os.path.join(WORKSPACE_ROOT, script_path)
-    result = subprocess.run([sys.executable, full_path], capture_output=True, text=True)
+    if script_path == "scripts/audit/repo_inventory.py":
+        uv = shutil.which("uv")
+        if not uv:
+            return False, "", "uv is required to run the inventory helper with its declared YAML dependency"
+        result = subprocess.run(
+            [uv, "run", "--project", "repos/packages/agent-os", "python", full_path],
+            cwd=WORKSPACE_ROOT,
+            capture_output=True,
+            text=True,
+        )
+    else:
+        result = subprocess.run([sys.executable, full_path], capture_output=True, text=True)
     return result.returncode == 0, result.stdout, result.stderr
 
 def update_readme_stats(snapshot):

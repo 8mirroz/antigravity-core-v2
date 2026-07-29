@@ -11,12 +11,15 @@ __pycache__/
 dist/
 build/
 *.log
+**/logs/agent_traces.jsonl
+sandbox/runtime/**
 # Large backups
 sandbox/runtime/migrations/*/external_runtime_backups/
 sandbox/runtime/migrations/**/*.tar.gz
 sandbox/runtime/vendor-sources/
 /logs/
 /outputs/
+/reports/repo-inventory/
 /tmp/
 .agent/memory/audit/
 

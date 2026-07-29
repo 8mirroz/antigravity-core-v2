@@ -15,7 +15,7 @@
         "design_system": "8 source modules, only libraries.md reference doc",
         "zera_telegram": "README only, no docs/ directory",
         "memfree": "100+ frontend TS/TSX files, README only",
-        "existing_audit": "DOCUMENTATION_AUDIT_REPORT.md already exists — found 1917 broken links, 660 outdated items, 1109 missing sections"
+        "existing_audit": "archive/reports/documentation-audit-report.md already exists — found 1917 broken links, 660 outdated items, 1109 missing sections"
       }
     },
     "test": {
@@ -111,7 +111,7 @@
         "repos/packages/memfree/.assets/memfree-ai-search.gif",
         "repos/packages/gsap-public/umd/all.js",
         "repos/packages/agent-os/logs/agent_traces.jsonl",
-        "DOCUMENTATION_AUDIT_REPORT.md",
+        "archive/reports/documentation-audit-report.md",
         "docs/reports/rivo-strategy-report-2026.html"
       ],
       "codebase_volume": {

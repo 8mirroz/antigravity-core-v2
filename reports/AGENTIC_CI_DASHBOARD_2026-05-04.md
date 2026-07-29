@@ -174,4 +174,4 @@ data = pickle.load(f)  # NO TrustedContainer guard
 ## 📁 Reports Generated
 - `AGENTIC_CI_DASHBOARD_2026-05-04.md` ← this file (updated 04:08 AM)
 - `AGENTIC_CI_REPORT_2026-05-04.md` ← full detailed report
-- `maintenance_report_latest.md` ← parallel run summary
+- `archive/reports/maintenance-report-latest.md` ← parallel run summary

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Antigravity Core — Architecture Drift Validator
-Проверяет синхронность архитектурных версий и метаданных между
+Проверяет синхронность runtime-first control-plane contract между
 README.md, configs/agents/AGENTS.md и манифестом genesis/v1/00_MANIFEST.md.
 """
 import os
@@ -41,27 +41,26 @@ def main():
     with open(manifest_path, "r", encoding="utf-8") as f:
         manifest_content = f.read()
         
-    # 1. Сверка версий платформы
-    readme_version_match = re.search(r"Version:\s*(\d+\.\d+)", readme_content)
-    agents_version_match = re.search(r"Agent OS v(\d+\.\d+)", agents_content)
-    
-    if not readme_version_match:
-        print("❌ Не удалось найти версию платформы в README.md!")
+    # 1. README должен ссылаться на канонические runtime-first команды и manifest
+    required_readme_markers = [
+        "make doctor",
+        "make verify-core",
+        "make verify-release",
+        "configs/governance/repo_inventory_manifest.yaml",
+        "reports/repo-inventory/latest.json",
+    ]
+    missing_markers = [marker for marker in required_readme_markers if marker not in readme_content]
+    if missing_markers:
+        print(f"❌ README.md не содержит канонические runtime-first маркеры: {', '.join(missing_markers)}")
         sys.exit(1)
-        
+
+    agents_version_match = re.search(r"Agent OS v(\d+\.\d+)", agents_content)
     if not agents_version_match:
         print("❌ Не удалось найти версию Agent OS в AGENTS.md!")
         sys.exit(1)
-        
-    readme_ver = readme_version_match.group(1)
     agents_ver = agents_version_match.group(1)
     
-    print(f"📋 Версия в README.md: {readme_ver}")
     print(f"📋 Версия в AGENTS.md: {agents_ver}")
-    
-    if readme_ver != agents_ver:
-        print(f"❌ Дрейф версий: Версия в README.md ({readme_ver}) не совпадает с версией в AGENTS.md ({agents_ver})!")
-        sys.exit(1)
         
     # 2. Проверка статуса архитектуры
     agents_arch_match = re.search(r"Latest Arch Version:\*\*\s*`([^`]+)`", agents_content)

@@ -1,15 +1,18 @@
 # 📊 Снимок Состояния Репозитория (Repo Inventory Snapshot)
 
-**Сгенерирован:** 2026-07-04T23:35:15.024953+00:00 (UTC)
+**Source:** canonical inventory manifest and active-skill registry
+
+**Manifest version:** `2026-07-13`
+**Canon:** `runtime-first`
 
 ## 📈 Статистика
 
 | Метрика | Значение |
 | :--- | :--- |
-| **Количество Skills** | 62 |
+| **Количество Skills** | 73 |
 | **Количество Workflows** | 32 |
 | **Количество Ролей** | 7 |
-| **Количество ADR** | 9 |
+| **Количество ADR** | 12 |
 
 ## 🧠 Список Навыков (Skills)
 - `21st-agents-sdk`
@@ -36,10 +39,20 @@
 - `git-guardrails`
 - `git-workflow-and-versioning`
 - `grill-me`
+- `gsap-animation`
+- `gsap-core`
+- `gsap-frameworks`
+- `gsap-performance`
+- `gsap-plugins`
+- `gsap-react`
+- `gsap-scrolltrigger`
+- `gsap-timeline`
+- `gsap-utils`
 - `idea-refine`
 - `incremental-implementation`
 - `interview-me`
 - `lm-studio-subagent-delegation`
+- `lottie-pipeline`
 - `memfree-engine`
 - `observability-and-instrumentation`
 - `performance-optimization`
@@ -58,6 +71,7 @@
 - `telegram-miniapp`
 - `telegram-payments`
 - `test-driven-development`
+- `threejs-production`
 - `triage-issue`
 - `ubiquitous-language`
 - `ui-premium`
@@ -125,6 +139,34 @@
 - [adr-004-prompt-compression.md](file:///Users/user/antigravity-core/docs/adr/adr-004-prompt-compression.md)
 - [adr-005-mcp-security.md](file:///Users/user/antigravity-core/docs/adr/adr-005-mcp-security.md)
 - [adr-006-claw-code-integration.md](file:///Users/user/antigravity-core/docs/adr/adr-006-claw-code-integration.md)
+- [adr-007-subagent-runtime-parity.md](file:///Users/user/antigravity-core/docs/adr/adr-007-subagent-runtime-parity.md)
+- [adr-008-two-layer-client-design-dna.md](file:///Users/user/antigravity-core/docs/adr/adr-008-two-layer-client-design-dna.md)
+- [adr-009-gass-phase-0.md](file:///Users/user/antigravity-core/docs/adr/adr-009-gass-phase-0.md)
 - [adr-agent-os-v2-2026-02-16.md](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)
 - [adr-index.md](file:///Users/user/antigravity-core/docs/adr/adr-index.md)
 - [adr-template.md](file:///Users/user/antigravity-core/docs/adr/adr-template.md)
+
+## 🧭 Top-Level Lifecycle Classes
+
+| Path | Class | Validate In Core | Policy |
+| :--- | :--- | :---: | :--- |
+| `FEED` | `sandbox` | `False` | `non-canonical` |
+| `Zera` | `external` | `False` | `managed-external` |
+| `archive` | `archive` | `False` | `manual-curation` |
+| `artifacts` | `archive` | `False` | `evidence-only` |
+| `audit` | `archive` | `False` | `legacy-frozen` |
+| `configs` | `core` | `True` | `runtime-canon` |
+| `docs` | `core` | `True` | `validated-projection` |
+| `explore` | `archive` | `False` | `research-frozen` |
+| `genesis` | `core` | `True` | `validated-projection` |
+| `hermes-suite` | `external` | `False` | `managed-external` |
+| `migration` | `archive` | `False` | `migration-evidence` |
+| `project-packs` | `external` | `False` | `reference-library` |
+| `reports` | `archive` | `False` | `historical-output` |
+| `repos` | `core` | `True` | `runtime-canon` |
+| `runtime` | `core` | `True` | `runtime-canon` |
+| `sandbox` | `sandbox` | `False` | `non-canonical` |
+| `scratch` | `sandbox` | `False` | `non-canonical` |
+| `scripts` | `core` | `True` | `runtime-canon` |
+| `templates` | `sandbox` | `False` | `reference-only` |
+| `tests` | `core` | `True` | `runtime-canon` |

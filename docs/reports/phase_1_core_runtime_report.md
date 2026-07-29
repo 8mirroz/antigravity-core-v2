@@ -11,7 +11,7 @@
 - **Runtime**: `core/task.py`, `core/project_pack.py`, `core/trace.py`, `router/*.py`, `agents/*.py`, `memory/*.py`, `evals/*.py`, `lifecycle/*.py`.
 - **Scripts**: `afos.py`, `doctor.py`, `validate_configs.py`, `trace_to_memory.py`.
 - **Tests**: `test_router.py`, `test_validators.py`, и другие заглушки.
-- **Docs**: `architecture/*.md`, `operating-manual/*.md`, `README.md`, `AETHERFORGE.md`.
+- **Docs**: `architecture/*.md`, `operating-manual/*.md`, `README.md`, `archive/reports/aetherforge.md`.
 
 ## 3. Runtime Capabilities
 - Загрузка Project Packs через `runtime/core/project_pack.py`.

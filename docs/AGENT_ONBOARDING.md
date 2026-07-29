@@ -67,9 +67,13 @@
 1.  **Чтение правил:** Изучить правила L2 (`configs/rules/01_WORKSPACE_OPS.md`) и L3 (`configs/rules/02_TECH_STANDARDS.md`).
 2.  **Запуск доктора:** Выполнить команду проверки целостности системы:
     ```bash
-    python3 repos/packages/agent-os/scripts/swarmctl.py doctor
+    make doctor
     ```
-3.  **Запуск Docs-as-Code гейта:** Убедиться, что ссылки и структура документации консистентны:
+3.  **Проверка core surface:** Убедиться, что core graph проходит каноническую верификацию:
+    ```bash
+    make verify-core
+    ```
+4.  **Запуск Docs-as-Code гейта:** Убедиться, что ссылки и структура документации консистентны:
     ```bash
     python3 scripts/validation/validate_docs_contracts.py
     ```

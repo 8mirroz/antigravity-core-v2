@@ -178,7 +178,11 @@ technical_terms: English        # When tools/conventions require it
 
 ```bash
 # System health check
-python3 repos/packages/agent-os/scripts/swarmctl.py doctor
+make doctor
+
+# Canonical release validation
+make verify-core
+make verify-release
 
 # Publish active skills
 python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills

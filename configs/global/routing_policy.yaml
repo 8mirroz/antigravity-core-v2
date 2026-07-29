@@ -11,6 +11,7 @@ components:
   intent_catalog: configs/orchestrator/routing_intent_catalog.yaml
   arbitration_rules: configs/orchestrator/routing_arbitration_rules.yaml
   audit_schema: configs/orchestrator/routing_audit_schema.yaml
+  machine_control_plane_adapter: configs/orchestrator/global_control_plane_adapter.yaml
 
 system_role:
   name: global_routing_policy

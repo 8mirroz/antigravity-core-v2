@@ -24,7 +24,7 @@ run_with_timeout() {
 }
 
 # Run tasks in parallel
-run_with_timeout "documentation_audit" 120 "python3 doc_audit.py" &
+run_with_timeout "documentation_audit" 120 "python3 scripts/legacy-archive/doc_audit.py" &
 run_with_timeout "test_framework" 60 "pytest --tb=short" &
 run_with_timeout "code_refactoring" 60 "black --check . && echo 'No formatting issues found by black' || echo 'Formatting issues found'" &
 run_with_timeout "security_audit" 60 "bandit -r . -f txt" &

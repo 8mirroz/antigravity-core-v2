@@ -1,5 +1,7 @@
 {
-  "skills_count": 62,
+  "manifest_version": "2026-07-13",
+  "canon": "runtime-first",
+  "skills_count": 73,
   "skills": [
     "21st-agents-sdk",
     "21st-magic-mcp",
@@ -25,10 +27,20 @@
     "git-guardrails",
     "git-workflow-and-versioning",
     "grill-me",
+    "gsap-animation",
+    "gsap-core",
+    "gsap-frameworks",
+    "gsap-performance",
+    "gsap-plugins",
+    "gsap-react",
+    "gsap-scrolltrigger",
+    "gsap-timeline",
+    "gsap-utils",
     "idea-refine",
     "incremental-implementation",
     "interview-me",
     "lm-studio-subagent-delegation",
+    "lottie-pipeline",
     "memfree-engine",
     "observability-and-instrumentation",
     "performance-optimization",
@@ -47,6 +59,7 @@
     "telegram-miniapp",
     "telegram-payments",
     "test-driven-development",
+    "threejs-production",
     "triage-issue",
     "ubiquitous-language",
     "ui-premium",
@@ -109,7 +122,7 @@
     "reviewer",
     "routine_worker"
   ],
-  "adr_count": 9,
+  "adr_count": 12,
   "adrs": [
     "adr-001-routing-consolidation.md",
     "adr-002-bm25-over-hnsw.md",
@@ -117,9 +130,310 @@
     "adr-004-prompt-compression.md",
     "adr-005-mcp-security.md",
     "adr-006-claw-code-integration.md",
+    "adr-007-subagent-runtime-parity.md",
+    "adr-008-two-layer-client-design-dna.md",
+    "adr-009-gass-phase-0.md",
     "adr-agent-os-v2-2026-02-16.md",
     "adr-index.md",
     "adr-template.md"
   ],
-  "timestamp": "2026-07-04T23:35:15.024953+00:00"
+  "top_level": [
+    {
+      "path": "FEED",
+      "exists": true,
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "non-canonical"
+    },
+    {
+      "path": "Zera",
+      "exists": true,
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "managed-external"
+    },
+    {
+      "path": "archive",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "manual-curation"
+    },
+    {
+      "path": "artifacts",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "evidence-only"
+    },
+    {
+      "path": "audit",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "legacy-frozen"
+    },
+    {
+      "path": "configs",
+      "exists": true,
+      "class": "core",
+      "owner": "control-plane",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "docs",
+      "exists": true,
+      "class": "core",
+      "owner": "governance",
+      "validate_in_core": true,
+      "update_policy": "validated-projection"
+    },
+    {
+      "path": "explore",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "research-frozen"
+    },
+    {
+      "path": "genesis",
+      "exists": true,
+      "class": "core",
+      "owner": "governance",
+      "validate_in_core": true,
+      "update_policy": "validated-projection"
+    },
+    {
+      "path": "hermes-suite",
+      "exists": true,
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "managed-external"
+    },
+    {
+      "path": "migration",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "migration-evidence"
+    },
+    {
+      "path": "project-packs",
+      "exists": true,
+      "class": "external",
+      "owner": "templates",
+      "validate_in_core": false,
+      "update_policy": "reference-library"
+    },
+    {
+      "path": "reports",
+      "exists": true,
+      "class": "archive",
+      "owner": "governance",
+      "validate_in_core": false,
+      "update_policy": "historical-output"
+    },
+    {
+      "path": "repos",
+      "exists": true,
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "runtime",
+      "exists": true,
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "sandbox",
+      "exists": true,
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "non-canonical"
+    },
+    {
+      "path": "scratch",
+      "exists": true,
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "non-canonical"
+    },
+    {
+      "path": "scripts",
+      "exists": true,
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "templates",
+      "exists": true,
+      "class": "sandbox",
+      "owner": "templates",
+      "validate_in_core": false,
+      "update_policy": "reference-only"
+    },
+    {
+      "path": "tests",
+      "exists": true,
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    }
+  ],
+  "major_subtrees": [
+    {
+      "path": "repos/packages/agent-os",
+      "exists": true,
+      "decision": "integrated_core",
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "repos/packages/design-system",
+      "exists": true,
+      "decision": "integrated_core",
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "repos/mcp/lightrag",
+      "exists": true,
+      "decision": "integrated_core",
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "repos/packages/memfree",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "submodule-managed"
+    },
+    {
+      "path": "repos/packages/external",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "reference-library"
+    },
+    {
+      "path": "repos/packages/vendor",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "source-locked-bootstrap"
+    },
+    {
+      "path": "repos/mcp/servers",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "integrations",
+      "validate_in_core": false,
+      "update_policy": "submodule-managed"
+    },
+    {
+      "path": "repos/skills",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "skills",
+      "validate_in_core": false,
+      "update_policy": "reference-library"
+    },
+    {
+      "path": "repos/workflows/Antigravity-Workflow-System",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "workflows",
+      "validate_in_core": false,
+      "update_policy": "submodule-managed"
+    },
+    {
+      "path": "sandbox/premium-ui-agent-stack",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "design-infra",
+      "validate_in_core": false,
+      "update_policy": "reference-library"
+    },
+    {
+      "path": "sandbox/first-bolt-app",
+      "exists": false,
+      "decision": "sandbox_reference",
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "reference-only"
+    },
+    {
+      "path": "sandbox/premium-ui-agent-stack/ui",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "design-infra",
+      "validate_in_core": false,
+      "update_policy": "submodule-managed"
+    },
+    {
+      "path": "sandbox/premium-ui-agent-stack/playwright",
+      "exists": true,
+      "decision": "managed_external",
+      "class": "external",
+      "owner": "design-infra",
+      "validate_in_core": false,
+      "update_policy": "submodule-managed"
+    },
+    {
+      "path": "sandbox/importers/repos",
+      "exists": true,
+      "decision": "sandbox_reference",
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "reference-only"
+    },
+    {
+      "path": "sandbox/template-nextjs",
+      "exists": true,
+      "decision": "sandbox_reference",
+      "class": "sandbox",
+      "owner": "templates",
+      "validate_in_core": false,
+      "update_policy": "reference-only"
+    }
+  ]
 }

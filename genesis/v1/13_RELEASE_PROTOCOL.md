@@ -24,7 +24,10 @@ graph LR
 ### 1. Локальная проверка (Local Dev Stage)
 - Выполняется разработчиком (или AI-агентом).
 - Требуется успешное прохождение локальных тестов и базовых линтеров.
-- Запуск `validate_control_plane.py` должен вернуть статус **GREEN** локально.
+- Канонические команды локальной верификации:
+  - `make doctor`
+  - `make verify-core`
+  - `make verify-release`
 
 ### 2. Канареечный скан (Canary / Sandbox Stage)
 - Изменения разворачиваются в изолированной песочнице (`sandbox/`).
@@ -40,11 +43,22 @@ graph LR
 
 ## 📑 Чек-лист готовности к релизу (Release Readiness Checklist)
 
-При подготовке к релизу валидатор готовности релиза ([validate_release_readiness.py](file:///Users/user/antigravity-core/scripts/validation/validate_release_readiness.py)) проверяет следующие критерии:
+При подготовке к релизу канонический pipeline верификации состоит из:
+
+1. `make doctor` — root-safe structural + governance + runtime doctor bundle
+2. `make verify-core` — core health, contracts, role checks, pytest collection
+3. `make verify-release` — release-ready package и docs/runtime parity
+
+Стабильные артефакты релиза:
+
+- inventory artifact: `reports/repo-inventory/latest.json`
+- compatibility snapshot: `docs/reports/repo_state_snapshot.json`
+
+Валидатор готовности релиза ([validate_release_readiness.py](file:///Users/user/antigravity-core/scripts/validation/validate_release_readiness.py)) проверяет следующие критерии:
 
 1. **[  ] Тесты пройдены**: Все юнит и интеграционные тесты завершились успешно.
 2. **[  ] Чистота связей**: В документах релиза отсутствуют битые относительные или абсолютные ссылки.
-3. **[  ] Отсутствие дрейфа**: `README.md` и `AGENTS.md` полностью синхронизированы по версиям и счетчикам.
+3. **[  ] Отсутствие дрейфа**: release docs ссылаются на канонические root commands и реальные runtime artifacts.
 4. **[  ] Реестр рисков обновлен**: Все новые архитектурные изменения покрыты мерами по снижению рисков.
 5. **[  ] Контракты валидны**: Файлы конфигураций соответствуют JSON Schema.
 

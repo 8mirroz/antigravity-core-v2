@@ -9,8 +9,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-# System health
-python3 repos/packages/agent-os/scripts/swarmctl.py doctor
+# Canonical verification
+make doctor
+make verify-core
+make verify-release
 
 # Publish active skills to .agent/skills/
 python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills

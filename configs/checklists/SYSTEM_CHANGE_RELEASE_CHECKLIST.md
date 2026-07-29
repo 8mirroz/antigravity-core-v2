@@ -40,7 +40,9 @@
 - [ ] `python3 repos/packages/agent-os/scripts/skill_drift_validator.py --json`
 - [ ] `python3 repos/packages/agent-os/scripts/swarmctl.py triage "..."`
 - [ ] `python3 repos/packages/agent-os/scripts/swarmctl.py route "..."`
-- [ ] `python3 repos/packages/agent-os/scripts/swarmctl.py doctor` (expected warns/fails are documented)
+- [ ] `make doctor`
+- [ ] `make verify-core`
+- [ ] `make verify-release`
 - [ ] (Опционально) `python3 repos/packages/agent-os/scripts/memory_query_adapter.py --json freshness-check`
 
 ## 7. Docs & Communication

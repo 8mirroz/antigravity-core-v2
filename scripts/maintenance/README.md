@@ -11,7 +11,7 @@ make repo-doctor
 
 Или напрямую через Python:
 ```bash
-venv/bin/python3 scripts/maintenance/repo_doctor.py
+cd repos/packages/agent-os && uv run python ../../../scripts/maintenance/repo_doctor.py
 ```
 
 ## Проверки (Checkers)
@@ -27,7 +27,10 @@ venv/bin/python3 scripts/maintenance/repo_doctor.py
 Все правила и списки разрешенных файлов хранятся в:
 `configs/governance/repository_policy.yaml`
 
-Если вам нужно добавить новый файл в корень или изменить правила именования, обновите этот YAML файл.
+Если вам нужно добавить новый файл в корень, изменить lifecycle-класс или обновить external graph, синхронизируйте:
+
+- `configs/governance/repository_policy.yaml`
+- `configs/governance/repo_inventory_manifest.yaml`
 
 ## Интерпретация результатов
 

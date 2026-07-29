@@ -44,7 +44,7 @@ uv run pytest tests/test_agent_runtime_dispatch.py -v
 - Core docs present: README.md, CHANGELOG.md, CLAUDE.md, AGENTS.md, QWEN.md, RULES.md, TASK_ROUTING.md
 
 ### Notable
-- `DOCUMENTATION_AUDIT_REPORT.md` (802 KB) — comprehensive doc audit
+- `archive/reports/documentation-audit-report.md` (802 KB) — comprehensive doc audit
 - `AGENTIC_CI_DASHBOARD_*.md` — 2 historical dashboards
 - Vault symlinked to `/Users/user/antigravity-vault` ✅
 

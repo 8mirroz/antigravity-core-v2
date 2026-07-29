@@ -17,7 +17,7 @@ from typing import List, Dict, Tuple, Set
 import yaml
 
 # Configuration
-REPO_ROOT = Path("/Users/user/antigravity-core")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DOC_EXTENSIONS = {'.md', '.rst', '.txt'}
 IGNORE_DIRS = {'.git', '__pycache__', 'node_modules', '.agent', '.qwen'}
 
@@ -345,7 +345,7 @@ def main():
     report = generate_report(results)
     
     # Write report to file
-    report_path = REPO_ROOT / "DOCUMENTATION_AUDIT_REPORT.md"
+    report_path = REPO_ROOT / "archive" / "reports" / "documentation-audit-report.md"
     report_path.write_text(report, encoding='utf-8')
     print(f"Report written to: {report_path}")
     

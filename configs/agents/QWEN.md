@@ -135,7 +135,7 @@ npm run start --workspace=@modelcontextprotocol/server-filesystem
 python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills
 
 # Check system health
-python3 repos/packages/agent-os/scripts/swarmctl.py doctor
+make doctor
 ```
 
 ### Workflow Execution

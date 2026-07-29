@@ -23,7 +23,7 @@ python3 repos/packages/agent-os/scripts/swarmctl.py publish-skills
 
 3) Быстрая проверка целостности:
 ```bash
-python3 repos/packages/agent-os/scripts/swarmctl.py doctor
+make doctor
 ```
 
 ## Языковая политика

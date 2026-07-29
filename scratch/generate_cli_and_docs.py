@@ -75,6 +75,6 @@ for d in docs_op:
     write_md(base + f"docs/operating-manual/{d}.md", f"# {d}\n\nManual for {d}")
 
 write_md(base + "README.md", "# AetherForge OS\n\n1. Что такое AetherForge OS.\n2. Быстрый старт.\n3. Структура папок.")
-write_md(base + "AETHERFORGE.md", "# AetherForge OS Manifesto\n\nПринципы и правила.")
+write_md(base + "docs/internal/aetherforge.md", "# AetherForge OS Manifesto\n\nПринципы и правила.")
 
 print("Generated CLI, tests, docs.")

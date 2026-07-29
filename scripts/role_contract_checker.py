@@ -26,6 +26,8 @@ from typing import Any
 
 import yaml
 
+from _repo import detect_repo_root, resolve_from_repo_root
+
 
 @dataclass
 class ContractIssue:
@@ -56,10 +58,11 @@ class ComplianceResult:
     errors: int = 0
     warnings: int = 0
     infos: int = 0
+    missing_targets: list[str] = field(default_factory=list)
 
     @property
     def all_valid(self) -> bool:
-        return all(c.is_valid for c in self.contracts)
+        return not self.missing_targets and all(c.is_valid for c in self.contracts)
 
     def summary(self) -> str:
         lines = [
@@ -72,6 +75,8 @@ class ComplianceResult:
             f"(errors: {self.errors}, warnings: {self.warnings}, info: {self.infos})",
             "=" * 60,
         ]
+        for target in self.missing_targets:
+            lines.append(f"  ❌ Missing validation target: {target}")
         for report in self.contracts:
             status = "VALID" if report.is_valid else "INVALID"
             lines.append(f"\n  [{status}] {report.role} (v{report.version})")
@@ -222,12 +227,17 @@ def check_all_contracts(contracts_dir: Path) -> ComplianceResult:
     result = ComplianceResult()
 
     if not contracts_dir.exists():
-        print(f"Contracts directory not found: {contracts_dir}", file=sys.stderr)
+        result.missing_targets.append(str(contracts_dir))
+        return result
+
+    yaml_files = sorted(contracts_dir.glob("*.yaml"))
+    if not yaml_files:
+        result.missing_targets.append(str(contracts_dir))
         return result
 
     # First pass: collect all role names
     known_roles = {}
-    for yaml_file in sorted(contracts_dir.glob("*.yaml")):
+    for yaml_file in yaml_files:
         try:
             data = load_contract(yaml_file)
             role = data.get("role", yaml_file.stem)
@@ -236,7 +246,7 @@ def check_all_contracts(contracts_dir: Path) -> ComplianceResult:
             known_roles[yaml_file.stem] = str(yaml_file)
 
     # Second pass: validate each contract
-    for yaml_file in sorted(contracts_dir.glob("*.yaml")):
+    for yaml_file in yaml_files:
         report = check_contract(yaml_file, known_roles)
         result.contracts.append(report)
 
@@ -275,7 +285,8 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Output as JSON")
     args = parser.parse_args()
 
-    contracts_dir = Path(args.contracts)
+    repo_root = detect_repo_root(Path(__file__))
+    contracts_dir = resolve_from_repo_root(repo_root, args.contracts)
     result = check_all_contracts(contracts_dir)
 
     if args.json:
@@ -286,6 +297,7 @@ def main() -> int:
             "errors": result.errors,
             "warnings": result.warnings,
             "infos": result.infos,
+            "missing_targets": result.missing_targets,
             "contracts": [
                 {
                     "role": r.role,
@@ -303,6 +315,8 @@ def main() -> int:
     else:
         print(result.summary())
 
+    if result.missing_targets:
+        return 2
     return 0 if result.all_valid else 1
 
 
