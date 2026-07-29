@@ -12,7 +12,7 @@
 | **Количество Skills** | 78 |
 | **Количество Workflows** | 32 |
 | **Количество Ролей** | 7 |
-| **Количество ADR** | 13 |
+| **Количество ADR** | 14 |
 
 ## 🧠 Список Навыков (Skills)
 - `21st-agents-sdk`
@@ -148,6 +148,7 @@
 - [adr-008-two-layer-client-design-dna.md](file:///Users/user/antigravity-core/docs/adr/adr-008-two-layer-client-design-dna.md)
 - [adr-009-gass-phase-0.md](file:///Users/user/antigravity-core/docs/adr/adr-009-gass-phase-0.md)
 - [adr-009-read-only-research-gateway.md](file:///Users/user/antigravity-core/docs/adr/adr-009-read-only-research-gateway.md)
+- [adr-010-security-mesh-autonomy.md](file:///Users/user/antigravity-core/docs/adr/adr-010-security-mesh-autonomy.md)
 - [adr-agent-os-v2-2026-02-16.md](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)
 - [adr-index.md](file:///Users/user/antigravity-core/docs/adr/adr-index.md)
 - [adr-template.md](file:///Users/user/antigravity-core/docs/adr/adr-template.md)
@@ -162,17 +163,23 @@
 | `artifacts` | `archive` | `False` | `evidence-only` |
 | `audit` | `archive` | `False` | `legacy-frozen` |
 | `configs` | `core` | `True` | `runtime-canon` |
+| `design` | `core` | `True` | `validated-projection` |
 | `docs` | `core` | `True` | `validated-projection` |
+| `evals` | `core` | `True` | `runtime-canon` |
 | `explore` | `archive` | `False` | `research-frozen` |
 | `genesis` | `core` | `True` | `validated-projection` |
 | `hermes-suite` | `external` | `False` | `managed-external` |
+| `integrations` | `core` | `True` | `runtime-canon` |
 | `migration` | `archive` | `False` | `migration-evidence` |
+| `policies` | `core` | `True` | `runtime-canon` |
 | `project-packs` | `external` | `False` | `reference-library` |
 | `reports` | `archive` | `False` | `historical-output` |
 | `repos` | `core` | `True` | `runtime-canon` |
 | `runtime` | `core` | `True` | `runtime-canon` |
 | `sandbox` | `sandbox` | `False` | `non-canonical` |
+| `schemas` | `core` | `True` | `runtime-canon` |
 | `scratch` | `sandbox` | `False` | `non-canonical` |
 | `scripts` | `core` | `True` | `runtime-canon` |
 | `templates` | `sandbox` | `False` | `reference-only` |
 | `tests` | `core` | `True` | `runtime-canon` |
+| `ui` | `core` | `True` | `runtime-canon` |

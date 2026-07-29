@@ -127,7 +127,7 @@
     "reviewer",
     "routine_worker"
   ],
-  "adr_count": 13,
+  "adr_count": 14,
   "adrs": [
     "adr-001-routing-consolidation.md",
     "adr-002-bm25-over-hnsw.md",
@@ -139,6 +139,7 @@
     "adr-008-two-layer-client-design-dna.md",
     "adr-009-gass-phase-0.md",
     "adr-009-read-only-research-gateway.md",
+    "adr-010-security-mesh-autonomy.md",
     "adr-agent-os-v2-2026-02-16.md",
     "adr-index.md",
     "adr-template.md"
@@ -193,12 +194,28 @@
       "update_policy": "runtime-canon"
     },
     {
+      "path": "design",
+      "exists": true,
+      "class": "core",
+      "owner": "design-system",
+      "validate_in_core": true,
+      "update_policy": "validated-projection"
+    },
+    {
       "path": "docs",
       "exists": true,
       "class": "core",
       "owner": "governance",
       "validate_in_core": true,
       "update_policy": "validated-projection"
+    },
+    {
+      "path": "evals",
+      "exists": true,
+      "class": "core",
+      "owner": "quality",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
     },
     {
       "path": "explore",
@@ -225,12 +242,28 @@
       "update_policy": "managed-external"
     },
     {
+      "path": "integrations",
+      "exists": true,
+      "class": "core",
+      "owner": "integrations",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
       "path": "migration",
       "exists": true,
       "class": "archive",
       "owner": "governance",
       "validate_in_core": false,
       "update_policy": "migration-evidence"
+    },
+    {
+      "path": "policies",
+      "exists": true,
+      "class": "core",
+      "owner": "control-plane",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
     },
     {
       "path": "project-packs",
@@ -273,6 +306,14 @@
       "update_policy": "non-canonical"
     },
     {
+      "path": "schemas",
+      "exists": true,
+      "class": "core",
+      "owner": "control-plane",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
       "path": "scratch",
       "exists": true,
       "class": "sandbox",
@@ -301,6 +342,14 @@
       "exists": true,
       "class": "core",
       "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "ui",
+      "exists": true,
+      "class": "core",
+      "owner": "design-system",
       "validate_in_core": true,
       "update_policy": "runtime-canon"
     }
