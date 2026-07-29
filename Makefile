@@ -69,7 +69,7 @@ inventory:
 verify-core:
 	@echo "→ Running canonical core verification..."
 	@$(MAKE) doctor
-	@cd $(AGENT_OS) && uv run pytest tests/ --collect-only -q
+	@cd $(AGENT_OS) && uv run --with pytest python -m pytest tests/ --collect-only -q
 
 verify-release:
 	@echo "→ Running canonical release verification..."
