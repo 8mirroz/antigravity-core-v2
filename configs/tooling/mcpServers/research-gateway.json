@@ -1,0 +1,15 @@
+{
+  "research-gateway": {
+    "description": "Policy-enforced read-only Scrapling research gateway",
+    "command": "${ANTIGRAVITY_ROOT}/repos/mcp/research-gateway/.venv/bin/antigravity-research-gateway",
+    "args": [],
+    "env": {
+      "RESEARCH_GATEWAY_POLICY_PATH": "${ANTIGRAVITY_ROOT}/configs/tooling/research_gateway_policy.yaml",
+      "RESEARCH_GATEWAY_POLICY_PROFILE": "official-and-github"
+    },
+    "tools": [
+      "web_extract",
+      "web_crawl"
+    ]
+  }
+}

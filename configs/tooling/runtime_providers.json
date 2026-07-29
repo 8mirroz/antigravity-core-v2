@@ -143,6 +143,46 @@
         "local"
       ]
     },
+    "deerflow_research": {
+      "enabled": false,
+      "type": "builtin",
+      "env_flag": "ENABLE_DEERFLOW_RESEARCH",
+      "fallback_chain": [
+        "agent_os_python"
+      ],
+      "capabilities": [
+        "read_only_research",
+        "structured_handoff"
+      ],
+      "autonomy_level": "approval_only",
+      "background_jobs_supported": false,
+      "approval_gates": [
+        "external",
+        "privacy_sensitive",
+        "irreversible"
+      ],
+      "resource_limits": {
+        "timeout_seconds": 1500,
+        "max_memory_mb": 1024
+      },
+      "network_policy": "research-web-readonly",
+      "max_chain_length": 1,
+      "max_iterations": 1,
+      "max_cost_usd_per_run": 0.1,
+      "stop_conditions": [
+        "user_stop",
+        "admin_stop",
+        "safety_stop",
+        "budget_stop"
+      ],
+      "supported_task_types": [
+        "T5"
+      ],
+      "supported_channels": [
+        "cli"
+      ],
+      "_disabled_reason": "Staging-only provider; requires reviewed transport adapter and explicit feature flag."
+    },
     "mlx_lm": {
       "enabled": true,
       "type": "builtin",

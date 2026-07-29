@@ -49,6 +49,23 @@ checks:
     expected:
       - "errors == 0"
 
+  mcp_research_gateway_handshake:
+    description: "Test the read-only research gateway MCP handshake and tool discovery"
+    command: "repos/packages/agent-os/.venv/bin/python scripts/mcp_test_harness.py --server 'repos/mcp/research-gateway/.venv/bin/antigravity-research-gateway' --timeout 30"
+    timeout_seconds: 60
+    interval_minutes: 15
+    expected:
+      - "handshake_pass == true"
+      - "tool_discovery_pass == true"
+
+  mcp_research_gateway_security:
+    description: "Verify the research gateway rejects private and non-allowlisted targets"
+    command: "repos/packages/agent-os/.venv/bin/python scripts/research_gateway_security_tests.py --server 'repos/mcp/research-gateway/.venv/bin/antigravity-research-gateway'"
+    timeout_seconds: 60
+    interval_minutes: 60
+    expected:
+      - "errors == 0"
+
   # ── Agent OS ──────────────────────────────────────────────
   agent_os_collection:
     description: "Check Agent OS test collection errors"

@@ -74,6 +74,20 @@ class SecurityPolicy:
             if not network_policy_name:
                 issues.append(f"runtime profile '{profile_name or 'default'}' requires a network_policy")
 
+        if provider_name == "deerflow_research":
+            if workspace_scope != "read_only":
+                issues.append(f"runtime profile '{profile_name or 'default'}' must use read_only scope for DeerFlow research")
+            allowed_research_tools = {"memory_read", "research_web_read"}
+            if not tool_allowlist or not set(tool_allowlist).issubset(allowed_research_tools):
+                issues.append(f"runtime profile '{profile_name or 'default'}' may only use memory_read and research_web_read")
+            mcp_profiles = self._as_list(profile_data.get("mcp_profiles"))
+            if set(mcp_profiles) != {"data-scraping"}:
+                issues.append(f"runtime profile '{profile_name or 'default'}' must use only the data-scraping MCP profile")
+            if network_policy_name != "research-web-readonly":
+                issues.append(f"runtime profile '{profile_name or 'default'}' must use research-web-readonly network policy")
+            if channel != "cli" or profile_data.get("scheduler_profile") or profile_data.get("background_profile"):
+                issues.append(f"runtime profile '{profile_name or 'default'}' may not enable background scheduling")
+
         if channel in {"telegram", "edge"} and not profile_data.get("budget_profile"):
             issues.append(f"runtime profile '{profile_name or 'default'}' requires a budget_profile for {channel}")
 
