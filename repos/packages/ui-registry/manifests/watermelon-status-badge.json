@@ -1,0 +1,8 @@
+{
+  "component_id": "watermelon-status-badge",
+  "source_registry": "watermelon-ui",
+  "status": "BLOCKED",
+  "license": {"spdx": "MIT", "url": "https://github.com/WatermelonCorp/watermellon-registry/blob/main/LICENSE", "attribution": "Pending immutable upstream capture."},
+  "provenance": {"original_url": "https://github.com/WatermelonCorp/watermellon-registry/blob/main/src/components/ui/badge.tsx", "upstream_commit": "", "content_sha256": "", "captured_at": "2026-07-29T00:00:00Z"},
+  "validation": {"token_coverage": 0, "network_calls": false, "a11y": "PENDING", "typecheck": "PENDING", "unit_tests": "PENDING"}
+}

@@ -3,6 +3,22 @@
 # Do not edit manually. Run registry linter to regenerate.
 
 agents:
+  - id: design-ui-researcher
+    path: agents/design/design-ui-researcher.md
+    status: active
+    category: design
+  - id: design-ui-component-scout
+    path: agents/design/design-ui-component-scout.md
+    status: active
+    category: design
+  - id: execution-ui-importer
+    path: agents/execution/execution-ui-importer.md
+    status: active
+    category: execution
+  - id: review-ui-supply-chain
+    path: agents/review/review-ui-supply-chain.md
+    status: active
+    category: review
   # === core ===
   - id: core-orchestrator
     path: agents/core/core-orchestrator.md

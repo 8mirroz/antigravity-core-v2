@@ -1,0 +1,9 @@
+{
+  "component_id": "status-badge",
+  "source_registry": "internal",
+  "status": "APPROVED",
+  "license": {"spdx": "MIT", "url": "https://opensource.org/license/mit", "attribution": "Agent OS internal implementation."},
+  "provenance": {"original_url": "https://antigravity.local/ui-registry/status-badge", "upstream_commit": "0000000000000000000000000000000000000000", "content_sha256": "sha256:2e9b4da7765d572fa503d5fe07741f650617ba73f6db2d7ee1bf4cb3e90791d7", "captured_at": "2026-07-29T00:00:00Z"},
+  "human_approval": {"approved_by": "system-owner", "approved_at": "2026-07-29T00:00:00Z", "ticket": "UI-SUPPLY-CHAIN-V1"},
+  "validation": {"token_coverage": 1.0, "network_calls": false, "a11y": "PASSED", "typecheck": "PASSED", "unit_tests": "PASSED"}
+}

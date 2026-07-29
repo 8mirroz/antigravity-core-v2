@@ -1,0 +1,4 @@
+profile: fubot-ops
+references: []
+status: local_only
+note: External reference snapshots require research-gateway evidence and full SHA-256 before being added.

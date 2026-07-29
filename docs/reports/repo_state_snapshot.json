@@ -1,7 +1,7 @@
 {
   "manifest_version": "2026-07-13",
   "canon": "runtime-first",
-  "skills_count": 73,
+  "skills_count": 78,
   "skills": [
     "21st-agents-sdk",
     "21st-magic-mcp",
@@ -37,18 +37,23 @@
     "gsap-timeline",
     "gsap-utils",
     "idea-refine",
+    "import-ui-component",
     "incremental-implementation",
     "interview-me",
     "lm-studio-subagent-delegation",
     "lottie-pipeline",
     "memfree-engine",
     "observability-and-instrumentation",
+    "orchestrate-ui-supply-chain",
     "performance-optimization",
     "planning-and-task-breakdown",
     "prd-to-plan",
     "react-doctor-analyzer",
     "receiving-code-review",
     "requesting-code-review",
+    "research-ui-references",
+    "review-ui-component",
+    "scout-ui-components",
     "security-and-hardening",
     "shipping-and-launch",
     "source-driven-development",
@@ -122,7 +127,7 @@
     "reviewer",
     "routine_worker"
   ],
-  "adr_count": 12,
+  "adr_count": 13,
   "adrs": [
     "adr-001-routing-consolidation.md",
     "adr-002-bm25-over-hnsw.md",
@@ -133,6 +138,7 @@
     "adr-007-subagent-runtime-parity.md",
     "adr-008-two-layer-client-design-dna.md",
     "adr-009-gass-phase-0.md",
+    "adr-009-read-only-research-gateway.md",
     "adr-agent-os-v2-2026-02-16.md",
     "adr-index.md",
     "adr-template.md"
@@ -338,7 +344,7 @@
     },
     {
       "path": "repos/packages/external",
-      "exists": true,
+      "exists": false,
       "decision": "managed_external",
       "class": "external",
       "owner": "integrations",
@@ -347,7 +353,7 @@
     },
     {
       "path": "repos/packages/vendor",
-      "exists": true,
+      "exists": false,
       "decision": "managed_external",
       "class": "external",
       "owner": "integrations",
@@ -419,7 +425,7 @@
     },
     {
       "path": "sandbox/importers/repos",
-      "exists": true,
+      "exists": false,
       "decision": "sandbox_reference",
       "class": "sandbox",
       "owner": "experiments",

@@ -1,0 +1,30 @@
+version: "1.1.0"
+sources:
+  - id: refero-styles
+    status: REVIEWED
+    role: reference_readonly
+    host: styles.refero.design
+    access: research_gateway_only
+  - id: cult-ui
+    status: REVIEWED
+    role: component_donor
+    license: MIT
+    repository: https://github.com/nolly-studio/cult-ui
+  - id: watermelon-ui
+    status: REVIEWED
+    role: component_donor
+    license: MIT
+    repository: https://github.com/WatermelonCorp/watermellon-registry
+  - id: ai-sdk-agents
+    status: REVIEWED
+    role: pattern_reference
+    import_requires_per_item_license_review: true
+  - id: skiper-ui
+    status: QUARANTINED
+    reason: license_evidence_required
+  - id: ali-imam-ui
+    status: QUARANTINED
+    reason: license_evidence_required
+  - id: vibecode-sandbox
+    status: DISABLED
+    reason: untrusted_external

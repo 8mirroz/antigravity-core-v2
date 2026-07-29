@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Supply Chain"
+  short_description: "Govern governed UI component work"
+  default_prompt: "Govern governed UI component work"

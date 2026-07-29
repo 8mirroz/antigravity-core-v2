@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Component Scout"
+  short_description: "Evaluate component donors and provenance"
+  default_prompt: "Evaluate component donors and provenance"

@@ -1,18 +1,43 @@
 version: agent-os-v2
 skills:
+- name: orchestrate-ui-supply-chain
+  source: configs/skills/orchestrate-ui-supply-chain
+  sha256: 550656fdd334b25d1526bce269cc655e74231ba56f13625a577a5f222c1a2436
+  version: local
+  priority: 5
+- name: research-ui-references
+  source: configs/skills/research-ui-references
+  sha256: 61ec0d2645bd4d06f15cea2370090dd3353e032207137600a041047ccd07d8a2
+  version: local
+  priority: 5
+- name: scout-ui-components
+  source: configs/skills/scout-ui-components
+  sha256: 1c8debf2852c18d467f57b1f1733a7f010dff921db70f535fb925acdc9d7b835
+  version: local
+  priority: 5
+- name: import-ui-component
+  source: configs/skills/import-ui-component
+  sha256: 7d79473ba9f573133f90985d1768da10f4514df3436d954ed0469945be06ce9c
+  version: local
+  priority: 5
+- name: review-ui-component
+  source: configs/skills/review-ui-component
+  sha256: 6dd1a3fa60eb65377329e3eefb402a025082b1782a8a82471e747ca9e725db13
+  version: local
+  priority: 5
 - name: design-system-architect
   source: configs/skills/design-system-architect
-  sha256: e0ed65bd867a11655dec8c02fca59fb37fd5e8bcee1a7f10e1eb0b5d74c29ea4
+  sha256: 26531a788e7967871b75bb4cdfb41dcedd4997f5ff8cebf466bf8cd94aee8239
   version: local
   priority: 5
 - name: ui-premium
   source: configs/skills/ui-premium
-  sha256: 0e67fadbacb68dbf20e0dceccd8ce24e99ee869fb31f2d36e9da203c5bac2bcd
+  sha256: 0237cfee7b85e23c191bea72f1b1e7db039986ea60b98d8ac1de59d273f49ac9
   version: local
   priority: 5
 - name: visual-intelligence
   source: configs/skills/visual-intelligence
-  sha256: 27ee9a9bb8c182716a59e8f7eddcf51c7998e7a0742d38474edc5d2d5f7aa9bb
+  sha256: ef96efd4ce1f053965fe0ceeadada768a314b4f6018223417dbd0a20b9002637
   version: local
   priority: 5
 - name: 21st-magic-mcp

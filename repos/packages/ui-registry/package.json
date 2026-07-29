@@ -1,0 +1,9 @@
+{
+  "name": "@antigravity/ui-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {"./status-badge": "./src/status-badge.tsx"},
+  "peerDependencies": {"react": ">=18"},
+  "scripts": {"typecheck": "tsc --noEmit", "test": "node --test tests/*.test.mjs"}
+}

@@ -44,7 +44,7 @@ OPTIONAL_EXTERNAL_ROUTING_SKILLS = {
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def list_agent_skills(root: Path) -> set[str]:

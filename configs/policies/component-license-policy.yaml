@@ -1,0 +1,13 @@
+version: "1.1.0"
+policy_id: component-license-policy
+allowed_spdx: [MIT, Apache-2.0, BSD-3-Clause, CC-BY-4.0]
+prohibited_spdx: [GPL-3.0, AGPL-3.0, Proprietary, Commercial-Closed]
+requirements:
+  - original_repository_url
+  - upstream_commit
+  - full_content_sha256
+  - license_url
+  - attribution_notice
+  - dependency_audit
+  - no_external_analytics
+  - no_external_network_calls

@@ -83,6 +83,14 @@ checks:
     expected:
       - "exit_code == 0"
       - "failed == 0"
+  ui_supply_chain_integrity:
+    description: "Validate locked UI sources and local component manifests"
+    command: "repos/packages/agent-os/.venv/bin/python scripts/validation/validate_ui_supply_chain.py --offline --json"
+    timeout_seconds: 30
+    interval_minutes: 1440
+    expected:
+      - "exit_code == 0"
+      - "valid == true"
 
   # ── Role Contracts ────────────────────────────────────────
   role_contract_compliance:

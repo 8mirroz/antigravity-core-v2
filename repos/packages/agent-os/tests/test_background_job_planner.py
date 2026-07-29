@@ -39,6 +39,15 @@ class TestBackgroundJobPlanner(unittest.TestCase):
         self.assertIn("read-only harness gardening sweep", objective)
         self.assertIn("agent-os", objective)
 
+    def test_build_background_objective_is_read_only_for_ui_drift(self) -> None:
+        objective = build_background_objective(
+            "ui_source_drift_scan",
+            route_decision={"persona_id": "agent-os"},
+            selected_mode="analysis",
+        )
+        self.assertIn("read-only", objective)
+        self.assertIn("does not modify", objective)
+
 
 if __name__ == "__main__":
     unittest.main()

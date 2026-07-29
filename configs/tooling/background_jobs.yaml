@@ -89,6 +89,19 @@ jobs:
     staleness_minutes: 1440
     budget_profile: "operator-standard"
     mode: "diagnostic_only"
+  ui_source_drift_scan:
+    cadence_minutes: 10080
+    daily_cap: 1
+    retry_limit: 1
+    concurrency_limit: 1
+    quiet_hours: "00:00-00:00"
+    stop_condition: "manual_stop"
+    escalation_rule: "queue_review"
+    user_suppressible: false
+    staleness_minutes: 10080
+    budget_profile: "operator-standard"
+    mode: "diagnostic_only"
+    feature_flag: "ENABLE_UI_SOURCE_DRIFT_SCAN"
   auto_update_cycle:
     cadence_minutes: 60
     daily_cap: 24

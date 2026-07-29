@@ -4,6 +4,11 @@
 `.agent/skills/` публикуется из этого файла командой `swarmctl publish-skills`.
 
 ## Domain (10)
+- `configs/skills/orchestrate-ui-supply-chain`
+- `configs/skills/research-ui-references`
+- `configs/skills/scout-ui-components`
+- `configs/skills/import-ui-component`
+- `configs/skills/review-ui-component`
 - `configs/skills/design-system-architect`
 - `configs/skills/ui-premium`
 - `configs/skills/visual-intelligence`

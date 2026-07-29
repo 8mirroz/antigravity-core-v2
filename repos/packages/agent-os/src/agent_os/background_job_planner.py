@@ -39,4 +39,6 @@ def build_background_objective(job_type: str, *, route_decision: dict[str, Any],
         return f"Follow up on pending tasks for {persona_id} and surface the highest-value next step."
     if job_type == "harness_gardening":
         return f"Run a read-only harness gardening sweep for {persona_id} and refresh benchmark/harness evidence."
+    if job_type == "ui_source_drift_scan":
+        return f"Run a read-only UI source drift scan for {persona_id}; report changes and does not modify locks, status, code, memory, or PRs."
     return f"Execute bounded background job '{job_type}' for {persona_id}."

@@ -193,15 +193,22 @@ def _normalize_event_row(event_type: str, payload: dict[str, Any]) -> dict[str, 
     return row
 
 
-def emit_event(event_type: str, payload: dict[str, Any]) -> None:
-    trace_path = os.getenv("AGENT_OS_TRACE_FILE")
-    if not trace_path:
-        trace_path = str(Path("logs") / "agent_traces.jsonl")
+def _resolve_trace_path(trace_path: str | None) -> Path:
+    """Resolve trace output without allowing a broken workspace symlink to crash a run."""
+    if trace_path:
+        path = Path(trace_path)
+        return path if path.is_absolute() else Path.cwd() / path
+    preferred = Path.cwd() / "logs" / "agent_traces.jsonl"
+    if preferred.parent.is_dir():
+        return preferred
+    if os.path.lexists(preferred.parent):
+        return Path.cwd() / ".agent" / "runtime" / "logs" / "agent_traces.jsonl"
+    return preferred
 
+
+def emit_event(event_type: str, payload: dict[str, Any]) -> None:
     row = _normalize_event_row(event_type, payload)
-    path = Path(trace_path)
-    if not path.is_absolute():
-        path = Path.cwd() / path
+    path = _resolve_trace_path(os.getenv("AGENT_OS_TRACE_FILE"))
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")

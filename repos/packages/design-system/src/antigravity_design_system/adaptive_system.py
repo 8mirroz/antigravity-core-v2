@@ -13,11 +13,9 @@ Sources (Priority Order):
 Fallback: When Stitch quota < 80%, switch to alternatives.
 """
 
-import asyncio
-import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List, Any, Optional
-from .pinterest_client import PinterestClient
 
 
 @dataclass
@@ -54,30 +52,16 @@ class DesignOutput:
 
 class AdaptiveDesignSystem:
     """
-    Aggregates design patterns from:
-    - https://stitch.withgoogle.com/ (PRIMARY, Material Design 3.0)
-    - https://21st.dev/community/components (via MCP magic-21st)
-    - https://magicui.design/ (via MCP magic-ui)
-    - Pinterest board (custom integration)
-    
-    Fallback Logic: Stitch → 21st.dev + MagicUI → Pinterest
-    Threshold: When Stitch quota < 20%, switch to fallback
+    Uses only local locked design profiles. External discovery belongs to the
+    policy-enforced research gateway and is never performed by this package.
     """
     
     STITCH_FALLBACK_THRESHOLD = 0.8  # 80% remaining quota triggers fallback
     
     def __init__(self):
-        self.stitch_api_key = os.getenv("STITCH_API_KEY")
-        self.stitch_quota_remaining = 1.0  # 100% initially
-        self.sources = {
-            "stitch": "https://stitch.withgoogle.com",
-            "21st": "https://21st.dev",
-            "magicui": "https://magicui.design",
-            "pinterest": "https://ru.pinterest.com/deushareAI/"
-        }
+        self.sources = {"local_locked": "repos/packages/design-system/profiles"}
         self.cache: Dict[str, Any] = {}
-        self._active_source = "stitch" if self.stitch_api_key else "21st"
-        self.pinterest_client = PinterestClient()
+        self._active_source = "local_locked"
     
     async def generate(
         self,
@@ -107,7 +91,7 @@ class AdaptiveDesignSystem:
         if platforms is None:
             platforms = ["web"]
         
-        # Step 1: Fetch components (parallel)
+        # Step 1: Read local locked component metadata only.
         components = await self._fetch_all_components(product_type)
         
         # Step 2: Extract tokens
@@ -131,70 +115,13 @@ class AdaptiveDesignSystem:
         )
     
     async def _fetch_all_components(self, product_type: str) -> Dict[str, List[Dict]]:
-        """Parallel fetch from all design sources."""
-        # In production, these would be actual API calls or MCP tool calls
-        tasks = [
-            self._fetch_stitch_components(product_type),
-            self._fetch_21st_components(product_type),
-            self._fetch_magicui_components(product_type),
-            self._fetch_pinterest_inspiration()
-        ]
-        
-        results = await asyncio.gather(*tasks)
-        
-        return {
-            "stitch": results[0],
-            "21st": results[1],
-            "magicui": results[2],
-            "pinterest": results[3]
-        }
-    
-    async def _fetch_stitch_components(self, product_type: str) -> List[Dict]:
-        """Fetch from Google Stitch (Material Design 3.0)."""
-        if self.stitch_api_key:
-            try:
-                # Actual integration point if API was public/documented
-                # print(f"   🧵 Fetching Stitch components for {product_type}...")
-                pass 
-            except Exception as e:
-                print(f"⚠️ Stitch API error: {e}")
-        
-        return [
-            {"name": "Button", "variants": ["filled", "outlined", "text"]},
-            {"name": "Card", "variants": ["elevated", "filled", "outlined"]},
-            {"name": "TextField", "variants": ["filled", "outlined"]}
-        ]
-    
-    async def _fetch_21st_components(self, product_type: str) -> List[Dict]:
-        """Fetch from 21st.dev via MCP magic-21st."""
-        api_key = os.getenv("MAGIC21ST_API_KEY")
-        if api_key:
-            try:
-                # print(f"   ✨ Fetching 21st.dev components for {product_type}...")
-                pass
-            except Exception as e:
-                print(f"⚠️ 21st.dev API error: {e}")
-
-        # Fallback simulation
-        return [
-            {"name": "HeroSection", "source": "21st", "variant": "modern", "url": "https://21st.dev/s/hero-1"},
-            {"name": "FeatureGrid", "source": "21st", "variant": "bento", "url": "https://21st.dev/s/features-2"},
-            {"name": "Navbar", "source": "21st", "variant": "glass", "url": "https://21st.dev/s/nav-3"}
-        ]
-    
-    async def _fetch_magicui_components(self, product_type: str) -> List[Dict]:
-        """Fetch from MagicUI via MCP magic-ui."""
-        # This simulates an MCP call: mcp.call("magic-ui", "getAllComponents")
-        return [
-            {"name": "ConfettiButton", "source": "magicui", "effect": "confetti"},
-            {"name": "BlurInText", "source": "magicui", "effect": "blur"},
-            {"name": "Dock", "source": "magicui", "effect": "floating"}
-        ]
-    
-    async def _fetch_pinterest_inspiration(self) -> List[Dict]:
-        """Fetch from Pinterest board."""
-        board_id = os.getenv("PINTEREST_BOARD_ID")
-        return self.pinterest_client.get_inspiration_tokens(board_id)
+        """Read only local profile locks; absence is explicit degraded mode."""
+        profiles = Path(__file__).resolve().parents[2] / "profiles"
+        records: list[dict[str, Any]] = []
+        if profiles.exists():
+            for lock in profiles.glob("*/sources.lock.yaml"):
+                records.append({"name": lock.parent.name, "source": "local_locked", "lock": str(lock)})
+        return {"local_locked": records}
     
     def _extract_design_tokens(
         self,
@@ -293,17 +220,6 @@ class AdaptiveDesignSystem:
         
         preset = style_presets.get(style, style_presets["modern-minimal"])
         
-        # Override with inspiration from components (e.g. Pinterest)
-        pinterest_inspiration = components.get("pinterest")
-        if pinterest_inspiration:
-            for item in pinterest_inspiration:
-                if item.get("type") == "color_palette":
-                    colors = item.get("colors", [])
-                    if len(colors) >= 3:
-                        preset["colors"]["primary"] = colors[0]
-                        preset["colors"]["secondary"] = colors[1]
-                        preset["colors"]["accent"] = colors[2]
-
         # Override with manual inspiration if provided
         if inspiration:
             if isinstance(inspiration, dict) and "colors" in inspiration:

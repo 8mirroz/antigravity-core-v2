@@ -3,6 +3,13 @@
 # Do not edit manually. Run registry linter to regenerate.
 
 workflows:
+  - id: ui-supply-chain-to-approved-component
+    path: workflows/ui-supply-chain-to-approved-component.yaml
+    category: ui_governance
+    tier: [C3, C4]
+    status: active
+    stages: 5
+    agents: [design-ui-researcher, design-ui-component-scout, execution-ui-importer, review-ui-supply-chain]
   - id: fast-path-to-completion
     path: workflows/path-fast.yaml
     category: execution

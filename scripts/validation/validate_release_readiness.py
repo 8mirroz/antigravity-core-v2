@@ -9,6 +9,7 @@ Antigravity Core — Release Readiness Validator
 import os
 import sys
 import subprocess
+from pathlib import Path
 
 WORKSPACE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -28,6 +29,17 @@ def validate_release_doc_contract():
     with open(release_doc, "r", encoding="utf-8") as f:
         content = f.read()
     return [command for command in required_commands if command not in content]
+
+
+def resolve_verdict_output_dir(workspace_root: str) -> tuple[str, str | None]:
+    """Return a writable verdict directory without following a broken output link."""
+    preferred = Path(workspace_root) / "outputs"
+    if preferred.is_dir():
+        return str(preferred), None
+    if os.path.lexists(preferred):
+        fallback = Path(workspace_root) / "reports" / "release-readiness"
+        return str(fallback), f"outputs is not a usable directory; using {fallback}"
+    return str(preferred), None
 
 def main():
     print("🚦 Оценка готовности системы к релизу...")
@@ -100,7 +112,9 @@ def main():
         "yellow_flags": yellow_flags,
     }
 
-    out_dir = os.path.join(WORKSPACE_ROOT, "outputs")
+    out_dir, output_warning = resolve_verdict_output_dir(WORKSPACE_ROOT)
+    if output_warning:
+        print(f"ℹ️ {output_warning}")
     os.makedirs(out_dir, exist_ok=True)
     verdict_path = os.path.join(out_dir, "release_verdict.json")
     try:

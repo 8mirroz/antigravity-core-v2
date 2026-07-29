@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Component Review"
+  short_description: "Validate UI component provenance and quality"
+  default_prompt: "Validate UI component provenance and quality"

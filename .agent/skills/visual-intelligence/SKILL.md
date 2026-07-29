@@ -38,3 +38,5 @@ python3 configs/skills/visual-intelligence/scripts/scan_pinterest.py --url "..."
 Used by:
 - `design-system-architect` (to seed the generator)
 - `ui-premium` (for inspiration)
+
+Visual output is inspiration only. It cannot establish provenance, license, component approval, or a locked source snapshot.
