@@ -17,3 +17,6 @@ This wiki layer stores derived markdown knowledge for Antigravity Core. Raw sour
 - `_comparisons/` for tradeoff analysis.
 - `_projects/` for project state.
 - `_logs/` for maintenance records.
+
+## Security
+- `_concepts/aetherforge-security-mesh.md` — policy-bound scanner autonomy and phase guide.

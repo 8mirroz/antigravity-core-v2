@@ -70,6 +70,28 @@
         "background_queue"
       ],
       "description": "Low-cost lightweight profile for simple tasks (provider-agnostic)."
+    },
+    "security-mesh-local": {
+      "channel": "cli",
+      "persona_id": "security",
+      "persona_version": "security-mesh-v1",
+      "memory_policy": "runtime-default",
+      "autonomy_mode": "bounded_initiative",
+      "approval_policy": "operator-standard",
+      "background_profile": "worker-maintenance",
+      "scheduler_profile": "local-dev",
+      "operator_visibility": "approval_summary",
+      "cost_budget_usd": 0.01,
+      "max_actions": 1,
+      "proof_required": true,
+      "budget_profile": "operator-standard",
+      "network_policy": "no-external-network",
+      "workspace_scope": "workspace_only",
+      "tool_allowlist": [
+        "security_mesh_plan",
+        "security_mesh_run_static"
+      ],
+      "description": "Offline, read-only baseline security scans for registered targets. Dynamic and pentest phases require separate approval."
     }
   }
 }
