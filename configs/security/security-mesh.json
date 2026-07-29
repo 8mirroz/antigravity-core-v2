@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "targets": {
+    "antigravity-core": {
+      "description": "Antigravity Core control plane",
+      "source_roots": ["configs", "repos/packages/agent-os"],
+      "allowed_phases": ["static_pr", "staging_api", "ai_red_team", "authorized_pentest"]
+    }
+  },
+  "phases": {
+    "static_pr": {
+      "scanner_ids": ["gitleaks", "semgrep", "osv-scanner", "trivy"],
+      "approval_required": false,
+      "purpose": "Read-only source, dependency, and configuration checks for a registered source root."
+    },
+    "staging_api": {
+      "scanner_ids": ["nuclei"],
+      "approval_required": true,
+      "purpose": "Authorized scan of a registered staging API target."
+    },
+    "ai_red_team": {
+      "scanner_ids": ["garak", "pyrit"],
+      "approval_required": true,
+      "purpose": "Authorized adversarial testing against synthetic data and a dedicated AI test endpoint."
+    },
+    "authorized_pentest": {
+      "scanner_ids": ["strix", "burp-mcp"],
+      "approval_required": true,
+      "human_supervision_required": true,
+      "purpose": "Human-supervised assessment in an isolated environment only."
+    }
+  },
+  "scanners": {
+    "gitleaks": {"executable": "gitleaks", "autonomy": "autonomous", "mode": "read_only"},
+    "semgrep": {"executable": "semgrep", "autonomy": "autonomous", "mode": "read_only"},
+    "osv-scanner": {"executable": "osv-scanner", "autonomy": "autonomous", "mode": "read_only"},
+    "trivy": {"executable": "trivy", "autonomy": "autonomous", "mode": "read_only"},
+    "nuclei": {"executable": "nuclei", "autonomy": "approval_required", "mode": "network"},
+    "garak": {"executable": "garak", "autonomy": "approval_required", "mode": "network"},
+    "pyrit": {"executable": "pyrit", "autonomy": "approval_required", "mode": "network"},
+    "strix": {"executable": "strix", "autonomy": "human_supervised", "mode": "network"},
+    "burp-mcp": {"executable": "burp-mcp", "autonomy": "human_supervised", "mode": "network"}
+  }
+}

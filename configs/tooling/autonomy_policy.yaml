@@ -65,6 +65,10 @@ action_type_map:
   plan_reprioritization: execute_low_risk
   privacy_sensitive_export: never_autonomous
   research_refresh: execute_low_risk
+  security_baseline_scan: execute_low_risk
+  security_dynamic_scan: execute_gated
+  security_pentest: execute_gated
+  security_policy_change: never_autonomous
   rhythm_check_in: execute_low_risk
   source_governance_audit: propose
   self_reflection: execute_low_risk

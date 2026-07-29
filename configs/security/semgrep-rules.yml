@@ -1,0 +1,12 @@
+rules:
+  - id: python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "Do not execute shell=True with a dynamically constructed command."
+    patterns:
+      - pattern: subprocess.run(..., shell=True, ...)
+  - id: python-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: "Use yaml.safe_load for untrusted YAML."
+    pattern: yaml.load(...)

@@ -95,7 +95,7 @@
       "command": "qmd",
       "collection": "antigravity-wiki-core",
       "paths": [
-        "repos/data/knowledge/wiki-core/wiki"
+        "repos/data/knowledge/knowledge/wiki-core/wiki"
       ],
       "feature_flag": "ENABLE_QMD_WIKI_CORE",
       "fallback_backend": "tfidf"

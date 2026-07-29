@@ -5,6 +5,8 @@ allowed_tools:
   background_queue: "workspace_only"
   goal_stack: "workspace_only"
   research_web_read: "read_only"
+  security_mesh_plan: "workspace_only"
+  security_mesh_run_static: "workspace_only"
 profiles:
   companion-safe:
     allowed_tools:

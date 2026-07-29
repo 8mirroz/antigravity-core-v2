@@ -2,13 +2,13 @@ version: "1.0"
 enabled: true
 
 paths:
-  root: "repos/data/knowledge/wiki-core"
-  raw: "repos/data/knowledge/wiki-core/raw"
-  wiki: "repos/data/knowledge/wiki-core/wiki"
-  manifests: "repos/data/knowledge/wiki-core/manifests"
-  skills: "repos/data/knowledge/wiki-core/.skills"
+  root: "repos/data/knowledge/knowledge/wiki-core"
+  raw: "repos/data/knowledge/knowledge/wiki-core/raw"
+  wiki: "repos/data/knowledge/knowledge/wiki-core/wiki"
+  manifests: "repos/data/knowledge/knowledge/wiki-core/manifests"
+  skills: "repos/data/knowledge/knowledge/wiki-core/.skills"
   local_skill_target: ".agent/skills"
-  search: "repos/data/knowledge/wiki-core/search/qmd"
+  search: "repos/data/knowledge/knowledge/wiki-core/search/qmd"
 
 search:
   primary_backend: "tfidf"

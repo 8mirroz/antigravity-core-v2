@@ -17,6 +17,7 @@
 | **[[ADR-007]](file:///Users/user/antigravity-core/docs/adr/adr-007-subagent-runtime-parity.md)** | Parent/Child Subagent Runtime Parity | 🟡 Proposed | 2026-07-26 | Фиксирует разрыв между текущими handoff/policy слоями и полноценным runtime делегации; вводит target contract для child tasks, capability filtering, worktree isolation и resumable sessions. |
 | **[[ADR-008]](file:///Users/user/antigravity-core/docs/adr/adr-008-two-layer-client-design-dna.md)** | Двухслойная Client Design DNA | 🟢 Accepted | 2026-07-29 | Введение двухслойного контура (baseline + decisions) для клиентских проектов и CLI `agds-dna`. |
 | **[[ADR-009]](file:///Users/user/antigravity-core/docs/adr/adr-009-read-only-research-gateway.md)** | Read-Only Research Gateway | 🟢 Accepted | 2026-07-29 | Scrapling доступен только через внутренний policy-enforced MCP gateway; DeerFlow остаётся выключенным staging provider. |
+| **[[ADR-010]](file:///Users/user/antigravity-core/docs/adr/adr-010-security-mesh-autonomy.md)** | Ограниченная автономность Security Mesh | 🟢 Accepted | 2026-07-29 | Автономные offline baseline scans через зарегистрированные targets; dynamic/pentest проверки остаются за approval и human supervision. |
 | **[[ADR-Agent-OS]](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)** | Переход на Agent OS v2 Runtime | 🟢 Accepted | 2026-02-16 | Фундаментальное решение по переходу на слоеную структуру запуска, инвентаризацию навыков и воркфлоу. |
 
 ---
