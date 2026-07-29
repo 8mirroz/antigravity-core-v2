@@ -24,6 +24,7 @@ cat .agent/skills/.active_set_manifest.json
 | `telegram-miniapp` | Building Telegram Web App integrations |
 | `telegram-payments` | Payment flow implementation |
 | `e-commerce` | Shopping, cart, checkout systems |
+| `gsap-animation` | GreenSock GSAP 3 animation suite (tweens, timelines, ScrollTrigger, plugins, React/Vue/Svelte, 60fps performance) |
 
 **Superpowers (13+):**
 | Skill | Use When |

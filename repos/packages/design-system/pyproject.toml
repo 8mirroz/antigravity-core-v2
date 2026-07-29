@@ -13,6 +13,7 @@ dependencies = [
 agds = "antigravity_design_system.__main__:main"
 agds-search = "antigravity_design_system.search_cli:main"
 agds-audit = "antigravity_design_system.debug_audit:main"
+agds-dna = "antigravity_design_system.dna_cli:main"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

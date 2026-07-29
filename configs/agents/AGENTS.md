@@ -54,6 +54,7 @@ Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*  |  genesis/v1/*
 | [`DEFINITION_OF_DONE`](../../docs/checklists/DEFINITION_OF_DONE.md) | Quality gates, test mandates, and completion criteria | Before claiming any task DONE |
 | [`WORKSPACE_OPS`](../rules/01_WORKSPACE_OPS.md) | Canonical placement, naming, directory responsibilities | Before creating/moving any file |
 | [`router.yaml`](../orchestrator/router.yaml) | Source of Truth for task routing (C1–C5 tiers) | Before accepting or classifying any task |
+| [`AGENT_OS_RUNTIME.md`](./AGENT_OS_RUNTIME.md) | Technical spec for Agent-OS runtime (C1–C5, contracts, leases, quality gates, observability) | Before parent-child swarm orchestration or runtime debugging |
 | [`04_SKILLS_PROTOCOL`](../rules/04_SKILLS_PROTOCOL.md) | Skills catalog and activation patterns | Before starting any known-domain task |
 | [`05_DESIGN_DNA`](../rules/05_DESIGN_DNA.md) | UI/UX premium design principles | Before building any user-facing interface |
 | [`06_OPERATING_POLICIES`](../rules/06_OPERATING_POLICIES.md) | DoD gates, MCP mandates, prohibitions, language policy | Before claiming DONE |
@@ -94,6 +95,12 @@ The system has been extended with the `agent-skills` package. You can trigger th
 - `/ship`: Ship to production safely. Triggers [shipping-and-launch](file:///Users/user/antigravity-core/configs/skills/agent-skills/shipping-and-launch).
 
 Use `using-agent-skills` as the meta-routing entrypoint.
+
+## 🎞️ Lottie / dotLottie
+
+Follow [AGENTS.lottie.md](./AGENTS.lottie.md) for Lottie and dotLottie work.
+Load `configs/skills/lottie-pipeline/SKILL.md` before changing animation
+assets or player integrations.
 
 ---
 

@@ -1,0 +1,203 @@
+# Smart Design Skill Orchestration Matrix v2.1 — Complete System Registry & Fail-Safe Architecture
+# Autonomous Intent Classification, Design System Inventory, 3D/Lottie Engines & Visual QA Loop
+
+version: "2.1"
+description: "Unified matrix indexing all local design packages, MCP design providers, sandbox UI registries, Three.js 3D, Lottie vector pipeline, GSAP suites, and automated Visual QA feedback loop."
+
+# ============================================================================
+# DESIGN SYSTEM INVENTORY (Available Local & MCP Ecosystem)
+# ============================================================================
+system_inventory:
+  core_engine:
+    path: "repos/packages/design-system"
+    type: "Antigravity Design System Engine (Python CLI + CSV Data Sets)"
+    data_sources:
+      - "repos/packages/design-system/data/styles.csv"
+      - "repos/packages/design-system/data/colors.csv"
+      - "repos/packages/design-system/data/typography.csv"
+      - "repos/packages/design-system/data/ux-guidelines.csv"
+      - "repos/packages/design-system/data/stacks/*.csv"
+
+  local_sandbox_stack:
+    root: "sandbox/premium-ui-agent-stack"
+    components:
+      - id: "shadcn_ui"
+        path: "sandbox/premium-ui-agent-stack/ui"
+        description: "Reference shadcn/ui React components (Tailwind + Radix primitives)"
+      - id: "motion_primitives"
+        path: "sandbox/premium-ui-agent-stack/motion-primitives"
+        description: "Framer Motion animated primitive components"
+      - id: "21st_dev_registry"
+        path: "sandbox/premium-ui-agent-stack/registry"
+        description: "21st.dev component design registry"
+      - id: "agent_elements"
+        path: "sandbox/premium-ui-agent-stack/agent-elements"
+        description: "AI Agent chat, stream & UI interface elements"
+      - id: "generative_ui"
+        path: "sandbox/premium-ui-agent-stack/awesome-generative-ui"
+        description: "Dynamic Generative UI patterns"
+      - id: "admin_dashboards"
+        paths:
+          - "sandbox/premium-ui-agent-stack/next-shadcn-admin-dashboard"
+          - "sandbox/premium-ui-agent-stack/next-shadcn-admin-dashboard-baseui"
+        description: "Full Next.js + shadcn production dashboards"
+      - id: "figma_mcp"
+        path: "sandbox/premium-ui-agent-stack/Figma-Context-MCP"
+        description: "Figma design context MCP server"
+
+  mcp_design_providers:
+    - id: "stitch"
+      description: "Stitch Design System & Token Generation MCP"
+    - id: "magicui"
+      description: "MagicUI 150+ animated components registry (listRegistryItems, getRegistryItem)"
+    - id: "21st-magic-mcp"
+      description: "21st.dev component search & code extraction MCP"
+
+  animation_and_3d_suites:
+    - id: "threejs_3d_canvas"
+      description: "Production Three.js 3D WebGL Graphics & Shader Pipeline"
+      skills: ["threejs-production"]
+    - id: "lottie_vector_pipeline"
+      description: "Lottie Vector Animations & Interactive Micro-Interactions"
+      skills: ["lottie-pipeline"]
+    - id: "gsap_suite"
+      description: "GSAP 3 Official GreenSock AI Skill Suite (Core, Timeline, ScrollTrigger, Free Webflow Plugins, React, Performance, Utils)"
+      skills: ["gsap-animation", "gsap-core", "gsap-timeline", "gsap-scrolltrigger", "gsap-plugins", "gsap-react", "gsap-frameworks", "gsap-performance", "gsap-utils"]
+    - id: "framer_motion"
+      description: "Framer Motion Spring Physics & Layout Animations"
+      skills: ["framer-motion-patterns"]
+
+  templates_and_presets:
+    - path: "templates/design/base-theme.css"
+      type: "CSS variables token baseline"
+    - path: "templates/design/tailwind.theme.preset.ts"
+      type: "Tailwind CSS theme preset"
+
+  specialized_skills:
+    - "smart-design-orchestrator"
+    - "ui-premium"
+    - "design-system-architect"
+    - "visual-intelligence"
+    - "ui-ux-pro-max"
+    - "threejs-production"
+    - "lottie-pipeline"
+    - "telegram-miniapp"
+    - "a11y-debugging"
+
+# ============================================================================
+# CLASSIFICATION & ROUTING ENGINE
+# ============================================================================
+classification_engine:
+  axes:
+    visual_archetype:
+      - id: "luxury_dark"
+        keywords: ["luxury", "dark mode", "premium", "cyber", "glassmorphism", "high-end", "cinematic"]
+        default_theme: "dark"
+        color_palette: "rich_dark_gold_slate"
+        motion_profile: "gsap_cinematic"
+        skills: ["ui-premium", "gsap-animation", "design-system-architect", "visual-intelligence"]
+
+      - id: "3d_interactive_experience"
+        keywords: ["3d", "three.js", "webgl", "canvas", "gltf", "shaders", "immersive", "spatial"]
+        default_theme: "dark"
+        color_palette: "deep_space_neon_accents"
+        motion_profile: "threejs_gsap_sync"
+        skills: ["threejs-production", "gsap-animation", "visual-intelligence"]
+
+      - id: "vector_lottie_micro"
+        keywords: ["lottie", "vector animation", "json animation", "dotlottie", "badge", "animated icon"]
+        default_theme: "system"
+        color_palette: "dynamic_brand_palette"
+        motion_profile: "lottie_interactive"
+        skills: ["lottie-pipeline", "ui-premium"]
+
+      - id: "clean_saas"
+        keywords: ["saas", "dashboard", "clean", "minimal", "analytics", "enterprise", "b2b"]
+        default_theme: "system"
+        color_palette: "indigo_slate_clean"
+        motion_profile: "framer_micro"
+        skills: ["ui-premium", "design-system-architect", "react-doctor-analyzer"]
+
+      - id: "neo_brutalism"
+        keywords: ["neo-brutalism", "bold", "playful", "web3", "retro", "high-contrast"]
+        default_theme: "light"
+        color_palette: "bold_primary_black_borders"
+        motion_profile: "css_snappy"
+        skills: ["ui-premium", "design-an-interface"]
+
+      - id: "editorial_warm"
+        keywords: ["editorial", "blog", "portfolio", "warm", "typography", "serif", "magazine"]
+        default_theme: "warm_cream"
+        color_palette: "warm_amber_sand"
+        motion_profile: "gsap_scroll_storytelling"
+        skills: ["ui-premium", "gsap-scrolltrigger", "gsap-plugins"]
+
+    motion_engine_resolver:
+      rule: "Select highest-precision motion tool based on animation requirements"
+      conditions:
+        - if: "task contains 3D WebGL, GLTF models, custom shaders, or canvas rendering"
+          engine: "threejs"
+          primary_skill: "threejs-production"
+          secondary_skill: "gsap-animation"
+
+        - if: "task contains Lottie JSON micro-animations, dotLottie, or animated icons"
+          engine: "lottie"
+          primary_skill: "lottie-pipeline"
+
+        - if: "task contains scroll-linked storytelling, pinning, SVG morphing, text splitting, or timeline choreography"
+          engine: "gsap"
+          primary_skill: "gsap-animation"
+          sub_skills: ["gsap-core", "gsap-timeline", "gsap-scrolltrigger", "gsap-plugins", "gsap-react", "gsap-performance"]
+
+        - if: "task contains simple page transitions, modal spring physics, or drag-and-drop lists in React"
+          engine: "framer_motion"
+          primary_skill: "framer-motion-patterns"
+
+        - if: "task is basic hover, focus ring, or static component"
+          engine: "css_only"
+          primary_skill: "ui-premium"
+
+# ============================================================================
+# PIPELINE STAGES, FALLBACK CIRCUIT BREAKER & VISUAL QA LOOP
+# ============================================================================
+pipeline_stages:
+  stage_1_intent:
+    role: "design-intent-analyzer"
+    output: "DesignManifest (archetype, palette, typography, motion_tier)"
+
+  stage_2_system:
+    role: "design-system-architect"
+    output: "Tokens & Primitive Components (CSS variables, tailwind theme, glass effects)"
+    mcp_fallback_rule: "If MCP (stitch/21st-magic/magicui) fails or times out -> fallback immediately to sandbox/premium-ui-agent-stack/ui and repos/packages/design-system"
+
+  stage_3_motion:
+    role: "motion-engineer"
+    output: "Choreographed Timelines & Interactions (GSAP useGSAP hooks, Three.js ticker sync, Lottie triggers)"
+
+  stage_4_visual_qa:
+    role: "visual-qa-auditor"
+    output: "Automated Visual QA Pass (DevTools/Playwright Screenshot + visual-intelligence evaluation)"
+    required_checks:
+      - "Desktop (1920x1080) & Mobile (375x812) layout screenshot verification"
+      - "No overlapping text or clipped containers"
+      - "WCAG AA/AAA contrast check (>= 4.5:1)"
+      - "60fps GPU animation pass (no top/left/width layout thrashing)"
+      - "Mobile safe-area support (env(safe-area-inset-top/bottom))"
+
+conflict_resolution:
+  - issue: "GSAP vs Framer Motion conflict in same component"
+    resolution: "Use GSAP for canvas/scroll/SVG/complex timelines; use Framer for simple React layout transitions. Do not mix on same DOM element."
+  - issue: "Three.js rendering loop vs GSAP ticker conflict"
+    resolution: "Sync Three.js renderer loop inside gsap.ticker.add() to prevent micro-jank."
+  - issue: "High animation density vs Performance Budget"
+    resolution: "Automatically enable gsap.matchMedia() prefers-reduced-motion and fallback to autoAlpha zero-duration on low-power devices."
+
+quality_gates:
+  - check: "No raw top/left/width layout animations"
+    enforced_by: "gsap-performance"
+  - check: "React components must use useGSAP() with scope ref"
+    enforced_by: "gsap-react"
+  - check: "Theme tokens must derive from CSS variables"
+    enforced_by: "design-system-architect"
+  - check: "Visual QA screenshot evidence must be generated before claiming DONE"
+    enforced_by: "visual-intelligence"

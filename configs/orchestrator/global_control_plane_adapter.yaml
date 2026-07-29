@@ -1,0 +1,5 @@
+version: 1
+adapter_path: /Users/user/.agent-control-plane/adapters/antigravity.yaml
+mode: projection_only
+preserve_router_source_of_truth: true
+validation_command: /usr/bin/python3 /Users/user/.agent-control-plane/control_plane/cli.py health

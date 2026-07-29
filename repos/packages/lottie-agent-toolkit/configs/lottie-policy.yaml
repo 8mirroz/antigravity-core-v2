@@ -1,0 +1,61 @@
+version: 1
+
+defaults:
+  source_immutable: true
+  write_new_output: true
+  prefer_dotlottie: true
+  allow_remote_assets: false
+  allow_untrusted_plugins: false
+  allow_global_install: false
+  allow_sudo: false
+  allow_native_ffi: false
+  require_lockfile: true
+  require_render_smoke: true
+  require_reduced_motion: true
+
+budgets:
+  json_bytes_warn: 524288
+  json_bytes_fail: 2097152
+  canvas_dimension_warn: 2048
+  canvas_dimension_fail: 4096
+  layer_count_warn: 150
+  layer_count_fail: 400
+  duration_seconds_warn: 30
+  duration_seconds_fail: 120
+  fps_warn: 60
+  fps_fail: 120
+
+state_machines:
+  url_actions:
+    require_user_interaction: true
+    allow_protocols: ["https:"]
+    allow_hosts: []
+    deny_without_allowlist: true
+
+web:
+  preload_wasm: true
+  pin_wasm_to_package_version: true
+  worker_threshold:
+    simultaneous_animations: 3
+    complex_layer_count: 80
+  webgpu:
+    status: experimental
+    require_benchmark: true
+    require_fallback: true
+  offscreen:
+    freeze: true
+
+unity:
+  mode: asset_pipeline
+  accepted_outputs: [".png", ".webp", ".mp4", ".webm", ".asset"]
+  direct_native_player: false
+  ffi_requires:
+    - architecture_decision_record
+    - memory_ownership_contract
+    - render_thread_contract
+    - macos_build
+    - ios_build
+    - android_build
+    - windows_build
+    - automated_smoke_tests
+    - rollback_plan

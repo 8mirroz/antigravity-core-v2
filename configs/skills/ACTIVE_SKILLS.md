@@ -14,7 +14,18 @@
 - `configs/skills/telegram-payments`
 - `configs/skills/e-commerce`
 - `configs/skills/memfree-engine`
+- `configs/skills/lottie-pipeline`
 - `configs/skills/ui-ux-pro-max`
+- `configs/skills/threejs-production`
+- `configs/skills/gsap-animation`
+- `configs/skills/gsap-core`
+- `configs/skills/gsap-timeline`
+- `configs/skills/gsap-scrolltrigger`
+- `configs/skills/gsap-plugins`
+- `configs/skills/gsap-react`
+- `configs/skills/gsap-frameworks`
+- `configs/skills/gsap-performance`
+- `configs/skills/gsap-utils`
 
 ## Superpowers (22)
 - `configs/skills/superpowers/systematic-debugging`

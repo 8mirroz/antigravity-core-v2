@@ -1,0 +1,26 @@
+{
+  "name": "lottie-agent-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "doctor": "node scripts/lottie-doctor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "lottie:inspect": "node scripts/lottie-inspect.mjs",
+    "lottie:validate": "node scripts/lottie-validate.mjs",
+    "lottie:validate-tree": "node scripts/lottie-validate-tree.mjs",
+    "lottie:normalize": "node scripts/lottie-normalize.mjs",
+    "lottie:pack": "node scripts/lottie-pack.mjs"
+  },
+  "devDependencies": {
+    "@lottiefiles/dotlottie-io": "^0.0.4",
+    "@lottiefiles/relottie": "^1.16.0",
+    "@lottiefiles/relottie-cli": "^1.16.0",
+    "@lottiefiles/relottie-extract-features": "^1.16.0",
+    "@lottiefiles/relottie-metadata": "^1.16.0"
+  }
+}

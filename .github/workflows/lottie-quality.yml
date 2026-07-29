@@ -1,0 +1,46 @@
+name: Lottie Quality
+
+on:
+  pull_request:
+    paths:
+      - "repos/packages/lottie-agent-toolkit/**"
+      - "configs/agents/AGENTS.lottie.md"
+      - "configs/policies/lottie-policy.yaml"
+      - "configs/skills/lottie-pipeline/**"
+      - "configs/tooling/lottie-tools.yaml"
+      - ".github/workflows/lottie-quality.yml"
+  push:
+    branches: [main]
+    paths:
+      - "repos/packages/lottie-agent-toolkit/**"
+      - "configs/agents/AGENTS.lottie.md"
+      - "configs/policies/lottie-policy.yaml"
+      - "configs/skills/lottie-pipeline/**"
+      - "configs/tooling/lottie-tools.yaml"
+      - ".github/workflows/lottie-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: repos/packages/lottie-agent-toolkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: repos/packages/lottie-agent-toolkit/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run doctor
+      - run: pnpm test
+      - run: pnpm run lottie:validate-tree -- assets/lottie

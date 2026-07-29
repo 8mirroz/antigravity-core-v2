@@ -1,0 +1,69 @@
+version: 1
+toolkit:
+  id: lottie-agent-toolkit
+  root_env: LOTTIE_TOOLKIT_ROOT
+  workspace_root_env: LOTTIE_WORKSPACE_ROOT
+  default_root: repos/packages/lottie-agent-toolkit
+  workspace_boundary: repos/packages/lottie-agent-toolkit
+  package_manager: pnpm
+  node:
+    preferred: "22"
+    minimum_runtime: "18.17"
+
+capabilities:
+  lottie.doctor:
+    risk: SAFE_READ_ONLY
+    command: ["pnpm", "run", "doctor"]
+    timeout_seconds: 60
+  lottie.inspect:
+    risk: SAFE_READ_ONLY
+    command: ["pnpm", "run", "lottie:inspect", "--", "{input}"]
+    accepts: [".json", ".lottie"]
+    timeout_seconds: 60
+  lottie.validate:
+    risk: SAFE_READ_ONLY
+    command: ["pnpm", "run", "lottie:validate", "--", "{input}"]
+    accepts: [".json", ".lottie"]
+    timeout_seconds: 90
+  lottie.validate_tree:
+    risk: SAFE_READ_ONLY
+    command: ["pnpm", "run", "lottie:validate-tree", "--", "{directory}"]
+    timeout_seconds: 180
+  lottie.normalize:
+    risk: CONTROLLED_WRITE
+    command: ["pnpm", "run", "lottie:normalize", "--", "{input}", "{output}"]
+    constraints:
+      output_must_differ_from_input: true
+      workspace_boundary: repos/packages/lottie-agent-toolkit
+      overwrite: false
+  lottie.pack:
+    risk: CONTROLLED_WRITE
+    command: ["pnpm", "run", "lottie:pack", "--", "{input}", "{output}", "{animation_id}"]
+    constraints:
+      output_extension: ".lottie"
+      workspace_boundary: repos/packages/lottie-agent-toolkit
+      overwrite: false
+      validate_after_write: true
+  lottie.native_ffi_build:
+    risk: DANGEROUS
+    enabled: false
+    timeout_seconds: 0
+    reason: "Requires an approved platform-specific ADR and implementation plan."
+
+routing:
+  vanilla_web: "@lottiefiles/dotlottie-web"
+  react: "@lottiefiles/dotlottie-react"
+  nextjs: "@lottiefiles/dotlottie-react"
+  vue: "@lottiefiles/dotlottie-vue"
+  svelte: "@lottiefiles/dotlottie-svelte"
+  solid: "@lottiefiles/dotlottie-solid"
+  web_component: "@lottiefiles/dotlottie-wc"
+  react_native: "@lottiefiles/dotlottie-react-native"
+  ios: "LottieFiles/dotlottie-ios"
+  android: "com.lottiefiles:dotlottie-android"
+  unity: "asset_pipeline"
+  custom_native: "approval_required:dotlottie-rs"
+
+deprecated:
+  - package: "@lottiefiles/lottie-player"
+    replacement: "@lottiefiles/dotlottie-wc"
