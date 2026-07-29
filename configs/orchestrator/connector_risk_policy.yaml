@@ -1,0 +1,39 @@
+version: 1
+
+# ==============================================================================
+# CONNECTOR RISK & SCORING POLICY
+# Role: Gating logic for external integrations.
+# ==============================================================================
+
+scoring_formula:
+  logic: "(utility * frequency * context_value * retention_impact) / risk"
+  weights:
+    utility: 0.30
+    frequency: 0.20
+    context_value: 0.25
+    retention_impact: 0.15
+    risk: 0.10
+
+thresholds:
+  auto_enable: 0.75
+  recommend_enable: 0.55
+  optional: 0.35
+  avoid: 0.00 # hard block
+
+gating_rules:
+  - if: "connector.risk_level == high"
+    require: [quality_gate: security_audit, user_approval: true]
+    exception: "trusted_workflow: security_audit"
+
+  - if: "is_third_party_untrusted == true"
+    action: "block_write_access"
+    alert: "Attempted write to untrusted connector blocked."
+
+  - if: "rate_limit_usage > 0.90"
+    action: "apply_exponential_backoff"
+    priority: "throttle"
+
+health_audit:
+  required_check_interval: 24h
+  auto_disable_on_health_fail: true
+  notification_channel: observability

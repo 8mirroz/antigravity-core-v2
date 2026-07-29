@@ -1,31 +1,45 @@
-# Risk and ROI Scoring Weights for Antigravity Reviews
+version: 1
+name: stage_aware_risk_scoring
 
-risk_scoring:
-  weights:
-    impact: 0.35
-    change_size: 0.20
-    criticality: 0.20
-    test_gap: 0.15
-    uncertainty: 0.10
-  thresholds:
-    low: [0, 30]
-    medium: [31, 60]
-    high: [61, 80]
-    critical: [81, 100]
+scoring_scale:
+  min: 0
+  max: 100
 
-refactor_risk_scoring:
-  weights:
-    runtime_criticality: 0.25
-    dependency_fanout: 0.20
-    contract_instability: 0.20
-    test_gap: 0.20
-    migration_complexity: 0.15
+weights:
+  blast_radius: 0.22
+  policy_drift: 0.20
+  secret_exposure: 0.22
+  routing_determinism: 0.14
+  fallback_safety: 0.12
+  verification_coverage: 0.10
 
-refactor_roi_scoring:
-  weights:
-    defect_reduction: 0.25
-    developer_velocity_gain: 0.20
-    complexity_reduction: 0.20
-    testability_gain: 0.15
-    scalability_gain: 0.10
-    operational_safety_gain: 0.10
+thresholds:
+  low_max: 30
+  medium_max: 60
+  high_min: 61
+
+classification:
+  low: "0-30"
+  medium: "31-60"
+  high: "61-100"
+
+deep_review_triggers:
+  risk_score_min: 70
+  any_of:
+    - inline_secrets_detected
+    - connector_policy_drift_detected
+    - routing_core_touched
+    - memory_policy_touched
+    - filesystem_allowlist_changed
+    - changed_files_gt_100
+    - delete_plus_untracked_replacement_detected
+
+forensics_triggers:
+  any_of:
+    - bug_not_reproduced
+    - recurring_bug_unclear
+
+release_gate_triggers:
+  any_of:
+    - target_env_staging
+    - target_env_production

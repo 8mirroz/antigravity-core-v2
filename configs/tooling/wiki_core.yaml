@@ -11,7 +11,7 @@ paths:
   search: "repos/data/knowledge/wiki-core/search/qmd"
 
 search:
-  primary_backend: "qmd"
+  primary_backend: "tfidf"
   fallback_backend: "tfidf"
   min_complexity: "C3"
   qmd:

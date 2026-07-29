@@ -22,7 +22,7 @@ import requests
 
 url = "http://localhost:1234/v1/chat/completions"
 payload = {
-    "model": "google/gemma-4-e2b",  # or any available model
+    "model": "$AGENT_MODEL_FAST",  # resolve alias from configs/orchestrator/models.yaml
     "messages": [{"role": "user", "content": "Your prompt"}],
     "max_tokens": 1000
 }
@@ -33,15 +33,17 @@ msg = data.get('choices',[{}])[0].get('message',{})
 content = msg.get('content','') or msg.get('reasoning_content','')
 ```
 
-## Available Models
+## Preferred Model Aliases
 
 ```
-google/gemma-4-e2b
-qwen/qwen3.4b
-deepseek/deepseek-r1-0528-qwen3-8b
-nvidia/nemotron-3-nano-4b
-google/gemma-3-12b
+$AGENT_MODEL_FAST
+$AGENT_MODEL_QUALITY
+$AGENT_MODEL_REASONING
+$MODEL_LOCAL_MULTIPURPOSE
+$MODEL_LOCAL_COMPACT
 ```
+
+Use aliases only. Actual provider/model strings are defined centrally in `configs/orchestrator/models.yaml`.
 
 ## Limitations
 
@@ -64,7 +66,7 @@ import requests
 def test_lm_studio_model(prompt="What is 1+1? Answer in 1 word."):
     url = "http://localhost:1234/v1/chat/completions"
     payload = {
-        "model": "google/gemma-4-e2b",
+        "model": "$AGENT_MODEL_FAST",
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": 50
     }

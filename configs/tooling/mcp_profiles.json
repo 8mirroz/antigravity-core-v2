@@ -7,16 +7,37 @@
     "${HOME}/lab",
     "${VAULT_PATH}"
   ],
+  "local_gemini_parity": {
+    "description": "Required/optional parity policy for ~/.gemini/antigravity/mcp_config.json",
+    "required_servers": [
+      "filesystem",
+      "memory",
+      "context7",
+      "sequential-thinking",
+      "fetch"
+    ],
+    "optional_servers": [
+      "github",
+      "qwen-context",
+      "mcp-antigravity-context",
+      "openrouter",
+      "perplexity-ask",
+      "antigravity-disk",
+      "antigravity-memory",
+      "zera-disk",
+      "zera-memory",
+      "stitch",
+      "magic21st",
+      "magicui"
+    ]
+  },
   "obsidian_servers": {
     "antigravity-disk": {
       "description": "Antigravity Core knowledge vault (read-write for project knowledge)",
-      "command": "node",
+      "command": "npx",
       "args": [
-        "${HOME}/antigravity-core/scripts/mcp/mcp_schema_normalizer.js",
-        "npx",
         "-y",
-        "mcp-obsidian",
-        "${VAULT_PATH}"
+        "mcp-obsidian"
       ],
       "env": {
         "VAULT_PATH": "${VAULT_PATH}"
@@ -34,14 +55,37 @@
     },
     "antigravity-memory": {
       "description": "Agent memory write-back as Markdown with wikilinks",
-      "command": "bash",
+      "command": "npx",
       "args": [
-        "-lc",
-        "npx -y obsidian-memory-mcp"
+        "-y",
+        "obsidian-memory-mcp"
       ],
       "env": {
         "VAULT_PATH": "${VAULT_PATH}",
         "MEMORY_DIR": "memory"
+      }
+    },
+    "zera-disk": {
+      "description": "Zera personal vault — personal development, reflection, AGI goals, growth",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-obsidian"
+      ],
+      "env": {
+        "VAULT_PATH": "${ZERA_VAULT_PATH}"
+      }
+    },
+    "zera-memory": {
+      "description": "Zera personal memory write-back — reflection, growth, AGI journey",
+      "command": "npx",
+      "args": [
+        "-y",
+        "obsidian-memory-mcp"
+      ],
+      "env": {
+        "VAULT_PATH": "${ZERA_VAULT_PATH}",
+        "MEMORY_DIR": "04-memory"
       }
     }
   },
@@ -59,43 +103,28 @@
   },
   "servers": {
     "browser": {
-      "command": "bash",
+      "command": "npx",
       "args": [
-        "-lc",
-        "npx -y @agent-infra/mcp-server-browser"
+        "-y",
+        "@agent-infra/mcp-server-browser"
       ]
     },
     "google-llm": {
-      "command": "bash",
+      "command": "npx",
       "args": [
-        "-lc",
-        "npx -y @agent-infra/mcp-server-google-llm"
+        "-y",
+        "@agent-infra/mcp-server-google-llm"
       ],
       "env": {
         "MODEL": "gemini-1.5-pro"
       }
     },
     "exa": {
-      "command": "bash",
-      "args": [
-        "-lc",
-        "npx -y mcp-remote https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
-      ]
-    },
-    "designmd": {
       "command": "npx",
       "args": [
-        "designmd-mcp"
-      ],
-      "env": {
-        "DESIGNMD_API_KEY": "${DESIGNMD_API_KEY}"
-      }
-    },
-    "ruflo": {
-      "command": "bash",
-      "args": [
-        "-lc",
-        "npx -y ruflo@latest mcp start"
+        "-y",
+        "mcp-remote",
+        "https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
       ]
     }
   },
@@ -107,6 +136,8 @@
         "github",
         "memory",
         "context7",
+        "qwen-context",
+        "mcp-antigravity-context",
         "antigravity-disk"
       ]
     },
@@ -114,17 +145,18 @@
       "description": "Research and analysis tasks with semantic vault search",
       "servers": [
         "memory",
+        "sequential-thinking",
         "context7",
-        "exa"
+        "perplexity-ask"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "knowledge": {
-      "description": "Deep knowledge retrieval — semantic search over vault (T5/C3+)",
+      "description": "Deep knowledge retrieval \u2014 semantic search over vault (T5/C3+)",
       "servers": [
         "memory",
-        "context7",
-        "antigravity-disk"
+        "sequential-thinking",
+        "context7"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
@@ -138,7 +170,7 @@
       ]
     },
     "lsp-code": {
-      "description": "Optional code-quality profile with lsp-bridge",
+      "description": "Optional code-quality profile with lsp-bridge; use only when the lsp-bridge server is installed and degraded-mode reporting is enabled",
       "servers": [
         "filesystem",
         "github",
@@ -153,7 +185,9 @@
         "filesystem",
         "memory",
         "context7",
-        "designmd"
+        "stitch",
+        "magic21st",
+        "magicui"
       ]
     },
     "swarm": {
@@ -163,14 +197,19 @@
         "github",
         "memory",
         "context7",
+        "qwen-context",
+        "sequential-thinking",
+        "openrouter",
+        "mcp-antigravity-context",
         "antigravity-disk",
         "antigravity-memory",
-        "ruflo"
+        "zera-disk",
+        "zera-memory"
       ],
       "feature_flag": "ENABLE_UNLIMITED_CONTEXT_V3"
     },
     "pipeline": {
-      "description": "Event-driven pipeline orchestration",
+      "description": "Event-driven pipeline orchestration — fractal agents, bounce-back, cron, SSH runners",
       "servers": [
         "filesystem",
         "github",
@@ -182,8 +221,7 @@
       "servers": [
         "filesystem",
         "memory",
-        "context7",
-        "browser"
+        "context7"
       ]
     },
     "config": {
@@ -199,7 +237,8 @@
         "filesystem",
         "github",
         "memory",
-        "context7"
+        "context7",
+        "sequential-thinking"
       ]
     },
     "implement": {
@@ -208,7 +247,8 @@
         "filesystem",
         "github",
         "memory",
-        "context7"
+        "context7",
+        "qwen-context"
       ]
     },
     "architect": {
@@ -218,6 +258,8 @@
         "github",
         "memory",
         "context7",
+        "sequential-thinking",
+        "mcp-antigravity-context",
         "antigravity-disk",
         "antigravity-memory"
       ]

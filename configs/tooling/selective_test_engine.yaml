@@ -1,0 +1,31 @@
+version: 1
+name: selective_test_engine
+
+cheap_always:
+  - secrets_scan
+  - config_schema_check
+  - import_smoke
+
+targeted_by_diff:
+  routing:
+    - repos/packages/agent-os/tests/test_routing_vector.py
+    - repos/packages/agent-os/tests/test_workflow_router.py
+  mcp:
+    - repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py
+  memory:
+    - repos/packages/agent-os/tests/test_memory_policy_layer.py
+    - repos/packages/agent-os/tests/test_memory_retriever.py
+  config:
+    - scripts/internal/validate_global_configs.py
+    - repos/packages/agent-os/tests/test_config_validation.py
+
+expensive_on_high_risk:
+  risk_score_min: 70
+  run:
+    - full_regression
+    - deep_review
+    - benchmark_suite
+
+execution_policy:
+  rerun_scope: affected_gates_only
+  fail_fast_on_p0: true

@@ -1,0 +1,20 @@
+# Example spritesheet sidecar (for SpriteFrames generation)
+schema_version: "gass.meta/v1"
+asset:
+  id: "player_run"
+  type: "spritesheet"
+  display_name: "Player Run Cycle"
+  source_files:
+    sheet: "player_run.png"
+  tags: ["character", "animation"]
+
+animation:
+  frames: 8
+  fps: 10
+  loop: true
+
+import_overrides:
+  texture:
+    compress/mode: 0
+    flags/filter: false
+    mipmaps/generate: false

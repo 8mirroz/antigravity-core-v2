@@ -18,6 +18,11 @@
       "redactEnv": true
     }
   },
+  "server_aliases": {
+    "stitch": "stitch_primary",
+    "magic21st": "magic21st_variants",
+    "magicui": "magicui_components"
+  },
   "mcpServers": {
     "stitch_primary": {
       "enabled": true,

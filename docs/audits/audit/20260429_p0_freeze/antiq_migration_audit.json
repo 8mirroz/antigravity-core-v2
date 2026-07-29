@@ -1,0 +1,14 @@
+{
+  "repo": "/Users/user/antigravity-core",
+  "deleted_old_count": 0,
+  "untracked_new_count": 0,
+  "matched_rename_candidates": 0,
+  "unmatched_deleted_count": 0,
+  "unmatched_untracked_count": 0,
+  "status": "no_ambiguity_detected",
+  "pass": true,
+  "fail_criterion": "matched_rename_candidates > 0",
+  "matched_examples": [],
+  "unmatched_deleted_examples": [],
+  "unmatched_untracked_examples": []
+}

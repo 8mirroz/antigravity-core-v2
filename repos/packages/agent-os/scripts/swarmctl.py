@@ -1158,9 +1158,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     strict_skill_hash = os.getenv("AGENT_OS_STRICT_SKILL_HASH", "").strip().lower() in {"1", "true", "yes", "on"}
     if not _env_var_present(repo_root, "OPENROUTER_API_KEY"):
         warnings.append("Missing env var: OPENROUTER_API_KEY")
-    if shutil.which("qwen") is None:
-        warnings.append("Qwen CLI not found in PATH (cli_qwen channel will auto-fallback to api_router)")
-    else:
+    preferred_cli = os.getenv("AGENT_OS_TERMINAL_CLI", "").strip()
+    cli_candidates = [preferred_cli] if preferred_cli else []
+    for name in ("pi", "kiro", "qwen"):
+        if name not in cli_candidates:
+            cli_candidates.append(name)
+    selected_cli = next((name for name in cli_candidates if shutil.which(name) is not None), None)
+    if selected_cli is None:
+        warnings.append("No terminal CLI found in PATH (checked: pi, kiro, qwen)")
+    elif selected_cli == "qwen":
         try:
             auth = subprocess.run(
                 ["qwen", "auth", "status"],
@@ -1185,7 +1191,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             wiki_core_doctor = WikiCore(repo_root, config_path=wiki_core_config_path).doctor()
             if wiki_core_doctor.get("status") != "ok":
                 search_info = wiki_core_doctor.get("search") if isinstance(wiki_core_doctor.get("search"), dict) else {}
-                if not bool(search_info.get("qmd_available")):
+                primary_backend = str(search_info.get("primary_backend") or "qmd")
+                if primary_backend == "qmd" and not bool(search_info.get("qmd_available")):
                     warnings.append("Wiki-core qmd unavailable; retrieval will use tfidf fallback until `qmd` is installed")
                 missing_paths = wiki_core_doctor.get("missing_required_paths") or []
                 if missing_paths:

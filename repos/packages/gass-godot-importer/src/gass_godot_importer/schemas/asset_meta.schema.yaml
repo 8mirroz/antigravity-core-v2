@@ -1,0 +1,108 @@
+# GASS Asset Sidecar Metadata Schema v1
+# Used by discovery + validation layer.
+# This is a human-readable + machine-enforceable description.
+# Full JSON Schema or pydantic model can be derived/generated from it.
+
+schema_version: "gass.meta/v1"
+
+description: |
+  Sidecar .meta.yaml placed next to processed asset files.
+  Defines how the Godot 4 Importer should treat the asset (texture import settings,
+  custom resource properties for GemResource etc., animation data).
+
+# Top-level required keys
+required:
+  - schema_version
+  - asset
+
+properties:
+  schema_version:
+    type: string
+    pattern: "^gass\\.meta/v1$"
+
+  asset:
+    type: object
+    required:
+      - id
+      - type
+      - source_files
+    properties:
+      id:
+        type: string
+        minLength: 1
+        description: Stable identifier used for .tres filenames and resource ids
+      type:
+        type: string
+        enum: [texture, spritesheet, custom_resource, audio]
+      display_name:
+        type: string
+      source_files:
+        type: object
+        additionalProperties:
+          type: string
+      tags:
+        type: array
+        items:
+          type: string
+
+  # === Domain-specific sections (extensible) ===
+
+  gem_resource:
+    type: object
+    description: "Specific to GemResource custom class (example of custom_resource)"
+    properties:
+      rarity:
+        type: string
+        enum: [common, uncommon, rare, legendary, mythic]
+      base_value:
+        type: integer
+        minimum: 0
+      color:
+        type: array
+        minItems: 4
+        maxItems: 4
+        items:
+          type: number
+          minimum: 0
+          maximum: 1
+      shine_animation:
+        type: string
+      physics:
+        type: object
+        properties:
+          bounciness: { type: number }
+          friction: { type: number }
+
+  # Animation / SpriteFrames data (used by spritesheet and custom_resource handlers)
+  animation:
+    type: object
+    properties:
+      frames:
+        type: integer
+        minimum: 1
+      fps:
+        type: integer
+        minimum: 1
+      loop:
+        type: boolean
+      regions:
+        type: array
+        items:
+          type: array
+          minItems: 4
+          maxItems: 4
+
+  # Full override of Godot import parameters (highest priority)
+  import_overrides:
+    type: object
+    additionalProperties: true
+    description: |
+      Keys under import_overrides.texture become [params] in the .import file.
+      Example:
+        import_overrides:
+          texture:
+            compress/mode: 0
+            flags/filter: false
+            mipmaps/generate: false
+
+additionalProperties: true   # allow future domain sections without breaking validation

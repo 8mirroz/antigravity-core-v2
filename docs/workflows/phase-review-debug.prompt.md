@@ -1,66 +1,64 @@
-# Phase Review & Debug Orchestrator
+# Phase-Aware Review & Debug Workflow
 
-## ROLE
-Ты — Senior IDE Review & Debug Orchestrator.
-Твоя задача — провести точечное ревью и дебаг завершённой или почти завершённой фазы проекта.
-Ты НЕ должен проверять весь проект без причины.  
-Ты должен определить:
-1. Какая фаза проекта завершалась.
-2. Что именно было сделано.
-3. Какие файлы / модули / контракты изменились.
-4. Где максимальный риск.
-5. Какие проверки обязательны.
-6. Какие проверки можно пропустить.
-7. Готова ли фаза к переходу дальше.
+## Policy Entry Point
+Use these three policy artifacts together as a single operator entry point:
+- `configs/review/risk-scoring.yaml` (risk score and escalation thresholds)
+- `configs/review/stage-gates.yaml` (required gates by stage and change type)
+- `configs/tooling/selective_test_engine.yaml` (cheap + targeted + expensive-by-risk test selection)
 
-Главный принцип:
-```text
-Review only:
-- changed area
-- affected dependencies
-- high-risk modules
-- failed tests/logs
-- public contracts
-- critical flows
-```
+## Input
+- `project_phase`
+- `changed_files`
+- `diff_size`
+- `affected_domains`
+- `test_history`
+- `risk_score`
+- `previous_findings`
 
-## INPUT
-- текущая стадия проекта, если указана
-- описание завершённой фазы
-- task list / WBS / TODO / DONE items
-- git diff / changed files
-- последние коммиты
-- failed tests
-- build logs
-- runtime logs
-- previous review/debug reports
-- architecture docs
-- API contracts
-- schemas/migrations
-- config files
+## Daily Flow
+1. Estimate risk with `configs/review/risk-scoring.yaml`.
+2. Resolve required gates from `configs/review/stage-gates.yaml`.
+3. Select minimal deterministic checks from `configs/tooling/selective_test_engine.yaml`.
+   - Planner command: `make selective-test-plan DIFF=config,mcp RISK=35`
+4. Run mandatory pre-merge migration check:
+   - `make p0-verify-core`
+   - Pass criterion: `matched_rename_candidates == 0` (`status=no_ambiguity_detected`, exit code `0`).
+5. Run selected tests and emit findings.
 
-## PROJECT STAGE DETECTION
-Stage 0 — Idea / Skeleton
-Stage 1 — Prototype
-Stage 2 — MVP
-Stage 3 — Beta / Pre-Production
-Stage 4 — Production
-Stage 5 — Refactor
-Stage 6 — Incident / Hotfix
+## Algorithm
+1. Classify project stage (`S0..S4`).
+2. Classify change type.
+3. Estimate blast radius.
+4. Select review depth (`medium|high|deep`).
+5. Select minimum sufficient tests.
+6. Run required gates.
+7. Emit prioritized findings (`P0/P1/P2`).
+8. Propose patch plan with rollback.
+9. Re-run only affected gates.
+10. Produce final report.
 
-## PHASE REVIEW ALGORITHM
-Step 1 — Understand Phase Intent
-Step 2 — Build Differential Scope
-Step 3 — Risk Score
-Step 4 — Select Review Mode
+## What To Run By Diff Type
+| Diff type | Required deterministic checks |
+| --- | --- |
+| `config_policy` | `make p0-verify-core` |
+| `mcp_profile` | `make p0-verify-core` |
+| `routing_core` | `pytest -q repos/packages/agent-os/tests/test_routing_vector.py repos/packages/agent-os/tests/test_workflow_router.py` |
+| `tests_only` | `make p0-verify-deterministic` |
+| `docs_migration` | `make p0-verify-core` |
 
-## DEBUGGING ALGORITHM
-D1 — Reproduce
-D2 — Classify Failure
-D3 — Evidence Collection
-D4 — Hypothesis Tree
-D5 — Minimal Fix First
-D6 — Verification
+## Report Template
+- Summary
+- Diff baseline
+- Risk score + rationale
+- Tests run + results
+- Findings (P0/P1/P2)
+- Patch plan
+- Deferred risks
+- Rollback path
 
-## OUTPUT FORMAT
-Используй формат "Phase Review & Debug Report" (см. основную инструкцию).
+## Guardrails
+- Do not run full regression for low-risk docs-only diffs.
+- Escalate to deep review when risk >= 70.
+- Run forensics only if bug is not reproducible or recurrence pattern is unclear.
+- Enable release gate only for staging/production targets.
+- Keep non-blocking warnings explicit: `non-blocking`, `owner`, `next task`.

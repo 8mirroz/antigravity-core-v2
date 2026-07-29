@@ -1,71 +1,83 @@
 version: 1
+
+# ==============================================================================
+# ROUTING INTENT CATALOG
+# Role: Canonical mapping of Task Intents to Routing Vectors.
+# ==============================================================================
+
 intent_profiles:
-  refactor:
-    description: "Systematic code structure improvement without logic changes"
+  analysis:
+    default_lane: quality
     dimensions:
-      ambiguity: 0.4
-      blast_radius: 0.7
-      novelty: 0.3
-      reversibility: 0.2
-      external_dependency_risk: 0.1
-      verification_cost: 0.5
-      task_complexity: 0.4
-      known_pattern_match: 1.0
-      uncertainty: 0.2
-  feat:
-    description: "New feature implementation"
+      ambiguity: 0.60
+      blast_radius: 0.30
+      novelty: 0.40
+    priority: medium
+
+  artifact:
+    default_lane: quality
     dimensions:
-      ambiguity: 0.6
-      blast_radius: 0.4
-      novelty: 0.6
-      reversibility: 0.4
-      external_dependency_risk: 0.3
-      verification_cost: 0.6
-      task_complexity: 0.5
-      known_pattern_match: 0.5
-      uncertainty: 0.4
-  fix:
-    description: "Bug fix"
+      ambiguity: 0.40
+      blast_radius: 0.60
+      novelty: 0.50
+    priority: high
+
+  research:
+    default_lane: quality
     dimensions:
-      ambiguity: 0.3
-      blast_radius: 0.3
-      novelty: 0.2
-      reversibility: 0.1
-      external_dependency_risk: 0.1
-      verification_cost: 0.7
-      task_complexity: 0.3
-      known_pattern_match: 0.8
-      uncertainty: 0.3
-  docs:
-    description: "Documentation updates"
-    dimensions:
-      ambiguity: 0.1
-      blast_radius: 0.1
-      novelty: 0.1
-      reversibility: 0.0
-      external_dependency_risk: 0.0
-      verification_cost: 0.1
-      task_complexity: 0.1
-      known_pattern_match: 1.0
-      uncertainty: 0.1
-routing_profiles:
+      ambiguity: 0.80
+      blast_radius: 0.20
+      novelty: 0.70
+    priority: medium
+
   refactor:
     default_lane: quality
-    escalation_lane: swarm
-    stability_bias: high
-    route_reason: "Structural changes should prioritize review and deterministic validation."
-  feat:
-    default_lane: quality
-    escalation_lane: swarm
-    stability_bias: medium
-    route_reason: "New functionality needs a guarded lane unless trivially bounded."
-  fix:
-    default_lane: quality
-    escalation_lane: swarm
-    stability_bias: high
-    route_reason: "Bug fixes should default to the quality lane for safe validation."
-  docs:
+    dimensions:
+      ambiguity: 0.40
+      blast_radius: 0.70
+      novelty: 0.30
+    priority: critical
+
+  formatting:
     default_lane: fast
-    escalation_lane: quality
-    stability_bias: high
-    route_reason: "Documentation work stays on the fast lane unless it affects contracts or governance."
+    dimensions:
+      ambiguity: 0.10
+      blast_radius: 0.10
+      novelty: 0.05
+    priority: low
+
+  security_audit:
+    default_lane: swarm
+    dimensions:
+      ambiguity: 0.70
+      blast_radius: 0.90
+      novelty: 0.60
+    priority: critical
+    required_tags: [security_sensitive]
+
+  domain_workflow:
+    default_lane: quality
+    dimensions:
+      ambiguity: 0.50
+      blast_radius: 0.40
+      novelty: 0.35
+    priority: medium
+
+# Standardized Routing Profiles for Workflows
+routing_profiles:
+  deep_research_profile:
+    intent_ref: research
+    overrides:
+      ambiguity_min: 0.75
+      lane_min: quality
+
+  codegen_profile:
+    intent_ref: artifact
+    overrides:
+      blast_radius_min: 0.50
+
+  standardization_profile:
+    intent_ref: domain_workflow
+    overrides:
+      priority: high
+      blast_radius: 0.80

@@ -1,0 +1,10 @@
+{
+  "version": "legacy-compat-1",
+  "status": "compat_only",
+  "deprecated": true,
+  "source_of_truth": "configs/orchestrator/models.yaml",
+  "notes": [
+    "Compatibility shim for legacy doctor checks.",
+    "Do not edit routing/model aliases here."
+  ]
+}

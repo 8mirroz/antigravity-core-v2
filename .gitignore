@@ -1,8 +1,10 @@
 node_modules/
 .venv/
 __pycache__/
+*.egg-info/
 .pytest_cache/
 .env
+.env.local
 .DS_Store
 .ds-store
 .next/
@@ -16,6 +18,7 @@ sandbox/runtime/vendor-sources/
 /logs/
 /outputs/
 /tmp/
+.agent/memory/audit/
 
 # Obsidian Vault — track content, exclude workspace state
 /vault/.obsidian/workspace.json
