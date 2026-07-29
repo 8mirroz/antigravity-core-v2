@@ -53,7 +53,7 @@ doctor:
 	@$(MAKE) repo-doctor
 	@$(MAKE) inventory
 	@cd $(AGENT_OS) && uv run python ../../../scripts/role_contract_checker.py --json >/dev/null
-	@cd $(AGENT_OS) && uv run python scripts/swarmctl.py doctor
+	@cd $(AGENT_OS) && env -u AGENT_OS_TRACE_FILE uv run python scripts/swarmctl.py doctor
 
 doctor-runtime:
 	@$(RELIABILITY) run --suite doctor
