@@ -324,11 +324,30 @@ class AgentRuntime:
 
     def _fallback_or_fail(self, agent_input: AgentInput, resolution: dict, error: Exception) -> AgentOutput:
         """Attempt fallback providers; return a failure AgentOutput if exhausted."""
+        profile = resolution.get("runtime_profile_data")
+        execution_mode = profile.get("execution_mode") if isinstance(profile, dict) else None
+        failure_type = "stdio_json_failure" if execution_mode == "stdio_json" else "provider_execution_failure"
+        recovery_data = {
+            "failure_type": failure_type,
+            "degraded_mode": True,
+            "error": str(error),
+        }
+        emit_event("runtime_recovery_attempted", {"run_id": agent_input.run_id, "data": recovery_data})
+        emit_event("runtime_degraded_mode_entered", {"run_id": agent_input.run_id, "data": recovery_data})
         fallback_chain = list(resolution.get("runtime_fallback_chain") or [])
         for fallback_provider in fallback_chain:
             try:
                 provider = self.runtime_registry.get_provider(fallback_provider)
-                return provider.run(agent_input, repo_root=self.repo_root)
+                output = provider.run(agent_input, repo_root=self.repo_root)
+                emit_event(
+                    "runtime_provider_fallback",
+                    {
+                        "run_id": agent_input.run_id,
+                        "runtime_provider": fallback_provider,
+                        "data": recovery_data,
+                    },
+                )
+                return output
             except Exception as exc:
                 logger.exception(f"Fallback provider {fallback_provider} failed for run {agent_input.run_id}: {exc}")
                 continue

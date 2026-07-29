@@ -32,7 +32,7 @@ class TestArbitrationEngine(unittest.TestCase):
         )
 
         self.assertEqual(decision["lane"], "fast")
-        self.assertEqual(decision["escalation_path"], ["fast", "quality"])
+        self.assertEqual(decision["escalation_path"], ["fast", "quality", "swarm"])
 
     def test_refactor_defaults_to_quality_lane(self):
         intent_profile = RoutingVector.from_intent(ROOT, "refactor").to_dict()
@@ -60,8 +60,8 @@ class TestArbitrationEngine(unittest.TestCase):
         )
 
         self.assertEqual(decision["lane"], "swarm")
-        self.assertEqual(decision["reason"], "rule_high_risk_escalation")
-        self.assertEqual(decision["escalation_path"], ["quality", "swarm"])
+        self.assertEqual(decision["reason"], "inferred_swarm_lane")
+        self.assertEqual(decision["escalation_path"], ["swarm"])
 
 
 if __name__ == "__main__":

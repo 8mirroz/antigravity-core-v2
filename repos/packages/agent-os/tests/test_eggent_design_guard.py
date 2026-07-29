@@ -75,11 +75,11 @@ class TestEggentDesignGuard(unittest.TestCase):
         self.assertIn("Backend execution role cannot be used inside design contour", out.violations)
 
     def test_missing_tokens_raises(self) -> None:
-        src = ROOT / "docs/antiq-v3/antigravity_eggent_pack"
+        src = ROOT / "docs/antiq-v3/antigravity-eggent-pack"
         with tempfile.TemporaryDirectory() as td:
             dst = Path(td) / "pack"
             shutil.copytree(src, dst)
-            (dst / "design_agent/design_memory/visual_tokens.json").write_text("{}\n", encoding="utf-8")
+            (dst / "design-agent/design-memory/visual-tokens.json").write_text("{}\n", encoding="utf-8")
             with self.assertRaises(EggentProfileError):
                 EggentDesignGuard(ROOT, pack_root=dst)
 
