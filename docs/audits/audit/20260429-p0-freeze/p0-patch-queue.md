@@ -32,7 +32,7 @@
 
 ## P1.3 AntiQ migration normalization audit
 - Target: `scripts/internal/antiq_migration_audit.py`
-- Artifact: `docs/audits/audit/20260429_p0_freeze/antiq_migration_audit.json`
+- Artifact: `docs/audits/audit/20260429-p0-freeze/antiq-migration-audit.json`
 - Action: add deterministic checker for delete+untracked migration ambiguity
 - Status: ✅ completed (`status=no_ambiguity_detected` on current `/Users/user/antigravity-core`)
 

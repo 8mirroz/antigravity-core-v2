@@ -1,7 +1,7 @@
 {
   "created_at": "2026-04-29T12:41:29Z",
   "updated_at": "2026-04-29T13:50:00Z",
-  "snapshot": "docs/audits/audit/20260429_p0_freeze/baseline_snapshot.md",
+  "snapshot": "docs/audits/audit/20260429-p0-freeze/baseline-snapshot.md",
   "changed_tooling_files": [
     "repos/packages/agent-os/requirements.txt",
     "repos/packages/agent-os/tests/test_modular_loading.py",
@@ -21,7 +21,7 @@
     "Makefile",
     ".gitignore",
     "docs/workflows/phase-review-debug.prompt.md",
-    "docs/audits/audit/20260429_p0_freeze/p0_patch_queue.md"
+    "docs/audits/audit/20260429-p0-freeze/p0-patch-queue.md"
   ],
   "restored_policy_files": [
     "configs/orchestrator/connector_capability_registry.yaml",
@@ -39,7 +39,7 @@
   },
   "rollback": {
     "worktree_branch": "codex/exec-plan-p0-stabilize-2026-04-29",
-    "restore_command": "git checkout -- repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py repos/packages/agent-os/src/agent_os/workflow_model_alias_validator.py repos/packages/agent-os/scripts/workflow_model_alias_validator.py scripts/internal/selective_test_runner.py configs/tooling/mcp_profiles.json configs/tooling/mcp_design_sources.json configs/rules/EXECUTION_TRUTH_CONTRACT.md configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md configs/tooling/TASK_PROGRESS_PROTOCOL.yaml scripts/internal/antiq_migration_audit.py Makefile .gitignore docs/workflows/phase-review-debug.prompt.md docs/audits/audit/20260429_p0_freeze/p0_patch_queue.md docs/audits/audit/20260429_p0_freeze/recovery_manifest.json"
+    "restore_command": "git checkout -- repos/packages/agent-os/scripts/mcp_profile_consistency_checker.py repos/packages/agent-os/src/agent_os/workflow_model_alias_validator.py repos/packages/agent-os/scripts/workflow_model_alias_validator.py scripts/internal/selective_test_runner.py configs/tooling/mcp_profiles.json configs/tooling/mcp_design_sources.json configs/rules/EXECUTION_TRUTH_CONTRACT.md configs/rules/TOOL_GROUNDED_RESPONSE_RULES.md configs/tooling/TASK_PROGRESS_PROTOCOL.yaml scripts/internal/antiq_migration_audit.py Makefile .gitignore docs/workflows/phase-review-debug.prompt.md docs/audits/audit/20260429-p0-freeze/p0-patch-queue.md docs/audits/audit/20260429-p0-freeze/recovery-manifest.json"
   },
   "machine_rollback": {
     "restore_command": "cp /Users/user/.gemini/antigravity/mcp_config.json.bak-phase10-<timestamp> /Users/user/.gemini/antigravity/mcp_config.json"

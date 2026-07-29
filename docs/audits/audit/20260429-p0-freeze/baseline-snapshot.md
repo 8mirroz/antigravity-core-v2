@@ -301,7 +301,7 @@
 
 ## Continuation validation status (batch 7–9)
 
-- Command: `python3 scripts/internal/antiq_migration_audit.py --repo /Users/user/antigravity-core --json-out docs/audits/audit/20260429_p0_freeze/antiq_migration_audit.json`
+- Command: `python3 scripts/internal/antiq_migration_audit.py --repo /Users/user/antigravity-core --json-out docs/audits/audit/20260429-p0-freeze/antiq-migration-audit.json`
   - Result: ✅ `status=no_ambiguity_detected` (current state has no active AntiQ rename ambiguity)
 
 - Config policy materialization:
