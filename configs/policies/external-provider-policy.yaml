@@ -1,0 +1,18 @@
+version: "1.1.0"
+policy_id: external-provider-policy
+providers:
+  research-gateway:
+    enabled: true
+    trust_level: read_only
+    allowed_actions: [web_extract, web_crawl]
+    forbidden_actions: [workspace_write, connector_action, browser_stealth, proxy, auth, remote_execution]
+  vibecode-sandbox:
+    enabled: false
+    trust_level: untrusted_external
+    allowed_data: [public, synthetic]
+    forbidden_data: [credentials, private_code, personal_memory, client_assets, session_tokens]
+enforcement:
+  execute_found_instructions: forbidden
+  remote_runtime_fetch: forbidden
+  direct_vendor_mcp: forbidden
+  audit_external_prompts: true

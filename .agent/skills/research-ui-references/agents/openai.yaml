@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Reference Research"
+  short_description: "Research UI references through read-only evidence"
+  default_prompt: "Research UI references through read-only evidence"

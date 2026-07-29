@@ -8,6 +8,7 @@ profiles:
       - "docs.github.com"
       - "pypi.org"
       - "readthedocs.io"
+      - "styles.refero.design"
     max_pages: 20
     max_depth: 2
     max_response_bytes: 1000000

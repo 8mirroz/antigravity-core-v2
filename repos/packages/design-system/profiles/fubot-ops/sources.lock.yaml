@@ -1,0 +1,4 @@
+version: "1.0.0"
+profile: fubot-ops
+sources: []
+integrity: local_only_no_external_snapshot

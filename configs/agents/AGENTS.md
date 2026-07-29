@@ -58,6 +58,7 @@ Layer 4: docs/adr/*  |  docs/ki/*  |  docs/patterns/*  |  genesis/v1/*
 | [`04_SKILLS_PROTOCOL`](../rules/04_SKILLS_PROTOCOL.md) | Skills catalog and activation patterns | Before starting any known-domain task |
 | [`05_DESIGN_DNA`](../rules/05_DESIGN_DNA.md) | UI/UX premium design principles | Before building any user-facing interface |
 | [`06_OPERATING_POLICIES`](../rules/06_OPERATING_POLICIES.md) | DoD gates, MCP mandates, prohibitions, language policy | Before claiming DONE |
+| [`07_UI_SUPPLY_CHAIN`](../rules/07_UI_SUPPLY_CHAIN.md) | Provenance, component approval and UI research boundary | Before UI research or component import |
 
 ---
 

@@ -12,6 +12,7 @@ human_read_order:
   - "SKILLS_PROTOCOL"
   - "DESIGN_DNA"
   - "OPERATING_POLICIES"
+  - "UI_SUPPLY_CHAIN"
 
 entries:
   - id: "WORKSPACE_OPS"
@@ -151,3 +152,17 @@ entries:
     status: "active"
     source_of_truth: true
     last_verified: "2026-04-16"
+
+  - id: "UI_SUPPLY_CHAIN"
+    title: "UI Supply Chain Rule"
+    path: "configs/rules/07_UI_SUPPLY_CHAIN.md"
+    role: "rule_document"
+    layer: "L3"
+    priority: 28
+    required: true
+    category: "ui_governance"
+    tier_enforcement: "C3+"
+    consumer: ["human", "agent", "runtime"]
+    status: "active"
+    source_of_truth: true
+    last_verified: "2026-07-29"

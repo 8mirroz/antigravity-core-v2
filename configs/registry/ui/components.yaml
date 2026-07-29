@@ -1,0 +1,11 @@
+version: "1.1.0"
+components:
+  - id: watermelon-status-badge
+    source_registry: watermelon-ui
+    status: BLOCKED
+    manifest: repos/packages/ui-registry/manifests/watermelon-status-badge.json
+    reason: upstream_commit_unavailable_in_current_capture
+  - id: status-badge
+    source_registry: internal
+    status: APPROVED
+    manifest: repos/packages/ui-registry/manifests/status-badge.json

@@ -1,0 +1,28 @@
+version: "1.1.0"
+policy_id: ui-supply-chain
+classification: C4
+execution:
+  network_access: research_gateway_only
+  remote_cli_execution: forbidden
+  automatic_promotion: forbidden
+  automatic_import: forbidden
+  isolated_worktree_required_for_import: true
+states: [DISCOVERED, REVIEWED, SANDBOXED, ADAPTED, VERIFIED, APPROVED, DEPRECATED, BLOCKED]
+transitions:
+  DISCOVERED: [REVIEWED, BLOCKED]
+  REVIEWED: [SANDBOXED, BLOCKED]
+  SANDBOXED: [ADAPTED, BLOCKED]
+  ADAPTED: [VERIFIED, BLOCKED]
+  VERIFIED: [APPROVED, BLOCKED]
+  APPROVED: [DEPRECATED]
+approval_requirements:
+  - human_approval
+  - full_content_sha256
+  - upstream_commit
+  - license_evidence
+  - validation_evidence
+  - local_source
+quality_gates:
+  token_coverage_minimum: 0.95
+  no_network_calls: true
+  wcag: AA

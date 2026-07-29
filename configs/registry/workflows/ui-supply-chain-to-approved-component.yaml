@@ -1,0 +1,24 @@
+id: ui-supply-chain-to-approved-component
+name: UI Supply Chain to Approved Component
+version: 1.0.0
+entry_agent: design-ui-researcher
+stages:
+  - id: reference-evidence
+    agent: design-ui-researcher
+    outputs: [ui_reference_evidence]
+  - id: component-shortlist
+    agent: design-ui-component-scout
+    outputs: [component_shortlist]
+  - id: human-import-gate
+    agent: review-ui-supply-chain
+    outputs: [human_import_decision]
+  - id: import-in-worktree
+    agent: execution-ui-importer
+    outputs: [component_manifest, local_component_source]
+  - id: independent-review
+    agent: review-ui-supply-chain
+    outputs: [ui_component_review]
+completion_criteria:
+  - Human approval recorded before APPROVED
+  - Full provenance and validation evidence recorded
+  - No external action or automatic promotion occurred

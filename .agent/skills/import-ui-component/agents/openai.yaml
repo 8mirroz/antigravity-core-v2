@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Component Import"
+  short_description: "Import approved UI code in an isolated worktree"
+  default_prompt: "Import approved UI code in an isolated worktree"

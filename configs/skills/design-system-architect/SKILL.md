@@ -5,6 +5,8 @@ description: Generate and maintain design systems with token governance, page ov
 
 # Design System Architect
 
+Use locked profiles from `repos/packages/design-system/profiles/` only. External inspiration is not provenance; use `research-ui-references` and the UI Supply Chain rule before adding a snapshot.
+
 ## When to use
 - You need a full design system for a new product.
 - You need page-specific overrides on top of master design rules.

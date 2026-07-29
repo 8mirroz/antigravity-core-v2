@@ -1,0 +1,14 @@
+project:
+  id: agent-os-web-template
+  target: web
+ui:
+  design_profile:
+    id: fubot-ops
+    lock_sha256: sha256:2e9b4da7765d572fa503d5fe07741f650617ba73f6db2d7ee1bf4cb3e90791d7
+  allowed_registries: [internal]
+  runtime_owner: agent-os
+  remote_runtime_fetch: false
+security:
+  data_classification: internal
+  remote_scripts: forbidden
+  license_check: required

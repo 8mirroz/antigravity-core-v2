@@ -3,6 +3,22 @@
 # Do not edit manually. Run registry linter to regenerate.
 
 skills:
+  - id: research-ui-references
+    path: skills/research-ui-references.yaml
+    type: analysis
+    status: active
+  - id: scout-ui-components
+    path: skills/scout-ui-components.yaml
+    type: analysis
+    status: active
+  - id: import-ui-component
+    path: skills/import-ui-component.yaml
+    type: ingestion
+    status: active
+  - id: review-ui-component
+    path: skills/review-ui-component.yaml
+    type: validation
+    status: active
   # === registry root-level skills ===
   - id: analyze-repository
     path: skills/analyze-repository.yaml

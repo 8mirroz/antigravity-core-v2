@@ -8,6 +8,8 @@ description: Create premium interfaces using the unified Antigravity design-syst
 ## Scope
 Use this skill when building high-quality UI with strict token consistency and predictable overrides.
 
+Use components only from `repos/packages/ui-registry/` with `APPROVED` manifests. Do not import a visual reference directly.
+
 ## Core principles
 1. Theme sync via CSS variables (`var(--tg-theme-...)` for Telegram, `--ag-*` for web).
 2. Mobile-first layout and safe area support.

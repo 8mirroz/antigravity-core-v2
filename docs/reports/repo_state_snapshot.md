@@ -9,10 +9,10 @@
 
 | Метрика | Значение |
 | :--- | :--- |
-| **Количество Skills** | 73 |
+| **Количество Skills** | 78 |
 | **Количество Workflows** | 32 |
 | **Количество Ролей** | 7 |
-| **Количество ADR** | 12 |
+| **Количество ADR** | 13 |
 
 ## 🧠 Список Навыков (Skills)
 - `21st-agents-sdk`
@@ -49,18 +49,23 @@
 - `gsap-timeline`
 - `gsap-utils`
 - `idea-refine`
+- `import-ui-component`
 - `incremental-implementation`
 - `interview-me`
 - `lm-studio-subagent-delegation`
 - `lottie-pipeline`
 - `memfree-engine`
 - `observability-and-instrumentation`
+- `orchestrate-ui-supply-chain`
 - `performance-optimization`
 - `planning-and-task-breakdown`
 - `prd-to-plan`
 - `react-doctor-analyzer`
 - `receiving-code-review`
 - `requesting-code-review`
+- `research-ui-references`
+- `review-ui-component`
+- `scout-ui-components`
 - `security-and-hardening`
 - `shipping-and-launch`
 - `source-driven-development`
@@ -142,6 +147,7 @@
 - [adr-007-subagent-runtime-parity.md](file:///Users/user/antigravity-core/docs/adr/adr-007-subagent-runtime-parity.md)
 - [adr-008-two-layer-client-design-dna.md](file:///Users/user/antigravity-core/docs/adr/adr-008-two-layer-client-design-dna.md)
 - [adr-009-gass-phase-0.md](file:///Users/user/antigravity-core/docs/adr/adr-009-gass-phase-0.md)
+- [adr-009-read-only-research-gateway.md](file:///Users/user/antigravity-core/docs/adr/adr-009-read-only-research-gateway.md)
 - [adr-agent-os-v2-2026-02-16.md](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)
 - [adr-index.md](file:///Users/user/antigravity-core/docs/adr/adr-index.md)
 - [adr-template.md](file:///Users/user/antigravity-core/docs/adr/adr-template.md)
