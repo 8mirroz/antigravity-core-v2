@@ -1,7 +1,8 @@
 .PHONY: install test test-all test-unit test-contract test-integration test-smoke \
 	test-governance test-benchmark test-regression quality doctor doctor-runtime repo-doctor inventory verify-core verify-release debug-test \
 	reliability-report reliability-inventory update drift kill-switch-check vendor-bootstrap verify-vendors \
-	self-improve benchmark-report benchmark-gate clean
+	self-improve benchmark-report benchmark-gate clean \
+	pdf-ingest-install pdf-ingest-doctor pdf-ingest-test pdf-ingest-bench
 
 AGENT_OS := repos/packages/agent-os
 UV       := cd $(AGENT_OS) && uv run
@@ -162,3 +163,25 @@ lightrag-rebuild:
 	@echo "Use: pipeline.reBuildIndex() in code or lightrag_rebuild_index via MCP"
 
 lightrag: lightrag-build lightrag-test
+
+# ── PDF Ingest (OpenDataLoader PDF 2.5.0) ──────────────────────────────────
+pdf-ingest-install:
+	@echo "→ Installing OpenDataLoader PDF ingest adapter..."
+	python3 scripts/install_pdf_ingest.py
+
+pdf-ingest-doctor:
+	@echo "→ Running PDF Ingest system doctor..."
+	python3 scripts/pdf_ingest_launcher.py doctor
+
+pdf-ingest-test:
+	@echo "→ Running Python extractor unit tests..."
+	PYTHONPATH=repos/mcp/lightrag/python python3 -m unittest discover repos/mcp/lightrag/python/tests
+	@echo "→ Running LightRAG TypeScript unit tests..."
+	cd repos/mcp/lightrag && npm test
+	@echo "→ Running MCP Protocol health check..."
+	python3 scripts/mcp_test_harness.py --server "node repos/mcp/lightrag/dist/index.js" --all
+
+pdf-ingest-bench:
+	@echo "→ Running OpenDataLoader PDF benchmark..."
+	python3 repos/mcp/lightrag/python/benchmark.py
+

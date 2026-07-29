@@ -9,6 +9,8 @@ import {
 import { createPipeline, LightRagPipeline } from './pipelines/pipeline.js';
 import { DEFAULT_CONFIG, LightRagConfig } from './config/types.js';
 import { createLogger, Logger } from './utils/logger.js';
+import { defaultPdfAdapter } from './pdfAdapter.js';
+import { PdfMode } from './types.js';
 
 const log = createLogger('mcp-server');
 
@@ -122,6 +124,64 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           properties: {},
         },
       },
+      {
+        name: 'pdf_status',
+        description: 'Get OpenDataLoader PDF 2.5.0 version, JDK status, and local/hybrid backend health.',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+        },
+      },
+      {
+        name: 'pdf_extract',
+        description: 'Extract PDF file into Markdown + JSON with bounding boxes & manifest provenance. Accepts PDFs from inbox (~/.antigravity/pdf-inbox) or workspace.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pdf_path: {
+              type: 'string',
+              description: 'Path to input PDF file',
+            },
+            mode: {
+              type: 'string',
+              enum: ['auto', 'hybrid', 'fast', 'external-hybrid'],
+              description: 'Extraction mode (default: auto)',
+            },
+            sanitize_pii: {
+              type: 'boolean',
+              description: 'Explicitly sanitize PII content (emails, phone numbers, passport IDs)',
+            },
+          },
+          required: ['pdf_path'],
+        },
+      },
+      {
+        name: 'pdf_ingest',
+        description: 'Extract PDF and index cleaned Markdown content with provenance metadata into LightRAG knowledge base.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pdf_path: {
+              type: 'string',
+              description: 'Path to input PDF file',
+            },
+            mode: {
+              type: 'string',
+              enum: ['auto', 'hybrid', 'fast', 'external-hybrid'],
+              description: 'Extraction mode (default: auto)',
+            },
+            sanitize_pii: {
+              type: 'boolean',
+              description: 'Explicitly sanitize PII content',
+            },
+            metadata: {
+              type: 'string',
+              description: 'Optional JSON string of additional document metadata',
+            },
+          },
+          required: ['pdf_path'],
+        },
+      },
     ],
   };
 });
@@ -198,6 +258,100 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const stats = await p.stats();
       return {
         content: [{ type: 'text', text: JSON.stringify(stats, null, 2) }],
+      };
+    }
+
+    case 'pdf_status': {
+      const status = await defaultPdfAdapter.getStatus();
+      return {
+        content: [{ type: 'text', text: JSON.stringify(status, null, 2) }],
+      };
+    }
+
+    case 'pdf_extract': {
+      const pdfPath = String(request.params.arguments?.pdf_path || '');
+      const mode = (request.params.arguments?.mode as PdfMode) || 'auto';
+      const sanitizePii = Boolean(request.params.arguments?.sanitize_pii);
+
+      if (!pdfPath) {
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ error: 'pdf_path is required' }) }],
+          isError: true,
+        };
+      }
+
+      const extractResult = await defaultPdfAdapter.extractPdf(pdfPath, {
+        mode,
+        sanitizePii,
+      });
+
+      return {
+        content: [{ type: 'text', text: JSON.stringify(extractResult, null, 2) }],
+        isError: extractResult.status === 'error',
+      };
+    }
+
+    case 'pdf_ingest': {
+      const pdfPath = String(request.params.arguments?.pdf_path || '');
+      const mode = (request.params.arguments?.mode as PdfMode) || 'auto';
+      const sanitizePii = Boolean(request.params.arguments?.sanitize_pii);
+      const userMetaStr = String(request.params.arguments?.metadata || '{}');
+
+      if (!pdfPath) {
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ error: 'pdf_path is required' }) }],
+          isError: true,
+        };
+      }
+
+      let userMeta: Record<string, unknown> = {};
+      try {
+        userMeta = JSON.parse(userMetaStr);
+      } catch {
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ error: 'Invalid user metadata JSON' }) }],
+          isError: true,
+        };
+      }
+
+      const extractResult = await defaultPdfAdapter.extractPdf(pdfPath, {
+        mode,
+        sanitizePii,
+      });
+
+      if (extractResult.status !== 'success' || !extractResult.markdown_content) {
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ extraction: extractResult }, null, 2) }],
+          isError: extractResult.status === 'error',
+        };
+      }
+
+      // Combine provenance metadata for LightRAG document storage
+      const provenanceMeta: Record<string, unknown> = {
+        ...userMeta,
+        source_type: 'pdf',
+        pdf_hash: extractResult.file_hash,
+        source_path: extractResult.manifest?.source_path || pdfPath,
+        quality_state: extractResult.quality_state,
+        effective_mode: extractResult.effective_mode,
+        page_count: extractResult.manifest?.page_count,
+        artifact_dir: extractResult.manifest?.artifact_dir,
+        markdown_path: extractResult.markdown_path,
+        json_path: extractResult.json_path,
+        ingested_at: new Date().toISOString(),
+      };
+
+      const ingestRes = await p.ingest(extractResult.markdown_content, provenanceMeta);
+
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            status: 'success',
+            extraction: extractResult,
+            ingest: ingestRes,
+          }, null, 2),
+        }],
       };
     }
 

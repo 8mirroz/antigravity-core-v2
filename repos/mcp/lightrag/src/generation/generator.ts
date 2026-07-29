@@ -248,8 +248,15 @@ Provide a detailed answer based on the context.`;
   }
 }
 
+export class MockGenerator implements Generator {
+  async generate(query: string, context: RetrievalResult[]): Promise<string> {
+    const ctxSummary = context.map((c) => c.chunk.content.substring(0, 50)).join('; ');
+    return `[Mock Answer] Question: ${query}. Context summary: ${ctxSummary || 'none'}`;
+  }
+}
+
 export function createGenerator(config: GenerationConfig): Generator {
-  switch (config.provider) {
+  switch (config.provider as string) {
     case 'openai':
       return new OpenAiGenerator(config);
     case 'gemini':
@@ -258,6 +265,9 @@ export function createGenerator(config: GenerationConfig): Generator {
       return new OllamaGenerator(config);
     case 'qwen':
       return new QwenGenerator(config);
+    case 'mock':
+    case 'local':
+      return new MockGenerator();
     default:
       throw new Error(`Unknown generator provider: ${config.provider}`);
   }

@@ -19,5 +19,19 @@
       "lightrag_rebuild_index",
       "lightrag_stats"
     ]
+  },
+  "mcpServers": {
+    "lightrag": {
+      "command": "node",
+      "args": [
+        "/Users/user/antigravity-core/repos/mcp/lightrag/dist/index.js"
+      ],
+      "env": {
+        "LIGHTRAG_DATA_DIR": "/Users/user/antigravity-core/repos/mcp/lightrag/data",
+        "ANTIGRAVITY_WORKSPACE": "/Users/user/antigravity-core",
+        "LIGHTRAG_EMBEDDING_PROVIDER": "local"
+      },
+      "description": "OpenDataLoader PDF 2.5.0 + LightRAG PDF Ingest MCP Server"
+    }
   }
 }

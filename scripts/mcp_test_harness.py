@@ -412,6 +412,21 @@ def run_tests(server_cmd: list[str], tools: list[str], all_tools: bool = False) 
         suite.add(tools_result)
 
         # If --all, discover and test all tools
+        # Helper to get sample args for tool execution test
+        sample_pdf_path = str(Path.cwd() / "tmp_mcp_harness_sample.pdf")
+        if not Path(sample_pdf_path).exists():
+            with open(sample_pdf_path, "wb") as f:
+                f.write(b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF")
+
+        def get_sample_args(tname: str) -> dict[str, Any]:
+            if tname == "lightrag_ingest_documents":
+                return {"content": "Sample test document for MCP harness."}
+            elif tname == "lightrag_query_knowledge":
+                return {"query": "Sample query"}
+            elif tname in ("pdf_extract", "pdf_ingest"):
+                return {"pdf_path": sample_pdf_path, "mode": "fast"}
+            return {}
+
         discovered_tools = []
         if tools_result.passed and tools_result.details.get("tools"):
             discovered_tools = tools_result.details["tools"]
@@ -419,11 +434,17 @@ def run_tests(server_cmd: list[str], tools: list[str], all_tools: bool = False) 
         if all_tools and discovered_tools:
             print(f"[3/6] Testing all {len(discovered_tools)} discovered tools...")
             for tool_name in discovered_tools:
-                suite.add(test_tool_call(client, tool_name, {}))
+                suite.add(test_tool_call(client, tool_name, get_sample_args(tool_name)))
         elif tools:
             print(f"[3/6] Testing {len(tools)} specified tools...")
             for tool_name in tools:
-                suite.add(test_tool_call(client, tool_name, {}))
+                suite.add(test_tool_call(client, tool_name, get_sample_args(tool_name)))
+
+        if Path(sample_pdf_path).exists():
+            try:
+                os.remove(sample_pdf_path)
+            except Exception:
+                pass
 
         print("[4/6] Testing unknown tool rejection...")
         suite.add(test_unknown_tool(client))

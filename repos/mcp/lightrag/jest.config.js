@@ -11,7 +11,7 @@ export default {
       'ts-jest',
       {
         useESM: true,
-        tsconfig: '<rootDir>/../tsconfig.json',
+        tsconfig: '<rootDir>/tsconfig.json',
       },
     ],
   },

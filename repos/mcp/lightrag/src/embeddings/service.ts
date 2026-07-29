@@ -34,7 +34,7 @@ export class EmbeddingsServiceImpl implements EmbeddingsService {
     this.log = createLogger('embeddings');
     this.cache = cache;
 
-    if (config.provider === 'local') {
+    if (config.provider === 'local' || (config.provider as string) === 'mock') {
       this.provider = new LocalEmbeddingProvider(config);
     } else {
       this.provider = new ApiEmbeddingProvider(config);

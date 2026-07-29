@@ -143,6 +143,16 @@ top_level:
     owner: "integrations"
     validate_in_core: false
     update_policy: "managed-external"
+  src:
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  data:
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "non-canonical"
 
 major_subtrees:
   - path: "repos/packages/agent-os"

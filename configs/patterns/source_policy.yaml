@@ -1,0 +1,23 @@
+# Source Policy & Trust Tiers configuration
+version: "1.0"
+trust_tiers:
+  tier_a:
+    description: "Internal repo-verified traces, skills, workflows"
+    requires_human_approval: false
+    auto_promotion_allowed: true
+  tier_b:
+    description: "Allowlisted OSS datasets (f/prompts.chat, MIT/CC0)"
+    requires_human_approval: false
+    auto_promotion_allowed: true
+  tier_c:
+    description: "External / Untrusted raw prompt sources"
+    requires_human_approval: true
+    auto_promotion_allowed: false
+
+allowlisted_licenses:
+  - MIT
+  - Apache-2.0
+  - BSD-3-Clause
+  - CC0
+  - CC-BY-4.0
+  - Unlicense

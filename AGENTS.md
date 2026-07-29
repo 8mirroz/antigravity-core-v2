@@ -1,6 +1,7 @@
 # AGENTS.md — Контракт Разработки Шаблона
 
 > Этот проект создан под управлением Agent-OS. Все изменения кода должны строго следовать манифесту `APP_SPEC.yaml` и правилам безопасности `SECURITY_RULES.md`.
+<!-- Canonical reference: configs/agents/AGENTS.md -->
 
 ## Инструкции для Агентов разработки (Dyad / Codex / Antigravity)
 

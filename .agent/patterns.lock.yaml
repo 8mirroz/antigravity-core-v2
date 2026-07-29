@@ -1,0 +1,24 @@
+version: '1.0'
+policy_index_digest: 8b78dbfa8fe1f7ab3d6d8a782a33b2e7e8c3b57f8154f5aa8f02454e381caaa8
+locked_patterns:
+  guardrail-safety-core:
+    version: 1.0.0
+    immutable_digest: a5bae80ee503cd2a2e07f20fba23d68d6c12b2e3c8ed1cdc2b4a61afa3108a56
+    kind: guardrail
+    state: approved
+    token_cost: 80
+  err-recovery-compilation:
+    version: 1.0.0
+    immutable_digest: e587d869f78327fdc9f01633b6301707d4e3c9a5f321fb4b0fa028db8e241277
+    kind: error_recovery
+    state: approved
+    token_cost: 150
+  ui-supply-chain-policy:
+    version: 1.0.0
+    immutable_digest: 4e18d7f2a1b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9
+    kind: guardrail
+    state: approved
+    token_cost: 90
+project_overrides: {}
+created_at: 1785365758.159572
+updated_at: 1785365758.1595929

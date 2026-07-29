@@ -181,10 +181,56 @@ class WorkflowRouter:
         region = self._resolve_region_profile(ctx)
         base = self._apply_region_constraints(base, region, ctx)
 
+        # Pattern Intelligence integration
+        pattern_res = self.resolve_pattern_intelligence(intent, complexity, context=ctx)
+        base["pattern_bundle"] = pattern_res.get("bundle")
+        base["context_patch"] = pattern_res.get("context_patch")
+
         return base
+
+    def resolve_pattern_intelligence(
+        self,
+        intent: str,
+        complexity: str = "C2",
+        *,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Resolve pattern intelligence bundle and compiled context patch for intent."""
+        try:
+            from agent_os.pattern_intelligence import (
+                PatternContextCompiler,
+                PatternLockManager,
+                PatternRegistry,
+                PatternRetriever,
+                TaskPatternContext,
+            )
+
+            registry = PatternRegistry(self.repo_root / "configs/patterns/registry")
+            registry.load_from_disk()
+            lock_manager = PatternLockManager(self.repo_root / ".agent/patterns.lock.yaml")
+            lock = lock_manager.load_lock()
+
+            ctx = TaskPatternContext(
+                intent=intent,
+                complexity=complexity,
+                project_lock=lock,
+                available_capabilities=["exec_command", "filesystem", "network"],
+            )
+
+            retriever = PatternRetriever(registry)
+            bundle = retriever.resolve(ctx)
+            patch = PatternContextCompiler.compile(bundle)
+
+            return {
+                "bundle": bundle.to_dict(),
+                "context_patch": patch.to_dict(),
+            }
+        except Exception:
+            return {"bundle": None, "context_patch": None}
 
     def list_workflows(self) -> list[str]:
         return list(self._workflows.keys())
 
     def get_workflow(self, name: str) -> dict[str, Any] | None:
         return self._workflows.get(name)
+

@@ -12,7 +12,7 @@
 | **Количество Skills** | 78 |
 | **Количество Workflows** | 32 |
 | **Количество Ролей** | 7 |
-| **Количество ADR** | 14 |
+| **Количество ADR** | 15 |
 
 ## 🧠 Список Навыков (Skills)
 - `21st-agents-sdk`
@@ -149,6 +149,7 @@
 - [adr-009-gass-phase-0.md](file:///Users/user/antigravity-core/docs/adr/adr-009-gass-phase-0.md)
 - [adr-009-read-only-research-gateway.md](file:///Users/user/antigravity-core/docs/adr/adr-009-read-only-research-gateway.md)
 - [adr-010-security-mesh-autonomy.md](file:///Users/user/antigravity-core/docs/adr/adr-010-security-mesh-autonomy.md)
+- [adr-011-opendataloader-pdf-ingest.md](file:///Users/user/antigravity-core/docs/adr/adr-011-opendataloader-pdf-ingest.md)
 - [adr-agent-os-v2-2026-02-16.md](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)
 - [adr-index.md](file:///Users/user/antigravity-core/docs/adr/adr-index.md)
 - [adr-template.md](file:///Users/user/antigravity-core/docs/adr/adr-template.md)
@@ -163,6 +164,7 @@
 | `artifacts` | `archive` | `False` | `evidence-only` |
 | `audit` | `archive` | `False` | `legacy-frozen` |
 | `configs` | `core` | `True` | `runtime-canon` |
+| `data` | `sandbox` | `False` | `non-canonical` |
 | `design` | `core` | `True` | `validated-projection` |
 | `docs` | `core` | `True` | `validated-projection` |
 | `evals` | `core` | `True` | `runtime-canon` |
@@ -180,6 +182,7 @@
 | `schemas` | `core` | `True` | `runtime-canon` |
 | `scratch` | `sandbox` | `False` | `non-canonical` |
 | `scripts` | `core` | `True` | `runtime-canon` |
+| `src` | `core` | `True` | `runtime-canon` |
 | `templates` | `sandbox` | `False` | `reference-only` |
 | `tests` | `core` | `True` | `runtime-canon` |
 | `ui` | `core` | `True` | `runtime-canon` |

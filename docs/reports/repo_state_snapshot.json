@@ -127,7 +127,7 @@
     "reviewer",
     "routine_worker"
   ],
-  "adr_count": 14,
+  "adr_count": 15,
   "adrs": [
     "adr-001-routing-consolidation.md",
     "adr-002-bm25-over-hnsw.md",
@@ -140,6 +140,7 @@
     "adr-009-gass-phase-0.md",
     "adr-009-read-only-research-gateway.md",
     "adr-010-security-mesh-autonomy.md",
+    "adr-011-opendataloader-pdf-ingest.md",
     "adr-agent-os-v2-2026-02-16.md",
     "adr-index.md",
     "adr-template.md"
@@ -192,6 +193,14 @@
       "owner": "control-plane",
       "validate_in_core": true,
       "update_policy": "runtime-canon"
+    },
+    {
+      "path": "data",
+      "exists": true,
+      "class": "sandbox",
+      "owner": "experiments",
+      "validate_in_core": false,
+      "update_policy": "non-canonical"
     },
     {
       "path": "design",
@@ -323,6 +332,14 @@
     },
     {
       "path": "scripts",
+      "exists": true,
+      "class": "core",
+      "owner": "platform",
+      "validate_in_core": true,
+      "update_policy": "runtime-canon"
+    },
+    {
+      "path": "src",
       "exists": true,
       "class": "core",
       "owner": "platform",

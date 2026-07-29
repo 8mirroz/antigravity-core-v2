@@ -1,0 +1,39 @@
+{
+  "id": "ui-supply-chain-policy",
+  "version": "1.0.0",
+  "kind": "guardrail",
+  "name": "UI Supply Chain & Governance Guardrail",
+  "summary": "Governance guardrail regulating external UI components intake and token alignment",
+  "description": "Enforces component license verification, dependency auditing, and design token compliance.",
+  "applicability": {
+    "intents": ["general"],
+    "roles": ["engineer", "ui-importer", "visual-reviewer"],
+    "workflow_stages": ["plan", "sprint", "audit"],
+    "complexity_levels": ["C2", "C3", "C4", "C5"]
+  },
+  "activation_mode": "enforce",
+  "payload_reference": "",
+  "content_slots": {
+    "constraints": "Ensure that external UI components are tokenized, license-compliant, and do not perform remote scripts execution."
+  },
+  "token_cost": 90,
+  "dependencies": [],
+  "negative_triggers": [],
+  "requested_capabilities": ["read_file", "write_file"],
+  "risks": ["untrusted_code_execution"],
+  "verification_method": "static_check",
+  "source": {
+    "provenance": "Internal",
+    "uri_repository": "internal://agent-os",
+    "commit": "HEAD",
+    "content_hash": "2f8b50f75a7c0d2e8b91873c98d5f71e621147a468d71203b8c3d8fa1c5a9687",
+    "license": "Internal_Proprietary",
+    "trust_tier": "tier_a",
+    "update_policy": "manual_approval",
+    "imported_at": 1770000000.0
+  },
+  "state": "approved",
+  "immutable_digest": "4e18d7f2a1b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9",
+  "quality_score_prior": 1.0,
+  "created_at": 1770000000.0
+}

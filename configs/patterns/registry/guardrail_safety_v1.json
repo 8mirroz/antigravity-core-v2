@@ -1,0 +1,39 @@
+{
+  "id": "guardrail-safety-core",
+  "version": "1.0.0",
+  "kind": "guardrail",
+  "name": "Mandatory System Safety Guardrail",
+  "summary": "Core safety guardrail enforcing evidence-backed verification and source-of-truth alignment",
+  "description": "System safety guardrail",
+  "applicability": {
+    "intents": ["general"],
+    "roles": ["engineer", "architect"],
+    "workflow_stages": ["plan", "sprint", "audit"],
+    "complexity_levels": ["C1", "C2", "C3", "C4", "C5"]
+  },
+  "activation_mode": "enforce",
+  "payload_reference": "",
+  "content_slots": {
+    "constraints": "Never claim validation passed without log evidence. Keep all changes reversible and scoped."
+  },
+  "token_cost": 80,
+  "dependencies": [],
+  "negative_triggers": [],
+  "requested_capabilities": [],
+  "risks": [],
+  "verification_method": "static_check",
+  "source": {
+    "provenance": "Internal",
+    "uri_repository": "internal://agent-os",
+    "commit": "HEAD",
+    "content_hash": "c983d4726e680a6c0b968798e4f16b24d77d704173fb117b3ef5d2b78152c1e2",
+    "license": "Internal_Proprietary",
+    "trust_tier": "tier_a",
+    "update_policy": "manual_approval",
+    "imported_at": 1770000000.0
+  },
+  "state": "approved",
+  "immutable_digest": "a5bae80ee503cd2a2e07f20fba23d68d6c12b2e3c8ed1cdc2b4a61afa3108a56",
+  "quality_score_prior": 1.0,
+  "created_at": 1770000000.0
+}

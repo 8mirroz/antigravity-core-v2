@@ -1,0 +1,43 @@
+{
+  "id": "err-recovery-compilation",
+  "version": "1.0.0",
+  "kind": "error_recovery",
+  "name": "Compilation and Build Error Healing",
+  "summary": "Automated root cause analysis and healing recipe for compilation and type check errors",
+  "description": "Triggered when a task encounters repeated build errors or CS / SyntaxError codes",
+  "applicability": {
+    "intents": ["debugging", "compilation_error", "error_recovery"],
+    "roles": ["engineer"],
+    "workflow_stages": ["debugging", "sprint"],
+    "error_signatures": ["CS1002", "SyntaxError", "TypeError", "Compilation failed"],
+    "complexity_levels": ["C1", "C2", "C3", "C4", "C5"]
+  },
+  "activation_mode": "compose",
+  "payload_reference": "",
+  "content_slots": {
+    "role": "Root-cause Debugging & Healing Specialist",
+    "strategy": "1. Inspect exact build/compiler log output.\n2. Locate exact file and line number of error.\n3. Make minimal targeted fix without altering unaffected contracts.",
+    "constraints": "Do not suppress errors by swallowing exceptions or deleting failing tests.",
+    "verification": "Re-run build or typecheck command after patch to verify zero error output."
+  },
+  "token_cost": 150,
+  "dependencies": [],
+  "negative_triggers": [],
+  "requested_capabilities": [],
+  "risks": [],
+  "verification_method": "pytest or build command",
+  "source": {
+    "provenance": "Internal",
+    "uri_repository": "internal://agent-os",
+    "commit": "HEAD",
+    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "license": "Internal_Proprietary",
+    "trust_tier": "tier_a",
+    "update_policy": "auto",
+    "imported_at": 1770000000.0
+  },
+  "state": "approved",
+  "immutable_digest": "e587d869f78327fdc9f01633b6301707d4e3c9a5f321fb4b0fa028db8e241277",
+  "quality_score_prior": 0.9,
+  "created_at": 1770000000.0
+}

@@ -144,6 +144,11 @@ class TestWorkflowRouterDeterminism(unittest.TestCase):
     def test_same_input_same_output(self):
         r1 = self.router.route("deep_research", "C3")
         r2 = self.router.route("deep_research", "C3")
+        if isinstance(r1, dict) and isinstance(r2, dict):
+            if "pattern_bundle" in r1 and isinstance(r1["pattern_bundle"], dict):
+                r1["pattern_bundle"].pop("selection_id", None)
+            if "pattern_bundle" in r2 and isinstance(r2["pattern_bundle"], dict):
+                r2["pattern_bundle"].pop("selection_id", None)
         self.assertEqual(r1, r2)
 
     def test_all_known_workflows_route_without_error(self):
