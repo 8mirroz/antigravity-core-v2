@@ -11,6 +11,7 @@ from .exceptions import RuntimeProviderUnavailableError
 from .runtime_providers import (
     AgentOsPythonRuntimeProvider,
     ClawCodeRuntimeProvider,
+    DeerflowResearchRuntimeProvider,
     MlxLmRuntimeProvider,
     RuntimeProvider,
 )
@@ -120,6 +121,7 @@ class RuntimeRegistry:
         self._builtin_factories: dict[str, type[RuntimeProvider]] = {
             "agent_os_python": AgentOsPythonRuntimeProvider,
             "claw_code": ClawCodeRuntimeProvider,
+            "deerflow_research": DeerflowResearchRuntimeProvider,
             "mlx_lm": MlxLmRuntimeProvider,
         }
         self._instances: dict[str, RuntimeProvider] = {}

@@ -126,6 +126,15 @@
         "mcp-remote",
         "https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}"
       ]
+    },
+    "research-gateway": {
+      "description": "Policy-enforced, read-only Scrapling research gateway",
+      "command": "${ANTIGRAVITY_ROOT}/repos/mcp/research-gateway/.venv/bin/antigravity-research-gateway",
+      "args": [],
+      "env": {
+        "RESEARCH_GATEWAY_POLICY_PATH": "${ANTIGRAVITY_ROOT}/configs/tooling/research_gateway_policy.yaml",
+        "RESEARCH_GATEWAY_POLICY_PROFILE": "official-and-github"
+      }
     }
   },
   "profiles": {
@@ -219,9 +228,7 @@
     "data-scraping": {
       "description": "Data collection and scraping tasks",
       "servers": [
-        "filesystem",
-        "memory",
-        "context7"
+        "research-gateway"
       ]
     },
     "config": {

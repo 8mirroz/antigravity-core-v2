@@ -203,12 +203,12 @@ class ChildRuntime:
     """Parent-owned child execution with depth, policy, persistence, leases, and contract validation."""
 
     _MODE_TOOLS = {
-        "explore": {"memory_read", "retriever", "wiki_query", "workspace_read"},
+        "explore": {"memory_read", "research_web_read", "retriever", "wiki_query", "workspace_read"},
         "review": {"memory_read", "retriever", "wiki_query", "workspace_read", "verification"},
         "worker": {"memory_read", "retriever", "workspace_read", "workspace_write", "tool_execution"},
     }
     _MODE_MCP = {
-        "explore": {"core"},
+        "explore": {"core", "data-scraping", "knowledge"},
         "review": {"core"},
         "worker": {"core", "workspace"},
     }

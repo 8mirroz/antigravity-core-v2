@@ -4,6 +4,7 @@ allowed_tools:
   memory_write: "workspace_only"
   background_queue: "workspace_only"
   goal_stack: "workspace_only"
+  research_web_read: "read_only"
 profiles:
   companion-safe:
     allowed_tools:

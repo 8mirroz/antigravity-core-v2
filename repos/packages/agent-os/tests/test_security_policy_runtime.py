@@ -70,6 +70,23 @@ class TestSecurityPolicyRuntime(unittest.TestCase):
             )
             self.assertTrue(decision.allowed)
 
+    def test_rejects_scheduled_or_broadened_deerflow_research_profile(self) -> None:
+        decision = SecurityPolicy(ROOT).validate_runtime_profile(
+            "research-readonly",
+            {
+                "channel": "background",
+                "workspace_scope": "read_only",
+                "tool_allowlist": ["memory_read", "research_web_read"],
+                "mcp_profiles": ["data-scraping", "knowledge"],
+                "network_policy": "research-web-readonly",
+            },
+            provider_name="deerflow_research",
+        )
+
+        self.assertFalse(decision.allowed)
+        self.assertTrue(any("data-scraping" in issue for issue in decision.issues))
+        self.assertTrue(any("background scheduling" in issue for issue in decision.issues))
+
 
 if __name__ == "__main__":
     unittest.main()

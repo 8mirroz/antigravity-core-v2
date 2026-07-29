@@ -41,6 +41,15 @@ runtimes:
       max_parallel_tasks: 2
       timeout_minutes: 20
 
+    - id: "deerflow_research"
+      enabled: false
+      capabilities:
+        - read_only_research
+        - structured_handoff
+      max_parallel_tasks: 1
+      timeout_minutes: 25
+      notes: "Staging-only provider. Feature flag and reviewed transport adapter are required before dispatch."
+
     - id: "mlx_lm"
       enabled: true
       capabilities:

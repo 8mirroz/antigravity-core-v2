@@ -70,6 +70,28 @@
         "background_queue"
       ],
       "description": "Low-cost lightweight profile for simple tasks (provider-agnostic)."
+    },
+    "research-readonly": {
+      "channel": "cli",
+      "persona_id": "antigravity-researcher",
+      "memory_policy": "read_only_retrieval",
+      "autonomy_mode": "approval_only",
+      "approval_policy": "operator-standard",
+      "operator_visibility": "approval_summary",
+      "cost_budget_usd": 0.1,
+      "max_actions": 1,
+      "proof_required": true,
+      "budget_profile": "operator-standard",
+      "network_policy": "research-web-readonly",
+      "workspace_scope": "read_only",
+      "tool_allowlist": [
+        "memory_read",
+        "research_web_read"
+      ],
+      "mcp_profiles": [
+        "data-scraping"
+      ],
+      "description": "Read-only research profile for the isolated DeerFlow staging provider."
     }
   }
 }

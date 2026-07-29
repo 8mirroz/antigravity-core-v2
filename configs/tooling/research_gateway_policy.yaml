@@ -1,0 +1,16 @@
+version: "2026-07-29"
+default_profile: "official-and-github"
+profiles:
+  official-and-github:
+    approved_hosts:
+      - "github.com"
+      - "raw.githubusercontent.com"
+      - "docs.github.com"
+      - "pypi.org"
+      - "readthedocs.io"
+    max_pages: 20
+    max_depth: 2
+    max_response_bytes: 1000000
+    request_timeout_seconds: 15
+    requests_per_host_per_minute: 10
+    respect_robots_txt: true
