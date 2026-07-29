@@ -1,0 +1,43 @@
+{
+  "schema_version": "vendor-sources/v1",
+  "cache_relpath": "sandbox/runtime/vendor-sources/threejs-ecosystem",
+  "blocked_sources": [
+    "threejs/three.js",
+    "oframe/Discover-three.js",
+    "Exus/threejs"
+  ],
+  "sources": [
+    {
+      "id": "three",
+      "repository": "https://github.com/mrdoob/three.js.git",
+      "ref": "r142",
+      "commit": "191a1ef699a5d53de2cd645c667e7fee184a18fd",
+      "license_path": "LICENSE",
+      "license_sha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832"
+    },
+    {
+      "id": "react-three-fiber",
+      "repository": "https://github.com/pmndrs/react-three-fiber.git",
+      "ref": "v8.0.0",
+      "commit": "738b0f55084fd0d5ddcd828316689c0e309db793",
+      "license_path": "LICENSE",
+      "license_sha256": "ebd6a29bec64bdfcf8795388f2eceaf1479c14d343c0846de347ab8609d66139"
+    },
+    {
+      "id": "drei",
+      "repository": "https://github.com/pmndrs/drei.git",
+      "ref": "v9.0.0",
+      "commit": "3a96c5cfc435bf2ec71ca6176d64b491acea99a2",
+      "license_path": "LICENSE",
+      "license_sha256": "2e36b208b403882158daf95cae207087bbb830db4d434a79ebafffca177244c8"
+    },
+    {
+      "id": "postprocessing",
+      "repository": "https://github.com/pmndrs/postprocessing.git",
+      "ref": "v6.30.0",
+      "commit": "a557f425439e80c45fbc49af92049e37824c9139",
+      "license_path": "LICENSE.md",
+      "license_sha256": "b7650918449bd5fb011ce30ce0e5bcda27aa9639db1fb3aef8c67c32945237f2"
+    }
+  ]
+}

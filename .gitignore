@@ -4,12 +4,15 @@ __pycache__/
 .pytest_cache/
 .env
 .DS_Store
+.ds-store
+.next/
 dist/
 build/
 *.log
 # Large backups
 sandbox/runtime/migrations/*/external_runtime_backups/
 sandbox/runtime/migrations/**/*.tar.gz
+sandbox/runtime/vendor-sources/
 /logs/
 /outputs/
 /tmp/

@@ -1,6 +1,6 @@
 .PHONY: install test test-all test-unit test-contract test-integration test-smoke \
-	test-governance test-benchmark test-regression quality doctor repo-doctor debug-test \
-	reliability-report reliability-inventory update drift kill-switch-check \
+	test-governance test-benchmark test-regression quality doctor doctor-runtime repo-doctor inventory verify-core verify-release debug-test \
+	reliability-report reliability-inventory update drift kill-switch-check vendor-bootstrap verify-vendors \
 	self-improve benchmark-report benchmark-gate clean
 
 AGENT_OS := repos/packages/agent-os
@@ -49,11 +49,37 @@ quality:
 	@bash scripts/run_quality_checks.sh
 
 doctor:
+	@echo "→ Running canonical root doctor bundle..."
+	@$(MAKE) repo-doctor
+	@$(MAKE) inventory
+	@cd $(AGENT_OS) && uv run python ../../../scripts/role_contract_checker.py --json >/dev/null
+	@cd $(AGENT_OS) && uv run python scripts/swarmctl.py doctor
+
+doctor-runtime:
 	@$(RELIABILITY) run --suite doctor
 
 repo-doctor:
 	@echo "→ Running Antigravity Repo Doctor (Hygiene + Governance)..."
-	@$(UV) python ../../../scripts/maintenance/repo_doctor.py --policy ../../../configs/governance/repository_policy.yaml
+	@$(UV) python ../../../scripts/maintenance/repo_doctor.py --policy configs/governance/repository_policy.yaml
+
+inventory:
+	@echo "→ Building runtime inventory artifact..."
+	@$(UV) python ../../../scripts/audit/repo_inventory.py
+
+verify-core:
+	@echo "→ Running canonical core verification..."
+	@$(MAKE) doctor
+	@cd $(AGENT_OS) && uv run pytest tests/ --collect-only -q
+
+verify-release:
+	@echo "→ Running canonical release verification..."
+	@cd $(AGENT_OS) && uv run python ../../../scripts/validation/validate_release_readiness.py
+
+vendor-bootstrap:
+	@python3 scripts/validation/vendor_sources.py bootstrap
+
+verify-vendors:
+	@python3 scripts/validation/vendor_sources.py verify
 
 debug-test:
 	@if [ -z "$(TEST)" ]; then echo "Usage: make debug-test TEST=<node>"; exit 2; fi

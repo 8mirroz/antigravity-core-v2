@@ -1,0 +1,159 @@
+diff --git a/apps/v4/app/(app)/(root)/components/notion-prompt-form.tsx b/apps/v4/app/(app)/(root)/components/notion-prompt-form.tsx
+index 973c41cf3..dde79d20c 100644
+--- a/apps/v4/app/(app)/(root)/components/notion-prompt-form.tsx
++++ b/apps/v4/app/(app)/(root)/components/notion-prompt-form.tsx
+@@ -58,6 +58,7 @@ import {
+   TooltipContent,
+   TooltipTrigger,
+ } from "@/styles/radix-nova/ui/tooltip"
++import { toast } from "sonner"
+ 
+ const SAMPLE_DATA = {
+   mentionable: [
+@@ -162,6 +163,7 @@ function MentionableIcon({
+ }
+ 
+ export function NotionPromptForm() {
++  const [prompt, setPrompt] = useState("")
+   const [mentions, setMentions] = useState<string[]>([])
+   const [mentionPopoverOpen, setMentionPopoverOpen] = useState(false)
+   const [modelPopoverOpen, setModelPopoverOpen] = useState(false)
+@@ -188,9 +190,27 @@ export function NotionPromptForm() {
+   }, [mentions])
+ 
+   const hasMentions = mentions.length > 0
++  const canSubmit = prompt.trim().length > 0
++
++  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++
++    const nextPrompt = prompt.trim()
++    if (!nextPrompt) {
++      return
++    }
++
++    toast("Prompt sent", {
++      description:
++        mentions.length > 0
++          ? `${selectedModel.name} · ${mentions.length} context item${mentions.length === 1 ? "" : "s"}`
++          : selectedModel.name,
++    })
++    setPrompt("")
++  }
+ 
+   return (
+-    <form>
++    <form onSubmit={handleSubmit}>
+       <Field>
+         <FieldLabel htmlFor="notion-prompt" className="sr-only">
+           Prompt
+@@ -199,6 +219,8 @@ export function NotionPromptForm() {
+           <InputGroupTextarea
+             id="notion-prompt"
+             placeholder="Ask, search, or make anything..."
++            value={prompt}
++            onChange={(event) => setPrompt(event.target.value)}
+           />
+           <InputGroupAddon align="block-start" className="pt-3">
+             <Popover
+@@ -438,10 +460,12 @@ export function NotionPromptForm() {
+               </DropdownMenuContent>
+             </DropdownMenu>
+             <InputGroupButton
++              type="submit"
+               aria-label="Send"
+               className="ml-auto rounded-full"
+               variant="default"
+               size="icon-sm"
++              disabled={!canSubmit}
+             >
+               <IconArrowUp />
+             </InputGroupButton>
+diff --git a/apps/v4/app/(app)/examples/rtl/components/notion-prompt-form.tsx b/apps/v4/app/(app)/examples/rtl/components/notion-prompt-form.tsx
+index 7cbfdbc7f..fe6fe9a24 100644
+--- a/apps/v4/app/(app)/examples/rtl/components/notion-prompt-form.tsx
++++ b/apps/v4/app/(app)/examples/rtl/components/notion-prompt-form.tsx
+@@ -55,6 +55,7 @@ import {
+   TooltipContent,
+   TooltipTrigger,
+ } from "@/styles/base-nova/ui-rtl/tooltip"
++import { toast } from "sonner"
+ 
+ const translations = {
+   ar: {
+@@ -79,6 +80,7 @@ const translations = {
+     connectApps: "ربط التطبيقات",
+     searchSourcesNote: "سنبحث فقط في المصادر المحددة هنا.",
+     send: "إرسال",
++    sent: "تم إرسال الطلب",
+     allSources: "جميع المصادر",
+     auto: "تلقائي",
+     agentMode: "وضع الوكيل",
+@@ -118,6 +120,7 @@ const translations = {
+     connectApps: "חבר אפליקציות",
+     searchSourcesNote: "נחפש רק במקורות שנבחרו כאן.",
+     send: "שלח",
++    sent: "הבקשה נשלחה",
+     allSources: "כל המקורות",
+     auto: "אוטומטי",
+     agentMode: "מצב סוכן",
+@@ -158,6 +161,7 @@ export function NotionPromptForm() {
+   const context = useLanguageContext()
+   const lang = context?.language === "he" ? "he" : "ar"
+   const t = translations[lang]
++  const [prompt, setPrompt] = useState("")
+ 
+   const SAMPLE_DATA = useMemo(
+     () => ({
+@@ -226,10 +230,28 @@ export function NotionPromptForm() {
+   }, [mentions, SAMPLE_DATA])
+ 
+   const hasMentions = mentions.length > 0
++  const canSubmit = prompt.trim().length > 0
++
++  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++
++    const nextPrompt = prompt.trim()
++    if (!nextPrompt) {
++      return
++    }
++
++    toast(t.sent, {
++      description:
++        mentions.length > 0
++          ? `${selectedModel.name} · ${mentions.length}`
++          : selectedModel.name,
++    })
++    setPrompt("")
++  }
+ 
+   return (
+     <div dir={t.dir}>
+-      <form>
++      <form onSubmit={handleSubmit}>
+         <Field>
+           <FieldLabel htmlFor="rtl-notion-prompt" className="sr-only">
+             {t.prompt}
+@@ -238,6 +260,8 @@ export function NotionPromptForm() {
+             <InputGroupTextarea
+               id="rtl-notion-prompt"
+               placeholder={t.placeholder}
++              value={prompt}
++              onChange={(event) => setPrompt(event.target.value)}
+             />
+             <InputGroupAddon align="block-start">
+               <Popover
+@@ -500,10 +524,12 @@ export function NotionPromptForm() {
+                 </DropdownMenuContent>
+               </DropdownMenu>
+               <InputGroupButton
++                type="submit"
+                 aria-label={t.send}
+                 className="ms-auto rounded-full"
+                 variant="default"
+                 size="icon-sm"
++                disabled={!canSubmit}
+               >
+                 <IconArrowUp />
+               </InputGroupButton>

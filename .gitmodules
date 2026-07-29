@@ -1,0 +1,15 @@
+[submodule "repos/packages/memfree"]
+	path = repos/packages/memfree
+	url = https://github.com/memfreeme/memfree.git
+[submodule "repos/workflows/Antigravity-Workflow-System"]
+	path = repos/workflows/Antigravity-Workflow-System
+	url = https://github.com/Haaaiawd/Antigravity-Workflow-System.git
+[submodule "sandbox/premium-ui-agent-stack/ui"]
+	path = sandbox/premium-ui-agent-stack/ui
+	url = https://github.com/shadcn-ui/ui.git
+[submodule "sandbox/premium-ui-agent-stack/playwright"]
+	path = sandbox/premium-ui-agent-stack/playwright
+	url = https://github.com/microsoft/playwright.git
+[submodule "repos/mcp/servers"]
+	path = repos/mcp/servers
+	url = https://github.com/modelcontextprotocol/servers.git

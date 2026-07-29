@@ -1,0 +1,237 @@
+version: "2026-07-13"
+status: "active"
+canon: "runtime-first"
+
+lifecycle_classes:
+  core:
+    description: "Executable control-plane surface that participates in release validation."
+  external:
+    description: "Imported or mirrored dependencies with explicit ownership and update policy."
+  sandbox:
+    description: "Experimental or reference-only surfaces excluded from core release truth."
+  archive:
+    description: "Historical evidence, frozen reports, migration residue, and legacy artifacts."
+
+top_level:
+  archive:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "manual-curation"
+  artifacts:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "evidence-only"
+  audit:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "legacy-frozen"
+  configs:
+    class: "core"
+    owner: "control-plane"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  docs:
+    class: "core"
+    owner: "governance"
+    validate_in_core: true
+    update_policy: "validated-projection"
+  explore:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "research-frozen"
+  FEED:
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "non-canonical"
+  genesis:
+    class: "core"
+    owner: "governance"
+    validate_in_core: true
+    update_policy: "validated-projection"
+  hermes-suite:
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "managed-external"
+  migration:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "migration-evidence"
+  project-packs:
+    class: "external"
+    owner: "templates"
+    validate_in_core: false
+    update_policy: "reference-library"
+  reports:
+    class: "archive"
+    owner: "governance"
+    validate_in_core: false
+    update_policy: "historical-output"
+  repos:
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  runtime:
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  scripts:
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  sandbox:
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "non-canonical"
+  scratch:
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "non-canonical"
+  templates:
+    class: "sandbox"
+    owner: "templates"
+    validate_in_core: false
+    update_policy: "reference-only"
+  tests:
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  Zera:
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "managed-external"
+
+major_subtrees:
+  - path: "repos/packages/agent-os"
+    decision: "integrated_core"
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  - path: "repos/packages/design-system"
+    decision: "integrated_core"
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  - path: "repos/mcp/lightrag"
+    decision: "integrated_core"
+    class: "core"
+    owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  - path: "repos/packages/memfree"
+    decision: "managed_external"
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "submodule-managed"
+  - path: "repos/packages/external"
+    decision: "managed_external"
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "reference-library"
+  - path: "repos/packages/vendor"
+    decision: "managed_external"
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "source-locked-bootstrap"
+  - path: "repos/mcp/servers"
+    decision: "managed_external"
+    class: "external"
+    owner: "integrations"
+    validate_in_core: false
+    update_policy: "submodule-managed"
+  - path: "repos/skills"
+    decision: "managed_external"
+    class: "external"
+    owner: "skills"
+    validate_in_core: false
+    update_policy: "reference-library"
+  - path: "repos/workflows/Antigravity-Workflow-System"
+    decision: "managed_external"
+    class: "external"
+    owner: "workflows"
+    validate_in_core: false
+    update_policy: "submodule-managed"
+  - path: "sandbox/premium-ui-agent-stack"
+    decision: "managed_external"
+    class: "external"
+    owner: "design-infra"
+    validate_in_core: false
+    update_policy: "reference-library"
+  - path: "sandbox/first-bolt-app"
+    decision: "sandbox_reference"
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "reference-only"
+  - path: "sandbox/premium-ui-agent-stack/ui"
+    decision: "managed_external"
+    class: "external"
+    owner: "design-infra"
+    validate_in_core: false
+    update_policy: "submodule-managed"
+  - path: "sandbox/premium-ui-agent-stack/playwright"
+    decision: "managed_external"
+    class: "external"
+    owner: "design-infra"
+    validate_in_core: false
+    update_policy: "submodule-managed"
+  - path: "sandbox/importers/repos"
+    decision: "sandbox_reference"
+    class: "sandbox"
+    owner: "experiments"
+    validate_in_core: false
+    update_policy: "reference-only"
+  - path: "sandbox/template-nextjs"
+    decision: "sandbox_reference"
+    class: "sandbox"
+    owner: "templates"
+    validate_in_core: false
+    update_policy: "reference-only"
+
+generated_artifact_patterns:
+  - "**/.DS_Store"
+  - "**/.ds-store"
+  - "**/.next/**"
+
+top_level_ignored_patterns:
+  - ".DS_Store"
+  - ".pytest_cache"
+  - ".qwen"
+  - ".ruff_cache"
+  - ".vscode"
+  - "venv"
+
+search_defaults:
+  include_roots:
+    - "configs"
+    - "docs"
+    - "genesis"
+    - "repos/packages/agent-os"
+    - "repos/packages/design-system"
+    - "repos/mcp/lightrag"
+    - "runtime"
+    - "scripts"
+    - "tests"
+    - ".agent"
+  exclude_classes:
+    - "external"
+    - "sandbox"
+    - "archive"
