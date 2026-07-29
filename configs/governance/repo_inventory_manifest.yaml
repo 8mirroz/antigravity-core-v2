@@ -38,6 +38,16 @@ top_level:
     owner: "governance"
     validate_in_core: true
     update_policy: "validated-projection"
+  design:
+    class: "core"
+    owner: "design-system"
+    validate_in_core: true
+    update_policy: "validated-projection"
+  evals:
+    class: "core"
+    owner: "quality"
+    validate_in_core: true
+    update_policy: "runtime-canon"
   explore:
     class: "archive"
     owner: "governance"
@@ -58,6 +68,11 @@ top_level:
     owner: "integrations"
     validate_in_core: false
     update_policy: "managed-external"
+  integrations:
+    class: "core"
+    owner: "integrations"
+    validate_in_core: true
+    update_policy: "runtime-canon"
   migration:
     class: "archive"
     owner: "governance"
@@ -68,6 +83,11 @@ top_level:
     owner: "templates"
     validate_in_core: false
     update_policy: "reference-library"
+  policies:
+    class: "core"
+    owner: "control-plane"
+    validate_in_core: true
+    update_policy: "runtime-canon"
   reports:
     class: "archive"
     owner: "governance"
@@ -88,6 +108,11 @@ top_level:
     owner: "platform"
     validate_in_core: true
     update_policy: "runtime-canon"
+  schemas:
+    class: "core"
+    owner: "control-plane"
+    validate_in_core: true
+    update_policy: "runtime-canon"
   sandbox:
     class: "sandbox"
     owner: "experiments"
@@ -106,6 +131,11 @@ top_level:
   tests:
     class: "core"
     owner: "platform"
+    validate_in_core: true
+    update_policy: "runtime-canon"
+  ui:
+    class: "core"
+    owner: "design-system"
     validate_in_core: true
     update_policy: "runtime-canon"
   Zera:
