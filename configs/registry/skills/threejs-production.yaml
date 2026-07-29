@@ -1,0 +1,7 @@
+id: threejs-production
+name: Threejs Production
+version: 1.0.0
+type: graphics
+inputs: [scene_config, asset_list]
+outputs: [webgl_canvas, render_loop]
+constraints: [must_dispose_materials, limit_dpr_to_2]
