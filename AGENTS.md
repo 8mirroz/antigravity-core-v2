@@ -1,12 +1,11 @@
-# 🌌 AGENTS — Antigravity Core Protocol (REDIRECT)
+# AGENTS.md — Контракт Разработки Шаблона
 
-> [!IMPORTANT]
-> **Этот файл перемещен в каноническое расположение.**
-> Новый путь: [configs/agents/AGENTS.md](file:///Users/user/antigravity-core/configs/agents/AGENTS.md)
-> 
-> Пожалуйста, обновите ваши инструменты поиска и закладки. Этот файл оставлен для обеспечения обратной совместимости.
+> Этот проект создан под управлением Agent-OS. Все изменения кода должны строго следовать манифесту `APP_SPEC.yaml` и правилам безопасности `SECURITY_RULES.md`.
 
----
+## Инструкции для Агентов разработки (Dyad / Codex / Antigravity)
 
-*Protocol version: 2.1.0 | Last updated: 2026-04-16 | Status: Active*
-*Deep docs: [Skills](./configs/rules/04_SKILLS_PROTOCOL.md) · [Design DNA](./configs/rules/05_DESIGN_DNA.md) · [Policies](./configs/rules/06_OPERATING_POLICIES.md)*
+1. **Strict Types**: Все компоненты, хуки и API-запросы должны быть строго типизированы на TypeScript. Использование `any` запрещено.
+2. **Design Tokens**: Запрещено хардкодить цвета, шрифты, отступы или скругления. Используйте только предопределенные Tailwind-классы или CSS-переменные из `DESIGN.md`.
+3. **No Placeholders**: Компоненты UI должны быть полностью интерактивными и функциональными, без пустых заглушек или закомментированных кусков кода.
+4. **Test Coverage**: При добавлении критической логики бизнес-логики или сложного интерфейсного модуля необходимо обновить юнит-тесты (Vitest) и E2E сценарии (Playwright).
+5. **No Main Commits**: Пулл-реквесты — единственно допустимый способ внесения изменений в репозиторий.
