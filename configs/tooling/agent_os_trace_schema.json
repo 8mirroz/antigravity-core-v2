@@ -78,6 +78,22 @@
         "message"
       ]
     },
+    "child_task_started": {
+      "required": [],
+      "optional": ["child_id", "stage_id", "mode", "workspace_policy", "data"]
+    },
+    "child_task_completed": {
+      "required": [],
+      "optional": ["child_id", "stage_id", "status", "workspace_policy", "data"]
+    },
+    "child_task_failed": {
+      "required": [],
+      "optional": ["child_id", "stage_id", "status", "workspace_policy", "data"]
+    },
+    "child_task_blocked": {
+      "required": [],
+      "optional": ["child_id", "stage_id", "status", "data"]
+    },
     "runtime_provider_selected": {
       "required": [
         "status",

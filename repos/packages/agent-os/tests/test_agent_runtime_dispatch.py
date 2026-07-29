@@ -141,6 +141,50 @@ stages:
             self.assertEqual(route["orchestration_path"], "Swarm Path")
             self.assertEqual(route["registry_workflow_context"]["workflow_id"], "swarm-path-to-completion")
 
+    def test_feature_flag_runs_c4_workflow_as_parent_child_runtime(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            self._write_json(
+                repo / "configs/tooling/runtime_providers.json",
+                {"default_provider": "agent_os_python", "providers": {"agent_os_python": {"enabled": True, "fallback_chain": []}}},
+            )
+            (repo / "configs/orchestrator").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/orchestrator/router.yaml").write_text(
+                "routing:\n  tiers:\n    C4:\n      workflow: configs/registry/workflows/path-swarm.yaml\n",
+                encoding="utf-8",
+            )
+            (repo / "configs/registry/workflows").mkdir(parents=True, exist_ok=True)
+            (repo / "configs/registry/workflows/path-swarm.yaml").write_text(
+                "id: swarm\nstages:\n  - id: plan\n    agent: architect\n",
+                encoding="utf-8",
+            )
+            runtime = AgentRuntime(repo_root=repo)
+            old_flag = os.environ.get("ENABLE_SWARM_PARENT_CHILD_V1")
+            os.environ["ENABLE_SWARM_PARENT_CHILD_V1"] = "true"
+            try:
+                output = runtime.run(
+                    AgentInput(
+                        run_id="parent-c4",
+                        objective="plan a complex system",
+                        plan_steps=["plan"],
+                        route_decision={"task_type": "T4", "complexity": "C4"},
+                    )
+                )
+            finally:
+                if old_flag is None:
+                    os.environ.pop("ENABLE_SWARM_PARENT_CHILD_V1", None)
+                else:
+                    os.environ["ENABLE_SWARM_PARENT_CHILD_V1"] = old_flag
+
+            children = output.meta["parent_child_runtime"]["children"]
+            # Under AER v6.0 Phase A semantics, missing required handoff blocks workflow execution
+            self.assertEqual(output.status, "blocked")
+            self.assertEqual(output.meta["parent_child_runtime"]["workflow_verdict"], "blocked")
+            self.assertEqual(output.meta["parent_child_runtime"]["reason_code"], "REQUIRED_HANDOFF_MISSING")
+            self.assertEqual(output.meta["parent_child_runtime"]["exit_code"], 3)
+            self.assertEqual(len(children), 1)
+            self.assertEqual(children[0]["child_id"], "parent-c4:plan")
+
     def test_runtime_enriches_zera_route_with_command_resolution(self) -> None:
         runtime = AgentRuntime(repo_root=ROOT)
         captured: dict[str, object] = {}

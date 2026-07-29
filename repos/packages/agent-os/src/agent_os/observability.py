@@ -123,6 +123,10 @@ _TOP_LEVEL_EVENT_FIELDS = {
     "slo_breach_detected",
     "recovery_action_id",
     "identity_persona_version",
+    "parent_run_id",
+    "child_id",
+    "stage_id",
+    "workspace_policy",
 }
 
 

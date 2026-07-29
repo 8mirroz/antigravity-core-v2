@@ -2,6 +2,38 @@ import subprocess
 import json
 from typing import Dict, Any, List
 
+
+class HermesChildTaskAdapter:
+    """Compatibility boundary for Agent-OS parent/child task envelopes.
+
+    Hermes remains an external subprocess transport. This adapter makes its
+    input/output shape safe to consume from the Agent-OS scheduler without
+    promoting Hermes to a runtime provider or granting additional tools.
+    """
+
+    _MODES = {"explore", "worker", "review"}
+    _SUMMARY_FIELDS = ("summary", "completed_work", "remaining_work", "artifacts", "risks", "verification", "next_action")
+
+    @classmethod
+    def to_payload(cls, child_task: Dict[str, Any]) -> Dict[str, Any]:
+        required = ("child_id", "parent_run_id", "role", "mode", "objective", "depth")
+        missing = [name for name in required if not child_task.get(name)]
+        if missing:
+            raise ValueError(f"Child task missing required fields: {', '.join(missing)}")
+        mode = str(child_task["mode"])
+        if mode not in cls._MODES:
+            raise ValueError(f"Unsupported child mode: {mode}")
+        if int(child_task["depth"]) != 1:
+            raise ValueError("Hermes child tasks require max_depth=1")
+        workspace_policy = str(child_task.get("workspace_policy") or "read_only")
+        if mode == "worker" and workspace_policy != "isolated_worktree":
+            raise ValueError("Hermes worker child requires isolated_worktree")
+        return {"type": "child_task", "payload": dict(child_task)}
+
+    @classmethod
+    def to_summary(cls, result: Dict[str, Any]) -> Dict[str, Any]:
+        return {field: result.get(field, [] if field in {"artifacts", "risks"} else {} if field == "verification" else "") for field in cls._SUMMARY_FIELDS}
+
 class SubagentBase:
     """Base class for all subagents. Each subagent runs in its own process
     and communicates via stdout/stdin using JSON lines.
@@ -46,6 +78,11 @@ class SubagentBase:
         """Send a task dict to the subagent and wait for a result."""
         self._send_json({"type": "task", "payload": task})
         return self._read_json()
+
+    def run_child_task(self, child_task: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a validated child envelope and return the standard handoff."""
+        result = self.run_task(HermesChildTaskAdapter.to_payload(child_task))
+        return HermesChildTaskAdapter.to_summary(result)
 
     def stop(self):
         if self.process:

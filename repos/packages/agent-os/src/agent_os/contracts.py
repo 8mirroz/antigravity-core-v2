@@ -60,6 +60,9 @@ class AgentInput:
     objective: str
     plan_steps: list[str]
     route_decision: dict[str, Any]
+    parent_run_id: str | None = None
+    stage_id: str | None = None
+    child_context: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -150,3 +153,92 @@ class CodeEditorOutput:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+# ── Typed Handoff Protocol Schemas ──────────────────────────────────────────
+
+HANDOFF_SCHEMA_PLAN_V1 = "agent-os/handoff/plan/v1"
+HANDOFF_SCHEMA_CHANGESET_V1 = "agent-os/handoff/changeset/v1"
+HANDOFF_SCHEMA_INTEGRATION_V1 = "agent-os/handoff/integration/v1"
+HANDOFF_SCHEMA_AUDIT_V1 = "agent-os/handoff/audit/v1"
+
+STAGE_HANDOFF_SCHEMAS: dict[str, str] = {
+    "plan": HANDOFF_SCHEMA_PLAN_V1,
+    "sprint": HANDOFF_SCHEMA_CHANGESET_V1,
+    "integrate": HANDOFF_SCHEMA_INTEGRATION_V1,
+    "audit": HANDOFF_SCHEMA_AUDIT_V1,
+}
+
+REQUIRED_HANDOFF_FIELDS: dict[str, list[str]] = {
+    HANDOFF_SCHEMA_PLAN_V1: [
+        "schema",
+        "objective",
+        "assumptions",
+        "tasks",
+        "dependencies",
+        "risk_register",
+        "acceptance_criteria",
+        "recommended_test_plan",
+    ],
+    HANDOFF_SCHEMA_CHANGESET_V1: [
+        "schema",
+        "base_sha",
+        "result_sha",
+        "changed_files",
+        "commands_executed",
+        "tests",
+        "artifacts",
+        "policy_attestation",
+    ],
+    HANDOFF_SCHEMA_INTEGRATION_V1: [
+        "schema",
+        "input_changesets",
+        "conflicts",
+        "resolution",
+        "applied_commits",
+        "integration_tests",
+        "rollback_reference",
+    ],
+    HANDOFF_SCHEMA_AUDIT_V1: [
+        "schema",
+        "requirements_checked",
+        "evidence",
+        "violations",
+        "security_findings",
+        "regression_status",
+        "release_recommendation",
+    ],
+}
+
+
+def validate_handoff_contract(
+    payload: dict[str, Any],
+    *,
+    expected_schema: str | None = None,
+    stage_id: str | None = None,
+) -> tuple[bool, str]:
+    """Validate typed handoff contract schema, required fields, and semantic linkage."""
+    if not isinstance(payload, dict):
+        return False, "Handoff payload must be a JSON object"
+
+    schema = str(payload.get("schema") or "").strip()
+    if not schema:
+        return False, "Handoff payload missing required 'schema' field"
+
+    if expected_schema and schema != expected_schema:
+        return False, f"Handoff schema mismatch: expected '{expected_schema}', got '{schema}'"
+
+    if stage_id and stage_id in STAGE_HANDOFF_SCHEMAS:
+        expected = STAGE_HANDOFF_SCHEMAS[stage_id]
+        if schema != expected:
+            return False, f"Handoff schema mismatch for stage '{stage_id}': expected '{expected}', got '{schema}'"
+
+    req_fields = REQUIRED_HANDOFF_FIELDS.get(schema)
+    if req_fields is None:
+        return False, f"Unknown handoff schema '{schema}'"
+
+    missing = [f for f in req_fields if f not in payload or payload[f] is None]
+    if missing:
+        return False, f"Handoff schema '{schema}' missing required fields: {', '.join(missing)}"
+
+    return True, "valid"

@@ -14,6 +14,8 @@
 | **[[ADR-004]](file:///Users/user/antigravity-core/docs/adr/adr-004-prompt-compression.md)** | Сжатие системных промптов | 🟢 Accepted | 2026-02-19 | Оптимизация размера контекста и шаблонизация промптов для экономии токенов и ускорения инференса. |
 | **[[ADR-005]](file:///Users/user/antigravity-core/docs/adr/adr-005-mcp-security.md)** | Безопасность и изоляция серверов MCP | 🟢 Accepted | 2026-02-20 | Введение строгого контроля прав доступа, ограничений файловой системы и валидации путей для MCP. |
 | **[[ADR-006]](file:///Users/user/antigravity-core/docs/adr/adr-006-claw-code-integration.md)** | Интеграция с Claw Code | 🟢 Accepted | 2026-02-21 | Подключение локальных пре-коммит хуков и регламентов для бесшовного слияния кода и автопроверок. |
+| **[[ADR-007]](file:///Users/user/antigravity-core/docs/adr/adr-007-subagent-runtime-parity.md)** | Parent/Child Subagent Runtime Parity | 🟡 Proposed | 2026-07-26 | Фиксирует разрыв между текущими handoff/policy слоями и полноценным runtime делегации; вводит target contract для child tasks, capability filtering, worktree isolation и resumable sessions. |
+| **[[ADR-008]](file:///Users/user/antigravity-core/docs/adr/adr-008-two-layer-client-design-dna.md)** | Двухслойная Client Design DNA | 🟢 Accepted | 2026-07-29 | Введение двухслойного контура (baseline + decisions) для клиентских проектов и CLI `agds-dna`. |
 | **[[ADR-Agent-OS]](file:///Users/user/antigravity-core/docs/adr/adr-agent-os-v2-2026-02-16.md)** | Переход на Agent OS v2 Runtime | 🟢 Accepted | 2026-02-16 | Фундаментальное решение по переходу на слоеную структуру запуска, инвентаризацию навыков и воркфлоу. |
 
 ---
@@ -22,6 +24,6 @@
 При создании нового решения скопируйте базовый файл шаблона **[adr-template.md](file:///Users/user/antigravity-core/docs/adr/adr-template.md)**.
 
 **Каждое новое решение обязано:**
-1. Получить уникальный возрастающий порядковый номер (`adr-007-...`).
+1. Получить уникальный возрастающий порядковый номер (`adr-008-...`).
 2. Иметь имя файла в нижнем регистре с дефисами (lowercase-hyphenated).
 3. Быть занесено в текущий реестр `adr-index.md` с описанием компромиссов (trade-offs) и рисков.

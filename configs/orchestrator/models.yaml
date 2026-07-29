@@ -56,6 +56,9 @@ models:
   MODEL_HERMES_FALLBACK_1: "openrouter/qwen/qwen3.6-plus:free"
   MODEL_HERMES_FALLBACK_2: "openrouter/google/gemma-3-27b-it:free"
   MODEL_HERMES_COMPRESSION: "openrouter/qwen/qwen3.6-plus-preview:free"
+
+  # === GROK RUNTIME ALIAS (Disabled by default) ===
+  MODEL_GROK_DISABLED: "xai/grok-beta:disabled"
   # Premium override (requires OpenRouter credits):
   # MODEL_HERMES_PREMIUM: "qwen/qwen3-235b-a22b"
 

@@ -61,6 +61,17 @@ class TestJsonConfigsParse(unittest.TestCase):
                     data = json.load(f)
                 self.assertIsNotNone(data, f"{path.name} parsed as None/empty")
 
+    def test_repo_inventory_manifest_parses(self):
+        path = ROOT / "configs" / "governance" / "repo_inventory_manifest.yaml"
+        with open(path) as f:
+            data = yaml.safe_load(f)
+        self.assertIsNotNone(data, "repo_inventory_manifest.yaml parsed as None/empty")
+        self.assertEqual(data.get("canon"), "runtime-first")
+        lifecycle_classes = set((data.get("lifecycle_classes") or {}).keys())
+        for class_name in {"core", "external", "sandbox", "archive"}:
+            with self.subTest(class_name=class_name):
+                self.assertIn(class_name, lifecycle_classes)
+
 
 class TestDeprecatedFilesExist(unittest.TestCase):
     """Legacy .DEPRECATED marker files must exist."""
@@ -119,8 +130,8 @@ class TestHarnessConfigs(unittest.TestCase):
     """Harness Engineering v1 config contracts."""
 
     def test_harness_map_exists(self):
-        path = ROOT / "docs" / "ki" / "AGENT_HARNESS_MAP.md"
-        self.assertTrue(path.exists(), "AGENT_HARNESS_MAP.md must be the repo-local harness map")
+        path = ROOT / "docs" / "ki" / "agent-harness-map.md"
+        self.assertTrue(path.exists(), "agent-harness-map.md must be the repo-local harness map")
 
     def test_evaluation_harness_scenarios_present(self):
         path = ROOT / "configs" / "tooling" / "evaluation-harness.yaml"

@@ -5379,8 +5379,116 @@ def main() -> int:
     p_task_bounce.add_argument("--reason", required=True)
     p_task_bounce.set_defaults(fn=cmd_task_bounce)
 
+    # Workspace Lease Management commands
+    p_ws = sub.add_parser("workspace", help="Worktree lease lifecycle management")
+    ws_sub = p_ws.add_subparsers(dest="ws_cmd", required=True)
+
+    p_ws_list = ws_sub.add_parser("list", help="List worktree leases")
+    p_ws_list.add_argument("--status", default=None)
+    p_ws_list.set_defaults(fn=cmd_workspace_list)
+
+    p_ws_inspect = ws_sub.add_parser("inspect", help="Inspect specific lease")
+    p_ws_inspect.add_argument("lease_id")
+    p_ws_inspect.set_defaults(fn=cmd_workspace_inspect)
+
+    p_ws_extend = ws_sub.add_parser("extend", help="Extend lease expiry TTL")
+    p_ws_extend.add_argument("lease_id")
+    p_ws_extend.add_argument("--seconds", type=int, default=1800)
+    p_ws_extend.set_defaults(fn=cmd_workspace_extend)
+
+    p_ws_apply = ws_sub.add_parser("apply", help="Prepare or commit workspace candidate changes")
+    p_ws_apply.add_argument("lease_id")
+    p_ws_apply.add_argument("--fence-token", default=None)
+    p_ws_apply.add_argument("--commit", action="store_true", help="Commit candidate changes")
+    p_ws_apply.set_defaults(fn=cmd_workspace_apply)
+
+    p_ws_discard = ws_sub.add_parser("discard", help="Discard workspace and remove worktree")
+    p_ws_discard.add_argument("lease_id")
+    p_ws_discard.set_defaults(fn=cmd_workspace_discard)
+
+    p_ws_gc = ws_sub.add_parser("gc", help="Garbage collect expired or stale leases")
+    p_ws_gc.add_argument("--dry-run", action="store_true")
+    p_ws_gc.add_argument("--all", action="store_true", help="Clean all finished/discarded leases in addition to expired")
+    p_ws_gc.set_defaults(fn=cmd_workspace_gc)
+
     args = parser.parse_args()
     return int(args.fn(args))
+
+
+def cmd_workspace_list(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    leases = mgr.list_leases(status=args.status)
+    print(json.dumps({"leases": leases, "count": len(leases)}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_workspace_inspect(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    record = mgr.inspect(args.lease_id)
+    if not record:
+        print(f"Error: Lease '{args.lease_id}' not found", file=sys.stderr)
+        return 1
+    print(json.dumps(record, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_workspace_extend(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    ok = mgr.extend(args.lease_id, extra_seconds=args.seconds)
+    if ok:
+        print(f"Extended lease '{args.lease_id}' by {args.seconds}s.")
+        return 0
+    print(f"Error: Failed to extend lease '{args.lease_id}'", file=sys.stderr)
+    return 1
+
+
+def cmd_workspace_apply(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    record = mgr.inspect(args.lease_id)
+    if not record:
+        print(f"Error: Lease '{args.lease_id}' not found", file=sys.stderr)
+        return 1
+    token = args.fence_token or record.get("fence_token")
+    if not token:
+        print("Error: fence_token required", file=sys.stderr)
+        return 1
+    ok_prep, msg_prep = mgr.prepare_apply(args.lease_id, token)
+    if not ok_prep:
+        print(f"Prepare apply failed: {msg_prep}", file=sys.stderr)
+        return 1
+    if args.commit:
+        ok_commit, msg_commit = mgr.commit_apply(args.lease_id, token)
+        if not ok_commit:
+            print(f"Commit apply failed: {msg_commit}", file=sys.stderr)
+            return 1
+        print(f"Applied lease '{args.lease_id}' successfully: {msg_commit}")
+        return 0
+    print(f"Prepared lease '{args.lease_id}' for apply: {msg_prep}")
+    return 0
+
+
+def cmd_workspace_discard(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    ok = mgr.discard(args.lease_id)
+    if ok:
+        print(f"Discarded lease '{args.lease_id}'.")
+        return 0
+    print(f"Error: Failed to discard lease '{args.lease_id}'", file=sys.stderr)
+    return 1
+
+
+def cmd_workspace_gc(args: argparse.Namespace) -> int:
+    from agent_os.swarm.lease_manager import WorktreeLeaseManager
+    mgr = WorktreeLeaseManager(_repo_root())
+    removed = mgr.gc(dry_run=args.dry_run, expired_only=not args.all)
+    print(json.dumps({"removed": removed, "count": len(removed), "dry_run": args.dry_run}, ensure_ascii=False, indent=2))
+    return 0
+
 
 
 if __name__ == "__main__":

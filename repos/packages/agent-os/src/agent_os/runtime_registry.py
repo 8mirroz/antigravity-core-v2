@@ -444,3 +444,25 @@ class RuntimeRegistry:
         instance = factory()
         self._instances[name] = instance
         return instance
+
+    def validate_provider_capabilities(
+        self,
+        name: str,
+        required_capabilities: list[str] | set[str],
+    ) -> tuple[bool, str]:
+        """Validate if the provider satisfies the required capability set (routing invariant)."""
+        row = self._provider_row(name)
+        declared = set(self._normalize_string_list(row.get("capabilities", [])))
+
+        # acknowledgement-only providers like agent_os_python do not support execution/tests/writes
+        if name == "agent_os_python":
+            declared.discard("execution")
+            declared.discard("filesystem_write")
+            declared.discard("worktree")
+            declared.discard("tests")
+            declared.discard("structured_handoff")
+
+        missing = set(required_capabilities) - declared
+        if missing:
+            return False, f"Provider '{name}' lacks required capabilities: {', '.join(sorted(missing))}"
+        return True, "ok"
