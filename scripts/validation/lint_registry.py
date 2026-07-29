@@ -149,7 +149,7 @@ def check_agent_schemas(agents: dict):
 
 def check_skill_schemas(skills: dict):
     required_fields = ["id", "name", "version", "type"]
-    valid_types = ["analysis", "generation", "ingestion", "validation", "export", "orchestration", "context", "system"]
+    valid_types = ["analysis", "generation", "ingestion", "validation", "export", "orchestration", "context", "system", "graphics"]
 
     for sid, skill in skills.items():
         data = skill["data"]

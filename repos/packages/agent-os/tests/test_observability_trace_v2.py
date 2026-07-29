@@ -73,6 +73,22 @@ class TestObservabilityTraceV2(unittest.TestCase):
             self.assertEqual(row.get("component"), "retro")
             self.assertEqual(row.get("status"), "ok")
 
+    def test_emit_event_falls_back_when_logs_is_broken_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            workspace = Path(td)
+            (workspace / "logs").symlink_to(workspace / "missing")
+            previous_cwd = Path.cwd()
+            previous_trace = os.environ.pop("AGENT_OS_TRACE_FILE", None)
+            os.chdir(workspace)
+            try:
+                emit_event("route_decision", {"status": "ok"})
+            finally:
+                os.chdir(previous_cwd)
+                if previous_trace is not None:
+                    os.environ["AGENT_OS_TRACE_FILE"] = previous_trace
+            trace = workspace / ".agent/runtime/logs/agent_traces.jsonl"
+            self.assertTrue(trace.exists())
+
     def test_algorithm_eval_metadata_stays_inside_v2_data(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             trace_file = Path(td) / "trace.jsonl"

@@ -1,11 +1,11 @@
-import os
 from pathlib import Path
 from agent_os.config_loader import ModularConfigLoader
 from agent_os.routing_vector import RoutingVector, RoutingVectorClassifier
 
+ROOT = Path(__file__).resolve().parents[4]
+
 def test_config_loader():
-    repo_root = os.getcwd() # Assumes running from antigravity-core root
-    loader = ModularConfigLoader(repo_root)
+    loader = ModularConfigLoader(ROOT)
 
     print("Testing ModularConfigLoader with routing_policy.yaml...")
     suite = loader.load_suite("configs/global/routing_policy.yaml")
@@ -17,10 +17,8 @@ def test_config_loader():
     print("✓ Successfully resolved intent_catalog component.")
 
 def test_routing_intent_classification():
-    repo_root = os.getcwd()
-
     print("Testing RoutingVector.from_intent for 'refactor'...")
-    vec = RoutingVector.from_intent(Path(repo_root), "refactor")
+    vec = RoutingVector.from_intent(ROOT, "refactor")
 
     assert vec.blast_radius == 0.7
     assert vec.novelty == 0.3
@@ -28,8 +26,7 @@ def test_routing_intent_classification():
     print(f"✓ Correct dimensions for 'refactor': {vec}")
 
 def test_classifier_initialization():
-    repo_root = Path(os.getcwd())
-    classifier = RoutingVectorClassifier(repo_root)
+    classifier = RoutingVectorClassifier(ROOT)
     
     print("Testing classifier initialization and loader access...")
     assert classifier.loader is not None
