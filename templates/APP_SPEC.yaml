@@ -1,0 +1,52 @@
+# Agent OS App Studio — Standard APP_SPEC.yaml Template
+# Version: 1.0.0
+
+app:
+  id: my-agent-app
+  target: web
+  framework: nextjs
+  runtime: node
+
+ui:
+  base_system: shadcn
+  design_profile: agent-os-console@1.0.0
+
+  design_context:
+    source: internal_snapshot
+    original_source: refero
+    lock_required: true
+
+  registries:
+    allowed:
+      - internal
+      - cult-ui
+      - watermelon-ui
+    optional:
+      - skiper-ui
+      - ali-imam
+    remote_runtime_fetch: false
+
+  ai_patterns:
+    source: ai-sdk-agents
+    allowed:
+      - agent-run-card
+      - tool-call-view
+      - approval-dialog
+      - run-timeline
+      - artifact-preview
+      - error-recovery
+    runtime_owner: hermes
+
+  requirements:
+    accessibility: WCAG-AA
+    responsive: true
+    visual_regression: true
+    reduced_motion: true
+    dark_mode: true
+
+security:
+  data_classification: internal
+  remote_scripts: forbidden
+  dependency_lock: required
+  sbom: required
+  license_check: required

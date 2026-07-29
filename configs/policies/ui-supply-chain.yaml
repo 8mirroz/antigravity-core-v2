@@ -1,0 +1,62 @@
+# Agent OS Policy: UI Supply Chain Control Plane
+# Version: 1.0.0
+# Scope: Agent OS App Studio, Design Intelligence, Component Registry
+
+version: "1.0.0"
+policy_id: "ui-supply-chain"
+name: "Agent OS UI Supply Chain Governance Policy"
+
+rules:
+  execution_mode:
+    remote_cli_execution: "forbidden"
+    isolation: "worktree_sandbox"
+    lock_required: true
+    provenance_tracking: true
+
+  base_ui_stack:
+    core_framework: "react"
+    styling_engine: "tailwind"
+    base_system: "shadcn"
+    animation_library: "framer-motion"
+
+  registry_sources:
+    design_intelligence:
+      - name: "refero-styles"
+        role: "design_reference_read_only"
+        trust_level: "read_only_reference"
+        allowed_actions: ["extract_tokens", "generate_design_md", "visual_comparison"]
+        remote_runtime_fetch: false
+
+    approved_component_donors:
+      - name: "cult-ui"
+        role: "interactive_components_donor"
+        trust_level: "code_donor"
+        license_allowed: ["MIT", "Apache-2.0"]
+      - name: "watermelon-ui"
+        role: "dashboards_and_complex_screens"
+        trust_level: "code_donor"
+        license_allowed: ["MIT"]
+
+    optional_component_donors:
+      - name: "skiper-ui"
+        role: "specialized_animations"
+        trust_level: "code_donor_with_attribution"
+        license_allowed: ["MIT"]
+      - name: "ali-imam-ui"
+        role: "secondary_component_source"
+        trust_level: "code_donor_audit_required"
+        license_allowed: ["MIT"]
+
+    ai_patterns_donor:
+      - name: "ai-sdk-agents"
+        role: "agentic_ui_patterns"
+        trust_level: "pattern_reference"
+        runtime_adapter: "hermes_event_bus"
+
+  security_gate:
+    external_network_calls_in_components: "forbidden"
+    telemetry_tracking_code: "forbidden"
+    dependency_audit: "required"
+    license_verification: "required"
+    token_compliance_min_percent: 95.0
+    accessibility_standard: "WCAG-AA"

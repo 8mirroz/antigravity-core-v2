@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReviewResult",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASSED", "FAILED", "WARNINGS"]
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "layout": { "type": "number", "minimum": 0, "maximum": 1 },
+        "design_consistency": { "type": "number", "minimum": 0, "maximum": 1 },
+        "readability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "responsive_behavior": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["layout", "design_consistency", "readability", "responsive_behavior"]
+    },
+    "visual_defects": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "automated_gates": {
+      "type": "object",
+      "properties": {
+        "lint": { "type": "boolean" },
+        "typecheck": { "type": "boolean" },
+        "tests": { "type": "boolean" },
+        "build": { "type": "boolean" },
+        "accessibility": { "type": "boolean" },
+        "security_scan": { "type": "boolean" }
+      },
+      "required": ["lint", "typecheck", "tests", "build"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["status", "scores", "visual_defects", "automated_gates", "timestamp"]
+}

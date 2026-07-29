@@ -2,5 +2,16 @@ router_id: domain_router
 type: domain
 default_route: fallback
 rules:
-- condition: default
-  route: default_route
+  - condition: "domain == 'ui_foundry' || task_type == 'app_studio'"
+    route: ui_supply_chain_pipeline
+    skills:
+      - ui-research
+      - ui-component-import
+      - ui-adaptation
+      - ui-visual-review
+    policies:
+      - policies/ui-supply-chain.yaml
+      - policies/component-license-policy.yaml
+      - policies/external-provider-policy.yaml
+  - condition: default
+    route: default_route

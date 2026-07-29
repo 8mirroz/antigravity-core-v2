@@ -1,0 +1,38 @@
+server:
+  id: agent-os-app-studio
+  transport: stdio
+  command: node
+  args:
+    - ./integrations/dyad/mcp/dist/server.js
+
+permissions:
+  filesystem:
+    read:
+      - ./docs
+      - ./design
+      - ./src
+      - ./APP_SPEC.yaml
+      - ./DESIGN.md
+    write:
+      - ./src
+      - ./tests
+      - ./public
+
+  network:
+    allow:
+      - http://127.0.0.1:3000
+      - http://127.0.0.1:4100
+      - http://127.0.0.1:54321
+
+  forbidden:
+    - production_database
+    - deployment_credentials
+    - git_push_main
+    - delete_repository
+    - unrestricted_shell
+
+approval_required:
+  - install_dependency
+  - modify_auth
+  - modify_api_contract
+  - create_database_migration

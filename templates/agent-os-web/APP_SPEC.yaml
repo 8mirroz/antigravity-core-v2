@@ -1,0 +1,45 @@
+schema_version: "1.0"
+
+project:
+  id: agent-os-web-template
+  type: internal_web_app
+  repository: antigravity-core
+  target_branch: feature/template-setup
+  owner: agent-os
+
+product:
+  objective: >
+    Базовый шаблон для быстрого развертывания веб-интерфейсов под управлением Agent-OS.
+  users:
+    - developer
+    - orchestrator
+
+design:
+  design_system: ./DESIGN.md
+  tokens: ./design/tokens.json
+  density: comfortable
+  responsive: true
+
+pages:
+  - route: /
+    purpose: главная страница с информацией о статусе системы и доступных инструментах
+
+backend:
+  mode: none
+  mock_server: false
+  direct_database_access: false
+
+constraints:
+  no_production_credentials: true
+  no_direct_main_commit: true
+  no_schema_migrations: true
+  no_unapproved_dependencies: true
+
+acceptance:
+  commands:
+    - npm run lint
+    - npm run build
+  visual_tests:
+    required: false
+    viewports:
+      - 1440x900

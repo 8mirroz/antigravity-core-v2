@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AppSpec",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "repository": { "type": "string" },
+        "target_branch": { "type": "string" },
+        "owner": { "type": "string" }
+      },
+      "required": ["id", "type", "repository", "target_branch", "owner"]
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "objective": { "type": "string" },
+        "users": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["objective", "users"]
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "design_system": { "type": "string" },
+        "tokens": { "type": "string" },
+        "references": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "density": { "type": "string", "enum": ["compact", "comfortable", "loose"] },
+        "responsive": { "type": "boolean" }
+      },
+      "required": ["design_system", "tokens", "density", "responsive"]
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "route": { "type": "string" },
+          "purpose": { "type": "string" }
+        },
+        "required": ["route", "purpose"]
+      }
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["existing_api", "mock", "new_api", "none"] },
+        "openapi": { "type": "string" },
+        "mock_server": { "type": "boolean" },
+        "direct_database_access": { "type": "boolean" }
+      },
+      "required": ["mode"]
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "no_production_credentials": { "type": "boolean" },
+        "no_direct_main_commit": { "type": "boolean" },
+        "no_schema_migrations": { "type": "boolean" },
+        "no_unapproved_dependencies": { "type": "boolean" }
+      },
+      "required": ["no_production_credentials", "no_direct_main_commit", "no_schema_migrations", "no_unapproved_dependencies"]
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "visual_tests": {
+          "type": "object",
+          "properties": {
+            "required": { "type": "boolean" },
+            "viewports": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "required": ["required"]
+        }
+      },
+      "required": ["commands", "visual_tests"]
+    }
+  },
+  "required": ["schema_version", "project", "product", "design", "pages", "backend", "constraints", "acceptance"]
+}

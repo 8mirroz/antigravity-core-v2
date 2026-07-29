@@ -1,0 +1,31 @@
+# Design Intelligence Sources Lock
+version: "1.0.0"
+locked_at: "2026-07-29T16:35:00Z"
+
+sources:
+  refero-styles:
+    status: "active"
+    mode: "read_only_snapshot"
+    base_url: "https://styles.refero.design/"
+    snapshot_hash: "sha256:8f4c2e91b8a5d301297e61a"
+    extracted_profiles:
+      - "agent-os-console"
+      - "fubot-ops"
+
+  cult-ui:
+    status: "active"
+    mode: "code_donor"
+    base_url: "https://www.cult-ui.com/"
+    snapshot_hash: "sha256:d17a998c3e100f214"
+
+  watermelon-ui:
+    status: "active"
+    mode: "code_donor"
+    base_url: "https://github.com/WatermelonCorp/watermellon-registry"
+    snapshot_hash: "sha256:e4b010cfa2281907"
+
+  ai-sdk-agents:
+    status: "active"
+    mode: "pattern_reference"
+    base_url: "https://www.aisdkagents.com/"
+    snapshot_hash: "sha256:a1b2c3d4e5f6789"

@@ -1,0 +1,17 @@
+# UI Registry Lock File
+version: "1.0.0"
+updated_at: "2026-07-29T16:38:00Z"
+
+components:
+  run-timeline:
+    source: "cult-ui"
+    commit_sha: "e829fa10bc9312a0"
+    content_hash: "sha256:7f9b8c2d1e0a"
+  tool-call-card:
+    source: "ai-sdk-agents"
+    commit_sha: "90abf518a24c771d"
+    content_hash: "sha256:4d3c2b1a0e9f"
+  approval-card:
+    source: "cult-ui"
+    commit_sha: "71bc9102ef451a99"
+    content_hash: "sha256:1a2b3c4d5e6f"

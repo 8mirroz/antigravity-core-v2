@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UIComponentManifest",
+  "description": "Manifest schema for UI Supply Chain imported components",
+  "type": "object",
+  "required": ["component_id", "source_registry", "status", "license", "provenance"],
+  "properties": {
+    "component_id": { "type": "string" },
+    "source_registry": { "type": "string", "enum": ["cult-ui", "watermelon-ui", "skiper-ui", "ali-imam", "internal"] },
+    "status": { "type": "string", "enum": ["DISCOVERED", "REVIEWED", "SANDBOXED", "ADAPTED", "VERIFIED", "APPROVED", "DEPRECATED"] },
+    "license": { "type": "string" },
+    "provenance": {
+      "type": "object",
+      "required": ["original_url", "commit_hash", "imported_at"],
+      "properties": {
+        "original_url": { "type": "string" },
+        "commit_hash": { "type": "string" },
+        "imported_at": { "type": "string" },
+        "author": { "type": "string" }
+      }
+    },
+    "token_compatibility": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "accessibility_status": { "type": "string", "enum": ["PASSED", "NEEDS_REVIEW", "FAILED"] }
+  }
+}

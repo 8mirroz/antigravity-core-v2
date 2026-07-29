@@ -1,0 +1,40 @@
+allowed_dependencies:
+  # UI & Icons
+  - "lucide-react"
+  - "@radix-ui/react-dialog"
+  - "@radix-ui/react-dropdown-menu"
+  - "@radix-ui/react-slot"
+  - "@radix-ui/react-tooltip"
+  - "@radix-ui/react-popover"
+  - "@radix-ui/react-tabs"
+  - "@radix-ui/react-select"
+  - "@radix-ui/react-accordion"
+  - "@radix-ui/react-checkbox"
+  - "@radix-ui/react-label"
+  - "@radix-ui/react-switch"
+  - "@radix-ui/react-avatar"
+  - "@radix-ui/react-toast"
+  - "clsx"
+  - "tailwind-merge"
+
+  # Animation & Motion
+  - "framer-motion"
+  - "gsap"
+  - "@gsap/react"
+  - "lenis"
+
+  # State & Logic
+  - "zod"
+  - "zustand"
+  - "axios"
+  - "react-router-dom"
+  - "@tanstack/react-query"
+
+  # DevDependencies (always allowed)
+  - "typescript"
+  - "vite"
+  - "vitest"
+  - "playwright"
+  - "@playwright/test"
+  - "eslint"
+  - "prettier"

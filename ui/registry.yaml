@@ -1,0 +1,42 @@
+# Agent OS Internal UI Component Registry
+version: "1.0.0"
+
+categories:
+  primitives:
+    - id: "button"
+      source: "internal"
+      status: "APPROVED"
+    - id: "dialog"
+      source: "internal"
+      status: "APPROVED"
+    - id: "table"
+      source: "internal"
+      status: "APPROVED"
+
+  agent-runtime:
+    - id: "run-timeline"
+      source: "cult-ui"
+      adapted_from: "Cult UI Timeline"
+      status: "APPROVED"
+      token_coverage: 0.98
+    - id: "tool-call-card"
+      source: "ai-sdk-agents"
+      adapted_from: "AI SDK Agents ToolView"
+      status: "APPROVED"
+      token_coverage: 0.96
+
+  approvals:
+    - id: "approval-card"
+      source: "cult-ui"
+      status: "APPROVED"
+      token_coverage: 0.99
+
+  dashboards:
+    - id: "telemetry-chart"
+      source: "watermelon-ui"
+      status: "APPROVED"
+      token_coverage: 0.95
+    - id: "match-summary-card"
+      source: "watermelon-ui"
+      status: "APPROVED"
+      token_coverage: 0.97

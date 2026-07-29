@@ -34,6 +34,28 @@ All user-facing interfaces must WOW the user and feel premium.
 - **Validation:** Pydantic v2 or Zod.
 - **Tests:** Pytest for logic, Puppeteer/Browser-MCP for UIs.
 
+### Node.js TypeScript & ESM (v22.6.0+)
+При использовании нативного запуска TypeScript скриптов с флагом `--experimental-strip-types` или ESM модулей:
+1. **Замена `__dirname`**: Используйте `fileURLToPath` из библиотеки `url`:
+   ```typescript
+   import { fileURLToPath } from 'url';
+   const __dirname = path.dirname(fileURLToPath(import.meta.url));
+   ```
+2. **Проверка запуска CLI**: Не используйте `require.main === module`. Заменяйте его на проверку аргументов процесса:
+   ```typescript
+   const isRunningAsCli = process.argv[1] && (
+     process.argv[1].endsWith('script_name.ts') || 
+     process.argv[1].endsWith('script_name.js')
+   );
+   ```
+3. **Изоляция Vitest в Worktree**: При настройке тестов во избежание сканирования всего воркспейса (содержащего другие репозитории) всегда явно указывайте поле `include` в `vite.config.ts` / `vitest.config.ts`:
+   ```typescript
+   test: {
+     include: ['tests/unit/**/*.test.ts'],
+   }
+   ```
+4. **Строгие линты и неиспользуемые импорты**: При `"noUnusedLocals": true` в `tsconfig.json` шаблоны кода должны быть полностью очищены от неиспользуемых импортов (например, `import React from 'react'`), чтобы сборка в CI не ломалась.
+
 ---
 
 ## 3. Security & Safety

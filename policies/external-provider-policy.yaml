@@ -1,0 +1,25 @@
+# Policy for External LLM & UI API Providers (e.g., Vibecode Sandbox)
+version: "1.0.0"
+policy_id: "external-provider-policy"
+
+providers:
+  vibecode-sandbox:
+    enabled: false
+    trust_level: "untrusted_external"
+    allowed_data:
+      - "public"
+      - "synthetic"
+    forbidden_data:
+      - "credentials"
+      - "private_code"
+      - "personal_memory"
+      - "client_assets"
+      - "zera_memory"
+      - "session_tokens"
+    monthly_budget_rub: 1000
+    fallback_only: true
+    data_residency_guarantee: false
+
+policy_enforcement:
+  block_on_sensitive_data_leak: true
+  audit_external_prompts: true

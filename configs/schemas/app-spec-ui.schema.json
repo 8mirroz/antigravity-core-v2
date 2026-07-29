@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AppSpecUI",
+  "description": "Schema for Agent OS App Studio APP_SPEC.yaml UI & Security extension",
+  "type": "object",
+  "required": ["app", "ui", "security"],
+  "properties": {
+    "app": {
+      "type": "object",
+      "required": ["id", "target", "framework"],
+      "properties": {
+        "id": { "type": "string" },
+        "target": { "type": "string", "enum": ["web", "mobile", "desktop"] },
+        "framework": { "type": "string" },
+        "runtime": { "type": "string" }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "required": ["base_system", "design_profile", "design_context", "registries", "ai_patterns"],
+      "properties": {
+        "base_system": { "type": "string", "enum": ["shadcn", "tailwind"] },
+        "design_profile": { "type": "string" },
+        "design_context": {
+          "type": "object",
+          "required": ["source", "lock_required"],
+          "properties": {
+            "source": { "type": "string" },
+            "original_source": { "type": "string" },
+            "lock_required": { "type": "boolean" }
+          }
+        },
+        "registries": {
+          "type": "object",
+          "required": ["allowed", "remote_runtime_fetch"],
+          "properties": {
+            "allowed": { "type": "array", "items": { "type": "string" } },
+            "optional": { "type": "array", "items": { "type": "string" } },
+            "remote_runtime_fetch": { "type": "boolean", "const": false }
+          }
+        },
+        "ai_patterns": {
+          "type": "object",
+          "required": ["source", "allowed", "runtime_owner"],
+          "properties": {
+            "source": { "type": "string" },
+            "allowed": { "type": "array", "items": { "type": "string" } },
+            "runtime_owner": { "type": "string", "enum": ["hermes", "agent-os"] }
+          }
+        },
+        "requirements": {
+          "type": "object",
+          "properties": {
+            "accessibility": { "type": "string" },
+            "responsive": { "type": "boolean" },
+            "visual_regression": { "type": "boolean" },
+            "reduced_motion": { "type": "boolean" },
+            "dark_mode": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["data_classification", "remote_scripts", "dependency_lock", "license_check"],
+      "properties": {
+        "data_classification": { "type": "string" },
+        "remote_scripts": { "type": "string", "enum": ["forbidden", "allowed"] },
+        "dependency_lock": { "type": "string", "enum": ["required", "optional"] },
+        "sbom": { "type": "string" },
+        "license_check": { "type": "string", "enum": ["required", "optional"] }
+      }
+    }
+  }
+}

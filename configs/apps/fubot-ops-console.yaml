@@ -1,0 +1,64 @@
+# Agent OS App Studio — Pilot Specification: FuBot Ops Console
+app:
+  id: fubot-ops-console
+  target: web
+  framework: nextjs
+  runtime: node
+
+ui:
+  base_system: shadcn
+  design_profile: fubot-ops@1.0.0
+
+  design_context:
+    source: internal_snapshot
+    original_source: refero
+    lock_required: true
+
+  registries:
+    allowed:
+      - internal
+      - cult-ui
+      - watermelon-ui
+    optional:
+      - skiper-ui
+      - ali-imam
+    remote_runtime_fetch: false
+
+  ai_patterns:
+    source: ai-sdk-agents
+    allowed:
+      - agent-run-card
+      - tool-call-view
+      - approval-dialog
+      - run-timeline
+      - artifact-preview
+      - error-recovery
+    runtime_owner: hermes
+
+  screens:
+    - id: overview
+      title: "Unity Project & Active Agents Overview"
+    - id: match-runs
+      title: "Match Runs & Bot Telemetry (10 matches comparison)"
+    - id: agent-run
+      title: "Agent Execution Timeline & Tool Calls"
+    - id: bot-config
+      title: "Bot Parameters & ScriptableObject Projection"
+    - id: visual-validation
+      title: "Unity Vision & Frame Review"
+    - id: asset-pipeline
+      title: "2D/3D Asset Pipeline & Model Verification"
+
+  requirements:
+    accessibility: WCAG-AA
+    responsive: true
+    visual_regression: true
+    reduced_motion: true
+    dark_mode: true
+
+security:
+  data_classification: internal
+  remote_scripts: forbidden
+  dependency_lock: required
+  sbom: required
+  license_check: required
