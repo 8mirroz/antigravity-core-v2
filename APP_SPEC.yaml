@@ -1,0 +1,39 @@
+schema_version: "1.0"
+project:
+  id: "dashboard-parent-child-runtime-child-runs-worktree-provider-stage-resume-status-validation-errors"
+  type: "internal_web_app"
+  repository: "partsops-ai-manager"
+  target_branch: "feature/dashboard-parent-child-runtime-child-runs-worktree-provider-stage-resume-status-validation-errors"
+  owner: "agent-os"
+product:
+  objective: "Создать dashboard состояния parent/child runtime: список child runs, состояние worktree, provider, текущий stage, resume status, validation errors"
+  users:
+    - "admin"
+    - "operator"
+design:
+  design_system: "./DESIGN.md"
+  tokens: "./design/tokens.json"
+  density: "comfortable"
+  responsive: true
+pages:
+  -
+    route: "/"
+    purpose: "Главная страница панели"
+backend:
+  mode: "mock"
+  mock_server: true
+  direct_database_access: false
+constraints:
+  no_production_credentials: true
+  no_direct_main_commit: true
+  no_schema_migrations: true
+  no_unapproved_dependencies: true
+acceptance:
+  commands:
+    - "pnpm lint"
+    - "pnpm build"
+  visual_tests:
+    required: true
+    viewports:
+      - "1440x900"
+      - "390x844"
